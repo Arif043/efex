@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import agents_file
+import inbox_commands
 from apps import contract, described, open_points
 from root import Mount, Root, RootError
 
@@ -81,4 +82,6 @@ def view(root: Root, args) -> None:
     data = {"initialized": True, "root": str(root.folder), "title": root.title(), "apps": described(root)}
     if args.what == "check":
         data = {"apps": open_points(root)}
+    if args.what == "inbox":
+        data = inbox_commands.view_inbox(root)
     print(json.dumps(data, ensure_ascii=False))

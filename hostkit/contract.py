@@ -43,6 +43,10 @@ class App:
     attached: str = ""           # told to the agent with attached files, e.g. how to keep one
     env: str = ""                # a variable that names the working directory to the agent's commands
     delegates: bool = False      # its agent hands work to other apps: it is told the host's address and key
+    events_read: tuple = ()      # prints {"events": [...], "cursor": n} for what came after {cursor}
+    events_subscribe: tuple = () # takes {url}: the address the app calls when it has something new
+    events_unsubscribe: tuple = ()
+    event_types: dict = field(default_factory=dict)  # type -> {"title", "args": {name: text|id|date|number|bool}}
     extra: dict = field(default_factory=dict)  # everything else, e.g. icon and pages, for a dashboard
 
 
@@ -65,11 +69,13 @@ def load(folder: Path) -> App:
     if missing or not NAME.fullmatch(str(data.get("name", ""))):
         raise HostError(f"{path}: 'name' (lower case), 'cli' and 'static' are needed, missing or wrong: {missing or ['name']}")
     check, chat = data.get("check") or {}, data.get("chat") or {}
-    known = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat")
+    known = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events")
+    events = data.get("events") or {}
     return App(folder, data["name"], data.get("title") or data["name"], tuple(data["cli"]),
                (data.get("workdir") or {}).get("option", ""), folder / data["static"],
                tuple(_route(entry) for entry in data.get("routes") or []), frozenset(data.get("commands") or []),
                tuple(check.get("run") or []), check.get("advice", ""), check.get("lines", ""),
                chat.get("preamble", ""), chat.get("attached", ""), (data.get("workdir") or {}).get("env", ""),
-               chat.get("delegates") is True,
+               chat.get("delegates") is True, tuple(events.get("read") or []), tuple(events.get("subscribe") or []),
+               tuple(events.get("unsubscribe") or []), events.get("types") or {},
                {key: value for key, value in data.items() if key not in known})

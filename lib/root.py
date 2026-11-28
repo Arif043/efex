@@ -57,9 +57,15 @@ class Root:
             raise RootError(f"No app '{name}' in this root (apps: {known})")
         return found
 
-    def save(self, title: str, mounts: list[Mount]) -> None:
+    def automations(self) -> list[dict]:
+        """As stored: name, on, prompt, mode, when. automations.py gives them meaning."""
+        return list(self._data().get("automations", []))
+
+    def save(self, title: str, mounts: list[Mount], automations: list[dict] | None = None) -> None:
+        """automations: None keeps what is there."""
         self.folder.mkdir(parents=True, exist_ok=True)
-        data = {"title": title, "apps": [asdict(mount) for mount in mounts]}
+        kept = self.automations() if automations is None and self.exists() else automations or []
+        data = {"title": title, "apps": [asdict(mount) for mount in mounts], "automations": kept}
         (self.folder / FILE).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     def skill_of(self, mount: Mount) -> Path:

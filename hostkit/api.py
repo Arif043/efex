@@ -33,6 +33,12 @@ def _chat(handler, mount) -> None:
     named = body.get("files") if isinstance(body.get("files"), list) else []
     message = mount.attachments.mention(chat, named) + message if message.strip() else message
     handler.stream(mount.chat.stream(agent, message, chat[:64], model))
+    handler.host.wake(mount)  # the agent may have changed something
+
+
+def _ran(handler, mount) -> None:
+    handler.json(mount.cli.page_command(handler.body()))
+    handler.host.wake(mount)
 
 
 def _answer(handler, mount) -> None:
@@ -48,7 +54,7 @@ def _end(handler, mount) -> None:
 
 
 FIXED = {
-    "run": lambda handler, mount: handler.json(mount.cli.page_command(handler.body())),
+    "run": lambda handler, mount: _ran(handler, mount),
     "chat": _chat, "chat/answer": _answer, "chat/end": _end,
     "chat/stop": lambda handler, mount: handler.json({"stopped": mount.chat.stop(str(handler.body().get("chat", "")))}),
     "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached,

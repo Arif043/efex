@@ -17,6 +17,7 @@ sys.path.insert(0, str(SKILL))  # agentkit, hostkit
 
 import commands  # noqa: E402
 import delegate  # noqa: E402
+import inbox_commands  # noqa: E402
 import web  # noqa: E402
 from hostkit import HostError  # noqa: E402
 from root import Root, RootError  # noqa: E402
@@ -32,6 +33,14 @@ GUIDE = {
     "check": ("run the check of every app; exit code 1 if anything is open", "check", commands.check),
     "view": ("what a frontend shows, as JSON", "view apps", commands.view),
     "web": ("serve the dashboard with every app in it", "web --port 8400", web.serve_root),
+    "inbox": ("what waits for the user: approvals, questions of agents, notices", "inbox", inbox_commands.inbox),
+    "answer": ("say yes or no to an item of the inbox", "answer 3 yes", inbox_commands.answer),
+    "automations": ("the automations of this root and the events the apps declare", "automations", inbox_commands.automations),
+    "automation-add": ("on an event of an app, give the root's agent a task",
+                       'automation-add --name thanks --on crm:deal.won --when "value>=5000" --prompt "{customer} bought {deal}. Plan a thank-you in the CRM in 14 days."',
+                       inbox_commands.automation_add),
+    "automation-remove": ("remove an automation", "automation-remove thanks", inbox_commands.automation_remove),
+    "runs": ("what automations did", "runs --last 10", inbox_commands.runs),
 }
 
 
@@ -49,7 +58,21 @@ def _options(name: str, p: argparse.ArgumentParser) -> None:
         p.add_argument("task", help="the task in full sentences, with every name and date it needs")
         p.add_argument("--agent", default="auto", choices=("auto", "claude", "codex"), help="which agent does it (default auto)")
     if name == "view":
-        p.add_argument("what", choices=("apps", "check"), help="apps: the root and its apps. check: what is open per app")
+        p.add_argument("what", choices=("apps", "check", "inbox"), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs")
+    if name == "answer":
+        p.add_argument("number", type=int, help="number of the item, see 'inbox'")
+        p.add_argument("decision", choices=("yes", "no"))
+        p.add_argument("--prompt", help="for an approval: the task the agent gets instead of the prepared one")
+    if name == "automation-add":
+        p.add_argument("--name", required=True, help="lower case, replaces an automation of the same name")
+        p.add_argument("--on", required=True, help="<app>:<event>, see 'automations'")
+        p.add_argument("--prompt", required=True, help="the task for the root's agent; {argument} is filled from the event")
+        p.add_argument("--when", action="append", help='condition on an argument, e.g. "value>=5000"; may be given several times')
+        p.add_argument("--mode", default="confirm", choices=("confirm", "auto"), help="confirm: the user approves each run in the inbox (default). auto: runs at once")
+    if name == "automation-remove":
+        p.add_argument("name", help="name of the automation")
+    if name == "runs":
+        p.add_argument("--last", type=int, default=20, help="how many (default 20)")
     if name == "web":
         p.add_argument("--port", type=int, default=8400, help="default 8400")
         p.add_argument("--open", action="store_true", help="open the browser")

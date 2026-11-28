@@ -31,6 +31,7 @@ class Mounted:
     cli: Cli
     chat: AgentChat
     attachments: Attachments
+    name: str = ""      # the name it is mounted under, for its events
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,14 @@ class Host:
     token: str
     mounts: dict        # prefix -> Mounted. "" serves an app at the root, "apps/crm" below it
     speech: Transcriber
+    pump: object = None  # events.Pump, if this host has a subscriber
+
+    def wake(self, mount: Mounted) -> int:
+        """Looks for new events of the app. Never fails the request that caused the look."""
+        try:
+            return self.pump.wake(mount) if self.pump else 0
+        except (HostError, ValueError, OSError):
+            return 0
 
     def find(self, path: str) -> tuple[Mounted, str] | None:
         """The app the path belongs to and the rest of the path. The longest prefix wins."""
@@ -116,6 +125,8 @@ class Handler(BaseHTTPRequestHandler):
         if found is None:
             return self.send(404, b"Not found", "text/plain")
         mount, rest = found
+        if rest == "api/events/wake" and self.command == "POST":  # carries nothing, so it needs no key
+            return self.json({"woken": self.host.wake(mount)})
         if rest.startswith("api/"):
             return self._guarded(lambda: on_api(mount, rest[4:], parse_qs(url.query)))
         if self.command == "GET" and rest.startswith("kit/"):

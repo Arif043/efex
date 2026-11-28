@@ -45,7 +45,7 @@ class AiosBase(unittest.TestCase):
 class TestRoot(AiosBase):
     def test_init_writes_the_root_and_the_files_for_agents(self):
         self.assertEqual(self.run_cli("init", "--title", "Agency")[0], 0)
-        self.assertEqual(json.loads((self.root / "aios.json").read_text()), {"title": "Agency", "apps": []})
+        self.assertEqual(json.loads((self.root / "aios.json").read_text()), {"title": "Agency", "apps": [], "automations": []})
         self.assertIn("# Agency", (self.root / "AGENTS.md").read_text())
         self.assertEqual((self.root / "CLAUDE.md").read_text(), "@AGENTS.md\n")
         self.assertEqual(self.run_cli("init")[0], 2)
@@ -116,7 +116,7 @@ class TestReport(unittest.TestCase):
         code, out, _ = self.told([{"kind": "ask", "text": "rm x", "id": "r1"}, {"kind": "text", "text": "Stopped."},
                                   {"kind": "gate", "text": "ERROR a", "id": "open"}])
         self.assertEqual(code, 0)
-        self.assertIn("needs the user's permission in the app itself: rm x", out)
+        self.assertIn("the user did not allow it in the inbox: rm x", out)
         self.assertIn("still reports open work:\nERROR a", out)
 
     def test_an_error_without_an_answer_fails(self):

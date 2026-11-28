@@ -3,16 +3,54 @@
   "title": "Workspace",
   "description": "Composes skills into one workspace: knows every app, hands tasks to their agents, connects their results.",
   "icon": "grid",
-  "cli": ["python", "scripts/aios.py"],
-  "workdir": { "option": "--root", "env": "AIOS_DIR" },
-  "static": "web/static",
-  "frontend": { "module": "js/app.js" },
-  "routes": [
-    { "get": "apps", "run": ["view", "apps"] },
-    { "get": "check", "run": ["view", "check"] }
+  "cli": [
+    "python",
+    "scripts/aios.py"
   ],
-  "commands": ["init"],
-  "check": { "run": ["check"], "lines": "^  ", "advice": "Hand each open point to its app with 'ask'. Name what remains open in the final message." },
+  "workdir": {
+    "option": "--root",
+    "env": "AIOS_DIR"
+  },
+  "static": "web/static",
+  "frontend": {
+    "module": "js/app.js"
+  },
+  "routes": [
+    {
+      "get": "apps",
+      "run": [
+        "view",
+        "apps"
+      ]
+    },
+    {
+      "get": "check",
+      "run": [
+        "view",
+        "check"
+      ]
+    },
+    {
+      "get": "inbox",
+      "run": [
+        "view",
+        "inbox"
+      ]
+    }
+  ],
+  "commands": [
+    "init",
+    "answer",
+    "automation-add",
+    "automation-remove"
+  ],
+  "check": {
+    "run": [
+      "check"
+    ],
+    "lines": "^  ",
+    "advice": "Hand each open point to its app with 'ask'. Name what remains open in the final message."
+  },
   "chat": {
     "delegates": true,
     "preamble": "You are the main agent of this workspace, one level above its apps.\nThe workspace is {workdir}. Read AGENTS.md there: it lists the apps, the business and the flows between apps.\nRun every command exactly as:\n{call} <command>\nOne command per call, written out in full: no shell variables, no chaining with ; or &&.\nStart with: {call} context\nYou never work inside an app. Hand a task to the app's own agent and use its answer:\n{call} ask <app> \"<the task in full sentences, with every name and date it needs>\"\nThe app's agent does not know this conversation: put everything it needs into the task.\nA task across apps: split it, ask each app, connect the answers. Answer in the user's language, short, in Markdown.\n\nMessage of the user:\n"

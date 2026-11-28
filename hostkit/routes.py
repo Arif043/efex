@@ -40,8 +40,13 @@ def _value(name: str, default: str | None, values: dict) -> str:
 
 def filled(route: Route, values: dict) -> list[str]:
     """The arguments of the command for this request."""
+    return fill(route.args, values)
+
+
+def fill(parts: tuple, values: dict) -> list[str]:
+    """Command and arguments with their placeholders filled."""
     args = []
-    for part in route.args:
+    for part in parts:
         whole = PLACE.fullmatch(part)
         if whole:
             args.append(positional(_value(whole[1], whole[2], values)))

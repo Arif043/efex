@@ -38,6 +38,19 @@
 .aios button { font: inherit; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); padding: 7px 14px; border-radius: 8px; cursor: pointer; }
 .aios button.primary { background: var(--lead); border-color: var(--lead); color: var(--lead-ink); font-weight: 600; }
 .aios button.quiet { border-color: transparent; background: transparent; color: var(--lead); padding: 4px 8px; }
+.desk { overflow-y: auto; padding: 28px 32px; display: grid; gap: 26px; align-content: start; max-width: 900px; width: 100%; margin: 0 auto; }
+.desk section { display: grid; gap: 10px; }
+.item { display: grid; gap: 8px; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
+.item.approval, .item.permission { border-color: var(--lead); }
+.item small { color: var(--soft); }
+.item pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: var(--soft); }
+.item summary { cursor: pointer; }
+.item textarea, .item input, .item select { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; width: 100%; field-sizing: content; }
+.item .row { align-items: center; }
+.item .row input { flex: 1; }
+.item .row select { width: auto; }
+.line { font-size: 0.9rem; color: var(--soft); display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.count { font-style: normal; font-size: 0.75rem; font-weight: 700; background: var(--lead); color: var(--lead-ink); border-radius: 999px; padding: 0 7px; }
 @media (max-width: 860px) {
   .overview { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; padding: 16px; gap: 16px; }
   .overview aside { max-height: 30vh; }

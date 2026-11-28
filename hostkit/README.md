@@ -49,6 +49,33 @@ dashboard.
 - An argument that is only a placeholder must be a plain word. Free text goes inside an option,
   `--text={text}`: there it can never become an option of its own.
 
+## Events: what an app reports, for one subscriber
+
+An app may declare events with typed arguments. It keeps them itself; the host asks for those after a cursor.
+
+```json
+"events": {
+  "read": ["events", "--since={cursor=0}"],
+  "subscribe": ["subscribe", "--url={url}"],
+  "unsubscribe": ["unsubscribe"],
+  "types": { "deal.won": { "title": "Deal won", "args": { "customer": "text", "value": "number" } } }
+}
+```
+
+- `read` prints `{"events": [{"id", "type", "time", "args"}], "cursor": n}`.
+- Argument types: `text`, `id`, `date`, `number`, `bool`. An event of an undeclared type or with a wrong
+  argument is a defect of the app: it is not delivered and noted in `Pump.rejected`.
+- `subscribe` hands the app an address on this computer, `<app>/api/events/wake`. The app calls it, without
+  data and without a key, when a command raised something. The call only wakes the host; the events stay with
+  the app until they are fetched. So nothing is lost while no host runs, and an app alone calls nobody.
+- The host also looks after every page command and every answer of an agent, and every five minutes for
+  events that no command raises (a day that has come).
+
+A host has one subscriber or none: `serve(apps, …, subscriber=lambda host: MySubscriber(host), cursors=…)`.
+`Subscriber.receive(event)` gets every checked `Event(app, id, type, time, args)`; `Subscriber.idle()` is called
+every few seconds and after each delivery. `cursors` (`get(app)`, `set(app, n)`) remembers how far each app was
+read; the default forgets it when the host stops.
+
 ## The frontend of an app: a module that is mounted
 
 `frontend.module` in `app.json` names an ES module below `static`. It exports one function:
@@ -103,6 +130,7 @@ need neither. After each answer of the agent the host runs `check`; open work go
 | `server.py` | `Host`, `Mounted`, the HTTP handler |
 | `api.py`, `files.py` | the addresses under `api/` |
 | `chat.py` | the agent of an app and the check after its answers |
+| `events.py` | `Event`, `Subscriber`, `Cursors`, `Pump`: fetching, checking and delivering events |
 | `attachments.py`, `speech.py` | files of a chat, speech to text |
 | `run.py` | `mounted`, `host_of`, `serve` |
 

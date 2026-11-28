@@ -26,6 +26,12 @@ def described(root: Root) -> list[dict]:
     return found
 
 
+def event_types(root: Root) -> dict:
+    """"app:type" -> {"title", "args"} for every event the apps of this root declare."""
+    return {f"{mount.name}:{kind}": {"title": entry.get("title", kind), "args": entry.get("args", {})}
+            for mount in root.mounts() for kind, entry in contract(root, mount).event_types.items()}
+
+
 def open_points(root: Root) -> list[dict]:
     """The check of every app, as its own contract defines it. Empty text: nothing is open."""
     points = []

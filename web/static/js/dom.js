@@ -13,6 +13,11 @@ export function h(tag, attributes, ...children) {
 }
 
 const GERMAN = {
+  "Inbox": "Eingang", "Waits for you": "Wartet auf dich", "Nothing waits.": "Nichts wartet.", "Automations": "Automatisierungen", "Runs": "Läufe", "Events": "Ereignisse",
+  "Nothing ran yet.": "Noch nichts gelaufen.", "No event yet.": "Noch kein Ereignis.", "No app declares events.": "Keine App gibt Ereignisse an.", "Run it": "Ausführen", "No": "Nein", "Seen": "Gesehen",
+  "Remove": "Entfernen", "New automation": "Neue Automatisierung", "Arguments": "Argumente", "Add": "Hinzufügen", "confirm": "mit Freigabe", "auto": "automatisch",
+  "name, e.g. thank-you": "Name, z. B. dankeschoen", "Task for the agent of the workspace": "Aufgabe für den Agenten des Arbeitsbereichs", "optional condition, e.g. value>=5000": "optionale Bedingung, z. B. value>=5000",
+  "during a run, started nothing": "während eines Laufs, hat nichts ausgelöst",
   "Overview": "Übersicht", "Apps": "Apps", "Open": "Öffnen", "all in order": "alles in Ordnung", "open points": "offene Punkte",
   "What should happen?": "Was soll passieren?", "The agent of this workspace knows every app and hands the work to them.": "Der Agent dieses Arbeitsbereichs kennt alle Apps und gibt die Arbeit an sie weiter.",
   "Message, e.g. a task for one of the apps": "Nachricht, z. B. eine Aufgabe für eine der Apps", "Send": "Senden", "Stop": "Stopp", "New chat": "Neuer Chat",

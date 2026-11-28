@@ -13,6 +13,7 @@ nothing of the others. This skill holds no state; everything of a root lies in t
 | `aios.json` | the apps: which skill, working in which folder. Written only by the script |
 | `AGENTS.md` | for every agent: the apps (a table the script writes), the business, the flows between apps (written by the user or with them) |
 | `CLAUDE.md` | points to `AGENTS.md` |
+| `aios.sqlite` | the inbox, the runs of automations, the events that arrived. Written only by the script and the server |
 | `<folder>/` per app | the working directory of that skill. Only that skill writes there |
 
 Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
@@ -44,6 +45,10 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 | Hand a task to an app | `ask <app> "<task>" [--agent auto\|claude\|codex]` |
 | What is open in every app | `check` |
 | Dashboard with every app | `web [--port 8400] [--open]` |
+| What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
+| Automations and the events apps declare | `automations` |
+| Make or remove an automation | `automation-add --name … --on <app>:<event> --prompt … [--when …] [--mode confirm\|auto]`, `automation-remove <name>` |
+| What automations did | `runs` |
 
 ## Typical requests
 
@@ -56,6 +61,23 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 - **"What is open?":** `check`. It runs every app's own check.
 - **"Start the dashboard":** `web`. It prints an address with the key of this start. The page shows the
   apps, each in its own design, and a chat with the agent of the root.
+
+## Events and automations
+
+An app reports what happened as events with typed arguments (`automations` lists them). The root is their
+only receiver. An automation says: on this event, give the root's agent this task.
+
+- **Trigger:** `--on crm:deal.won`, narrowed with `--when "value>=5000"` on the event's arguments.
+- **Task:** `--prompt`, with `{argument}` filled from the event. What cannot work (unknown event, unknown
+  argument, a comparison the type does not allow) is refused when the automation is made.
+- **Mode `confirm` (default):** the run waits in the inbox for the user's yes; they may change the task
+  there. **`auto`:** it runs at once. Make an automation `auto` only when the user says so: it uses their
+  quota without them.
+- **No chains:** events that arrive while an automation runs start nothing. At most 20 runs an hour.
+- Automations run only while `web` runs. Until then events wait in their app and arrive at the next start.
+
+The inbox is where a person stays in the loop: approvals of automations, questions of an app's agent during
+`ask` (it waits there about 90 seconds, then the answer is no), and notices of what ran.
 
 ## The levels
 

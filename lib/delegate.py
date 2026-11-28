@@ -18,9 +18,11 @@ from typing import Iterator
 from hostkit import mounted
 
 from apps import contract
+from desk import Desk, Inbox
 from root import Root, RootError
 
 TIMEOUT_SECONDS = 900
+PERMISSION_SECONDS = 90  # how long a question waits in the inbox; an agent's shell allows about two minutes
 
 
 def _post(url: str, token: str, body: dict):
@@ -29,8 +31,14 @@ def _post(url: str, token: str, body: dict):
     return urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS)
 
 
-def _through_host(url: str, token: str, name: str, task: str, agent: str) -> Iterator[dict]:
-    """The app's chat of the running host. A question for permission is answered with no: nobody is there."""
+def permitted(inbox: Inbox, name: str, question: str) -> bool:
+    """A question of the app's agent goes into the inbox of the root and waits there for the user."""
+    item = inbox.add("permission", name, f"{name}: may the agent run this?", question)
+    return inbox.wait(item, PERMISSION_SECONDS) == Inbox.YES
+
+
+def _through_host(inbox: Inbox, url: str, token: str, name: str, task: str, agent: str) -> Iterator[dict]:
+    """The app's chat of the running host."""
     api, chat = f"{url}/apps/{name}/api", f"ask-{uuid.uuid4().hex[:12]}"
     try:
         with _post(f"{api}/chat", token, {"agent": agent, "message": task, "chat": chat}) as stream:
@@ -39,21 +47,23 @@ def _through_host(url: str, token: str, name: str, task: str, agent: str) -> Ite
                     continue
                 event = json.loads(line[6:])
                 if event["kind"] == "ask":
-                    _post(f"{api}/chat/answer", token, {"chat": chat, "id": event["id"], "allow": False}).close()
+                    event["allowed"] = permitted(inbox, name, event["text"])
+                    _post(f"{api}/chat/answer", token, {"chat": chat, "id": event["id"], "allow": event["allowed"]}).close()
                 yield event
     finally:
         _post(f"{api}/chat/end", token, {"chat": chat}).close()
 
 
-def _here(root: Root, name: str, task: str, agent: str) -> Iterator[dict]:
+def _here(inbox: Inbox, root: Root, name: str, task: str, agent: str) -> Iterator[dict]:
     mount = root.mount(name)
     with tempfile.TemporaryDirectory(prefix="aios-ask-") as files:
         app = mounted(root.skill_of(mount), root.workdir_of(mount), Path(files))
         try:
             for event in app.chat.stream(agent, task):
+                allowed = event.kind == "ask" and permitted(inbox, name, event.text)
                 if event.kind == "ask":
-                    app.chat.answer("", event.id, False)
-                yield asdict(event)
+                    app.chat.answer("", event.id, allowed)
+                yield {**asdict(event), "allowed": allowed}
         finally:
             app.chat.close()
 
@@ -67,8 +77,8 @@ def report(events: Iterator[dict], out=sys.stdout, progress=sys.stderr) -> int:
             said.append(text)
         elif kind == "tool":
             print(f"· {text}", file=progress, flush=True)
-        elif kind == "ask":
-            said.append(f"\n[Not done, it needs the user's permission in the app itself: {text}]\n")
+        elif kind == "ask" and not event.get("allowed"):
+            said.append(f"\n[Not done, the user did not allow it in the inbox: {text}]\n")
         elif kind == "gate":
             print("· check after the answer: " + ("still open" if event.get("id") == "open" else "open work, one more round"), file=progress)
             said.append(f"\n[The app's check still reports open work:\n{text}]\n" if event.get("id") == "open" else "")
@@ -85,6 +95,7 @@ def ask(root: Root, args) -> None:
     if not args.task.strip():
         raise RootError("The task is empty")
     url, token = os.environ.get("HOST_URL"), os.environ.get("HOST_TOKEN")
-    events = _through_host(url, token, args.app, args.task, args.agent) if url and token \
-        else _here(root, args.app, args.task, args.agent)
+    inbox = Inbox(Desk(root.folder))
+    events = _through_host(inbox, url, token, args.app, args.task, args.agent) if url and token \
+        else _here(inbox, root, args.app, args.task, args.agent)
     sys.exit(report(events))
