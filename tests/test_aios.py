@@ -84,6 +84,19 @@ class TestRoot(AiosBase):
         app = json.loads(self.run_cli("view", "apps")[1])["apps"][0]
         self.assertEqual((app["base"], app["module"], app["title"]), ("apps/notes/", "js/app.js", "Notes"))
 
+    def test_an_automation_is_an_event_a_prompt_and_a_mode(self):
+        contract = {**CONTRACT, "events": {"types": {"note.added": {"title": {"en": "Note added", "de": "Notiz hinzugefügt"}, "args": {"title": "text"}}}}}
+        (self.skill / "app.json").write_text(json.dumps(contract))
+        self.run_cli("init")
+        self.run_cli("add", str(self.skill), "a")
+        for _ in range(2):
+            self.assertEqual(self.run_cli("automation-add", "--on", "notes:note.added", "--prompt", "File {title}", "--mode", "auto")[0], 0)
+        stored = json.loads((self.root / "aios.json").read_text())["automations"]
+        self.assertEqual([(entry["name"], entry["mode"]) for entry in stored], [("notes-note-added", "auto"), ("notes-note-added-2", "auto")])
+        self.assertIn("notes:note.added (Note added)", self.run_cli("automations")[1])
+        view = json.loads(self.run_cli("view", "inbox")[1])
+        self.assertEqual((view["apps"], view["types"]["notes:note.added"]["title"]["de"]), ({"notes": "Notes"}, "Notiz hinzugefügt"))
+
     def test_view_answers_for_a_folder_that_is_no_root_yet(self):
         self.assertEqual(json.loads(self.run_cli("view", "apps")[1])["initialized"], False)
 

@@ -26,6 +26,11 @@ def described(root: Root) -> list[dict]:
     return found
 
 
+def spoken(title, language: str = "en") -> str:
+    """The name people read: a contract gives a text, or one per language."""
+    return str(title.get(language) or title.get("en") or next(iter(title.values()), "")) if isinstance(title, dict) else str(title)
+
+
 def event_types(root: Root) -> dict:
     """"app:type" -> {"title", "args"} for every event the apps of this root declare."""
     return {f"{mount.name}:{kind}": {"title": entry.get("title", kind), "args": entry.get("args", {})}

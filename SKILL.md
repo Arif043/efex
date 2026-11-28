@@ -47,7 +47,7 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 | Dashboard with every app | `web [--port 8400] [--open]` |
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
 | Automations and the events apps declare | `automations` |
-| Make or remove an automation | `automation-add --name … --on <app>:<event> --prompt … [--when …] [--mode confirm\|auto]`, `automation-remove <name>` |
+| Make or remove an automation | `automation-add --on <app>:<event> --prompt … --mode confirm\|auto [--when …] [--name …]`, `automation-remove <name>` |
 | What automations did | `runs` |
 
 ## Typical requests
@@ -64,8 +64,9 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 
 ## Events and automations
 
-An app reports what happened as events with typed arguments (`automations` lists them). The root is their
-only receiver. An automation says: on this event, give the root's agent this task.
+An app reports what happened as events with typed arguments and a name people read (`automations` lists
+them). The root is their only receiver. An automation is three things: the event, the prompt for the root's
+agent, and the mode.
 
 - **Trigger:** `--on crm:deal.won`, narrowed with `--when "value>=5000"` on the event's arguments.
 - **Task:** `--prompt`, with `{argument}` filled from the event. What cannot work (unknown event, unknown

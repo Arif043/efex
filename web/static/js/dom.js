@@ -13,7 +13,7 @@ export function h(tag, attributes, ...children) {
 }
 
 const GERMAN = {
-  "Inbox": "Eingang", "Waits for you": "Wartet auf dich", "Nothing waits.": "Nichts wartet.", "Automations": "Automatisierungen", "Runs": "Läufe", "Events": "Ereignisse",
+  "Inbox": "Eingang", "Event": "Ereignis", "Prompt": "Prompt", "Mode": "Modus", "done": "erledigt", "running": "läuft", "failed": "fehlgeschlagen", "stopped": "abgebrochen", "Waits for you": "Wartet auf dich", "Nothing waits.": "Nichts wartet.", "Automations": "Automatisierungen", "Runs": "Läufe", "Events": "Ereignisse",
   "Nothing ran yet.": "Noch nichts gelaufen.", "No event yet.": "Noch kein Ereignis.", "No app declares events.": "Keine App gibt Ereignisse an.", "Run it": "Ausführen", "No": "Nein", "Seen": "Gesehen",
   "Remove": "Entfernen", "New automation": "Neue Automatisierung", "Arguments": "Argumente", "Add": "Hinzufügen", "confirm": "mit Freigabe", "auto": "automatisch",
   "name, e.g. thank-you": "Name, z. B. dankeschoen", "Task for the agent of the workspace": "Aufgabe für den Agenten des Arbeitsbereichs", "optional condition, e.g. value>=5000": "optionale Bedingung, z. B. value>=5000",

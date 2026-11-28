@@ -47,7 +47,7 @@ class FakeChat:
 class FakeMount:
     def __init__(self, chat=None):
         self.chat = chat
-        self.app = type("App", (), {"event_types": {"deal.won": {"title": "Deal won"}}})()
+        self.app = type("App", (), {"title": "CRM", "event_types": {"deal.won": {"title": {"en": "Deal won", "de": "Deal gewonnen"}}}})()
 
 
 class DeskBase(unittest.TestCase):
@@ -119,7 +119,7 @@ class TestReceiver(DeskBase):
         receiver.receive(WON)
         receiver.idle()
         item = self.inbox.open()[0]
-        self.assertEqual((item["kind"], item["title"], item["detail"], self.chat.tasks), ("approval", "thanks: Deal won", "Brandt bought Contract", []))
+        self.assertEqual((item["kind"], item["title"], item["detail"], self.chat.tasks), ("approval", "CRM: Deal won", "Brandt bought Contract", []))
         self.inbox.answer(item["id"], Inbox.YES, {**item["payload"], "prompt": "Only say thanks"})
         receiver.idle()
         receiver.idle()  # a second look starts nothing twice

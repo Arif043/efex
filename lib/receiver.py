@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 
 from hostkit import Event, Subscriber
 
+from apps import spoken
 from automations import from_stored
 from desk import Desk, Inbox, Runs
 from root import Root
@@ -39,8 +40,10 @@ class Receiver(Subscriber):
         task, source = automation.task(event.args), f"{event.app}:{event.type} #{event.id}"
         if automation.mode == "auto":
             return self._start(automation.name, source, task)
-        title = (self._host.mounts[f"apps/{event.app}"].app.event_types.get(event.type) or {}).get("title", event.type)
-        self._inbox.add("approval", automation.name, f"{automation.name}: {title}", task, {"event": source, "prompt": task})
+        app = self._host.mounts[f"apps/{event.app}"].app
+        title = spoken((app.event_types.get(event.type) or {}).get("title", event.type))
+        self._inbox.add("approval", automation.name, f"{app.title}: {title}", task,
+                        {"event": source, "on": automation.on, "prompt": task})
 
     def idle(self) -> None:
         """Carries out what the user approved since the last look."""
@@ -54,9 +57,9 @@ class Receiver(Subscriber):
             self._inbox.add("notice", name, f"{name}: not started", f"More than {MAX_RUNS_AN_HOUR} runs in an hour. Task: {task}")
             return
         number = self._runs.start(name, source, task)
-        threading.Thread(target=self._run, args=(number, name, task), daemon=True).start()
+        threading.Thread(target=self._run, args=(number, name, task, source.split(" ")[0]), daemon=True).start()
 
-    def _run(self, number: int, name: str, task: str) -> None:
+    def _run(self, number: int, name: str, task: str, on: str) -> None:
         """One turn of the root's agent. A permission it asks for is refused: nobody watches this turn."""
         chat, said, state = self._host.mounts[ROOT_APP].chat, [], "done"
         try:
@@ -70,4 +73,4 @@ class Receiver(Subscriber):
             chat.end(f"run-{number}")
         answer = "".join(said).strip() or "(no answer)"
         self._runs.finish(number, state, answer)
-        self._inbox.add("notice", name, f"{name}: {state}", answer, {"run": number})
+        self._inbox.add("notice", name, f"{name}: {state}", answer, {"run": number, "on": on, "state": state})

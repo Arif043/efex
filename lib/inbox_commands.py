@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from apps import event_types
+from apps import described, event_types, spoken
 from automations import checked, from_stored
 from desk import Desk, Inbox, Runs
 from root import Root, RootError
@@ -27,9 +27,16 @@ def answer(root: Root, args) -> None:
     print(f"Item {args.number}: {args.decision}")
 
 
+def _free_name(root: Root, on: str) -> str:
+    """A name from the event, e.g. crm-deal-won, with a number if it is taken."""
+    base, taken = on.replace(":", "-").replace(".", "-").replace("_", "-"), {entry["name"] for entry in root.automations()}
+    return next(name for name in (base, *(f"{base}-{nr}" for nr in range(2, 1000))) if name not in taken)
+
+
 def automation_add(root: Root, args) -> None:
+    """An automation is an event, a prompt and a mode. The name is only what it is removed by."""
     types = {name: entry["args"] for name, entry in event_types(root).items()}
-    new = checked(args.name, args.on, args.prompt, args.mode, args.when or [], types)
+    new = checked(args.name or _free_name(root, args.on), args.on, args.prompt, args.mode, args.when or [], types)
     kept = [entry for entry in root.automations() if entry["name"] != new.name]
     root.save(root.title(), root.mounts(), [*kept, new.stored()])
     print(f"Automation '{new.name}': on {new.on}, {new.mode}")
@@ -48,7 +55,7 @@ def automations(root: Root, args) -> None:
     for item in found:
         when = " and ".join(f"{field} {op} {value}" for field, op, value in item.when)
         print(f"- {item.name}: on {item.on}{f' when {when}' if when else ''} [{item.mode}]\n    {item.prompt}")
-    known = "\n".join(f"  {name}: {', '.join(f'{arg} ({kind})' for arg, kind in entry['args'].items())}"
+    known = "\n".join(f"  {name} ({spoken(entry['title'])}): {', '.join(f'{arg} ({kind})' for arg, kind in entry['args'].items())}"
                       for name, entry in sorted(event_types(root).items()))
     print(f"\n{len(found)} automation(s). Events the apps declare:\n{known or '  none'}")
 
@@ -62,7 +69,7 @@ def view_inbox(root: Root) -> dict:
     """What the dashboard shows of the inbox, the automations and their runs."""
     desk = Desk(root.folder)
     return {"items": Inbox(desk).open(), "automations": root.automations(), "runs": Runs(desk).recent(15),
-            "types": event_types(root),
+            "types": event_types(root), "apps": {app["name"]: app["title"] for app in described(root)},
             "events": desk.rows("select app, id, type, time, args, quiet from events order by rowid desc limit 20")}
 
 

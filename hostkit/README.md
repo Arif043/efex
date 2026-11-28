@@ -58,10 +58,11 @@ An app may declare events with typed arguments. It keeps them itself; the host a
   "read": ["events", "--since={cursor=0}"],
   "subscribe": ["subscribe", "--url={url}"],
   "unsubscribe": ["unsubscribe"],
-  "types": { "deal.won": { "title": "Deal won", "args": { "customer": "text", "value": "number" } } }
+  "types": { "deal.won": { "title": { "en": "Deal won", "de": "Deal gewonnen" }, "args": { "customer": "text", "value": "number" } } }
 }
 ```
 
+- `title` is the name people read. It is a text or one per language: `{"en": "Deal won", "de": "Deal gewonnen"}`.
 - `read` prints `{"events": [{"id", "type", "time", "args"}], "cursor": n}`.
 - Argument types: `text`, `id`, `date`, `number`, `bool`. An event of an undeclared type or with a wrong
   argument is a defect of the app: it is not delivered and noted in `Pump.rejected`.

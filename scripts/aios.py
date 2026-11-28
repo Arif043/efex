@@ -37,7 +37,7 @@ GUIDE = {
     "answer": ("say yes or no to an item of the inbox", "answer 3 yes", inbox_commands.answer),
     "automations": ("the automations of this root and the events the apps declare", "automations", inbox_commands.automations),
     "automation-add": ("on an event of an app, give the root's agent a task",
-                       'automation-add --name thanks --on crm:deal.won --when "value>=5000" --prompt "{customer} bought {deal}. Plan a thank-you in the CRM in 14 days."',
+                       'automation-add --on crm:deal.won --prompt "{customer} bought {deal}. Plan a thank-you in the CRM in 14 days." --mode confirm',
                        inbox_commands.automation_add),
     "automation-remove": ("remove an automation", "automation-remove thanks", inbox_commands.automation_remove),
     "runs": ("what automations did", "runs --last 10", inbox_commands.runs),
@@ -64,7 +64,7 @@ def _options(name: str, p: argparse.ArgumentParser) -> None:
         p.add_argument("decision", choices=("yes", "no"))
         p.add_argument("--prompt", help="for an approval: the task the agent gets instead of the prepared one")
     if name == "automation-add":
-        p.add_argument("--name", required=True, help="lower case, replaces an automation of the same name")
+        p.add_argument("--name", help="lower case; default a name made from the event. An automation of the same name is replaced")
         p.add_argument("--on", required=True, help="<app>:<event>, see 'automations'")
         p.add_argument("--prompt", required=True, help="the task for the root's agent; {argument} is filled from the event")
         p.add_argument("--when", action="append", help='condition on an argument, e.g. "value>=5000"; may be given several times')
