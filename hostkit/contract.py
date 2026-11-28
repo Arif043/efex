@@ -1,0 +1,75 @@
+"""The contract of an app: <skill>/app.json says what a host needs to show the skill in a browser.
+
+Its command line, the routes that map an address to a command, the commands a page may run, the
+check after an agent's answer and what its agent is told. The host never imports code of the skill."""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+FILE = "app.json"
+NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
+KINDS = ("run", "file")  # run: the command prints JSON. file: it prints {"path": …}, the file is handed back
+
+
+class HostError(Exception):
+    """Something a caller did wrong or an app cannot do. Its text is shown to the user."""
+
+
+@dataclass(frozen=True)
+class Route:
+    method: str        # "get" or "post"
+    pattern: str       # e.g. customers/{id}
+    args: tuple        # command and arguments, with {placeholders}
+    kind: str          # one of KINDS
+
+
+@dataclass(frozen=True)
+class App:
+    folder: Path                 # the skill
+    name: str
+    title: str
+    cli: tuple                   # how its command line is started; "python" is this interpreter
+    workdir_option: str          # the option that names the working directory, e.g. --root
+    static: Path                 # files of its frontend
+    routes: tuple = ()
+    commands: frozenset = frozenset()   # what a page may run through POST run
+    check: tuple = ()            # exit code 0: nothing open. Otherwise its output is open work for the agent
+    advice: str = ""
+    check_lines: str = ""        # a pattern: only matching lines of the output count as open work
+    preamble: str = ""           # told to the agent before the first message: {skill}, {workdir}, {call}
+    attached: str = ""           # told to the agent with attached files, e.g. how to keep one
+    env: str = ""                # a variable that names the working directory to the agent's commands
+    delegates: bool = False      # its agent hands work to other apps: it is told the host's address and key
+    extra: dict = field(default_factory=dict)  # everything else, e.g. icon and pages, for a dashboard
+
+
+def _route(entry: dict) -> Route:
+    method = next((m for m in ("get", "post") if m in entry), None)
+    kind = next((k for k in KINDS if k in entry), None)
+    if not method or not kind or not isinstance(entry[kind], list):
+        raise HostError(f"Route {entry!r} needs 'get' or 'post' and a list under 'run' or 'file'")
+    return Route(method, str(entry[method]).strip("/"), tuple(str(part) for part in entry[kind]), kind)
+
+
+def load(folder: Path) -> App:
+    """Reads and checks <folder>/app.json. A defect names the field, so the author of the skill can fix it."""
+    path = folder / FILE
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise HostError(f"{path} cannot be read: {error}") from None
+    missing = [key for key in ("name", "cli", "static") if not data.get(key)]
+    if missing or not NAME.fullmatch(str(data.get("name", ""))):
+        raise HostError(f"{path}: 'name' (lower case), 'cli' and 'static' are needed, missing or wrong: {missing or ['name']}")
+    check, chat = data.get("check") or {}, data.get("chat") or {}
+    known = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat")
+    return App(folder, data["name"], data.get("title") or data["name"], tuple(data["cli"]),
+               (data.get("workdir") or {}).get("option", ""), folder / data["static"],
+               tuple(_route(entry) for entry in data.get("routes") or []), frozenset(data.get("commands") or []),
+               tuple(check.get("run") or []), check.get("advice", ""), check.get("lines", ""),
+               chat.get("preamble", ""), chat.get("attached", ""), (data.get("workdir") or {}).get("env", ""),
+               chat.get("delegates") is True,
+               {key: value for key, value in data.items() if key not in known})

@@ -1,0 +1,144 @@
+"""Conversations with an agent and the processes behind them. A conversation lives as long as
+it is kept here. Idle ones are closed on purpose, so that a chat regularly starts a new session
+and the agent's context stays small. A stopped or crashed process is not the end: the kept
+session id starts it again."""
+from __future__ import annotations
+
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass, field
+from typing import Iterator
+
+from .events import ASK, DONE, ERROR, AgentError, Event
+
+IDLE_SECONDS = 15 * 60
+
+
+class Running:
+    """One started agent. A turn writes one message and reads until the agent says it is done."""
+
+    def __init__(self, agent, process) -> None:
+        self.agent, self._process = agent, process
+        self._busy, self._writing = threading.Lock(), threading.Lock()
+        self._asked: dict[str, Event] = {}
+        self._closed = False
+
+    def alive(self) -> bool:
+        return self._process.poll() is None
+
+    @property
+    def stopped(self) -> bool:
+        """Ended on purpose: by the user, or because it was no longer needed."""
+        return self._closed
+
+    def close(self) -> None:
+        self._closed = True
+        if self.alive():
+            self._process.kill()
+
+    def _write(self, text: str) -> None:
+        with self._writing:  # a turn and an answer to a question come from different threads
+            self._process.stdin.write(text)
+            self._process.stdin.flush()
+
+    def turn(self, message: str) -> Iterator[Event]:
+        if not self._busy.acquire(blocking=False):
+            raise AgentError("The agent is still answering the previous message")
+        try:
+            self._write(self.agent.encode(message))
+            if not self.agent.keeps_running:
+                self._process.stdin.close()
+            yield from self._answer()
+        finally:
+            self._asked.clear()
+            self._busy.release()
+
+    def answer(self, request: str, allow: bool) -> bool:
+        """The user's yes or no to a question of the agent. False if nothing was asked under this id."""
+        asked = self._asked.pop(request, None)
+        if asked is None or not self.alive():
+            return False
+        self._write(self.agent.reply(asked, allow))
+        return True
+
+    def _answer(self) -> Iterator[Event]:
+        other = deque(maxlen=5)  # last lines that are not events: the reason if the agent fails
+        for line in self._process.stdout:
+            events = self.agent.events(line)
+            if not events and line.strip() and not line.lstrip().startswith("{"):
+                other.append(line.strip())
+            self._asked.update({event.id: event for event in events if event.kind == ASK})
+            yield from events
+            if any(event.kind == DONE for event in events):
+                return
+        if self._process.wait() != 0 and not self._closed:  # ended by us: no error
+            yield Event(ERROR, "\n".join(other) or f"{self.agent.label} ended with an error")
+        yield Event(DONE)
+
+
+@dataclass
+class Conversation:
+    agent: object
+    session: str = ""  # how a new process finds this conversation again
+    model: str = ""  # the model the running process was started with
+    running: Running | None = None
+    turns: int = 0
+    routed: bool = False  # the router chose the agent, so it may hand the conversation on
+    said: list = field(default_factory=list)  # (who, text) of what was said: for a hand-over to another agent
+
+    def has_process(self) -> bool:
+        return self.running is not None and self.running.alive()
+
+    def close(self) -> None:
+        if self.running:
+            self.running.close()
+
+
+class Pool:
+    """The kept conversations by chat. An idle one is closed, a dead one is forgotten."""
+
+    def __init__(self, idle_seconds: float = IDLE_SECONDS, clock=time.monotonic) -> None:
+        self._idle, self._clock = idle_seconds, clock
+        self._kept: dict[str, tuple[Conversation, float]] = {}  # chat -> conversation, time it was put back
+        self._lock = threading.Lock()
+
+    def _pop(self, chat: str) -> Conversation | None:
+        with self._lock:
+            return self._kept.pop(chat, (None, 0.0))[0]
+
+    def take(self, chat: str, agent) -> Conversation | None:
+        """The conversation of this chat, if it is with the same agent."""
+        found = self._pop(chat)
+        if found and found.agent is agent:
+            return found
+        if found:
+            found.close()
+        return None
+
+    def agent_of(self, chat: str):
+        """The agent a kept conversation is with, without taking it."""
+        with self._lock:
+            return self._kept[chat][0].agent if chat in self._kept else None
+
+    def keep(self, chat: str, conversation: Conversation) -> None:
+        with self._lock:
+            self._kept[chat] = (conversation, self._clock())
+
+    def close(self, chat: str) -> bool:
+        found = self._pop(chat)
+        if found:
+            found.close()
+        return found is not None
+
+    def sweep(self) -> int:
+        limit = self._clock() - self._idle
+        with self._lock:
+            idle = [chat for chat, (_, kept) in self._kept.items() if kept < limit]
+        return sum(self.close(chat) for chat in idle)
+
+    def close_all(self) -> None:
+        with self._lock:
+            chats = list(self._kept)
+        for chat in chats:
+            self.close(chat)

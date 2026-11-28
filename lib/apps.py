@@ -1,0 +1,37 @@
+"""The apps of a root as their contracts describe them. A contract is read as data; no skill is imported."""
+from __future__ import annotations
+
+from hostkit import App, Cli, HostError, load
+from hostkit.chat import open_work
+
+from root import Mount, Root, RootError
+
+
+def contract(root: Root, mount: Mount) -> App:
+    try:
+        return load(root.skill_of(mount))
+    except HostError as error:
+        raise RootError(f"{root.skill_of(mount)} cannot be an app: {error}") from None
+
+
+def described(root: Root) -> list[dict]:
+    """What a dashboard and the root's agent need of every app."""
+    found = []
+    for mount in root.mounts():
+        app = contract(root, mount)
+        found.append({"name": mount.name, "title": app.title, "description": app.extra.get("description", ""),
+                      "icon": app.extra.get("icon", ""), "module": (app.extra.get("frontend") or {}).get("module", ""),
+                      "base": f"apps/{mount.name}/", "skill": str(app.folder), "folder": mount.workdir,
+                      "workdir": str(root.workdir_of(mount))})
+    return found
+
+
+def open_points(root: Root) -> list[dict]:
+    """The check of every app, as its own contract defines it. Empty text: nothing is open."""
+    points = []
+    for mount in root.mounts():
+        app = contract(root, mount)
+        missing = "" if root.workdir_of(mount).is_dir() else f"Working directory {root.workdir_of(mount)} is missing"
+        points.append({"name": mount.name, "title": app.title,
+                       "open": missing or open_work(app, Cli(app, root.workdir_of(mount)))})
+    return points

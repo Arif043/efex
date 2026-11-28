@@ -1,0 +1,94 @@
+"""Claude Code without a terminal: one process per conversation, messages as JSON lines."""
+from __future__ import annotations
+
+import json
+
+from .agent import DEFAULT, Agent, Model, failure, json_line
+from .events import ASK, DONE, LIMIT, SESSION, TEXT, TOOL, Event
+
+# Aliases follow the newest model of each line, so the list does not age with every release.
+MODELS = (Model(DEFAULT, "Default"), Model("fable", "Fable"), Model("opus", "Opus"),
+          Model("sonnet", "Sonnet"), Model("haiku", "Haiku"))
+
+
+def tool_text(name: str, given: dict) -> str:
+    detail = given.get("command") or given.get("file_path") or given.get("pattern") or ""
+    return f"{name}: {detail}" if detail else name
+
+
+class ClaudeCode(Agent):
+    name, label, logo, keeps_running, asks = "claude", "Claude Code", "claude", True, True
+
+    def __init__(self, allowed_tools: tuple[str, ...] = (), binary: str = "claude",
+                 models: tuple[Model, ...] = MODELS) -> None:
+        """allowed_tools: what runs without a question, e.g. "Read" or "Bash(python3 tool.py *)".
+        Everything else is asked on stdout and answered on stdin."""
+        super().__init__(binary)
+        self._allowed, self._models = tuple(allowed_tools), models
+
+    def models(self) -> tuple[Model, ...]:
+        return self._models
+
+    def command(self, session: str, model: str) -> list[str]:
+        argv = [self._binary, "-p", "--input-format", "stream-json", "--output-format", "stream-json",
+                "--verbose", "--include-partial-messages",
+                "--permission-mode", "manual", "--permission-prompt-tool", "stdio"]
+        if self.checked(model):
+            argv += ["--model", model]
+        if session:
+            argv += ["--resume", session]
+        return [*argv, "--allowedTools", *self._allowed] if self._allowed else argv
+
+    def encode(self, message: str) -> str:
+        return json.dumps({"type": "user", "message": {"role": "user", "content": message}}) + "\n"
+
+    def events(self, line: str) -> list[Event]:
+        data = json_line(line)
+        kind = data.get("type")
+        if kind == "system" and data.get("subtype") == "init":
+            return [Event(SESSION, data.get("session_id", ""))]
+        if kind == "stream_event":
+            return self._delta(data.get("event") or {})
+        if kind == "control_request":
+            return self._ask(data)
+        if kind == "assistant":
+            return self._tools((data.get("message") or {}).get("content") or [])
+        if kind == "rate_limit_event" and (data.get("rate_limit_info") or {}).get("status") == "rejected":
+            return [Event(LIMIT, "Claude Code has reached its usage limit")]
+        if kind == "result":
+            return [*self._failed(data), Event(DONE)]
+        return []
+
+    @staticmethod
+    def _failed(data: dict) -> list[Event]:
+        if not data.get("is_error"):
+            return []
+        text = str(data.get("result", ""))
+        return [Event(LIMIT, text)] if data.get("api_error_status") == 429 else [failure(text)]
+
+    @staticmethod
+    def _ask(data: dict) -> list[Event]:
+        request = data.get("request") or {}
+        if request.get("subtype") != "can_use_tool":
+            return []
+        given = request.get("input") or {}
+        return [Event(ASK, tool_text(request.get("tool_name", ""), given), str(data.get("request_id", "")),
+                      json.dumps(given))]
+
+    def reply(self, asked: Event, allow: bool) -> str:
+        answer = ({"behavior": "allow", "updatedInput": json.loads(asked.detail)} if allow
+                  else {"behavior": "deny", "message": "The user said no."})
+        response = {"subtype": "success", "request_id": asked.id, "response": answer}
+        return json.dumps({"type": "control_response", "response": response}) + "\n"
+
+    @staticmethod
+    def _delta(event: dict) -> list[Event]:
+        delta = event.get("delta") or {}
+        if event.get("type") == "content_block_delta" and delta.get("type") == "text_delta":
+            return [Event(TEXT, delta.get("text", ""))]
+        return []
+
+    @staticmethod
+    def _tools(blocks: list) -> list[Event]:
+        used = [b for b in blocks if isinstance(b, dict) and b.get("type") == "tool_use"]
+        return [Event(TOOL, tool_text(b.get("name", ""), b.get("input") or {})) for b in used]

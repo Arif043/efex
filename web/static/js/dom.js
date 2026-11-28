@@ -1,0 +1,27 @@
+// Elements without a framework, and the two languages of the page.
+import { host } from "./host.js";
+
+export function h(tag, attributes, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes || {})) {
+    if (value == null || value === false) continue;
+    if (name.startsWith("on")) element.addEventListener(name.slice(2), value);
+    else element.setAttribute(name, name === "href" && String(value).startsWith("#/") ? host.link(String(value).slice(2)) : value);
+  }
+  element.append(...children.flat(Infinity).filter((child) => child != null && child !== false));
+  return element;
+}
+
+const GERMAN = {
+  "Overview": "Übersicht", "Apps": "Apps", "Open": "Öffnen", "all in order": "alles in Ordnung", "open points": "offene Punkte",
+  "What should happen?": "Was soll passieren?", "The agent of this workspace knows every app and hands the work to them.": "Der Agent dieses Arbeitsbereichs kennt alle Apps und gibt die Arbeit an sie weiter.",
+  "Message, e.g. a task for one of the apps": "Nachricht, z. B. eine Aufgabe für eine der Apps", "Send": "Senden", "Stop": "Stopp", "New chat": "Neuer Chat",
+  "working": "arbeitet", "handed to": "weitergegeben an", "steps": "Schritte", "Allow": "Erlauben", "Deny": "Ablehnen", "The agent asks to run this:": "Der Agent möchte das ausführen:",
+  "The check found open points. The agent takes care of them.": "Die Prüfung hat offene Punkte gefunden. Der Agent kümmert sich darum.", "Still open": "Weiterhin offen",
+  "No app yet.": "Noch keine App.", "This folder is no workspace yet.": "Dieser Ordner ist noch kein Arbeitsbereich.", "Create workspace": "Arbeitsbereich anlegen",
+  "Add an app in a terminal:": "Eine App im Terminal einhängen:", "Open the address that aios printed. It carries the key for this start.": "Öffne die Adresse, die aios ausgegeben hat. Sie enthält den Schlüssel für diesen Start.",
+  "This app has no pages.": "Diese App hat keine Seiten.", "limit reached, another agent takes over": "Limit erreicht, ein anderer Agent übernimmt", "answers": "antwortet",
+};
+const german = (navigator.language || "en").toLowerCase().startsWith("de");
+export const language = german ? "de" : "en";
+export const t = (text) => (german && GERMAN[text]) || text;

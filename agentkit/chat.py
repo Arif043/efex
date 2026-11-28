@@ -1,0 +1,174 @@
+"""A chat with one of several agents: pass a message, get the agent's events as they arrive.
+
+The service keeps the conversation of every chat, the caller only names the chat. A new
+session begins after idle time, when the chat is ended and with every new service. A stopped
+answer, a crashed process and a change of the model continue the same session.
+
+A caller may name "auto" instead of an agent. Then each new conversation goes to the next agent
+in turn, and an agent that has used up its quota hands the conversation to another one.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+from pathlib import Path
+from typing import Callable, Iterator
+
+from .agent import Agent
+from .events import AGENT, ERROR, FRESH, GATE, LIMIT, SESSION, TEXT, AgentError, Event
+from .live import Conversation, Pool, Running
+from .router import AUTO, RoundRobin, handover
+
+
+class AgentChat:
+    def __init__(self, agents: list[Agent], pool: Pool, cwd: Path, *, preamble: Callable[[], str] = str,
+                 env: dict | None = None, tidy: Callable[[Event], Event] = lambda event: event,
+                 gate: Callable[[], str] = str, router: RoundRobin | None = None, spawn=subprocess.Popen) -> None:
+        """preamble: text put before the first message of a conversation (what the agent is here for).
+        env: variables added to the agent's environment. tidy: last word on every event shown.
+        gate: asked after every answer; if it returns text, that is open work and the agent gets
+        one more turn for it. It works like a stop hook, for every agent and without their hooks.
+        router: chooses the agent for a chat that names "auto" instead of an agent."""
+        self._agents = {agent.name: agent for agent in agents}
+        self._pool, self._cwd, self._spawn = pool, cwd, spawn
+        self._preamble, self._env, self._tidy, self._gate = preamble, env or {}, tidy, gate
+        self._router = router or RoundRobin()
+        self._active: dict[str, Conversation] = {}
+
+    def agents(self) -> list[dict]:
+        return [agent.describe() for agent in self._agents.values()]
+
+    def _agent(self, name: str) -> Agent:
+        agent = self._agents.get(name)
+        if agent is None or not agent.available():
+            raise AgentError(f"Agent '{name}' is not installed on this computer")
+        return agent
+
+    def _start(self, talk: Conversation) -> Running:
+        cwd = self._cwd if self._cwd.is_dir() else Path.home()
+        process = self._spawn(talk.agent.command(talk.session, talk.model), cwd=cwd,
+                              env={**os.environ, **self._env}, text=True, stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        return Running(talk.agent, process)
+
+    def _begin(self, chat: str, agent: Agent, model: str) -> Conversation:
+        """The kept conversation of this chat, or a new one. Without a living process, or for another
+        model, one is started: with the session id it continues, without one it begins again."""
+        talk = self._pool.take(chat, agent) or Conversation(agent)
+        if not talk.has_process() or talk.model != model:
+            talk.close()
+            talk.model = model
+            talk.turns = talk.turns if talk.session else 0
+            talk.running = self._start(talk)
+        return talk
+
+    def _resolve(self, name: str, chat: str) -> tuple[Agent, bool]:
+        """The agent for this message, and whether the router chose it. A routed chat stays with the
+        agent it has; only a new conversation goes to the next agent in turn."""
+        if name != AUTO:
+            return self._agent(name), False
+        kept = self._pool.agent_of(chat)
+        agent = kept if kept and kept.available() else self._router.pick(list(self._agents.values()))
+        if agent is None:
+            raise AgentError("No agent is installed on this computer")
+        return agent, True
+
+    def stream(self, name: str, message: str, chat: str = "", model: str = "") -> Iterator[Event]:
+        self._pool.sweep()  # first: a chat that sat idle is a new conversation, for the next agent
+        agent, routed = self._resolve(name, chat)
+        model = "" if routed else agent.checked(model)
+        if not message.strip():
+            raise AgentError("Message is empty")
+        talk = self._begin(chat, agent, model)
+        talk.routed, self._active[chat] = routed, talk
+        finished = False
+        try:
+            talk = yield from self._answer(chat, talk, message)
+            yield from self._gated(chat, talk)
+            finished = True
+        finally:
+            self._after(chat, self._active.get(chat, talk), finished)
+
+    def _answer(self, chat: str, talk: Conversation, message: str) -> Iterator[Event]:
+        """One answer. If a routed agent has used up its quota, another one takes the conversation over."""
+        for event in self._turn(talk, message):
+            if event.kind != LIMIT:
+                yield event
+                continue
+            other = self._router.pick(list(self._agents.values()), (talk.agent.name,)) if talk.routed else None
+            if other is None:
+                yield Event(ERROR, event.text)
+                continue
+            yield Event(LIMIT, talk.agent.label)
+            return (yield from self._hand_over(chat, talk, other, message))
+        return talk
+
+    def _hand_over(self, chat: str, old: Conversation, agent: Agent, message: str) -> Iterator[Event]:
+        old.close()
+        talk = Conversation(agent, routed=True, said=old.said[:-1])  # the last message is sent again
+        talk.running = self._start(talk)
+        self._active[chat] = talk
+        for event in self._turn(talk, message, handover(talk.said)):
+            yield Event(ERROR, event.text) if event.kind == LIMIT else event  # one hand-over an answer, no chain
+        return talk
+
+    def _turn(self, talk: Conversation, message: str, taken_over: str = "") -> Iterator[Event]:
+        first = talk.turns == 0
+        talk.turns += 1  # counts from the start: a stopped answer is part of the conversation too
+        talk.said.append(("User", message))
+        if first:
+            yield from ([] if taken_over else [Event(FRESH)]) + ([Event(AGENT, talk.agent.name)] if talk.routed else [])
+        answer = []
+        for event in talk.running.turn(self._preamble() + taken_over + message if first else message):
+            if event.kind == SESSION:
+                talk.session = event.text
+                continue
+            answer += [event.text] if event.kind == TEXT else []
+            yield self._tidy(event)
+        talk.said.append(("Assistant", "".join(answer)))
+
+    def _gated(self, chat: str, talk: Conversation) -> Iterator[Event]:
+        """One round, like a stop hook: open work goes back to the agent once. What is still open
+        after that is reported, not chased. An answer the user stopped is left alone."""
+        open_work = "" if talk.running.stopped else self._gate()
+        if not open_work:
+            return
+        yield Event(GATE, open_work)
+        if not (talk.agent.keeps_running and talk.has_process()):
+            talk.close()
+            talk.running = self._start(talk)
+        talk = yield from self._answer(chat, talk, open_work)
+        still = "" if talk.running.stopped else self._gate()
+        if still:
+            yield Event(GATE, still, "open")
+
+    def _after(self, chat: str, talk: Conversation, finished: bool) -> None:
+        """A named chat keeps its conversation. The process stays only after a complete answer."""
+        self._active.pop(chat, None)
+        if not (chat and finished and talk.agent.keeps_running):
+            talk.close()
+        if chat:
+            self._pool.keep(chat, talk)
+
+    def answer(self, chat: str, request: str, allow: bool) -> bool:
+        talk = self._active.get(chat)
+        return bool(talk and talk.running.answer(request, allow))
+
+    def stop(self, chat: str = "") -> bool:
+        """End the answer that is being written. The conversation goes on with the next message."""
+        talk = self._active.get(chat)
+        if talk:
+            talk.close()
+        return talk is not None
+
+    def end(self, chat: str = "") -> bool:
+        """End the conversation of this chat for good."""
+        return any([self.stop(chat), self._pool.close(chat)])
+
+    def sweep(self) -> int:
+        return self._pool.sweep()
+
+    def close(self) -> None:
+        for talk in list(self._active.values()):
+            talk.close()
+        self._pool.close_all()

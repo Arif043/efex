@@ -1,0 +1,128 @@
+"""aios: a root composes skills by their contracts; a task is handed to an app and its answer comes back."""
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SKILL / "scripts"))
+
+import aios  # noqa: E402
+from delegate import report  # noqa: E402
+from hostkit import load  # noqa: E402
+
+SCRIPT = '''import sys
+sys.exit(1) if "check" in sys.argv and "--broken" in open(__file__).read().split("#")[-1] else print("ok")
+#
+'''
+CONTRACT = {"name": "notes", "title": "Notes", "description": "Keeps notes.", "cli": ["python", "notes.py"],
+            "workdir": {"option": "--dir"}, "static": "pages", "frontend": {"module": "js/app.js"},
+            "check": {"run": ["check"], "lines": ".", "advice": "Fix it."}}
+
+
+class AiosBase(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root, self.skill = Path(tmp.name).resolve() / "root", Path(tmp.name).resolve() / "notes-skill"
+        self.skill.mkdir()
+        (self.skill / "notes.py").write_text(SCRIPT)
+        (self.skill / "app.json").write_text(json.dumps(CONTRACT))
+
+    def run_cli(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = aios.main(["--root", str(self.root), *args])
+            except SystemExit as stop:
+                code = stop.code
+        return code, out.getvalue(), err.getvalue()
+
+
+class TestRoot(AiosBase):
+    def test_init_writes_the_root_and_the_files_for_agents(self):
+        self.assertEqual(self.run_cli("init", "--title", "Agency")[0], 0)
+        self.assertEqual(json.loads((self.root / "aios.json").read_text()), {"title": "Agency", "apps": []})
+        self.assertIn("# Agency", (self.root / "AGENTS.md").read_text())
+        self.assertEqual((self.root / "CLAUDE.md").read_text(), "@AGENTS.md\n")
+        self.assertEqual(self.run_cli("init")[0], 2)
+
+    def test_add_takes_the_name_from_the_contract_and_keeps_the_folder_relative(self):
+        self.run_cli("init")
+        self.assertEqual(self.run_cli("add", str(self.skill), "my-notes")[0], 0)
+        self.assertEqual(json.loads((self.root / "aios.json").read_text())["apps"],
+                         [{"name": "notes", "skill": str(self.skill), "workdir": "my-notes"}])
+        self.assertTrue((self.root / "my-notes").is_dir())
+        self.assertIn("| `notes` | Notes | Keeps notes. | `my-notes` |", (self.root / "AGENTS.md").read_text())
+
+    def test_what_the_user_wrote_in_agents_md_stays(self):
+        self.run_cli("init")
+        path = self.root / "AGENTS.md"
+        path.write_text(path.read_text().replace("_None yet.", "1. Notes first, then the letter. _None yet."))
+        self.run_cli("add", str(self.skill), "a")
+        self.run_cli("add", str(self.skill), "b", "--name", "second")
+        text = path.read_text()
+        self.assertIn("1. Notes first, then the letter.", text)
+        self.assertEqual((text.count("| `notes` |"), text.count("| `second` |")), (1, 1))
+        self.run_cli("remove", "notes")
+        self.assertEqual((path.read_text().count("| `notes` |"), (self.root / "a").is_dir()), (0, True))
+
+    def test_a_folder_without_a_contract_and_a_second_app_of_one_name_are_refused(self):
+        self.run_cli("init")
+        self.assertIn("cannot be an app", self.run_cli("add", str(self.root), "x")[2])
+        self.run_cli("add", str(self.skill), "a")
+        self.assertIn("--name", self.run_cli("add", str(self.skill), "b")[2])
+        self.assertIn("No app 'other'", self.run_cli("ask", "other", "Do it")[2])
+
+    def test_context_and_view_describe_the_apps(self):
+        self.run_cli("init")
+        self.run_cli("add", str(self.skill), "a")
+        self.assertIn("- notes: Notes. Keeps notes.", self.run_cli("context")[1])
+        app = json.loads(self.run_cli("view", "apps")[1])["apps"][0]
+        self.assertEqual((app["base"], app["module"], app["title"]), ("apps/notes/", "js/app.js", "Notes"))
+
+    def test_view_answers_for_a_folder_that_is_no_root_yet(self):
+        self.assertEqual(json.loads(self.run_cli("view", "apps")[1])["initialized"], False)
+
+    def test_check_runs_the_check_of_every_app(self):
+        self.run_cli("init")
+        self.run_cli("add", str(self.skill), "a")
+        self.assertEqual(self.run_cli("check")[:2], (0, "notes: ok\n"))
+        (self.skill / "notes.py").write_text(SCRIPT.replace("#\n", "# --broken\n").replace("sys.exit(1)", "(print('line 3 is wrong'), sys.exit(1))"))
+        code, out, _ = self.run_cli("check")
+        self.assertEqual((code, "notes: open" in out, "line 3 is wrong" in out), (1, True, True))
+
+    def test_the_skill_fulfils_its_own_contract(self):
+        app = load(SKILL)
+        self.assertEqual((app.name, app.delegates, (app.static / "js" / "app.js").is_file()), ("aios", True, True))
+        for name, (_, example, _) in aios.GUIDE.items():
+            self.assertTrue(example.startswith(name), name)
+
+
+class TestReport(unittest.TestCase):
+    def told(self, events):
+        out, progress = io.StringIO(), io.StringIO()
+        return report(iter(events), out, progress), out.getvalue(), progress.getvalue()
+
+    def test_the_answer_is_printed_and_the_steps_go_beside_it(self):
+        code, out, progress = self.told([{"kind": "tool", "text": "crm show"}, {"kind": "text", "text": "Done: "},
+                                         {"kind": "text", "text": "entry 3."}, {"kind": "done", "text": ""}])
+        self.assertEqual((code, out, progress), (0, "Done: entry 3.\n", "· crm show\n"))
+
+    def test_open_work_and_a_refused_question_are_part_of_the_answer(self):
+        code, out, _ = self.told([{"kind": "ask", "text": "rm x", "id": "r1"}, {"kind": "text", "text": "Stopped."},
+                                  {"kind": "gate", "text": "ERROR a", "id": "open"}])
+        self.assertEqual(code, 0)
+        self.assertIn("needs the user's permission in the app itself: rm x", out)
+        self.assertIn("still reports open work:\nERROR a", out)
+
+    def test_an_error_without_an_answer_fails(self):
+        code, out, progress = self.told([{"kind": "error", "text": "not logged in"}])
+        self.assertEqual((code, out, progress), (1, "(the agent gave no answer)\n", "Error: not logged in\n"))
+
+
+if __name__ == "__main__":
+    unittest.main()

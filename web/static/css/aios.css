@@ -1,0 +1,56 @@
+/* The workspace's own look: a quiet desk of paper and ink, one green for what leads on. Everything
+   hangs on .aios. The apps inside bring their own design and stand in shadow roots. */
+.aios {
+  --paper: #f5f1ea; --sheet: #fffdf9; --ink: #1f1c18; --soft: #5f574d; --rule: #ddd5c8; --lead: #17604a; --lead-ink: #ffffff;
+  --warn: #9a3412; --warn-soft: #fbe9dc;
+  height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--paper); color: var(--ink);
+  font: 15px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif; color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  .aios { --paper: #171512; --sheet: #211e1a; --ink: #f1ece3; --soft: #b3aa9c; --rule: #3a352e; --lead: #58c3a0; --lead-ink: #10231c; --warn: #f0a070; --warn-soft: #3a2418; }
+}
+.aios * { box-sizing: border-box; }
+.aios [hidden] { display: none !important; }
+.bar { display: flex; align-items: center; gap: 22px; padding: 0 20px; height: 48px; border-bottom: 1px solid var(--rule); background: var(--sheet); }
+.title { font: 600 1.05rem/1 "Iowan Old Style", Georgia, serif; letter-spacing: 0.01em; }
+.bar nav { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; }
+.bar a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; color: var(--soft); text-decoration: none; white-space: nowrap; }
+.bar a[aria-current="page"] { color: var(--ink); background: var(--paper); font-weight: 600; }
+.bar a:focus-visible, .aios button:focus-visible, .aios textarea:focus-visible, .card:focus-visible { outline: 2px solid var(--lead); outline-offset: 2px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.state { font-size: 0.85rem; color: var(--soft); white-space: nowrap; }
+.state.open { color: var(--warn); font-weight: 600; }
+.stage, .slot { height: 100%; min-height: 0; }
+.overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 28px; padding: 28px 32px; min-height: 0; max-width: 1240px; width: 100%; margin: 0 auto; }
+.aios h2 { margin: 0; font: 600 1.35rem/1.2 "Iowan Old Style", Georgia, serif; }
+.overview aside { display: grid; gap: 12px; align-content: start; overflow-y: auto; }
+.card { display: grid; gap: 4px; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; color: inherit; text-decoration: none; }
+.card span { color: var(--soft); font-size: 0.9rem; }
+.card.open { border-color: var(--warn); }
+.card pre, .note pre { margin: 6px 0 0; font-size: 0.72rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--warn); }
+.chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; min-height: 0; }
+.chat header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.log { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
+.said { max-width: 70ch; overflow-wrap: anywhere; display: grid; gap: 8px; }
+.said p { margin: 0; white-space: pre-wrap; }
+.said.user { align-self: flex-end; background: var(--sheet); border: 1px solid var(--rule); padding: 9px 13px; border-radius: 12px 12px 2px 12px; white-space: pre-wrap; }
+.handed { border-left: 3px solid var(--lead); padding: 4px 0 4px 12px; color: var(--soft); font-size: 0.92rem; }
+.handed small { display: block; color: var(--lead); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; }
+.step { font: 0.75rem ui-monospace, Menlo, monospace; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.by, .hint { color: var(--soft); }
+.hint pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.note.bad { color: var(--warn); }
+.aios code { font: 0.85em ui-monospace, Menlo, monospace; background: var(--paper); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.row { display: flex; gap: 8px; }
+.chat form { display: flex; gap: 8px; align-items: flex-end; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 6px; }
+.aios textarea { flex: 1; border: 0; background: transparent; color: inherit; font: inherit; padding: 7px 8px; resize: none; field-sizing: content; max-height: 40vh; min-height: 36px; }
+.aios textarea:focus { outline: none; }
+.aios button { font: inherit; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+.aios button.primary { background: var(--lead); border-color: var(--lead); color: var(--lead-ink); font-weight: 600; }
+.aios button.quiet { border-color: transparent; background: transparent; color: var(--lead); padding: 4px 8px; }
+@media (max-width: 860px) {
+  .overview { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; padding: 16px; gap: 16px; }
+  .overview aside { max-height: 30vh; }
+  .state { display: none; }
+}

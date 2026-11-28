@@ -1,0 +1,132 @@
+"""The HTTP side of a host: static files and the API of every mounted app.
+Listens on 127.0.0.1 only. Every API call needs the token of this start and a local Host."""
+from __future__ import annotations
+
+import hmac
+import json
+from dataclasses import asdict, dataclass
+from http.server import BaseHTTPRequestHandler
+from itertools import chain
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from agentkit import AgentChat, AgentError
+
+from . import api
+from .attachments import Attachments
+from .cli import Cli
+from .contract import App, HostError
+from .speech import Transcriber
+
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
+MAX_BODY = 2_000_000
+
+
+@dataclass(frozen=True)
+class Mounted:
+    """One app as this host runs it: its contract, its command line for one working directory, its chat."""
+    app: App
+    cli: Cli
+    chat: AgentChat
+    attachments: Attachments
+
+
+@dataclass(frozen=True)
+class Host:
+    token: str
+    mounts: dict        # prefix -> Mounted. "" serves an app at the root, "apps/crm" below it
+    speech: Transcriber
+
+    def find(self, path: str) -> tuple[Mounted, str] | None:
+        """The app the path belongs to and the rest of the path. The longest prefix wins."""
+        path = path.lstrip("/")
+        for prefix in sorted(self.mounts, key=len, reverse=True):
+            if not prefix or path == prefix or path.startswith(prefix + "/"):
+                return self.mounts[prefix], path[len(prefix):].lstrip("/")
+        return None
+
+
+class Handler(BaseHTTPRequestHandler):
+    host: Host  # set by make_handler
+
+    def log_message(self, *args) -> None:  # quiet: paths may contain IDs
+        pass
+
+    def send(self, status: int, body: bytes, kind: str) -> None:
+        self.send_response(status)
+        for name, value in (("Content-Type", f"{kind}; charset=utf-8"), ("Content-Length", str(len(body))),
+                            ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")):
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def json(self, data, status: int = 200) -> None:
+        self.send(status, json.dumps(data, ensure_ascii=False).encode("utf-8"), "application/json")
+
+    def body(self) -> dict:
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > MAX_BODY:
+            raise HostError("Request too large")
+        data = json.loads(self.rfile.read(length) or b"{}")
+        if not isinstance(data, dict):
+            raise HostError("Request must be a JSON object")
+        return data
+
+    def stream(self, events) -> None:
+        """Events as they arrive. An error before the first event still becomes a JSON answer."""
+        first = next(events, None)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            for item in chain([first] if first else [], events):
+                self.wfile.write(f"data: {json.dumps(asdict(item))}\n\n".encode("utf-8"))
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            events.close()
+
+    def _allowed(self) -> bool:
+        name = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+        token = self.headers.get("X-CRM-Token") or self.headers.get("X-Host-Token") or ""
+        return name in ("127.0.0.1", "localhost") and hmac.compare_digest(token, self.host.token)
+
+    def _static(self, folder: Path, path: str) -> None:
+        file = (folder / (path if path and not path.endswith("/") else f"{path}index.html")).resolve()
+        inside = folder.resolve() in file.parents
+        if not inside or not file.is_file() or file.suffix not in TYPES:
+            return self.send(404, b"Not found", "text/plain")
+        self.send(200, file.read_bytes(), TYPES[file.suffix])
+
+    def _guarded(self, work) -> None:
+        if not self._allowed():
+            return self.json({"error": "Not allowed. Open the address the server printed."}, 403)
+        try:
+            work()
+        except (HostError, AgentError, ValueError, TypeError, KeyError, AttributeError) as error:
+            self.json({"error": str(error)}, 400)
+
+    def _routed(self, on_api) -> None:
+        url = urlparse(self.path)
+        found = self.host.find(url.path)
+        if found is None:
+            return self.send(404, b"Not found", "text/plain")
+        mount, rest = found
+        if rest.startswith("api/"):
+            return self._guarded(lambda: on_api(mount, rest[4:], parse_qs(url.query)))
+        if self.command == "GET":
+            return self._static(mount.app.static, rest)
+        self.json({"error": "Unknown path"}, 404)
+
+    def do_GET(self) -> None:
+        self._routed(lambda mount, path, query: api.get(self, mount, path, query))
+
+    def do_POST(self) -> None:
+        self._routed(lambda mount, path, query: api.post(self, mount, path))
+
+
+def make_handler(host: Host) -> type:
+    """A handler class of its own per server, so no state is shared between servers."""
+    return type("BoundHandler", (Handler,), {"host": host})
