@@ -2,11 +2,11 @@
 // workspace's agent, and the apps. Like every app it keeps to its element, so a workspace can itself
 // be an app of a larger one.
 import { hideApps, showApp } from "./apps.js";
-import { Chat } from "./chat.js";
+import { workspaceChat } from "./chat_setup.js";
 import { h, language, t } from "./dom.js";
 import { get, host, post, setHost } from "./host.js";
 
-const view = { data: null, open: {}, chat: null, bar: null, overview: null, stage: null };
+const view = { data: null, open: {}, chat: null, talk: null, bar: null, overview: null, stage: null };
 
 function state() {
   const count = Object.values(view.open).filter(Boolean).length;
@@ -35,7 +35,7 @@ function setup() {
 
 function overview() {
   const side = h("aside", null, h("h2", null, t("Apps")), view.data.apps.length ? view.data.apps.map(card) : setup());
-  view.overview.replaceChildren(view.chat.element, side);
+  view.overview.replaceChildren(view.talk, side);
 }
 
 // What every app's own check reports. Asked after the page stands and after every answer of the agent.
@@ -81,7 +81,10 @@ export async function mount(target, given) {
   if (!host.token) {
     return view.overview.replaceChildren(h("p", { class: "note bad" }, t("Open the address that aios printed. It carries the key for this start.")));
   }
-  view.chat = new Chat(look);
+  view.talk = h("section", { class: "talk" });
+  view.overview.append(view.talk);  // on the page before the chat draws: its style sheet loads only there
+  view.chat = workspaceChat(view.talk, look);
+  await view.chat.mount();
   host.onPath(render);
   return load().catch((problem) => view.overview.replaceChildren(h("p", { class: "note bad" }, problem.message)));
 }

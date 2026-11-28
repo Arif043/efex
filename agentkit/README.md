@@ -24,6 +24,49 @@ for event in chat.stream("claude", "What is in this folder?", chat="c1", model="
 | `live.py` | `Running` (one process), `Conversation`, `Pool` (kept conversations, closed when idle) |
 | `router.py` | `RoundRobin` and `AUTO`: the agents in turn, and the text for a hand-over |
 | `chat.py` | `AgentChat`, the service a frontend or a script talks to |
+| `web/` | the chat for a page: `chat.js` (`Chat`), `chat.css` with the design tokens, their parts |
+
+## The chat for a page: `web/`
+
+The same chat for every skill: agent and model menus, the conversation with folded steps, questions for
+permission, attached files with previews, voice memos. Plain ES modules and one style sheet, no build.
+`hostkit` serves the folder below every app at `kit/`.
+
+```js
+import { Chat } from "../kit/chat.js";
+
+const chat = new Chat(element, { base: "/apps/crm/", token, tokens: { accent: "#17604a", fill: "#17604a", round: "8px" },
+  welcome: { title: "What is on?" }, starters: ["What is due today?"] });
+await chat.mount();
+```
+
+It draws into a shadow root of the element: its styles and those of the page never meet. What it looks like
+is handed over as **design tokens**. `tokens` sets them as variables on the element (`fillInk` becomes
+`--chat-fill-ink`); a value may be a variable of the page, `"var(--accent)"`, so the chat follows the page
+in light and dark. A page can also set them in its own style sheet. Without a token the default applies.
+
+| Token | Is |
+|---|---|
+| `panel`, `sunk`, `material` | surfaces: menus and previews, the message field and quiet buttons, the back of a menu |
+| `ink`, `muted`, `line` | text, secondary text, hairlines |
+| `accent`, `accentSoft` | links and quiet buttons, the focus ring |
+| `fill`, `fillInk` | the send button and the user's messages, and the text on them |
+| `warnSoft`, `bad`, `badSoft` | notes of the check, errors |
+| `radius`, `round`, `shadow`, `font` | corners of notes, corners of buttons and the field, what floats, the typeface |
+
+The background is not the chat's: it shows the element it stands in.
+
+| Option | Is |
+|---|---|
+| `base`, `token` | where the app is served and the key of this start |
+| `welcome`, `starters`, `placeholder` | the words before the first message |
+| `context` | `() => ({ label, prefix })` or `null`: what the page shows now. The label stands under the field with a checkbox, the prefix goes before the message |
+| `tool` | `(text) => text`: how a step of the agent is worded |
+| `onDone`, `onClose` | after every answer; `onClose` also shows a close button |
+| `storage` | prefix of what the chat keeps in the browser, default `base` |
+
+`chat.suggest(text)` puts a text into the field, `chat.layout({ wide })` says that the chat is the page
+itself, `chat.showContext()` reads `context` again.
 
 ## Events
 

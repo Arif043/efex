@@ -27,25 +27,14 @@
 .card { display: grid; gap: 4px; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; color: inherit; text-decoration: none; }
 .card span { color: var(--soft); font-size: 0.9rem; }
 .card.open { border-color: var(--warn); }
-.card pre, .note pre { margin: 6px 0 0; font-size: 0.72rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--warn); }
-.chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; min-height: 0; }
-.chat header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.log { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
-.said { max-width: 70ch; overflow-wrap: anywhere; display: grid; gap: 8px; }
-.said p { margin: 0; white-space: pre-wrap; }
-.said.user { align-self: flex-end; background: var(--sheet); border: 1px solid var(--rule); padding: 9px 13px; border-radius: 12px 12px 2px 12px; white-space: pre-wrap; }
-.handed { border-left: 3px solid var(--lead); padding: 4px 0 4px 12px; color: var(--soft); font-size: 0.92rem; }
-.handed small { display: block; color: var(--lead); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; }
-.step { font: 0.75rem ui-monospace, Menlo, monospace; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.by, .hint { color: var(--soft); }
+.card pre { margin: 6px 0 0; font-size: 0.72rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--warn); }
+.talk { display: flex; flex-direction: column; min-height: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.hint { color: var(--soft); }
 .hint pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
 .note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
 .note.bad { color: var(--warn); }
 .aios code { font: 0.85em ui-monospace, Menlo, monospace; background: var(--paper); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
 .row { display: flex; gap: 8px; }
-.chat form { display: flex; gap: 8px; align-items: flex-end; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 6px; }
-.aios textarea { flex: 1; border: 0; background: transparent; color: inherit; font: inherit; padding: 7px 8px; resize: none; field-sizing: content; max-height: 40vh; min-height: 36px; }
-.aios textarea:focus { outline: none; }
 .aios button { font: inherit; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); padding: 7px 14px; border-radius: 8px; cursor: pointer; }
 .aios button.primary { background: var(--lead); border-color: var(--lead); color: var(--lead-ink); font-weight: 600; }
 .aios button.quiet { border-color: transparent; background: transparent; color: var(--lead); padding: 4px 8px; }

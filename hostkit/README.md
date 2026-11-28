@@ -88,6 +88,8 @@ Known limit: the app's media queries follow the window, not the element it stand
 | `POST chat/attach`, `chat/file` | a file for the chat (the body), and that file again for a preview |
 | `POST chat/memo` | a recording, answered with its text (`speech.py`: whisper.cpp and ffmpeg on this computer) |
 
+The chat of `agentkit/web/` is served below every app at `kit/`, e.g. `kit/chat.js`.
+
 Every call under `api/` needs the token of this start in `X-Host-Token` and a local `Host`. Static files
 need neither. After each answer of the agent the host runs `check`; open work goes back to the agent once.
 

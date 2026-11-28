@@ -10,6 +10,7 @@ from itertools import chain
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import agentkit
 from agentkit import AgentChat, AgentError
 
 from . import api
@@ -19,6 +20,7 @@ from .contract import App, HostError
 from .speech import Transcriber
 
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
+KIT = Path(agentkit.__file__).resolve().parent / "web"  # the chat every app may take in, served below kit/
 MAX_BODY = 2_000_000
 
 
@@ -116,6 +118,8 @@ class Handler(BaseHTTPRequestHandler):
         mount, rest = found
         if rest.startswith("api/"):
             return self._guarded(lambda: on_api(mount, rest[4:], parse_qs(url.query)))
+        if self.command == "GET" and rest.startswith("kit/"):
+            return self._static(KIT, rest[4:])
         if self.command == "GET":
             return self._static(mount.app.static, rest)
         self.json({"error": "Unknown path"}, 404)
