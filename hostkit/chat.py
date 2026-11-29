@@ -11,19 +11,39 @@ from .contract import App
 from .subagents import codex_roles, subagents
 
 
-def open_work(app: App, cli: Cli) -> str:
-    """The check of the contract, as a message for the agent. Empty if nothing is open or the app names
-    no check. A check that breaks never traps anyone."""
+def _open_lines(app: App, cli: Cli) -> list[str]:
+    """The lines of the app's check that count as open work. None if the check passes, is not named or breaks:
+    a check that breaks never traps anyone."""
     if not app.check:
-        return ""
+        return []
     try:
         done = cli.call(list(app.check))
     except Exception:  # noqa: BLE001
-        return ""
-    lines = [line for line in done.stdout.splitlines() if line.strip() and re.search(app.check_lines, line)]
-    if done.returncode == 0 or not lines:
-        return ""
-    return f"{app.title} check reports {len(lines)} open point(s):\n" + "\n".join(lines) + f"\n{app.advice}"
+        return []
+    return [] if done.returncode == 0 else [line for line in done.stdout.splitlines() if line.strip() and re.search(app.check_lines, line)]
+
+
+def open_work(app: App, cli: Cli, before: frozenset = frozenset()) -> str:
+    """The check of the contract, as a message for the agent. Empty if nothing is open. before: lines that were
+    open already and are left out."""
+    lines = [line for line in _open_lines(app, cli) if line not in before]
+    return f"{app.title} check reports {len(lines)} open point(s):\n" + "\n".join(lines) + f"\n{app.advice}" if lines else ""
+
+
+class Gate:
+    """What the agent is told after its answer. An app whose check is "fresh" has open points that are normal
+    (a note nobody linked yet): there the agent is told only what was not open when the user's message came,
+    so it mends what its answer caused and is not sent after what people left."""
+
+    def __init__(self, app: App, cli: Cli) -> None:
+        self._app, self._cli, self._before = app, cli, frozenset()
+
+    def look(self) -> None:
+        """Called when a message of the user comes: notes what is open now."""
+        self._before = frozenset(_open_lines(self._app, self._cli)) if self._app.check_fresh else frozenset()
+
+    def __call__(self) -> str:
+        return open_work(self._app, self._cli, self._before)
 
 
 WAIT_MS = "900000"  # how long an agent waits for work it handed over: a quarter of an hour
@@ -50,6 +70,7 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
             return event
         return Event(TOOL, event.text.replace(call, app.name).replace(f"{app.folder}/", ""))
 
+    gate = Gate(app, cli)
     preamble = app.preamble.format(skill=app.folder, workdir=workdir, call=call)
     return AgentChat([ClaudeCode(allowed, subagents=helpers), Codex(network=app.delegates, subagents=codex_roles(app.folder, app.subagents))], pool, workdir, tidy=tidy,
-                     preamble=lambda: preamble, env=env, gate=lambda: open_work(app, cli))
+                     preamble=lambda: preamble, env=env, gate=gate, before=gate.look)

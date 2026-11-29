@@ -112,7 +112,8 @@ shows as a plain `error` until the pattern is extended.
 
 ## A check after every answer
 
-`AgentChat(..., gate=fn)`: `fn()` is called after every answer and returns text if work is still open, e.g.
+`AgentChat(..., before=fn)`: `fn()` is called when a message of the user comes, before the agent sees it, e.g. to
+note what is open already. `AgentChat(..., gate=fn)`: `fn()` is called after every answer and returns text if work is still open, e.g.
 the failures of a test run or a linter. The service then shows a `gate` event and gives the agent one more
 turn with that text. If the gate still returns text afterwards, a second `gate` event with `id == "open"`
 reports it, and the service stops there. It works like a stop hook, but for every agent and without touching

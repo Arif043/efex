@@ -23,15 +23,18 @@ from .router import AUTO, RoundRobin, handover
 class AgentChat:
     def __init__(self, agents: list[Agent], pool: Pool, cwd: Path, *, preamble: Callable[[], str] = str,
                  env: dict | None = None, tidy: Callable[[Event], Event] = lambda event: event,
-                 gate: Callable[[], str] = str, router: RoundRobin | None = None, spawn=subprocess.Popen) -> None:
+                 gate: Callable[[], str] = str, before: Callable[[], object] = lambda: None,
+                 router: RoundRobin | None = None, spawn=subprocess.Popen) -> None:
         """preamble: text put before the first message of a conversation (what the agent is here for).
         env: variables added to the agent's environment. tidy: last word on every event shown.
         gate: asked after every answer; if it returns text, that is open work and the agent gets
         one more turn for it. It works like a stop hook, for every agent and without their hooks.
+        before: called when a message of the user comes, before the agent sees it, e.g. so that the gate
+        knows what was open already.
         router: chooses the agent for a chat that names "auto" instead of an agent."""
         self._agents = {agent.name: agent for agent in agents}
         self._pool, self._cwd, self._spawn = pool, cwd, spawn
-        self._preamble, self._env, self._tidy, self._gate = preamble, env or {}, tidy, gate
+        self._preamble, self._env, self._tidy, self._gate, self._before = preamble, env or {}, tidy, gate, before
         self._router = router or RoundRobin()
         self._active: dict[str, Conversation] = {}
 
@@ -81,6 +84,7 @@ class AgentChat:
             raise AgentError("Message is empty")
         talk = self._begin(chat, agent, model)
         talk.routed, self._active[chat] = routed, talk
+        self._before()
         finished = False
         try:
             talk = yield from self._answer(chat, talk, message)

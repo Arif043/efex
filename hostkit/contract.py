@@ -53,6 +53,7 @@ class App:
     files_open: tuple = ()       # prints {"path": …} of the file {name}
     worker: tuple = ()           # a command the host keeps running beside itself, e.g. one that listens
     event_types: dict = field(default_factory=dict)  # type -> {"title", "args": {name: text|id|date|number|bool}}
+    check_fresh: bool = False    # the agent is told only what its answer opened, not what was open before
     extra: dict = field(default_factory=dict)  # everything else, e.g. icon and pages, for a dashboard
 
 
@@ -90,4 +91,5 @@ def load(folder: Path) -> App:
                tuple(events.get("unsubscribe") or []), *(tuple(files.get(name) or []) for name in ("list", "open")),
                tuple(str(part) for part in data.get("worker") or []),
                events.get("types") or {},
+               check.get("fresh") is True,
                {key: value for key, value in data.items() if key not in KNOWN})

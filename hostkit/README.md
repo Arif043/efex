@@ -28,7 +28,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `static` | folder of the frontend, served at the app's address |
 | `routes` | addresses under `api/`, each mapped to a command (below) |
 | `commands` | what a page may run through `POST api/run` |
-| `check` | `run`: a command, exit code 0 means nothing is open. `lines`: a pattern, only matching lines count. `advice`: added for the agent |
+| `check` | `run`: a command, exit code 0 means nothing is open. `lines`: a pattern, only matching lines count. `advice`: added for the agent. `fresh: true`: the agent is told only what was not open when the user's message came, for an app where open points are normal |
 | `chat.preamble` | told to the agent before the first message. `{skill}`, `{workdir}`, `{call}` are filled in |
 | `chat.attached` | told to the agent with attached files, e.g. how the skill keeps one |
 | `chat.tools` | what the agent may use without a question beyond its command line and reading, e.g. `["WebSearch", "Bash(agent-browser *)"]` |
