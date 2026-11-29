@@ -55,6 +55,10 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .page.stage { overflow: hidden; background: var(--bg); }
 .slot { height: 100%; }
 .page.agent { display: flex; flex-direction: column; background: var(--bg); }
+/* The two views lie side by side, the app menu on the left: the one that is not shown waits beyond the edge. */
+.page.away { visibility: hidden; }
+.page.home.away { transform: translateX(-100%); }
+.page.agent.away { transform: translateX(100%); }
 
 /* Home: tiles in four columns on a phone, more as the window grows. */
 .page.home { padding: 44px 18px 32px; background: var(--wall); display: grid; gap: 30px; align-content: start; }
@@ -160,6 +164,9 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
   .dock a.launch .app-icon { animation: bounce 820ms cubic-bezier(0.3, 0, 0.3, 1) 120ms; }
   @keyframes bounce { 0%, 100% { transform: translateY(0); } 22% { transform: translateY(-16px); } 44% { transform: translateY(0); } 62% { transform: translateY(-7px); } 80% { transform: translateY(0); } }
   .aios button:active:not(:disabled), .tile:active .app-icon, .dock a:active .dock-icon, .dock a:active .app-icon { transform: scale(0.94); }
+  /* Between the two views the screen slides, as between two desktops of a Mac. */
+  .page.home, .page.agent { transition: transform 520ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s; }
+  .page.away { transition-delay: 0s, 520ms; }
   .page.opening { animation: open 340ms cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes open { from { transform: scale(0.12); opacity: 0; border-radius: 80px; filter: blur(6px); } }
   dialog.sheet[open] { animation: sheet 280ms cubic-bezier(0.16, 1, 0.3, 1); }
