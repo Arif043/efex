@@ -9,14 +9,13 @@ import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
 import { automationSheet } from "./automation.js";
+import { AGENT, dock, startable } from "./dock.js";
 import { home, INBOX, SETTINGS } from "./home.js";
-import { icon } from "./icons.js";
 import { inbox } from "./inbox.js";
 import { settings } from "./settings.js";
 import { styles } from "./styles.js";
 import { language, t } from "./texts.js";
 
-const AGENT = "_agent";  // like the inbox and the settings: no app can have a name that starts with "_"
 const LOOK_MS = 5000;
 const STATE = { state: true };
 // The chat takes its look from the variables of the workspace, so it follows light and dark with it.
@@ -29,11 +28,12 @@ const worded = (step) => { const handed = step.match(HANDED); return handed ? `â
 
 export class AiosApp extends LitElement {
   static styles = styles;
-  static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE };
+  static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,
+    running: STATE, launched: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null });
+    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "" });
   }
 
   connectedCallback() {
@@ -96,20 +96,22 @@ export class AiosApp extends LitElement {
     this.origin = null;
   }
 
+  // An app that is opened joins the dock and stays there. The one that was just started is remembered
+  // for a moment, so its icon can bounce.
+  willUpdate() {
+    const name = this.place;
+    if (!this.data || this.running.includes(name) || !startable(this).some((app) => app.name === name)) return;
+    this.running = [...this.running, name];
+    this.launched = name;
+    setTimeout(() => { this.launched = ""; }, 900);
+  }
+
   updated(changed) {
     const stage = this.renderRoot.querySelector(".stage");
     if (this.app && stage) this.slots.show(stage, this.app);
     if (changed.has("path")) this.grow();
     const sheet = this.renderRoot.querySelector("dialog.sheet");
     if (sheet && !sheet.open) sheet.showModal();
-  }
-
-  dock() {
-    const entry = (name, text, mark, current) => html`<a href=${this.host.link(name)} class=${mark} title=${t(text)} aria-label=${t(text)}
-      aria-current=${current ? "page" : nothing}><span class="dock-icon">${icon(mark)}</span></a>`;
-    const agent = this.place === AGENT;
-    return html`<nav class="dock" aria-label=${t("Views")}><div class="glass">
-      ${entry("", "Apps", "apps", !agent && !this.app)}${entry(AGENT, "Agent", "agent", agent)}</div></nav>`;
   }
 
   render() {
@@ -127,7 +129,7 @@ export class AiosApp extends LitElement {
         <section class="page settings" ?hidden=${at !== "settings"}>${at === "settings" ? [settings(this), note] : nothing}</section>
         <div class="page stage" ?hidden=${at !== "stage"}></div>
       </main>
-      ${this.dock()}${this.desk ? automationSheet(this) : nothing}
+      ${dock(this)}${this.desk ? automationSheet(this) : nothing}
     </div>`;
   }
 }

@@ -78,15 +78,20 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
   backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1), inset 0 1px 0 var(--glass-edge); }
 .dock a { position: relative; display: block; border-radius: 15px; text-decoration: none; }
-.dock-icon { display: grid; place-items: center; width: 52px; aspect-ratio: 1; border-radius: 22.5%; color: #fff;
+.dock-icon, .dock .app-icon { display: grid; place-items: center; width: 52px; aspect-ratio: 1; border-radius: 22.5%; color: #fff; font-size: 1.5rem;
   box-shadow: 0 4px 10px rgb(0 0 0 / 0.18), inset 0 0.5px 0 rgb(255 255 255 / 0.4); }
 .dock-icon svg.icon { width: 54%; height: 54%; stroke-width: 1.7; }
 .dock a.apps .dock-icon { background: linear-gradient(180deg, #6e6e78, #3a3a42); }
 .dock a.agent .dock-icon { background: linear-gradient(180deg, #2f9bff, #005fcc); }
-.dock a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--ink); opacity: 0.65; }
+.rule { width: 1px; align-self: stretch; margin: 6px 1px; background: var(--line); }
+/* The dot under an icon: absent, a point for an app that runs, a bar for the place you are in. */
+.dot { position: absolute; left: 50%; bottom: -7px; height: 4px; width: 4px; border-radius: 2px; background: var(--ink); opacity: 0; transform: translateX(-50%) scale(0.2); }
+.dot.on { opacity: 0.45; transform: translateX(-50%) scale(1); }
+.dot.here { opacity: 0.85; width: 16px; transform: translateX(-50%) scale(1); }
 .aios.in-app .dock { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); }
 .aios.in-app .glass { padding: 6px 9px; gap: 10px; border-radius: 20px; }
-.aios.in-app .dock-icon { width: 38px; }
+.aios.in-app .dock-icon, .aios.in-app .dock .app-icon { width: 38px; font-size: 1.1rem; }
+.aios.in-app .dot { bottom: -5px; height: 3px; }
 
 /* Grouped lists, as in the settings of a phone. */
 .group { display: grid; gap: 7px; }
@@ -139,12 +144,20 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
 }
 @media (hover: hover) {
   .aios button:hover:not(:disabled) { filter: brightness(0.94); }
-  .tile:hover .app-icon { filter: brightness(1.06); }
+  .tile:hover .app-icon, .dock a:hover .app-icon { filter: brightness(1.06); }
   .dock a:hover .dock-icon { filter: brightness(1.08); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .aios button, .app-icon, .dock-icon { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 140ms; }
-  .aios button:active:not(:disabled), .tile:active .app-icon, .dock a:active .dock-icon { transform: scale(0.94); }
+  .aios button, .app-icon, .dock-icon { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 140ms, width 260ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+  .glass { transition: padding 260ms cubic-bezier(0.2, 0.9, 0.3, 1), gap 260ms, border-radius 260ms; }
+  .dot { transition: width 320ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 220ms, transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  /* An app joins the dock: it grows out of nothing with a spring and pushes the bar wider. */
+  .dock a.run { animation: arrive 460ms cubic-bezier(0.3, 1.45, 0.5, 1) both; }
+  @keyframes arrive { from { max-width: 0; margin-left: -14px; opacity: 0; transform: scale(0.2) translateY(18px); } to { max-width: 60px; } }
+  /* The app that was just started bounces once, as it does while it opens. */
+  .dock a.launch .app-icon { animation: bounce 820ms cubic-bezier(0.3, 0, 0.3, 1) 120ms; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 22% { transform: translateY(-16px); } 44% { transform: translateY(0); } 62% { transform: translateY(-7px); } 80% { transform: translateY(0); } }
+  .aios button:active:not(:disabled), .tile:active .app-icon, .dock a:active .dock-icon, .dock a:active .app-icon { transform: scale(0.94); }
   .page.opening { animation: open 340ms cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes open { from { transform: scale(0.12); opacity: 0; border-radius: 80px; filter: blur(6px); } }
   dialog.sheet[open] { animation: sheet 280ms cubic-bezier(0.16, 1, 0.3, 1); }
