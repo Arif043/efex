@@ -1,14 +1,14 @@
 // The few icons of the chat, as line drawings.
 import { html } from "./vendor/lit.js";
-
+// The drawings are Lucide icons (lucide.dev, ISC licence, see kit/vendor/LUCIDE-LICENSE), each turned into one path.
 const PATHS = {
-  send: "M12 19V5 M6 11l6-6 6 6",
-  stop: "M7 7h10v10H7z",
-  down: "M6 9l6 6 6-6",
-  close: "M6 6l12 12 M18 6L6 18",
-  attach: "M20 11.5l-8.200 8.200a5 5 0 0 1-7.100-7.100l8.600-8.600a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400l7.800-7.800",
-  mic: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M5.500 11.500a6.500 6.500 0 0 0 13 0 M12 18v3",
-  documents: "M7 3h7l4 4v14H7z M14 3v4h4",
+  send: "m5 12 7-7 7 7 M12 19V5",
+  stop: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z",
+  down: "m6 9 6 6 6-6",
+  close: "M18 6 6 18 m6 6 12 12",
+  attach: "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551",
+  mic: "M12 19v3 M19 10v2a7 7 0 0 1-14 0v-2 M12 2h0a3 3 0 0 1 3 3v7a3 3 0 0 1 -3 3h-0a3 3 0 0 1 -3 -3v-7a3 3 0 0 1 3 -3z",
+  documents: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z M14 2v5a1 1 0 0 0 1 1h5",
 };
 
 export const icon = (name) => html`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[name]}></path></svg>`;
