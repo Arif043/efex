@@ -27,7 +27,7 @@ export const picture = (name) => new URL(`../img/icons/${name}.png`, import.meta
 // The rounded square of an app: its picture if it brings one, else its drawing on a colour, else its
 // first letter.
 export function appIcon(app, size = "") {
-  if (app.picture) return html`<span class="app-icon pic ${size}" aria-hidden="true"><img src=${app.picture} alt=""></span>`;
+  if (app.picture) return html`<span class="app-icon pic ${size}" aria-hidden="true"><img src=${app.picture} alt="" draggable="false"></span>`;
   const mark = PATHS[app.icon] ? icon(app.icon) : html`<span>${(app.title || "?").slice(0, 1).toUpperCase()}</span>`;
   return html`<span class="app-icon ${size}" style="background: ${app.colour || colourOf(app.name)}" aria-hidden="true">${mark}</span>`;
 }

@@ -18,14 +18,14 @@ export function startable(shell) {
 const dot = (state) => html`<i class="dot ${state}"></i>`;
 
 function view(shell, name, text, mark, current) {
-  return html`<a href=${shell.host.link(name)} class=${mark} title=${t(text)} aria-label=${t(text)} aria-current=${current ? "page" : nothing}>
+  return html`<a draggable="false" href=${shell.host.link(name)} class=${mark} title=${t(text)} aria-label=${t(text)} aria-current=${current ? "page" : nothing}>
     ${appIcon({ picture: picture(mark) })}${dot("")}</a>`;
 }
 
 // An app that was started. It arrives with a spring; the one just started bounces once.
 function started(shell, app) {
   const current = shell.place === app.name;
-  return html`<a href=${shell.host.link(app.target)} class="run ${shell.launched === app.name ? "launch" : ""}" title=${app.title} aria-label=${app.title}
+  return html`<a draggable="false" href=${shell.host.link(app.target)} class="run ${shell.launched === app.name ? "launch" : ""}" title=${app.title} aria-label=${app.title}
     aria-current=${current ? "page" : nothing}>${appIcon(app)}${dot("on")}</a>`;
 }
 

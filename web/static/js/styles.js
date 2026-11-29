@@ -28,6 +28,13 @@ export const styles = css`
   }
 }
 .aios *, .aios *::before { box-sizing: border-box; }
+/* The surface of an app: a drag marks nothing and lifts no picture. What is worth copying stays text. */
+.aios { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.aios :is(input, textarea, code, .said, .fold p, .error) { user-select: text; -webkit-user-select: text; }
+/* An app and the chat decide for themselves what in them is text: they do not take this over from the workspace. */
+.aios .slot, .aios agent-chat { user-select: text; -webkit-user-select: text; }
+.aios img, .aios svg { pointer-events: none; -webkit-user-drag: none; }
+.aios a { -webkit-user-drag: none; }
 .aios [hidden] { display: none !important; }
 .aios ::selection { background: var(--accent-soft); }
 .aios :focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; border-radius: 8px; }

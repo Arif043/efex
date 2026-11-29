@@ -56,6 +56,10 @@ label.check { display: flex; align-items: center; gap: 10px; }
 .empty { padding: 18px 0; color: var(--muted); }
 
 .chat > header { display: flex; gap: 8px; align-items: center; padding: 12px; }
+/* What is pressed is not marked by a stray drag: the head, buttons, icons. What was said stays text. */
+.chat > header, .chat button, .chat summary, .chat svg, .chat .working { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.chat svg { pointer-events: none; }
+.chat img { -webkit-user-drag: none; }
 .chat > header .gap { flex: 1; }
 .log { flex: 1; overflow: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }

@@ -9,7 +9,7 @@ export const USERS = { name: "_users", title: "Users", icon: "customers", colour
 export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
 
 function tile(app, target, title, badge, shell) {
-  return html`<li><a class="tile" href=${shell.host.link(target)} @click=${(event) => shell.from(event.currentTarget)}>
+  return html`<li><a class="tile" draggable="false" href=${shell.host.link(target)} @click=${(event) => shell.from(event.currentTarget)}>
     <span class="tile-icon">${appIcon(app)}${badge ? html`<i class="badge" aria-label=${`${badge} ${t("open")}`}>${badge}</i>` : nothing}</span>
     <span class="tile-name">${title}</span></a></li>`;
 }
