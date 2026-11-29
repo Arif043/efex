@@ -15,6 +15,7 @@ import { people } from "./accounts.js";
 import { home, INBOX, SETTINGS, USERS } from "./home.js";
 import { inbox } from "./inbox.js";
 import { settings } from "./settings.js";
+import { slide } from "./slide.js";
 import { styles } from "./styles.js";
 import { users } from "./users.js";
 import { language, t } from "./texts.js";
@@ -115,6 +116,25 @@ export class AiosApp extends LitElement {
     this.origin = null;
   }
 
+  // The address changed. A place opened from its tile grows from there; every other switch slides.
+  async arrived(stage, before) {
+    if (this.app && stage) await this.slots.show(stage, this.app);
+    if (this.origin || before === undefined) return this.grow();
+    const [was, now] = [before.split("/")[0], this.place];
+    const order = ["", AGENT, ...this.running];
+    const apps = this.surface(was, true) && this.surface(now, true);  // from app to app only the apps move, the stage stays
+    slide(this.surface(was, apps), this.surface(now, apps), Math.max(0, order.indexOf(now)) > Math.max(0, order.indexOf(was)),
+      () => this.surface(this.place, apps));
+  }
+
+  // What shows a place: one of the workspace's own pages, or for an app its slot (inside) or the stage that holds it.
+  surface(place, inside = false) {
+    const slot = this.slots.mounted.get(place)?.element;
+    if (slot || inside) return inside ? slot : this.renderRoot.querySelector(".stage");
+    const own = { [AGENT]: ".agent", [INBOX.name]: ".inbox", [USERS.name]: ".users", [SETTINGS.name]: ".settings:not(.users)" };
+    return this.renderRoot.querySelector(`.page${own[place] || ".home"}`);
+  }
+
   // An app that is opened joins the dock and stays there. The one that was just started is remembered
   // for a moment, so its icon can bounce.
   willUpdate() {
@@ -127,8 +147,8 @@ export class AiosApp extends LitElement {
 
   updated(changed) {
     const stage = this.renderRoot.querySelector(".stage");
-    if (this.app && stage && (changed.has("path") || changed.has("data"))) this.slots.show(stage, this.app);  // not on every look
-    if (changed.has("path")) this.grow();
+    if (changed.has("path")) this.arrived(stage, changed.get("path"));
+    else if (this.app && stage && changed.has("data")) this.slots.show(stage, this.app);  // the first look: now the apps are known
     if (changed.has("path") && this.place === USERS.name) this.meet();
     const sheet = this.renderRoot.querySelector("dialog.sheet");
     if (sheet && !sheet.open) sheet.showModal();
@@ -136,12 +156,11 @@ export class AiosApp extends LitElement {
 
   render() {
     const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : "home";
-    const desk = at === "home" || at === "agent";  // the two views lie side by side: one slides out as the other slides in
     const note = this.problem && !this.sheet ? html`<p class="error">${this.problem}</p>` : nothing;
     return html`<div class="aios ${this.app ? "in-app" : ""}" lang=${language}>
       <main class="screen">
-        <section class="page home ${at === "agent" ? "away" : ""}" ?hidden=${!desk} ?inert=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>
-        <section class="page agent ${at === "home" ? "away" : ""}" ?hidden=${!desk} ?inert=${at !== "agent"}>
+        <section class="page home" ?hidden=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>
+        <section class="page agent" ?hidden=${at !== "agent"}>
           <agent-chat wide .base=${this.host.base} .tokens=${TOKENS} .tool=${worded} @done=${() => this.look()}
             .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
             .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
