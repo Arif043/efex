@@ -10,7 +10,7 @@ import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
 import { automationSheet } from "./automation.js";
-import { AGENT, dock, startable } from "./dock.js";
+import { AGENT, dock, mark, startable } from "./dock.js";
 import { people } from "./accounts.js";
 import { home, INBOX, SETTINGS, USERS } from "./home.js";
 import { inbox } from "./inbox.js";
@@ -145,7 +145,12 @@ export class AiosApp extends LitElement {
     setTimeout(() => { this.launched = ""; }, 900);
   }
 
+  firstUpdated() {
+    new ResizeObserver(() => mark(this.renderRoot)).observe(this.renderRoot.querySelector(".glass"));  // ends with the element
+  }
+
   updated(changed) {
+    mark(this.renderRoot);
     const stage = this.renderRoot.querySelector(".stage");
     if (changed.has("path")) this.arrived(stage, changed.get("path"));
     else if (this.app && stage && changed.has("data")) this.slots.show(stage, this.app);  // the first look: now the apps are known

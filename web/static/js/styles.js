@@ -76,7 +76,7 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
    in the workspace's tint and is set off by a hairline, so the dock never reads as part of the app above it. */
 .dock { display: grid; place-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 2;
   background: radial-gradient(90% 220% at 50% 135%, var(--glow) 0%, transparent 62%), var(--strip); box-shadow: inset 0 0.5px 0 var(--line); }
-.glass { display: flex; gap: 14px; padding: 9px 12px; border-radius: 27px; border: 0.5px solid var(--glass-edge);
+.glass { position: relative; display: flex; gap: 14px; padding: 9px 12px; border-radius: 27px; border: 0.5px solid var(--glass-edge);
   background: radial-gradient(130% 160% at 50% -20%, var(--glass-light) 0%, var(--glass) 62%);
   backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1), inset 0 1px 0 var(--glass-edge); }
@@ -90,7 +90,9 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 /* The dot under an icon: absent, a point for an app that runs, a bar for the place you are in. */
 .dot { position: absolute; left: 50%; bottom: -7px; height: 4px; width: 4px; border-radius: 2px; background: var(--ink); opacity: 0; transform: translateX(-50%) scale(0.2); }
 .dot.on { opacity: 0.45; transform: translateX(-50%) scale(1); }
-.dot.here { opacity: 0.85; width: 16px; transform: translateX(-50%) scale(1); }
+/* The bar under the place you are in. It is one for the whole dock and glides to the next icon. */
+.here { position: absolute; left: 0; bottom: 2px; width: 16px; height: 4px; margin-left: -8px; border-radius: 2px; background: var(--ink);
+  opacity: 0.85; transform: translateX(var(--x, 0)); pointer-events: none; }
 
 /* Grouped lists, as in the settings of a phone. */
 .group { display: grid; gap: 7px; }
@@ -157,7 +159,9 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .aios button, .app-icon, .dock-icon { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 140ms; }
-  .dot { transition: width 320ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 220ms, transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .dot { transition: opacity 220ms, transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  /* In step with the screen: the same time and the same curve as the slide (slide.js). */
+  .here.placed { transition: transform 520ms cubic-bezier(0.32, 0.72, 0, 1); }
   /* An app joins the dock: it grows out of nothing with a spring and pushes the bar wider. */
   .dock a.run { animation: arrive 460ms cubic-bezier(0.3, 1.45, 0.5, 1) both; }
   @keyframes arrive { from { max-width: 0; margin-left: -14px; opacity: 0; transform: scale(0.2) translateY(18px); } to { max-width: 60px; } }

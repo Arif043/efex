@@ -1,5 +1,6 @@
 // The dock, as on a phone or a tablet: the two views of the workspace, and beside them every app that
-// was started. A dot under an icon says the app runs; under the place you are in it stretches to a bar.
+// was started. A dot under an icon says the app runs. One bar marks the place you are in; it glides from
+// icon to icon while the screen slides.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { INBOX, SETTINGS, USERS } from "./home.js";
 import { appIcon, picture } from "./icons.js";
@@ -18,14 +19,14 @@ const dot = (state) => html`<i class="dot ${state}"></i>`;
 
 function view(shell, name, text, mark, current) {
   return html`<a href=${shell.host.link(name)} class=${mark} title=${t(text)} aria-label=${t(text)} aria-current=${current ? "page" : nothing}>
-    ${appIcon({ picture: picture(mark) })}${dot(current ? "here" : "")}</a>`;
+    ${appIcon({ picture: picture(mark) })}${dot("")}</a>`;
 }
 
 // An app that was started. It arrives with a spring; the one just started bounces once.
 function started(shell, app) {
   const current = shell.place === app.name;
   return html`<a href=${shell.host.link(app.target)} class="run ${shell.launched === app.name ? "launch" : ""}" title=${app.title} aria-label=${app.title}
-    aria-current=${current ? "page" : nothing}>${appIcon(app)}${dot(current ? "here" : "on")}</a>`;
+    aria-current=${current ? "page" : nothing}>${appIcon(app)}${dot("on")}</a>`;
 }
 
 export function dock(shell) {
@@ -35,5 +36,15 @@ export function dock(shell) {
   const home = !agent && !running.some((app) => app.name === shell.place);
   return html`<nav class="dock" aria-label=${t("Views")}><div class="glass">
     ${view(shell, "", "Apps", "apps", home)}${view(shell, AGENT, "Agent", "agent", agent)}
-    ${running.length ? html`<span class="rule" aria-hidden="true"></span>` : nothing}${running.map((app) => started(shell, app))}</div></nav>`;
+    ${running.length ? html`<span class="rule" aria-hidden="true"></span>` : nothing}${running.map((app) => started(shell, app))}<i class="here" aria-hidden="true"></i></div></nav>`;
+}
+
+// Puts the bar under the icon of the place that is shown. Called after every drawing and whenever the
+// dock changes its width, e.g. while an app joins it.
+export function mark(root) {
+  const bar = root.querySelector(".dock .here");
+  const icon = root.querySelector(".dock a[aria-current]");
+  if (!bar || !icon) return;
+  bar.style.setProperty("--x", `${icon.offsetLeft + icon.offsetWidth / 2}px`);
+  requestAnimationFrame(() => bar.classList.add("placed"));  // the first place is taken at once, every later one glides
 }
