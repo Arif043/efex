@@ -18,11 +18,12 @@ const view = { data: null, open: {}, desk: null, seen: "", origin: null, chat: n
 const place = () => host.path().split("/")[0];
 const appAt = () => view.data.apps.find((app) => app.name === place());
 
+// The dock: the two views as icons on a bar of glass, as on a phone. A dot marks where you are.
 function dock() {
   const at = place();
-  const entry = (name, text, mark) => h("a", { href: `#/${name}`, "aria-current": (name === AGENT) === (at === AGENT) ? "page" : null },
-    icon(mark), h("span", null, t(text)));
-  view.dock.replaceChildren(entry("", "Apps", "apps"), entry(AGENT, "Agent", "agent"));
+  const entry = (name, text, mark) => h("a", { href: `#/${name}`, class: mark, title: t(text), "aria-label": t(text),
+    "aria-current": (name === AGENT) === (at === AGENT) && !appAt() ? "page" : null }, h("span", { class: "dock-icon" }, icon(mark)));
+  view.dock.replaceChildren(h("div", { class: "glass" }, entry("", "Apps", "apps"), entry(AGENT, "Agent", "agent")));
 }
 
 // The page grows from the tile that was tapped, as an app does on a phone.

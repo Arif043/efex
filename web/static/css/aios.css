@@ -7,6 +7,7 @@
   --warn-soft: rgb(255 149 0 / 0.16); --bad: #c9001a; --bad-soft: rgb(255 59 48 / 0.14); --badge: #e5281c;
   --material: rgb(249 249 249 / 0.8); --shadow: 0 12px 40px rgb(0 0 0 / 0.16); --radius: 14px;
   --wall: linear-gradient(165deg, #dfe9fb 0%, #eef0f8 42%, #f2f2f7 100%);
+  --strip: #e3e8f2; --glow: rgb(60 140 255 / 0.5); --glass: rgb(255 255 255 / 0.34); --glass-light: rgb(255 255 255 / 0.78); --glass-edge: rgb(255 255 255 / 0.7);
   height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--bg); color: var(--ink);
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased; color-scheme: light dark; accent-color: var(--accent); caret-color: var(--accent);
@@ -18,6 +19,7 @@
     --warn-soft: rgb(255 159 10 / 0.2); --bad: #ff6b61; --bad-soft: rgb(255 69 58 / 0.2); --badge: #e5281c;
     --material: rgb(30 30 30 / 0.76); --shadow: 0 12px 40px rgb(0 0 0 / 0.6);
     --wall: linear-gradient(165deg, #10203c 0%, #0b0f1a 45%, #000000 100%);
+    --strip: #0a0d14; --glow: rgb(30 110 235 / 0.55); --glass: rgb(70 74 86 / 0.42); --glass-light: rgb(150 156 172 / 0.5); --glass-edge: rgb(255 255 255 / 0.2);
   }
 }
 .aios *, .aios *::before { box-sizing: border-box; }
@@ -62,14 +64,24 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .badge { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--badge); color: #fff; font-style: normal; font-size: 0.8rem; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
 .hint { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--material); border-radius: var(--radius); color: var(--muted); }
 
-/* The dock: the two views of the workspace. Inside an app it gives way to the app and keeps only its marks. */
-.dock { display: flex; justify-content: center; gap: 8px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); background: var(--material); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); border-top: 0.5px solid var(--line); z-index: 2; }
-.dock a { flex: 0 1 132px; display: grid; justify-items: center; gap: 1px; padding: 4px 8px; border-radius: 12px; color: var(--muted); text-decoration: none; font-size: 0.66rem; font-weight: 500; }
-.dock a svg.icon { width: 1.7rem; height: 1.7rem; }
-.dock a[aria-current="page"] { color: var(--accent); }
-.aios.in-app .dock { padding-block: 2px calc(2px + env(safe-area-inset-bottom)); }
-.aios.in-app .dock a span { display: none; }
-.aios.in-app .dock a svg.icon { width: 1.4rem; height: 1.4rem; }
+/* The dock, as on a phone: icons on a bar of glass that floats above a strip of its own. The strip glows
+   in the workspace's tint and is set off by a hairline, so the dock never reads as part of the app above it. */
+.dock { display: grid; place-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 2;
+  background: radial-gradient(90% 220% at 50% 135%, var(--glow) 0%, transparent 62%), var(--strip); box-shadow: inset 0 0.5px 0 var(--line); }
+.glass { display: flex; gap: 14px; padding: 9px 12px; border-radius: 27px; border: 0.5px solid var(--glass-edge);
+  background: radial-gradient(130% 160% at 50% -20%, var(--glass-light) 0%, var(--glass) 62%);
+  backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1), inset 0 1px 0 var(--glass-edge); }
+.dock a { position: relative; display: block; border-radius: 15px; text-decoration: none; }
+.dock-icon { display: grid; place-items: center; width: 52px; aspect-ratio: 1; border-radius: 22.5%; color: #fff;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.18), inset 0 0.5px 0 rgb(255 255 255 / 0.4); }
+.dock-icon svg.icon { width: 54%; height: 54%; stroke-width: 1.7; }
+.dock a.apps .dock-icon { background: linear-gradient(180deg, #6e6e78, #3a3a42); }
+.dock a.agent .dock-icon { background: linear-gradient(180deg, #2f9bff, #005fcc); }
+.dock a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--ink); opacity: 0.65; }
+.aios.in-app .dock { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); }
+.aios.in-app .glass { padding: 6px 9px; gap: 10px; border-radius: 20px; }
+.aios.in-app .dock-icon { width: 38px; }
 
 /* Grouped lists, as in the settings of a phone. */
 .group { display: grid; gap: 7px; }
@@ -123,11 +135,11 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
 @media (hover: hover) {
   .aios button:hover:not(:disabled) { filter: brightness(0.94); }
   .tile:hover .app-icon { filter: brightness(1.06); }
-  .dock a:hover { color: var(--accent); }
+  .dock a:hover .dock-icon { filter: brightness(1.08); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .aios button, .app-icon { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 140ms; }
-  .aios button:active:not(:disabled), .tile:active .app-icon { transform: scale(0.94); }
+  .aios button, .app-icon, .dock-icon { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 140ms; }
+  .aios button:active:not(:disabled), .tile:active .app-icon, .dock a:active .dock-icon { transform: scale(0.94); }
   .page.opening { animation: open 340ms cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes open { from { transform: scale(0.12); opacity: 0; border-radius: 80px; filter: blur(6px); } }
   dialog.sheet[open] { animation: sheet 280ms cubic-bezier(0.16, 1, 0.3, 1); }
