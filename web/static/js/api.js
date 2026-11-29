@@ -1,15 +1,14 @@
-// The workspace's calls to its server. Where it lies and the key of this start come from the host.
+// The workspace's calls to its server. Where it lies comes from the host; who calls, the browser says with its session.
 import { checked } from "../kit/session.js";
 
 export class Api {
-  constructor(base, token) {
+  constructor(base) {
     this.base = base;
-    this.token = token;
   }
 
   async call(path, body) {
     const response = await checked(await fetch(`${this.base}api/${path}`, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
-      headers: { "X-Host-Token": this.token, ...(body ? { "Content-Type": "application/json" } : {}) } }));
+      headers: body ? { "Content-Type": "application/json" } : {} }));
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || response.statusText);
     return data;

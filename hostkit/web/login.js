@@ -1,4 +1,4 @@
-// The sign-in page of a host a team uses. After signing in it goes on to where the person wanted to be.
+// The sign-in page of a host. After signing in it goes on to where the person wanted to be.
 const GERMAN = { title: "Anmelden", name: "Name", password: "Passwort", go: "Anmelden",
   "Name or password is wrong.": "Name oder Passwort stimmt nicht.",
   "Too many wrong tries. Wait five minutes.": "Zu viele falsche Versuche. Warte fünf Minuten.",

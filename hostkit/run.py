@@ -19,7 +19,7 @@ from .cli import Cli
 from .contract import load
 from .events import Pump
 from .host import Host, Mounted
-from .listen import Listen, server_for
+from .listen import Listen, Server
 from .routes import fill
 from .speech import local_transcriber
 from .workers import Workers
@@ -98,27 +98,25 @@ def _ended(host: Host, address: str, files: Path) -> None:
     Attachments(files).clear_all()
 
 
-def _announced(title: str, address: str, host: Host, listen: Listen, open_browser: bool) -> None:
-    """Says where the host is reached. The key of a start goes only to who started it."""
-    url = f"{address}/" if listen.accounts else f"{address}/#token={host.token}"
-    reached = [f"https://{name}/" for name in listen.names] or [url]
-    hint = "Sign in with an account." if listen.accounts else ""
-    print("\n".join(part for part in (title, *reached, hint, "Stop with Ctrl+C.") if part), flush=True)
+def _announced(title: str, address: str, listen: Listen, people: list, open_browser: bool) -> None:
+    """Says where the host is reached and, while nobody could sign in, how an account is made."""
+    reached = [f"https://{name}/" for name in listen.names] or [f"{address}/"]
+    hint = "Sign in with an account." if people else "Nobody can sign in yet. Add an account with the command 'users add <name>'."
+    print("\n".join((title, *reached, hint, "Stop with Ctrl+C.")), flush=True)
     if open_browser:
-        webbrowser.open(url)
+        webbrowser.open(f"{address}/")
 
 
-def serve(apps: dict, port: int, title: str, idle_seconds: float = 900, open_browser: bool = False,
-          subscriber=None, cursors=None, listen: Listen | None = None) -> int:
-    """Serves until Ctrl+C or a kill. subscriber: a function host -> events.Subscriber; with one, the
-    apps' events are fetched and delivered. listen: where and for whom; without, this computer only."""
-    listen = (listen or Listen(port)).checked()
-    server = server_for(listen)
+def serve(apps: dict, listen: Listen, title: str, idle_seconds: float = 900, open_browser: bool = False,
+          subscriber=None, cursors=None) -> int:
+    """Serves until Ctrl+C or a kill. listen: where, and the accounts of who may sign in. subscriber: a
+    function host -> events.Subscriber; with one, the apps' events are fetched and delivered."""
+    server = Server(listen.checked())
     address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
     host = host_of(apps, files, idle_seconds, address)
     host = _started(replace(host, access=server.access(host.token)), address, subscriber, cursors)
-    _announced(title, address, host, listen, open_browser)
+    _announced(title, address, listen, server.accounts.names(), open_browser)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told
     try:
         server.run(host)

@@ -2,16 +2,15 @@
 import { checked } from "./session.js";
 
 export class ChatApi {
-  // base: where the app is served, e.g. "/" or "/apps/crm/". token: the key of this start.
-  constructor(base, token) {
+  // base: where the app is served, e.g. "/" or "/apps/crm/". Who calls, the browser says with its session.
+  constructor(base) {
     this.base = base;
-    this.token = token;
   }
 
   async send(path, body, headers = {}) {
     const json = body && !(body instanceof Blob);
     return checked(await fetch(`${this.base}api/${path}`, { method: body ? "POST" : "GET", body: json ? JSON.stringify(body) : body,
-      headers: { "X-Host-Token": this.token, "Content-Type": json ? "application/json" : "application/octet-stream", ...headers } }));
+      headers: { "Content-Type": json ? "application/json" : "application/octet-stream", ...headers } }));
   }
 
   async call(path, body, headers) {

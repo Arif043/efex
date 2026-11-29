@@ -1,4 +1,4 @@
-# A reverse proxy in front of a host for a team. Caddy fetches and renews the certificate by itself.
+# A reverse proxy in front of a host. Caddy fetches and renews the certificate by itself.
 # Replace the name; it is the one given to the host as --public-name.
 os.example.com {
 	encode zstd gzip

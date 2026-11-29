@@ -1,4 +1,4 @@
-"""What a skill's command line needs to serve a team: the options of 'web', and the accounts kept by hand.
+"""What a skill's command line needs to serve its pages: the options of 'web', and the accounts kept by hand.
 A password is asked for at the terminal and never given as an argument, so it lands in no history."""
 from __future__ import annotations
 
@@ -13,19 +13,17 @@ from .listen import Listen
 
 
 def add_listen_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--team", action="store_true",
-                        help="for several people: they sign in with an account (see 'users'). Needs FastAPI and uvicorn")
     parser.add_argument("--bind", default="127.0.0.1", metavar="ADDRESS",
-                        help="the address of this computer to listen on, default 127.0.0.1. Another one only with --team "
-                             "and only inside a network that encrypts itself (a VPN)")
+                        help="the address of this computer to listen on, default 127.0.0.1. Another one only inside "
+                             "a network that encrypts itself (a VPN)")
     parser.add_argument("--public-name", action="append", default=[], metavar="NAME",
                         help="a name the host is reached by from outside, e.g. crm.example.com. A reverse proxy on this "
                              "computer does TLS and passes on to the port. May be given several times")
 
 
 def listen_of(args: argparse.Namespace, accounts: Path) -> Listen:
-    """accounts: the file this host keeps its accounts in, used with --team."""
-    return Listen(args.port, args.bind, accounts if args.team else None, tuple(args.public_name))
+    """accounts: the file this host keeps its accounts in."""
+    return Listen(args.port, accounts, args.bind, tuple(args.public_name))
 
 
 def _asked_password() -> str:

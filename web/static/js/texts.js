@@ -3,7 +3,6 @@ const GERMAN = {
   "Apps": "Apps", "Agent": "Agent", "Views": "Ansichten", "Inbox": "Eingang", "Settings": "Einstellungen", "open": "offen",
   "No app yet. Add one in a terminal:": "Noch keine App. Im Terminal einhängen:", "No app yet.": "Noch keine App.", "Add one in a terminal:": "Im Terminal einhängen:",
   "This folder is no workspace yet.": "Dieser Ordner ist noch kein Arbeitsbereich.", "Create workspace": "Arbeitsbereich anlegen",
-  "Open the address that aios printed. It carries the key for this start.": "Öffne die Adresse, die aios ausgegeben hat. Sie enthält den Schlüssel für diesen Start.",
   "This app has no pages.": "Diese App hat keine Seiten.",
   "What should happen?": "Was soll passieren?", "The agent of this workspace knows every app and hands the work to them.": "Der Agent dieses Arbeitsbereichs kennt alle Apps und gibt die Arbeit an sie weiter.",
   "Message, e.g. a task for one of the apps": "Nachricht, z. B. eine Aufgabe für eine der Apps",

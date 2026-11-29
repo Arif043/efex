@@ -1,5 +1,5 @@
-"""The host as an ASGI application (FastAPI), for a team: the same answers as the standard server, with
-accounts instead of the key of a start. It only turns HTTP into core.Request and replies back into HTTP."""
+"""The host as an ASGI application (FastAPI): people sign in with an account, the pages and the API of every
+app are served. It only turns HTTP into core.Request and replies back into HTTP."""
 import json
 import tempfile
 from pathlib import Path
@@ -15,7 +15,8 @@ from .access import SessionCookie
 from .accounts import Accounts, Throttle
 from .asgi_auth import Auth
 from .host import Host
-from .server import ERRORS, KIT, TYPES, content_type, event_line, first_bytes, static_file
+from .core import ERRORS, event_line
+from .static import KIT, TYPES, content_type, first_bytes, static_file
 
 PAGES = Path(__file__).resolve().parent / "web"
 IN_MEMORY = 1_000_000

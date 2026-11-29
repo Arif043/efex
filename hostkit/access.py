@@ -1,5 +1,5 @@
-"""Who may call the API of a host. Two answers to it: the key of this start, for one person on their
-own computer, and signed-in accounts, for a team. The servers ask, they do not decide themselves."""
+"""Who may call the API of a host: people who signed in with an account, and the host's own agents, which
+come with the key of this start. The server asks, it does not decide itself."""
 from __future__ import annotations
 
 import hmac
@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 from .accounts import SESSION_SECONDS, Accounts
 
 LOCAL = ("127.0.0.1", "localhost")
-AGENT = "agent"  # a call with the key: an agent of this host, or the page of a local start
+AGENT = "agent"  # a call with the key: an agent of this host
 
 
 def host_name(headers: Mapping) -> str:
@@ -33,15 +33,6 @@ class Access:
     def who(self, headers: Mapping, method: str) -> str | None:
         """Who calls, or None if the call is not allowed. headers: names in lower case."""
         raise NotImplementedError
-
-
-@dataclass(frozen=True)
-class KeyAccess(Access):
-    """The key of this start, and only under a local name: another site in the browser cannot guess it."""
-    key: str
-
-    def who(self, headers: Mapping, method: str) -> str | None:
-        return AGENT if host_name(headers) in LOCAL and _has_key(headers, self.key) else None
 
 
 @dataclass(frozen=True)

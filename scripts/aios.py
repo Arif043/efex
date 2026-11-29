@@ -34,8 +34,8 @@ GUIDE = {
             'ask crm "Note for Reiner Winkler: he called today and wants the offer by Friday."', delegate.ask),
     "check": ("run the check of every app; exit code 1 if anything is open", "check", commands.check),
     "view": ("what a frontend shows, as JSON", "view apps", commands.view),
-    "web": ("serve the dashboard with every app in it; for a team with --team", "web --port 8400", web.serve_root),
-    "users": ("the accounts of the people who may sign in to a dashboard served with --team", "users add anna", web.users),
+    "web": ("serve the dashboard with every app in it; people sign in with an account (see users)", "web --port 8400", web.serve_root),
+    "users": ("the accounts of the people who may sign in to the dashboard", "users add anna", web.users),
     "inbox": ("what waits for the user: approvals, questions of agents, notices", "inbox", inbox_commands.inbox),
     "answer": ("say yes or no to an item of the inbox", "answer 3 yes", inbox_commands.answer),
     "automations": ("the automations of this root and the events the apps declare", "automations", inbox_commands.automations),
@@ -47,46 +47,75 @@ GUIDE = {
 }
 
 
+def _init_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--title", help="name of the workspace, default the folder's name")
+
+
+def _add_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("skill", help="folder of the skill; it must hold an app.json")
+    p.add_argument("workdir", help="folder the skill works in, relative to the root; created if missing")
+    p.add_argument("--name", help="name of the app here, default the name in its app.json")
+
+
+def _rename_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--title", required=True, help="the new name")
+
+
+def _remove_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("name", help="name of the app, see 'context'")
+
+
+def _ask_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("app", help="name of the app, see 'context'")
+    p.add_argument("task", help="the task in full sentences, with every name and date it needs")
+    p.add_argument("--agent", default="auto", choices=("auto", "claude", "codex"), help="which agent does it (default auto)")
+
+
+def _view_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("what", choices=("apps", "check", "inbox"), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs")
+
+
+def _answer_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("number", type=int, help="number of the item, see 'inbox'")
+    p.add_argument("decision", choices=("yes", "no"))
+    p.add_argument("--prompt", help="for an approval: the task the agent gets instead of the prepared one")
+
+
+def _automation_add_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--name", help="lower case; default a name made from the event. An automation of the same name is replaced")
+    p.add_argument("--on", required=True, help="<app>:<event>, see 'automations'")
+    p.add_argument("--prompt", required=True, help="the task for the root's agent; {argument} is filled from the event")
+    p.add_argument("--when", action="append", help='condition on an argument, e.g. "value>=5000"; may be given several times')
+    p.add_argument("--mode", default="confirm", choices=("confirm", "auto"), help="confirm: the user approves each run in the inbox (default). auto: runs at once")
+    p.add_argument("--days", help='days it is active, e.g. "mo-fr" or "sa,su"; default every day')
+    p.add_argument("--from", help="active from this time of day, HH:MM; needs --to")
+    p.add_argument("--to", help='active until this time, HH:MM; "22:00" to "06:00" runs over midnight')
+
+
+def _automation_remove_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("name", help="name of the automation")
+
+
+def _runs_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--last", type=int, default=20, help="how many (default 20)")
+
+
+def _web_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--port", type=int, default=8400, help="default 8400")
+    p.add_argument("--open", action="store_true", help="open the browser")
+    add_listen_options(p)
+
+
+def _users_options(p: argparse.ArgumentParser) -> None:
+    add_user_options(p)
+
+
+OPTIONS = {"init": _init_options, "add": _add_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "automation-add": _automation_add_options, "automation-remove": _automation_remove_options, "runs": _runs_options, "web": _web_options, "users": _users_options}
+
+
 def _options(name: str, p: argparse.ArgumentParser) -> None:
-    if name == "init":
-        p.add_argument("--title", help="name of the workspace, default the folder's name")
-    if name == "add":
-        p.add_argument("skill", help="folder of the skill; it must hold an app.json")
-        p.add_argument("workdir", help="folder the skill works in, relative to the root; created if missing")
-        p.add_argument("--name", help="name of the app here, default the name in its app.json")
-    if name == "rename":
-        p.add_argument("--title", required=True, help="the new name")
-    if name == "remove":
-        p.add_argument("name", help="name of the app, see 'context'")
-    if name == "ask":
-        p.add_argument("app", help="name of the app, see 'context'")
-        p.add_argument("task", help="the task in full sentences, with every name and date it needs")
-        p.add_argument("--agent", default="auto", choices=("auto", "claude", "codex"), help="which agent does it (default auto)")
-    if name == "view":
-        p.add_argument("what", choices=("apps", "check", "inbox"), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs")
-    if name == "answer":
-        p.add_argument("number", type=int, help="number of the item, see 'inbox'")
-        p.add_argument("decision", choices=("yes", "no"))
-        p.add_argument("--prompt", help="for an approval: the task the agent gets instead of the prepared one")
-    if name == "automation-add":
-        p.add_argument("--name", help="lower case; default a name made from the event. An automation of the same name is replaced")
-        p.add_argument("--on", required=True, help="<app>:<event>, see 'automations'")
-        p.add_argument("--prompt", required=True, help="the task for the root's agent; {argument} is filled from the event")
-        p.add_argument("--when", action="append", help='condition on an argument, e.g. "value>=5000"; may be given several times')
-        p.add_argument("--mode", default="confirm", choices=("confirm", "auto"), help="confirm: the user approves each run in the inbox (default). auto: runs at once")
-        p.add_argument("--days", help='days it is active, e.g. "mo-fr" or "sa,su"; default every day')
-        p.add_argument("--from", help="active from this time of day, HH:MM; needs --to")
-        p.add_argument("--to", help='active until this time, HH:MM; "22:00" to "06:00" runs over midnight')
-    if name == "automation-remove":
-        p.add_argument("name", help="name of the automation")
-    if name == "runs":
-        p.add_argument("--last", type=int, default=20, help="how many (default 20)")
-    if name == "web":
-        p.add_argument("--port", type=int, default=8400, help="default 8400")
-        p.add_argument("--open", action="store_true", help="open the browser")
-        add_listen_options(p)
-    if name == "users":
-        add_user_options(p)
+    """The options of a command; one without any has no entry."""
+    OPTIONS.get(name, lambda p: None)(p)
 
 
 def parser() -> argparse.ArgumentParser:

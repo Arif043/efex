@@ -1,4 +1,4 @@
-# systemd unit for a host a team signs in to. Copy to /etc/systemd/system/aios.service, adjust the four
+# systemd unit for a host. Copy to /etc/systemd/system/aios.service, adjust the four
 # marked lines, then: systemctl daemon-reload && systemctl enable --now aios
 [Unit]
 Description=aios workspace
@@ -13,7 +13,7 @@ WorkingDirectory=/home/aios/.agents/skills/aios
 # 3: the keys of the agents, one per line (ANTHROPIC_API_KEY=..., OPENAI_API_KEY=...), readable by that user only
 EnvironmentFile=/home/aios/agents.env
 # 4: the root folder and the public name
-ExecStart=/home/aios/.agents/skills/aios/.venv/bin/python scripts/aios.py --root /home/aios/workspace web --team --public-name os.example.com
+ExecStart=/home/aios/.agents/skills/aios/.venv/bin/python scripts/aios.py --root /home/aios/workspace web --public-name os.example.com
 Restart=on-failure
 RestartSec=3
 # A stop lets running agents end and tells the apps that the host is gone.

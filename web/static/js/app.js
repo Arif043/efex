@@ -38,11 +38,10 @@ export class AiosApp extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.api = new Api(this.host.base, this.host.token);
+    this.api = new Api(this.host.base);
     this.slots = new Slots(this.host);
     this.path = this.host.path();
     this.host.onPath(() => { this.path = this.host.path(); });
-    if (!this.host.token && !this.host.user) return;
     this.load().catch((error) => { this.problem = error.message; });
     this.timer = setInterval(() => this.look(), LOOK_MS);
   }
@@ -118,7 +117,6 @@ export class AiosApp extends LitElement {
   }
 
   render() {
-    if (!this.host.token && !this.host.user) return html`<div class="aios"><p class="error">${t("Open the address that aios printed. It carries the key for this start.")}</p></div>`;
     const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : "home";
     const desk = at === "home" || at === "agent";  // the two views lie side by side: one slides out as the other slides in
     const note = this.problem && !this.sheet ? html`<p class="error">${this.problem}</p>` : nothing;
@@ -126,7 +124,7 @@ export class AiosApp extends LitElement {
       <main class="screen">
         <section class="page home ${at === "agent" ? "away" : ""}" ?hidden=${!desk} ?inert=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>
         <section class="page agent ${at === "home" ? "away" : ""}" ?hidden=${!desk} ?inert=${at !== "agent"}>
-          <agent-chat wide .base=${this.host.base} .token=${this.host.token} .tokens=${TOKENS} .tool=${worded} @done=${() => this.look()}
+          <agent-chat wide .base=${this.host.base} .tokens=${TOKENS} .tool=${worded} @done=${() => this.look()}
             .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
             .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
         <section class="page inbox" ?hidden=${at !== "inbox"}>${at === "inbox" ? [inbox(this), note] : nothing}</section>

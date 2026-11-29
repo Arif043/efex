@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from agentkit import AgentChat
 
-from .access import Access, KeyAccess
+from .access import Access
 from .attachments import Attachments
 from .cli import Cli
 from .contract import App, HostError
@@ -24,17 +24,17 @@ class Mounted:
 
 @dataclass(frozen=True)
 class Host:
-    token: str
+    token: str          # the key the host's own agents call with; no person ever sees it
     mounts: dict        # prefix -> Mounted. "" serves an app at the root, "apps/crm" below it
     speech: Transcriber
     pump: object = None  # events.Pump, if this host has a subscriber
-    access: Access | None = None    # who may call; without one, whoever has the token under a local name
+    access: Access | None = None    # who may call; without one, nobody
     workers: object = None  # workers.Workers: the commands apps keep running beside the host
     wake_key: str = ""  # what an app's wake call carries, if the host is reachable by others
 
     def who(self, headers, method: str) -> str | None:
         """Who calls the API, or None if the call is not allowed."""
-        return (self.access or KeyAccess(self.token)).who(headers, method)
+        return self.access.who(headers, method) if self.access else None
 
     def woken(self, mount: "Mounted", key: str) -> int | None:
         """An app says it has something new. None: the call did not come from an app of this host."""

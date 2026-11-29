@@ -60,14 +60,16 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 - **A task across apps:** split it, `ask` each app in the order the flow in `AGENTS.md` names, hand the
   result of one to the next inside the task text. Without a written flow, show the user the split first.
 - **"What is open?":** `check`. It runs every app's own check.
-- **"Start the dashboard":** `web`. It prints an address with the key of this start. The page has two views
+- **"Start the dashboard":** `web`, started as `uv run --python 3.14 --with-requirements hostkit/requirements.txt python scripts/aios.py --root <root> web`
+  (the server needs FastAPI and uvicorn). People sign in with an account: add one first with `users add <name>`
+  (the user types the password at the terminal: never ask for it in the chat and never pass it as an
+  argument). The page has two views
   and a dock to switch: the app menu, tiles like on a phone with every app, the inbox and the settings, and
   the chat with the agent of the root. An app opens in its own design.
-- **"Several people should use it" / "put it on a server":** `web --team`. People then sign in with an account
-  instead of the key; add one with `users add <name>` (the user types the password at the terminal: never ask
-  for it in the chat and never pass it as an argument). `--team` needs FastAPI and uvicorn and a reverse proxy
-  or a VPN in front. Read `hostkit/README.md`, "A host for a team", before setting it up, and tell the user
-  that everyone who signs in shares the same data and the same agents.
+- **"Several people should use it" / "put it on a server":** one account each (`users add <name>`), and a
+  reverse proxy or a VPN in front (`web --public-name <name>` or `web --bind <address>`). Read
+  `hostkit/README.md`, "Signing in, and where a host may stand", before setting it up, and tell the user that
+  everyone who signs in shares the same data and the same agents.
 
 ## Events and automations
 

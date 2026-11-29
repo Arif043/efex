@@ -1,13 +1,13 @@
 // The chat with an agent, as an element any page can take in:
 //
 //   import "<base>kit/chat.js";
-//   const chat = Object.assign(document.createElement("agent-chat"), { base, token, tokens: { accent: "#17604a" } });
+//   const chat = Object.assign(document.createElement("agent-chat"), { base, tokens: { accent: "#17604a" } });
 //
 // It draws into its own shadow root, so its styles and those of the page never meet. What it looks
 // like comes from the page as design tokens (styles.js names them). The server keeps the conversation
 // under the id of this chat; this tab keeps the id and what was shown.
 //
-// Properties: base, token (where the app is served, the key of this start) · tokens (design tokens; a
+// Properties: base (where the app is served) · tokens (design tokens; a
 // value may be a variable of the page, "var(--accent)") · welcome { title, text } · starters [texts] ·
 // placeholder · context () => { label, prefix } | null (what the page shows now) · tool (text) => text
 // (how a step is worded) · wide (the chat is the page itself) · closable · storage (prefix in the browser).
@@ -29,13 +29,13 @@ const GIVEN = { attribute: false };
 
 export class AgentChat extends LitElement {
   static styles = styles;
-  static properties = { base: {}, token: {}, placeholder: {}, storage: {}, wide: { type: Boolean, reflect: true }, closable: { type: Boolean },
+  static properties = { base: {}, placeholder: {}, storage: {}, wide: { type: Boolean, reflect: true }, closable: { type: Boolean },
     tokens: GIVEN, welcome: GIVEN, starters: GIVEN, context: GIVEN, tool: GIVEN,
     agents: STATE, busy: STATE, notice: STATE, files: STATE, menu: STATE, look: STATE, recording: STATE, speech: STATE, withContext: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { base: "/", token: "", tokens: {}, welcome: {}, starters: [], agents: [], files: [], busy: false, notice: "",
+    Object.assign(this, { base: "/", tokens: {}, welcome: {}, starters: [], agents: [], files: [], busy: false, notice: "",
       menu: null, look: null, recording: "idle", speech: false, withContext: true, state: fresh() });
     this.addEventListener("dragover", (event) => event.preventDefault());
     this.addEventListener("drop", (event) => { event.preventDefault(); addFiles(this, event.dataTransfer.files); });
@@ -43,7 +43,7 @@ export class AgentChat extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.api = new ChatApi(this.base, this.token);
+    this.api = new ChatApi(this.base);
     this.state = this.stored();
     this.ready = this.load();
   }

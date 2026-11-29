@@ -1,11 +1,11 @@
-// Who uses this page. A host for one person hands its key over in the address. A host for a team has
-// accounts: the browser holds the session in a cookie no script can read, and a page only asks who it is.
+// Who uses this page. A host has accounts: the browser holds the session in a cookie no script can read,
+// and a page only asks who it is.
 function toSignIn() {
   location.assign(`/login?next=${encodeURIComponent(location.pathname + location.hash)}`);
   return new Promise(() => {});  // the page is leaving: nothing after this may run
 }
 
-// The account that is signed in, "" on a host without accounts. Nobody signed in: on to the sign-in page.
+// The account that is signed in, "" if the host cannot be asked. Nobody signed in: on to the sign-in page.
 export async function account() {
   const answer = await fetch("/auth/me").catch(() => null);
   if (answer?.status === 401) return toSignIn();

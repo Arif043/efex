@@ -1,16 +1,24 @@
 """What a host answers, apart from how it is asked: a request comes in, a reply goes out.
 
-The HTTP side (the standard library's server for a developer, an ASGI server in production) only turns
-its own requests into `Request` and these replies into its own answers. So both serve exactly the same."""
+The HTTP side (asgi.py) only turns its own requests into `Request` and these replies into its own answers."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import json
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import BinaryIO, Callable, Iterator, Mapping
+
+from agentkit import AgentError
 
 from .contract import HostError
 
 MAX_BODY = 2_000_000
+ERRORS = (HostError, AgentError, ValueError, TypeError, KeyError, AttributeError)  # what a caller did wrong
+
+
+def event_line(event) -> bytes:
+    """One event of an agent as a server-sent event."""
+    return f"data: {json.dumps(asdict(event))}\n\n".encode("utf-8")
 
 
 @dataclass

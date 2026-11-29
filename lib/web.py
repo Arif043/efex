@@ -1,5 +1,5 @@
 """'web': one host for the root and every app in it. The root's own pages lie at /, each app below /apps/<name>/.
-'users': who may sign in when that host serves a team."""
+'users': who may sign in to it."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -21,10 +21,10 @@ def serve_root(root: Root, args) -> None:
     listen = team.listen_of(args, root.folder / ACCOUNTS)
     title = f"aios for {root.folder}"
     if not root.exists():  # nothing to receive yet: the page only offers to create the root
-        return serve(apps, args.port, title, open_browser=args.open, listen=listen)
+        return serve(apps, listen, title, open_browser=args.open)
     apps.update({f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount)) for mount in root.mounts()})
     desk = Desk(root.folder)
-    serve(apps, args.port, title, open_browser=args.open, listen=listen,
+    serve(apps, listen, title, open_browser=args.open,
           subscriber=lambda host: Receiver(root, desk, host), cursors=StoredCursors(desk))
 
 
