@@ -122,7 +122,6 @@ a.cell, .aios button.cell.file { color: var(--ink); text-decoration: none; width
 .doc img { max-width: 100%; max-height: 70dvh; border-radius: 10px; justify-self: center; }
 .doc iframe { width: 100%; height: 70dvh; border: 0; border-radius: 10px; background: #fff; }
 .doc pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; font: 0.9rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; user-select: text; -webkit-user-select: text; }
-.doc textarea { min-height: 50dvh; background: var(--panel); }
 /* Fields inside a grouped list, as in the app Users. */
 .field { display: grid; gap: 4px; padding: 10px 16px; font-size: 0.82rem; color: var(--muted); }
 .field input { font-size: 1rem; color: var(--ink); }

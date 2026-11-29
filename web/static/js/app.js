@@ -174,7 +174,7 @@ export class AiosApp extends LitElement {
         <section class="page inbox" ?hidden=${at !== "inbox"}>${at === "inbox" ? [inbox(this), note] : nothing}</section>
         <section class="page settings" ?hidden=${at !== "settings"}>${at === "settings" ? [settings(this), note] : nothing}</section>
         <section class="page settings users" ?hidden=${at !== "users"}>${at === "users" ? [users(this), note] : nothing}</section>
-        <section class="page settings files" ?hidden=${at !== "files"}>${at === "files" ? [files(this), this.doc ? nothing : note] : nothing}</section>
+        <section class="page settings files" ?hidden=${at !== "files"}>${at === "files" ? [files(this), note] : nothing}</section>
         <div class="page stage" ?hidden=${at !== "stage"}></div>
       </main>
       ${dock(this)}${this.desk ? automationSheet(this) : nothing}${fileSheet(this)}

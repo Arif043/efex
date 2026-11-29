@@ -1,12 +1,12 @@
 // The app "Files": what the apps keep as files, in one place. Every app that has files is a place at the
-// top, as in the files app of a phone. Nothing is made here; a file is shown, and a text the app lets be
-// changed can be changed. Everything goes through the app that keeps the file.
+// top, as in the files app of a phone. A file is a document someone put into an app; it is shown here and
+// never made or changed. A text an app works with lies in its database and is no file.
 import { checked } from "../kit/session.js";
 import { html, nothing } from "../kit/vendor/lit.js";
 import { appIcon, icon } from "./icons.js";
 import { language, t } from "./texts.js";
 
-const WHOLE_TEXT = 64000;  // a longer text comes back only in part: it is shown, never saved over the whole
+const WHOLE_TEXT = 64000;  // of a longer text only the beginning comes back
 const titles = new Map();  // "app/folder" -> what people call it, learned from the listings
 const spoken = (title) => (title && typeof title === "object" ? title[language] || title.en : title);
 const there = (shell) => shell.data.apps.filter((app) => app.files);
@@ -30,8 +30,7 @@ export async function browse(shell) {
 }
 
 // What a file is shown as: a picture or a PDF by its address, a text as text, or nothing to show.
-async function shown(answer, file) {
-  if (answer.status === 404 && file.editable) return { text: "" };  // not written yet
+async function shown(answer) {
   if (!answer.ok) return { none: true };
   const kind = (answer.headers.get("Content-Type") || "").split(";")[0];
   if (kind === "text/plain") return { text: await answer.text() };
@@ -40,34 +39,23 @@ async function shown(answer, file) {
 
 async function open(shell, file) {
   const answer = await asked(shell, shell.shelf.app, "files/open", { name: file.name });
-  const whole = file.size <= WHOLE_TEXT;
-  shell.doc = { ...file, title: spoken(file.title), editable: file.editable && whole, cut: !whole, ...(await shown(answer, file)) };
-}
-
-async function save(shell, event) {
-  event.preventDefault();
-  const answer = await asked(shell, shell.shelf.app, "files/save", { name: shell.doc.name, text: event.currentTarget.elements.text.value });
-  if (!answer.ok) return void (shell.problem = (await answer.json()).error);
-  shell.doc = null;
-  browse(shell);
+  shell.doc = { ...file, title: spoken(file.title), cut: file.size > WHOLE_TEXT, ...(await shown(answer)) };
 }
 
 function body(doc) {
   if (doc.picture) return html`<img src=${doc.picture} alt=${doc.title}>`;
   if (doc.pdf) return html`<iframe src=${doc.pdf} title=${doc.title}></iframe>`;
   if (doc.none) return html`<p class="empty">${t("This file cannot be shown here.")}</p>`;
-  const cut = doc.cut ? html`<p class="foot">${t("Only the beginning is shown.")}</p>` : nothing;
-  return doc.editable ? html`<textarea name="text" rows="14" aria-label=${doc.title} .value=${doc.text}></textarea>` : html`<pre>${doc.text}</pre>${cut}`;
+  return html`<pre>${doc.text}</pre>${doc.cut ? html`<p class="foot">${t("Only the beginning is shown.")}</p>` : nothing}`;
 }
 
 export function fileSheet(shell) {
   const { doc } = shell;
   if (!doc) return nothing;
-  const close = () => { shell.doc = null; shell.problem = ""; };
-  return html`<dialog class="sheet doc" @close=${close}><form @submit=${(event) => save(shell, event)}>
-    <header><button type="button" class="quiet" @click=${close}>${t(doc.editable ? "Cancel" : "Close")}</button><b>${doc.title}</b>
-      ${doc.editable ? html`<button class="quiet strong">${t("Save")}</button>` : html`<span></span>`}</header>
-    ${shell.problem ? html`<p class="error">${shell.problem}</p>` : nothing}${body(doc)}</form></dialog>`;
+  const close = () => { shell.doc = null; };
+  return html`<dialog class="sheet doc" @close=${close}><form method="dialog">
+    <header><button type="button" class="quiet" @click=${close}>${t("Close")}</button><b>${doc.title}</b><span></span></header>
+    ${body(doc)}</form></dialog>`;
 }
 
 const row = (lead, title, detail, more) => html`${lead}<div class="what">${title}${detail ? html`<small>${detail}</small>` : nothing}</div>${more}`;
@@ -85,7 +73,7 @@ function inside(shell) {
   const into = (entry) => html`<a class="cell" href=${shell.host.link(`_files/${app.name}/${encodeURIComponent(entry.name)}`)}>
     ${row(icon("folder"), spoken(entry.title), "", icon("chevron"))}</a>`;
   const file = (entry) => html`<button class="cell file" @click=${() => open(shell, entry)}>
-    ${row(icon("file"), spoken(entry.title), [sized(entry.size), entry.modified].filter(Boolean).join(" · "), entry.editable ? icon("pencil") : nothing)}</button>`;
+    ${row(icon("file"), spoken(entry.title), [sized(entry.size), entry.modified].filter(Boolean).join(" · "), nothing)}</button>`;
   const empty = !folders.length && !files.length;
   return html`<a class="up" href=${shell.host.link(up)}>${icon("back")}${folder ? app.title : t("Files")}</a>
     <h1>${folder ? titles.get(`${app.name}/${folder}`) || folder : app.title}</h1>

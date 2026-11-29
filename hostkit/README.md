@@ -33,7 +33,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.attached` | told to the agent with attached files, e.g. how the skill keeps one |
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
-| `files` | `list`, `open`, `save`: commands through which a page shows the app's files (below) |
+| `files` | `list`, `open`: commands through which a page shows the app's files (below) |
 | `description` | one sentence on what the app is for, read by a composing host and its agent |
 
 `image` names a picture below `static` for the app's tile, square and without rounded corners; `icon` names a
@@ -132,16 +132,16 @@ Every call under `api/` needs a session (below). Static files need none. After e
 An app that keeps files may say so, for a page that shows the files of several apps:
 
 ```json
-"files": { "list": ["files", "--folder={folder=}"], "open": ["file", "--name={name}"], "save": ["file-save", "--name={name}"] }
+"files": { "list": ["files", "--folder={folder=}"], "open": ["file", "--name={name}"] }
 ```
 
-- `list` prints `{"folders": [{"name", "title"}], "files": [{"name", "title", "size", "modified", "editable"}]}` for
-  one folder, the top one without `folder`. A name is whatever the app understands; the title is what people read.
+- `list` prints `{"folders": [{"name", "title"}], "files": [{"name", "title", "size", "modified"}]}` for one folder,
+  the top one without `folder`. A name is whatever the app understands; the title is what people read.
 - `open` prints `{"path": …}`; the host hands that file back as for a preview (`POST api/files/open` with `{name}`).
-- `save` takes a new text on its input (`POST api/files/save` with `{name, text}`). Without it nothing can be
-  changed. The app checks the text and refuses what it does not let be changed.
 
-The host never reads an app's folders itself: a file is listed, opened and changed only through the app.
+A file here is a document someone put into the app: an offer, a picture, a PDF. A text an app works with lies in
+its database and is no file. So files are shown and never changed, and the host never reads an app's folders
+itself: a file is listed and opened only through the app.
 
 ## Pages hear of changes, they do not ask
 
@@ -237,7 +237,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `testing.py` | a host on a free port and a caller that signs in, for tests |
 | `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |
 | `chat.py` | the agent of an app and the check after its answers |
-| `shelf.py` | the files an app keeps: listed, opened and saved through its commands |
+| `shelf.py` | the files an app keeps: listed and opened through its commands |
 | `events.py` | `Event`, `Subscriber`, `Cursors`, `Pump`: fetching, checking and delivering events |
 | `changes.py` | `Changes`: tells open pages where something changed |
 | `attachments.py`, `speech.py` | files of a chat, speech to text |
