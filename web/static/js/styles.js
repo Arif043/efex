@@ -54,7 +54,8 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .page.inbox, .page.settings { padding: 28px 16px 48px; display: grid; gap: 18px; align-content: start; background: var(--bg); }
 .page.inbox > *, .page.settings > * { width: 100%; max-width: 680px; margin-inline: auto; }
 .page.stage { overflow: hidden; background: var(--bg); }
-.slot { height: 100%; }
+/* Every app fills the stage, one over the other: while one slides out and the next slides in, both are in sight. */
+.slot { position: absolute; inset: 0; }
 .page.agent { display: flex; flex-direction: column; background: var(--bg); }
 /* Home: tiles in four columns on a phone, more as the window grows. */
 .page.home { padding: 44px 18px 32px; background: var(--wall); display: grid; gap: 30px; align-content: start; }
