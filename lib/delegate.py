@@ -31,15 +31,18 @@ def _post(url: str, token: str, body: dict):
     return urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS)
 
 
-def permitted(inbox: Inbox, name: str, question: str) -> bool:
-    """A question of the app's agent goes into the inbox of the root and waits there for the user."""
+def permitted(inbox: Inbox, name: str, question: str, tell=lambda: None) -> bool:
+    """A question of the app's agent goes into the inbox of the root and waits there for the user.
+    tell: lets the pages of a running host know that the inbox changed."""
     item = inbox.add("permission", name, f"{name}: may the agent run this?", question)
+    tell()
     return inbox.wait(item, PERMISSION_SECONDS) == Inbox.YES
 
 
 def _through_host(inbox: Inbox, url: str, token: str, name: str, task: str, agent: str) -> Iterator[dict]:
     """The app's chat of the running host."""
     api, chat = f"{url}/apps/{name}/api", f"ask-{uuid.uuid4().hex[:12]}"
+    tell = lambda: _post(f"{url}/api/changed", token, {}).close()  # noqa: E731
     try:
         with _post(f"{api}/chat", token, {"agent": agent, "message": task, "chat": chat}) as stream:
             for line in stream:
@@ -47,7 +50,7 @@ def _through_host(inbox: Inbox, url: str, token: str, name: str, task: str, agen
                     continue
                 event = json.loads(line[6:])
                 if event["kind"] == "ask":
-                    event["allowed"] = permitted(inbox, name, event["text"])
+                    event["allowed"] = permitted(inbox, name, event["text"], tell)
                     _post(f"{api}/chat/answer", token, {"chat": chat, "id": event["id"], "allow": event["allowed"]}).close()
                 yield event
     finally:

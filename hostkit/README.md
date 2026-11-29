@@ -126,6 +126,19 @@ The chat of `agentkit/web/` is served below every app at `kit/`, e.g. `kit/chat.
 
 Every call under `api/` needs a session (below). Static files need none. After each answer of the agent the host runs `check`; open work goes back to the agent once.
 
+## Pages hear of changes, they do not ask
+
+No page asks in a rhythm. A page opens one stream for the whole host, `GET /changes` (server-sent events, needs
+a session), and the host says on it where something changed: `data: {"place": "apps/crm"}`, `""` for the app at
+the root. The page then fetches what it shows of that app. In a page: `watch(base, changed)` of `kit/changes.js`.
+
+The host says so
+- when an app wakes it (its `subscribe` address is given to every app, with or without a subscriber),
+- after every page command and every answer of an agent,
+- when `POST <app>/api/changed` is called, for something that changed outside the host (an app's own command
+  line run by hand or by an agent, with the key),
+- and every five minutes for every app, for what nothing raises, like a day that has come.
+
 ## Signing in, and where a host may stand
 
 A host is served by uvicorn with FastAPI, and whoever uses it signs in with an account. There is no way in
@@ -208,6 +221,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |
 | `chat.py` | the agent of an app and the check after its answers |
 | `events.py` | `Event`, `Subscriber`, `Cursors`, `Pump`: fetching, checking and delivering events |
+| `changes.py` | `Changes`: tells open pages where something changed |
 | `attachments.py`, `speech.py` | files of a chat, speech to text |
 | `run.py` | `mounted`, `host_of`, `serve(apps, Listen(…), title)` |
 

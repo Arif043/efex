@@ -29,6 +29,7 @@ class Host:
     speech: Transcriber
     pump: object = None  # events.Pump, if this host has a subscriber
     access: Access | None = None    # who may call; without one, nobody
+    changes: object = None  # changes.Changes: tells open pages that an app has something new
     workers: object = None  # workers.Workers: the commands apps keep running beside the host
     wake_key: str = ""  # what an app's wake call carries, if the host is reachable by others
 
@@ -41,11 +42,18 @@ class Host:
         return self.wake(mount) if not self.wake_key or key == self.wake_key else None
 
     def wake(self, mount: Mounted) -> int:
-        """Looks for new events of the app. Never fails the request that caused the look."""
+        """Looks for new events of the app and tells its open pages. Never fails the request that caused the look."""
         try:
             return self.pump.wake(mount) if self.pump else 0
         except (HostError, ValueError, OSError):
             return 0
+        finally:
+            self.changed(mount)
+
+    def changed(self, mount: Mounted) -> None:
+        """Open pages are told to look at this app again."""
+        if self.changes:
+            self.changes.publish(next((prefix for prefix, held in self.mounts.items() if held is mount), ""))
 
     def find(self, path: str) -> tuple[Mounted, str] | None:
         """The app the path belongs to and the rest of the path. The longest prefix wins."""

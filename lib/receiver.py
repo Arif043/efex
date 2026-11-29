@@ -30,11 +30,16 @@ class Receiver(Subscriber):
         quiet = self._runs.running() > 0
         new = self._desk.run("insert or ignore into events values (?, ?, ?, ?, ?, ?)", event.app, event.id, event.type,
                              event.time, json.dumps(event.args, ensure_ascii=False), int(quiet))
+        self._told()
         if not new or quiet:
             return
         for automation in map(from_stored, self._root.automations()):
             if automation.matches(event.app, event.type, event.args) and automation.active.holds(datetime.now()):
                 self._triggered(automation, event)
+
+    def _told(self) -> None:
+        """The pages of the workspace look again: the inbox, the runs or the events changed."""
+        self._host.changed(self._host.mounts[ROOT_APP])
 
     def _triggered(self, automation, event: Event) -> None:
         task, source = automation.task(event.args), f"{event.app}:{event.type} #{event.id}"
@@ -44,6 +49,7 @@ class Receiver(Subscriber):
         title = spoken((app.event_types.get(event.type) or {}).get("title", event.type))
         self._inbox.add("approval", automation.name, f"{app.title}: {title}", task,
                         {"event": source, "on": automation.on, "prompt": task})
+        self._told()
 
     def idle(self) -> None:
         """Carries out what the user approved since the last look."""
@@ -55,8 +61,9 @@ class Receiver(Subscriber):
         hour_ago = (datetime.now() - timedelta(hours=1)).isoformat(timespec="seconds")
         if self._runs.since(hour_ago) >= MAX_RUNS_AN_HOUR:
             self._inbox.add("notice", name, f"{name}: not started", f"More than {MAX_RUNS_AN_HOUR} runs in an hour. Task: {task}")
-            return
+            return self._told()
         number = self._runs.start(name, source, task)
+        self._told()
         threading.Thread(target=self._run, args=(number, name, task, source.split(" ")[0]), daemon=True).start()
 
     def _run(self, number: int, name: str, task: str, on: str) -> None:
@@ -74,3 +81,4 @@ class Receiver(Subscriber):
         answer = "".join(said).strip() or "(no answer)"
         self._runs.finish(number, state, answer)
         self._inbox.add("notice", name, f"{name}: {state}", answer, {"run": number, "on": on, "state": state})
+        self._told()

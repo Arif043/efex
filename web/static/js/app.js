@@ -5,6 +5,7 @@
 // holds. mount(target, host) is what a page calls: its own (standalone.js), or a larger workspace
 // that takes this one in as an app.
 import "../kit/chat.js";
+import { watch } from "../kit/changes.js";
 import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
@@ -18,7 +19,6 @@ import { styles } from "./styles.js";
 import { users } from "./users.js";
 import { language, t } from "./texts.js";
 
-const LOOK_MS = 5000;
 const STATE = { state: true };
 // The chat takes its look from the variables of the workspace, so it follows light and dark with it.
 const TOKENS = { panel: "var(--panel)", sunk: "var(--sunk)", ink: "var(--ink)", muted: "var(--muted)", line: "var(--line)",
@@ -45,12 +45,12 @@ export class AiosApp extends LitElement {
     this.path = this.host.path();
     this.host.onPath(() => { this.path = this.host.path(); });
     this.load().catch((error) => { this.problem = error.message; });
-    this.timer = setInterval(() => this.look(), LOOK_MS);
+    this.unwatch = watch(null, () => this.look());  // the host says when an app or the inbox has something new
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    clearInterval(this.timer);
+    this.unwatch?.();
   }
 
   async load() {
@@ -61,7 +61,8 @@ export class AiosApp extends LitElement {
     await this.look();
   }
 
-  // What waits, what ran and what every app's check reports. Asked every few seconds; only what changed is drawn.
+  // What waits, what ran and what every app's check reports. Asked when the host says something changed;
+  // only what changed is drawn.
   async look() {
     if (!this.data?.initialized) return;
     const [desk, check] = await Promise.all([this.api.get("inbox").catch(() => null), this.api.get("check").catch(() => ({ apps: [] }))]);

@@ -14,6 +14,7 @@ from pathlib import Path
 from agentkit import Pool
 
 from .attachments import Attachments
+from .changes import Changes
 from .chat import agent_chat
 from .cli import Cli
 from .contract import load
@@ -45,7 +46,7 @@ def host_of(apps: dict, files: Path, idle_seconds: float = 900, url: str = "", p
     address = {"HOST_URL": url, "HOST_TOKEN": token} if url else None
     mounts = {prefix.strip("/"): mounted(skill, workdir, files, idle_seconds, address, prefix.strip("/").rsplit("/", 1)[-1])
               for prefix, (skill, workdir) in apps.items()}
-    return Host(token, mounts, local_transcriber(), pump, wake_key=secrets.token_urlsafe(16))
+    return Host(token, mounts, local_transcriber(), pump, changes=Changes(), wake_key=secrets.token_urlsafe(16))
 
 
 def _sweep_forever(host: Host) -> None:
@@ -57,7 +58,8 @@ def _sweep_forever(host: Host) -> None:
 
 
 def _subscribed(host: Host, address: str, on: bool) -> None:
-    """Tells every app where to call when it has something new, or to forget it."""
+    """Tells every app where to call when it has something new, or to forget it. The call reaches the
+    subscriber, if the host has one, and the pages that are open."""
     for prefix, mount in host.mounts.items():
         command = mount.app.events_subscribe if on else mount.app.events_unsubscribe
         if command:
@@ -66,13 +68,14 @@ def _subscribed(host: Host, address: str, on: bool) -> None:
 
 
 def _events_forever(host: Host) -> None:
-    """The subscriber gets its turn every few seconds. Now and then every app is asked without being
-    woken: for events that no command raises, like a day that has come."""
+    """The subscriber gets its turn every few seconds. Now and then every app is looked at without being
+    woken, and its pages with it: for what no command raises, like a day that has come."""
     for count in range(10**9):
         if count % (LOOK_SECONDS // IDLE_SECONDS) == 0:
             for mount in host.mounts.values():
                 host.wake(mount)
-        host.pump.idle()
+        if host.pump:
+            host.pump.idle()
         time.sleep(IDLE_SECONDS)
 
 
@@ -80,8 +83,8 @@ def _started(host: Host, address: str, subscriber, cursors) -> Host:
     """The host with its helpers running: events to the subscriber, idle agents closed."""
     if subscriber:
         host = replace(host, pump=Pump(subscriber(host), cursors))
-        _subscribed(host, address, True)
-        threading.Thread(target=_events_forever, args=(host,), daemon=True).start()
+    _subscribed(host, address, True)
+    threading.Thread(target=_events_forever, args=(host,), daemon=True).start()
     threading.Thread(target=_sweep_forever, args=(host,), daemon=True).start()
     return replace(host, workers=Workers(host.mounts).started())
 
@@ -90,8 +93,7 @@ def _ended(host: Host, address: str, files: Path) -> None:
     """Agents and workers end with the host, attached files are removed."""
     if host.workers:
         host.workers.stop()
-    if host.pump:
-        _subscribed(host, address, False)
+    _subscribed(host, address, False)
     for mount in host.mounts.values():
         mount.chat.close()
         mount.attachments.clear_all()

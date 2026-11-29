@@ -56,5 +56,6 @@ class Server:
         app = asgi_app(host, self.accounts, self._listen.cookie)
         behind_proxy = bool(self._listen.names)
         config = uvicorn.Config(app, log_level="warning", access_log=False, server_header=False,
-                                proxy_headers=behind_proxy, forwarded_allow_ips="127.0.0.1")
+                                proxy_headers=behind_proxy, forwarded_allow_ips="127.0.0.1",
+                                timeout_graceful_shutdown=3)  # an open stream of changes never ends by itself
         uvicorn.Server(config).run(sockets=[self._socket])  # one process: the agents' conversations live in it

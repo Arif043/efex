@@ -143,7 +143,7 @@ class TestReceiver(DeskBase):
     def receiver(self, mode):
         self.chat = FakeChat()
         self.root.save("Agency", [], [Automation("thanks", "crm:deal.won", "{customer} bought {deal}", mode).stored()])
-        host = type("Host", (), {"mounts": {"": FakeMount(self.chat), "apps/crm": FakeMount()}})()
+        host = type("Host", (), {"mounts": {"": FakeMount(self.chat), "apps/crm": FakeMount()}, "changed": lambda self, mount: self.told.append(mount), "told": []})()
         return Receiver(self.root, self.desk, host)
 
     def test_confirm_waits_for_a_yes_and_the_user_may_change_the_task(self):

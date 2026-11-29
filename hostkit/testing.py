@@ -55,6 +55,23 @@ class Caller:
             self.cookie = response.getheader("Set-Cookie").split(";")[0]
         return status, json.loads(text)
 
+    def listen(self, path: str = "/changes"):
+        """An open stream. Returns the response; read it line by line with heard()."""
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        self._open.append(connection)
+        connection.request("GET", path, headers={"Cookie": self.cookie})
+        return connection.getresponse()
+
+    @staticmethod
+    def heard(stream) -> dict:
+        """The next news on the stream, past the lines that only keep it open."""
+        while True:
+            line = stream.fp.readline()
+            if line.startswith(b"data: "):
+                return json.loads(line[6:])
+            if not line:
+                raise AssertionError("The stream ended")
+
     def close(self) -> None:
         for connection in self._open:
             connection.close()
@@ -64,7 +81,8 @@ def served(test, host: Host, accounts: Accounts) -> Caller:
     """Serves the host until the test ends. test: a unittest.TestCase, which gets the cleanups."""
     sock = socket.create_server(("127.0.0.1", 0))
     app = asgi_app(host, accounts, SessionCookie(False))
-    server = uvicorn.Server(uvicorn.Config(app, log_level="error", access_log=False, server_header=False))
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error", access_log=False, server_header=False,
+                                           timeout_graceful_shutdown=1))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
     caller = Caller(sock.getsockname()[1])

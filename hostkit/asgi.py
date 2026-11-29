@@ -65,6 +65,20 @@ async def _lines(first, reply: core.Events):
             await run_in_threadpool(reply.after)
 
 
+async def _news(host: Host):
+    """What changed, for an open page: one line per app that has something new."""
+    yield b": listening\n\n"
+    async for place in host.changes.listen():
+        yield b": still here\n\n" if place is None else f"data: {json.dumps({'place': place})}\n\n".encode()
+
+
+def _changes(host: Host, request: Request):
+    headers = {name.lower(): value for name, value in request.headers.items()}
+    if host.who(headers, "GET") is None:
+        return JSONResponse({"error": "Sign in first."}, 401)
+    return StreamingResponse(_news(host), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
+
+
 async def _answer(reply):
     if isinstance(reply, core.Json):
         return JSONResponse(reply.data, reply.status)
@@ -133,6 +147,10 @@ def asgi_app(host: Host, accounts: Accounts, cookie: SessionCookie) -> FastAPI:
     app.add_api_route("/health", lambda: {"ok": True}, methods=["GET"])
     app.add_api_route("/login", lambda: _file(PAGES / "login.html"), methods=["GET"])
     app.add_api_route("/login.js", lambda: _file(PAGES / "login.js"), methods=["GET"])
+
+    @app.get("/changes")
+    def changes(request: Request):
+        return _changes(host, request)
 
     @app.api_route("/{path:path}", methods=["GET", "POST"])
     async def routed(path: str, request: Request):

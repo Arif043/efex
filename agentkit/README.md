@@ -24,7 +24,7 @@ for event in chat.stream("claude", "What is in this folder?", chat="c1", model="
 | `live.py` | `Running` (one process), `Conversation`, `Pool` (kept conversations, closed when idle) |
 | `router.py` | `RoundRobin` and `AUTO`: the agents in turn, and the text for a hand-over |
 | `chat.py` | `AgentChat`, the service a frontend or a script talks to |
-| `web/` | the chat for a page: `chat.js` (`<agent-chat>`), `styles.js` with the design tokens, its parts, `vendor/lit.js` |
+| `web/` | the chat for a page: `chat.js` (`<agent-chat>`), `styles.js` with the design tokens, its parts, `vendor/lit.js`; `session.js` (who is signed in) and `changes.js` (`watch`: hear from the host that an app has something new) |
 
 ## The chat for a page: `web/`
 

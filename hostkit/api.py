@@ -39,6 +39,12 @@ def _run(host, mount, request: Request) -> Json:
     return done
 
 
+def _changed(host, mount, request: Request) -> Json:
+    """Something of the app changed outside the host, e.g. through its command line: its pages are told."""
+    host.changed(mount)
+    return Json({"told": True})
+
+
 def _answer(host, mount, request: Request) -> Json:
     body = request.json()
     return Json({"answered": mount.chat.answer(str(body.get("chat", "")), str(body.get("id", "")), body.get("allow") is True)})
@@ -54,7 +60,7 @@ def _stop(host, mount, request: Request) -> Json:
     return Json({"stopped": mount.chat.stop(str(request.json().get("chat", "")))})
 
 
-FIXED = {"run": _run, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop,
+FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop,
          "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached}
 
 
