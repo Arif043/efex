@@ -1,11 +1,11 @@
 // The app menu: one tile per app, as on a phone's home screen. Two tiles are the workspace's own:
 // the inbox, with the number of what waits, and the settings.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { appIcon } from "./icons.js";
+import { appIcon, picture } from "./icons.js";
 import { t } from "./texts.js";
 
-export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#ff453a" };
-export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93" };
+export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#ff453a", picture: picture("inbox") };
+export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
 
 function tile(app, target, title, badge, shell) {
   return html`<li><a class="tile" href=${shell.host.link(target)} @click=${(event) => shell.from(event.currentTarget)}>

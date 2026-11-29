@@ -33,7 +33,10 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `description` | one sentence on what the app is for, read by a composing host and its agent |
 
-Everything else (`icon`, `frontend`, pages) is passed on unread under `app` in `api/chat/info`, for a
+`image` names a picture below `static` for the app's tile, square and without rounded corners; `icon` names a
+drawing a host may use when there is no picture.
+
+Everything else (`icon`, `image`, `frontend`, pages) is passed on unread under `app` in `api/chat/info`, for a
 dashboard.
 
 ### Routes

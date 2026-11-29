@@ -19,8 +19,13 @@ function colourOf(name) {
   return COLOURS[sum % COLOURS.length];
 }
 
-// The rounded square of an app: its drawing, or its first letter if it names none we know.
+// A picture of the workspace's own, by its name in img/icons/.
+export const picture = (name) => new URL(`../img/icons/${name}.png`, import.meta.url).href;
+
+// The rounded square of an app: its picture if it brings one, else its drawing on a colour, else its
+// first letter.
 export function appIcon(app, size = "") {
+  if (app.picture) return html`<span class="app-icon pic ${size}" aria-hidden="true"><img src=${app.picture} alt=""></span>`;
   const mark = PATHS[app.icon] ? icon(app.icon) : html`<span>${(app.title || "?").slice(0, 1).toUpperCase()}</span>`;
   return html`<span class="app-icon ${size}" style="background: ${app.colour || colourOf(app.name)}" aria-hidden="true">${mark}</span>`;
 }

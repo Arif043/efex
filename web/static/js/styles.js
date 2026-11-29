@@ -64,6 +64,8 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .tile-icon { position: relative; }
 .app-icon { display: grid; place-items: center; width: 62px; aspect-ratio: 1; border-radius: 22.5%; color: #fff; font-size: 1.75rem; font-weight: 600; box-shadow: 0 6px 14px rgb(0 0 0 / 0.14), inset 0 0.5px 0 rgb(255 255 255 / 0.35); }
 .app-icon svg.icon { width: 52%; height: 52%; stroke-width: 1.7; }
+.app-icon.pic { background: none; overflow: hidden; }
+.app-icon img { width: 100%; height: 100%; display: block; }
 .app-icon.small { width: 30px; font-size: 0.95rem; box-shadow: none; border-radius: 7px; }
 .tile-name { font-size: 0.75rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .badge { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--badge); color: #fff; font-style: normal; font-size: 0.8rem; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }

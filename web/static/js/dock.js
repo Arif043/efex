@@ -2,7 +2,7 @@
 // was started. A dot under an icon says the app runs; under the place you are in it stretches to a bar.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { INBOX, SETTINGS } from "./home.js";
-import { appIcon, icon } from "./icons.js";
+import { appIcon, picture } from "./icons.js";
 import { t } from "./texts.js";
 
 export const AGENT = "_agent";  // like the inbox and the settings: no app can have a name that starts with "_"
@@ -18,7 +18,7 @@ const dot = (state) => html`<i class="dot ${state}"></i>`;
 
 function view(shell, name, text, mark, current) {
   return html`<a href=${shell.host.link(name)} class=${mark} title=${t(text)} aria-label=${t(text)} aria-current=${current ? "page" : nothing}>
-    <span class="dock-icon">${icon(mark)}</span>${dot(current ? "here" : "")}</a>`;
+    ${appIcon({ picture: picture(mark) })}${dot(current ? "here" : "")}</a>`;
 }
 
 // An app that was started. It arrives with a spring; the one just started bounces once.

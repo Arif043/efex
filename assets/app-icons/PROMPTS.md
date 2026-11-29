@@ -68,6 +68,8 @@ Motif: the head and shoulders of two people side by side, the one in front sligh
 overlapping the one behind, both as simple rounded silhouettes.
 ```
 
+The five pictures in the skills were made from these prompts on 2026-11-29 with the image generation of Codex.
+
 ## After generating
 
 - Check all five side by side at 60 pixels: same motif size, same weight, same light. Regenerate the one

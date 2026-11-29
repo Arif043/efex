@@ -20,7 +20,7 @@ def described(root: Root) -> list[dict]:
     for mount in root.mounts():
         app = contract(root, mount)
         found.append({"name": mount.name, "title": app.title, "description": app.extra.get("description", ""),
-                      "icon": app.extra.get("icon", ""), "module": (app.extra.get("frontend") or {}).get("module", ""),
+                      "icon": app.extra.get("icon", ""), "image": app.extra.get("image", ""), "module": (app.extra.get("frontend") or {}).get("module", ""),
                       "base": f"apps/{mount.name}/", "skill": str(app.folder), "folder": mount.workdir,
                       "workdir": str(root.workdir_of(mount))})
     return found

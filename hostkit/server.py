@@ -19,7 +19,8 @@ from .cli import Cli
 from .contract import App, HostError
 from .speech import Transcriber
 
-TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
+         ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
 KIT = Path(agentkit.__file__).resolve().parent / "web"  # the chat every app may take in, served below kit/
 MAX_BODY = 2_000_000
 
@@ -65,7 +66,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def send(self, status: int, body: bytes, kind: str) -> None:
         self.send_response(status)
-        for name, value in (("Content-Type", f"{kind}; charset=utf-8"), ("Content-Length", str(len(body))),
+        text = not kind.startswith("image/") or kind.endswith("xml")
+        for name, value in (("Content-Type", f"{kind}; charset=utf-8" if text else kind), ("Content-Length", str(len(body))),
                             ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")):
             self.send_header(name, value)
         self.end_headers()

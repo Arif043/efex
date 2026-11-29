@@ -53,7 +53,10 @@ export class AiosApp extends LitElement {
   }
 
   async load() {
-    this.data = await this.api.get("apps");
+    const data = await this.api.get("apps");
+    // An app's picture lies with the app: its address is the app's own, below the workspace's.
+    const pictured = (app) => ({ ...app, picture: app.image ? `${this.host.base}${app.base}${app.image}` : "" });
+    this.data = { ...data, apps: data.apps.map(pictured) };
     await this.look();
   }
 
@@ -108,7 +111,7 @@ export class AiosApp extends LitElement {
 
   updated(changed) {
     const stage = this.renderRoot.querySelector(".stage");
-    if (this.app && stage) this.slots.show(stage, this.app);
+    if (this.app && stage && (changed.has("path") || changed.has("data"))) this.slots.show(stage, this.app);  // not on every look
     if (changed.has("path")) this.grow();
     const sheet = this.renderRoot.querySelector("dialog.sheet");
     if (sheet && !sheet.open) sheet.showModal();
