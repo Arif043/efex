@@ -1,12 +1,12 @@
 // The dock, as on a phone or a tablet: the two views of the workspace, and beside them every app that
 // was started. A dot under an icon says the app runs; under the place you are in it stretches to a bar.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { INBOX, SETTINGS } from "./home.js";
+import { INBOX, SETTINGS, USERS } from "./home.js";
 import { appIcon, picture } from "./icons.js";
 import { t } from "./texts.js";
 
 export const AGENT = "_agent";  // like the inbox and the settings: no app can have a name that starts with "_"
-const OWN = [INBOX, SETTINGS];
+const OWN = [INBOX, USERS, SETTINGS];
 
 // What can be started from the app menu, by its name in the address.
 export function startable(shell) {

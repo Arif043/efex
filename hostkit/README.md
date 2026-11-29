@@ -153,6 +153,10 @@ What holds in every case:
 - Accounts lie in one SQLite file (`accounts.py`): of a password a scrypt hash with its own salt, of a session
   a hash of its key. A password has at least 12 characters and is asked for at the terminal, never given as an
   argument. `users add` for an existing name sets a new password and signs that account out everywhere.
+- An account is an administrator or not. The first account is one; `users add <name> --admin` makes another.
+  Administrators keep the accounts from a page too, through `/auth/` (below). The last administrator can
+  neither be removed nor lose that role while other accounts exist. The command line `users` works whoever
+  is signed in: whoever reaches it can always get back in.
 - A session lasts 30 days and lives in a cookie no script can read (`HttpOnly`, `SameSite=Strict`; with a
   public name also `Secure` and tied to the host by its `__Host-` name). A call counts only under a name of
   the host, and one that changes something only if a page of the host sent it (`Origin`).
@@ -164,6 +168,16 @@ What holds in every case:
   app's wake call carries a key of its own, so nobody outside can make the host fetch events.
 - One process, one worker: the conversations with the agents live in it. `GET /health` answers `{"ok": true}`.
 - `Ctrl+C` or a plain kill closes the agents and tells the apps the host is gone.
+
+| Address | Who | What |
+|---|---|---|
+| `GET /auth/me` | signed in | `{name, admin}` |
+| `POST /auth/password` | signed in | `{current, password}`: your own password; every other session of yours ends |
+| `GET /auth/users` | administrator | the accounts: `{users: [{name, admin, created}]}` |
+| `POST /auth/users` | administrator | `{name, password, admin}`: a new account |
+| `POST /auth/users/<name>/password` | administrator | `{password}`: a new password; that account is signed out |
+| `POST /auth/users/<name>/role` | administrator | `{admin}` |
+| `POST /auth/users/<name>/remove` | administrator | removes it and signs it out; never the account you are signed in with |
 
 What an account does not give: everyone who signs in sees and changes the same data, and the agents run as
 the one user that started the host, with that user's sign-in to Claude Code or Codex. For a team give the
@@ -183,7 +197,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `host.py` | `Host`, `Mounted`: a host and the apps in it |
 | `core.py` | `Request` and the replies `Json`, `FilePart`, `Events`, apart from any server |
 | `api.py`, `files.py` | the addresses under `api/`, answered in those replies |
-| `asgi.py`, `asgi_auth.py` | the FastAPI application, and signing in and out |
+| `asgi.py`, `asgi_auth.py`, `asgi_users.py` | the FastAPI application, signing in and out, keeping the accounts |
 | `static.py` | the files a host hands out: an app's pages and the chat of the kit |
 | `access.py` | who may call: `SessionAccess`, `SessionCookie` |
 | `accounts.py`, `passwords.py` | `Accounts` with their sessions, `Throttle`, the hashing of passwords |

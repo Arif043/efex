@@ -39,15 +39,20 @@ def add_user_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("action", choices=("list", "add", "remove"),
                         help="add also sets a new password for an existing account and signs it out everywhere")
     parser.add_argument("name", nargs="?", default="", help="the account, for add and remove")
+    parser.add_argument("--admin", action="store_true",
+                        help="with add: the account keeps the accounts too. The first account always does")
 
 
-def users(file: Path, action: str, name: str) -> None:
-    """Keeps the accounts of a host: list, add (asks for the password), remove."""
+def users(file: Path, action: str, name: str, admin: bool = False) -> None:
+    """Keeps the accounts of a host: list, add (asks for the password), remove. It works whoever is signed
+    in, so whoever reaches this command line can always get back in."""
     accounts = Accounts(file)
     if action == "list":
-        return print("\n".join(accounts.names()) or "No account yet. Add one: users add <name>")
+        shown = [f"{a.name}  (administrator)" if a.admin else a.name for a in accounts.listed()]
+        return print("\n".join(shown) or "No account yet. Add one: users add <name>")
     if not name:
         raise HostError(f"Which account? users {action} <name>")
     if action == "add":
-        return print(f"Account {accounts.add(name, _asked_password())} may sign in.")
+        added = accounts.add(name, _asked_password(), admin)
+        return print(f"Account {added} may sign in" + (" and keeps the accounts." if accounts.is_admin(added) else "."))
     print(f"Account {name} removed." if accounts.remove(name) else f"There is no account {name}.")

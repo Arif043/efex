@@ -14,6 +14,8 @@ from . import api, core
 from .access import SessionCookie
 from .accounts import Accounts, Throttle
 from .asgi_auth import Auth
+from .asgi_users import Users
+from .contract import HostError
 from .host import Host
 from .core import ERRORS, event_line
 from .static import KIT, TYPES, content_type, first_bytes, static_file
@@ -104,8 +106,9 @@ async def _routed(host: Host, path: str, request: Request):
 
 def _plain_errors(app: FastAPI) -> None:
     """Errors in the one shape every page of a host reads: {"error": text}."""
+    app.add_exception_handler(HostError, lambda _, error: JSONResponse({"error": str(error)}, 400))
     app.add_exception_handler(HTTPException, lambda _, error: JSONResponse({"error": error.detail}, error.status_code))
-    app.add_exception_handler(RequestValidationError, lambda *_: JSONResponse({"error": "Name and password are needed."}, 400))
+    app.add_exception_handler(RequestValidationError, lambda *_: JSONResponse({"error": "Something is missing or has the wrong form."}, 400))
 
 
 def _guarded(app: FastAPI, secure: bool) -> None:
@@ -124,7 +127,9 @@ def asgi_app(host: Host, accounts: Accounts, cookie: SessionCookie) -> FastAPI:
     app = FastAPI(title="host", docs_url=None, redoc_url=None, openapi_url=None)
     _plain_errors(app)
     _guarded(app, cookie.secure)
-    app.include_router(Auth(accounts, cookie, Throttle()).router())
+    throttle = Throttle()
+    app.include_router(Auth(accounts, cookie, throttle).router())
+    app.include_router(Users(accounts, cookie, throttle).router())
     app.add_api_route("/health", lambda: {"ok": True}, methods=["GET"])
     app.add_api_route("/login", lambda: _file(PAGES / "login.html"), methods=["GET"])
     app.add_api_route("/login.js", lambda: _file(PAGES / "login.js"), methods=["GET"])

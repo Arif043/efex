@@ -10,10 +10,12 @@ import { Api } from "./api.js";
 import { Slots } from "./apps.js";
 import { automationSheet } from "./automation.js";
 import { AGENT, dock, startable } from "./dock.js";
-import { home, INBOX, SETTINGS } from "./home.js";
+import { people } from "./accounts.js";
+import { home, INBOX, SETTINGS, USERS } from "./home.js";
 import { inbox } from "./inbox.js";
 import { settings } from "./settings.js";
 import { styles } from "./styles.js";
+import { users } from "./users.js";
 import { language, t } from "./texts.js";
 
 const LOOK_MS = 5000;
@@ -29,11 +31,11 @@ const worded = (step) => { const handed = step.match(HANDED); return handed ? `â
 export class AiosApp extends LitElement {
   static styles = styles;
   static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,
-    running: STATE, launched: STATE };
+    running: STATE, launched: STATE, people: STATE, notice: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "" });
+    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "", people: null, notice: "" });
   }
 
   connectedCallback() {
@@ -71,6 +73,20 @@ export class AiosApp extends LitElement {
   async run(command, positional = [], options = {}) {
     this.problem = "";
     return this.api.run(command, positional, options).then(() => this.load()).then(() => true, (error) => { this.problem = error.message; return false; });
+  }
+
+  // Who is signed in and, for an administrator, the accounts. Asked when the app Users is opened.
+  async meet() {
+    this.people = await people().catch((error) => { this.problem = error.message; return this.people; });
+  }
+
+  // A change to the accounts. Resolves to true if it was made; said: what to tell the user then.
+  async manage(work, said = "") {
+    Object.assign(this, { problem: "", notice: "" });
+    const done = await work.then(() => true, (error) => { this.problem = error.message; return false; });
+    await this.meet();
+    this.notice = done ? said : "";
+    return done;
   }
 
   get place() {
@@ -112,12 +128,13 @@ export class AiosApp extends LitElement {
     const stage = this.renderRoot.querySelector(".stage");
     if (this.app && stage && (changed.has("path") || changed.has("data"))) this.slots.show(stage, this.app);  // not on every look
     if (changed.has("path")) this.grow();
+    if (changed.has("path") && this.place === USERS.name) this.meet();
     const sheet = this.renderRoot.querySelector("dialog.sheet");
     if (sheet && !sheet.open) sheet.showModal();
   }
 
   render() {
-    const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : "home";
+    const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : "home";
     const desk = at === "home" || at === "agent";  // the two views lie side by side: one slides out as the other slides in
     const note = this.problem && !this.sheet ? html`<p class="error">${this.problem}</p>` : nothing;
     return html`<div class="aios ${this.app ? "in-app" : ""}" lang=${language}>
@@ -129,6 +146,7 @@ export class AiosApp extends LitElement {
             .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
         <section class="page inbox" ?hidden=${at !== "inbox"}>${at === "inbox" ? [inbox(this), note] : nothing}</section>
         <section class="page settings" ?hidden=${at !== "settings"}>${at === "settings" ? [settings(this), note] : nothing}</section>
+        <section class="page settings users" ?hidden=${at !== "users"}>${at === "users" ? [users(this), note] : nothing}</section>
         <div class="page stage" ?hidden=${at !== "stage"}></div>
       </main>
       ${dock(this)}${this.desk ? automationSheet(this) : nothing}

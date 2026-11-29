@@ -111,6 +111,14 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .cell.fold summary { cursor: pointer; list-style: none; display: flex; }
 .cell.fold p { margin-top: 8px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; }
 .foot { padding: 0 16px; color: var(--muted); font-size: 0.82rem; }
+/* Fields inside a grouped list, as in the app Users. */
+.field { display: grid; gap: 4px; padding: 10px 16px; font-size: 0.82rem; color: var(--muted); }
+.field input { font-size: 1rem; color: var(--ink); }
+.cells form > * + *, .cell.fold > * + * { box-shadow: inset 0 0.5px 0 var(--line); }
+.cell.end { justify-content: flex-end; }
+.cell.fold .inner, .cell.fold > .cell { margin: 8px -16px 0; }
+label.cell input[type="checkbox"] { width: 22px; min-height: 22px; height: 22px; padding: 0; flex-shrink: 0; }
+.ok { color: var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 10px; }
 
 /* What waits in the inbox. */
 .card { display: grid; gap: 10px; padding: 14px 16px; background: var(--panel); border-radius: var(--radius); }

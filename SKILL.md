@@ -66,6 +66,9 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
   argument). The page has two views
   and a dock to switch: the app menu, tiles like on a phone with every app, the inbox and the settings, and
   the chat with the agent of the root. An app opens in its own design.
+- **"Add a user" / "who may sign in":** the app Users in the dashboard, for an administrator (the first account
+  is one), or `users add <name> [--admin]`, `users list`, `users remove <name>`. Everyone changes their own
+  password in that app. Never type a password for the user and never ask for one in the chat.
 - **"Several people should use it" / "put it on a server":** one account each (`users add <name>`), and a
   reverse proxy or a VPN in front (`web --public-name <name>` or `web --bind <address>`). Read
   `hostkit/README.md`, "Signing in, and where a host may stand", before setting it up, and tell the user that

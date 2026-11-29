@@ -1,4 +1,4 @@
-"""Signing in and out of a host a team uses. Lies at /auth/, above every app."""
+"""Signing in and out of a host. Lies at /auth/, above every app."""
 from dataclasses import dataclass
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -47,7 +47,7 @@ class Auth:
         name = self.accounts.who(self.cookie.key(_headers(request)))
         if name is None:
             raise HTTPException(401, "Sign in first.")
-        return {"name": name}
+        return {"name": name, "admin": self.accounts.is_admin(name)}
 
     def router(self) -> APIRouter:
         router = APIRouter(prefix="/auth")

@@ -1,10 +1,11 @@
-// The app menu: one tile per app, as on a phone's home screen. Two tiles are the workspace's own:
-// the inbox, with the number of what waits, and the settings.
+// The app menu: one tile per app, as on a phone's home screen. Three tiles are the workspace's own:
+// the inbox, with the number of what waits, the users and the settings.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { appIcon, picture } from "./icons.js";
 import { t } from "./texts.js";
 
 export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#ff453a", picture: picture("inbox") };
+export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#5e5ce6" };
 export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
 
 function tile(app, target, title, badge, shell) {
@@ -28,6 +29,7 @@ export function home(shell) {
   return html`<h1>${data.title || "aios"}</h1>
     <ul class="tiles">
       ${data.apps.map((app) => tile(app, `${app.name}/`, app.title, shell.open[app.name] ? "!" : "", shell))}
-      ${data.initialized ? [tile(INBOX, INBOX.name, t(INBOX.title), waiting, shell), tile(SETTINGS, SETTINGS.name, t(SETTINGS.title), "", shell)] : nothing}
+      ${data.initialized ? [tile(INBOX, INBOX.name, t(INBOX.title), waiting, shell), tile(USERS, USERS.name, t(USERS.title), "", shell),
+        tile(SETTINGS, SETTINGS.name, t(SETTINGS.title), "", shell)] : nothing}
     </ul>${empty(shell)}`;
 }

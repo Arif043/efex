@@ -29,4 +29,4 @@ def serve_root(root: Root, args) -> None:
 
 
 def users(root: Root, args) -> None:
-    team.users(root.folder / ACCOUNTS, args.action, args.name)
+    team.users(root.folder / ACCOUNTS, args.action, args.name, args.admin)
