@@ -46,6 +46,9 @@ class App:
     events_read: tuple = ()      # prints {"events": [...], "cursor": n} for what came after {cursor}
     events_subscribe: tuple = () # takes {url}: the address the app calls when it has something new
     events_unsubscribe: tuple = ()
+    files_list: tuple = ()       # prints what lies in {folder}: folders and files, for a page that shows files
+    files_open: tuple = ()       # prints {"path": …} of the file {name}
+    files_save: tuple = ()       # takes a new text for the file {name} on its input; missing: nothing is changed
     worker: tuple = ()           # a command the host keeps running beside itself, e.g. one that listens
     event_types: dict = field(default_factory=dict)  # type -> {"title", "args": {name: text|id|date|number|bool}}
     extra: dict = field(default_factory=dict)  # everything else, e.g. icon and pages, for a dashboard
@@ -74,14 +77,15 @@ def load(folder: Path) -> App:
     if missing or not NAME.fullmatch(str(data.get("name", ""))):
         raise HostError(f"{path}: 'name' (lower case), 'cli' and 'static' are needed, missing or wrong: {missing or ['name']}")
     check, chat = data.get("check") or {}, data.get("chat") or {}
-    known = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker")
-    events = data.get("events") or {}
+    known = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files")
+    events, files = data.get("events") or {}, data.get("files") or {}
     return App(folder, data["name"], data.get("title") or data["name"], tuple(data["cli"]),
                (data.get("workdir") or {}).get("option", ""), folder / data["static"],
                tuple(_route(entry) for entry in data.get("routes") or []), frozenset(data.get("commands") or []),
                tuple(check.get("run") or []), check.get("advice", ""), check.get("lines", ""),
                chat.get("preamble", ""), chat.get("attached", ""), (data.get("workdir") or {}).get("env", ""),
                chat.get("delegates") is True, tuple(events.get("read") or []), tuple(events.get("subscribe") or []),
-               tuple(events.get("unsubscribe") or []), tuple(str(part) for part in data.get("worker") or []),
+               tuple(events.get("unsubscribe") or []), *(tuple(files.get(name) or []) for name in ("list", "open", "save")),
+               tuple(str(part) for part in data.get("worker") or []),
                events.get("types") or {},
                {key: value for key, value in data.items() if key not in known})

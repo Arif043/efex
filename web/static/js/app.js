@@ -12,7 +12,8 @@ import { Slots } from "./apps.js";
 import { automationSheet } from "./automation.js";
 import { AGENT, dock, mark, startable } from "./dock.js";
 import { people } from "./accounts.js";
-import { home, INBOX, SETTINGS, USERS } from "./home.js";
+import { browse, files, fileSheet } from "./files.js";
+import { FILES, home, INBOX, SETTINGS, USERS } from "./home.js";
 import { inbox } from "./inbox.js";
 import { settings } from "./settings.js";
 import { slide } from "./slide.js";
@@ -32,11 +33,11 @@ const worded = (step) => { const handed = step.match(HANDED); return handed ? `â
 export class AiosApp extends LitElement {
   static styles = styles;
   static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,
-    running: STATE, launched: STATE, people: STATE, notice: STATE };
+    running: STATE, launched: STATE, people: STATE, notice: STATE, shelf: STATE, doc: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "", people: null, notice: "" });
+    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "", people: null, notice: "", shelf: null, doc: null });
   }
 
   connectedCallback() {
@@ -131,7 +132,7 @@ export class AiosApp extends LitElement {
   surface(place, inside = false) {
     const slot = this.slots.mounted.get(place)?.element;
     if (slot || inside) return inside ? slot : this.renderRoot.querySelector(".stage");
-    const own = { [AGENT]: ".agent", [INBOX.name]: ".inbox", [USERS.name]: ".users", [SETTINGS.name]: ".settings:not(.users)" };
+    const own = { [AGENT]: ".agent", [INBOX.name]: ".inbox", [USERS.name]: ".users", [FILES.name]: ".files", [SETTINGS.name]: ".settings:not(.users):not(.files)" };
     return this.renderRoot.querySelector(`.page${own[place] || ".home"}`);
   }
 
@@ -155,12 +156,13 @@ export class AiosApp extends LitElement {
     if (changed.has("path")) this.arrived(stage, changed.get("path"));
     else if (this.app && stage && changed.has("data")) this.slots.show(stage, this.app);  // the first look: now the apps are known
     if (changed.has("path") && this.place === USERS.name) this.meet();
+    if ((changed.has("path") || changed.has("data")) && this.place === FILES.name) browse(this);
     const sheet = this.renderRoot.querySelector("dialog.sheet");
     if (sheet && !sheet.open) sheet.showModal();
   }
 
   render() {
-    const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : "home";
+    const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : this.place === FILES.name && this.data ? "files" : "home";
     const note = this.problem && !this.sheet ? html`<p class="error">${this.problem}</p>` : nothing;
     return html`<div class="aios" lang=${language}>
       <main class="screen">
@@ -172,9 +174,10 @@ export class AiosApp extends LitElement {
         <section class="page inbox" ?hidden=${at !== "inbox"}>${at === "inbox" ? [inbox(this), note] : nothing}</section>
         <section class="page settings" ?hidden=${at !== "settings"}>${at === "settings" ? [settings(this), note] : nothing}</section>
         <section class="page settings users" ?hidden=${at !== "users"}>${at === "users" ? [users(this), note] : nothing}</section>
+        <section class="page settings files" ?hidden=${at !== "files"}>${at === "files" ? [files(this), this.doc ? nothing : note] : nothing}</section>
         <div class="page stage" ?hidden=${at !== "stage"}></div>
       </main>
-      ${dock(this)}${this.desk ? automationSheet(this) : nothing}
+      ${dock(this)}${this.desk ? automationSheet(this) : nothing}${fileSheet(this)}
     </div>`;
   }
 }

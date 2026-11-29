@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import files
+from . import files, shelf
 from .contract import HostError
 from .core import NOT_FOUND, Events, Json, Request
 from .routes import filled, find
@@ -61,13 +61,15 @@ def _stop(host, mount, request: Request) -> Json:
 
 
 FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop,
-         "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached}
+         "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached,
+         "files/open": shelf.opened, "files/save": shelf.saved}
 
 
 def handle(host, mount, request: Request):
     """The reply to a request under an app's api/."""
     if request.method == "GET":
-        return _info(host, mount, request) if request.path == "chat/info" else _contract(mount, "get", request.path, request.query)
+        own = {"chat/info": _info, "files": shelf.listed}.get(request.path)
+        return own(host, mount, request) if own else _contract(mount, "get", request.path, request.query)
     if request.path in FIXED:
         return FIXED[request.path](host, mount, request)
     body = request.json()

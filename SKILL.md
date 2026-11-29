@@ -70,6 +70,9 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
   automation hands every ready card to the agent: `automation-add --on kanban:card.ready --queue …`. The whole
   command stands in the kanban skill, `references/agent.md`. `--queue` lets events that arrive while the agent
   works wait and follow one at a time; without it they start nothing.
+- **"Show me the files" / "where is that document":** the app Files in the dashboard shows what the apps keep as
+  files, one place per app that has any (an app says so under `files` in its `app.json`). It makes no file. A
+  file is changed there only if its app lets it, and through that app.
 - **"Install it" / "as an app on my phone":** the dashboard is a web app. In Chrome or Edge: the install button
   in the address bar. On an iPhone or iPad: Safari, Share, "Add to Home Screen". It then opens in a window of
   its own. A browser offers this only on this computer (`localhost`) or over HTTPS, and the app works only

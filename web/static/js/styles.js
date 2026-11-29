@@ -113,6 +113,16 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .cell.fold summary { cursor: pointer; list-style: none; display: flex; }
 .cell.fold p { margin-top: 8px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; }
 .foot { padding: 0 16px; color: var(--muted); font-size: 0.82rem; }
+/* The app Files: places, folders and files as rows to press; a file opens in a sheet. */
+a.cell, .aios button.cell.file { color: var(--ink); text-decoration: none; width: 100%; border-radius: 0; background: transparent; text-align: left; font-weight: 400; }
+.cell > svg.icon:first-child { color: var(--accent); }
+.cell > svg.icon:last-child { color: var(--muted); width: 1.1em; height: 1.1em; }
+.up { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); text-decoration: none; margin-bottom: -8px; }
+.doc form { gap: 10px; }
+.doc img { max-width: 100%; max-height: 70dvh; border-radius: 10px; justify-self: center; }
+.doc iframe { width: 100%; height: 70dvh; border: 0; border-radius: 10px; background: #fff; }
+.doc pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; font: 0.9rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; user-select: text; -webkit-user-select: text; }
+.doc textarea { min-height: 50dvh; background: var(--panel); }
 /* Fields inside a grouped list, as in the app Users. */
 .field { display: grid; gap: 4px; padding: 10px 16px; font-size: 0.82rem; color: var(--muted); }
 .field input { font-size: 1rem; color: var(--ink); }
@@ -158,6 +168,7 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
   .app-icon { width: 72px; }
   .tile-name { font-size: 0.82rem; }
   dialog.sheet { width: min(560px, calc(100vw - 32px)); margin: auto; border-radius: 16px; }
+  dialog.sheet.doc { width: min(820px, calc(100vw - 32px)); }
 }
 @media (hover: hover) {
   .aios button:hover:not(:disabled) { filter: brightness(0.94); }

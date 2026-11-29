@@ -22,7 +22,7 @@ def described(root: Root) -> list[dict]:
         found.append({"name": mount.name, "title": app.title, "description": app.extra.get("description", ""),
                       "icon": app.extra.get("icon", ""), "image": app.extra.get("image", ""), "module": (app.extra.get("frontend") or {}).get("module", ""),
                       "base": f"apps/{mount.name}/", "skill": str(app.folder), "folder": mount.workdir,
-                      "workdir": str(root.workdir_of(mount))})
+                      "workdir": str(root.workdir_of(mount)), "files": bool(app.files_list)})
     return found
 
 

@@ -25,6 +25,8 @@ const GERMAN = {
   "An administrator adds and removes accounts.": "Ein Verwalter legt Konten an und entfernt sie.",
   "Password changed.": "Passwort geändert.", "Password set.": "Passwort gesetzt.", "Account added.": "Konto angelegt.",
   "Queue": "Warteschlange", "Events that come while the agent works wait and follow one by one.": "Ereignisse, die kommen, während der Agent arbeitet, warten und folgen nacheinander.", "waits for the agent": "wartet auf den Agenten",
+  "Files": "Dateien", "No app keeps files.": "Keine App hat Dateien.", "Nothing here.": "Nichts hier.", "Close": "Schließen",
+  "This file cannot be shown here.": "Diese Datei lässt sich hier nicht anzeigen.", "Only the beginning is shown.": "Es wird nur der Anfang gezeigt.",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

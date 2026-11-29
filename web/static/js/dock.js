@@ -2,12 +2,12 @@
 // was started. A dot under an icon says the app runs. One bar marks the place you are in; it glides from
 // icon to icon while the screen slides.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { INBOX, SETTINGS, USERS } from "./home.js";
+import { FILES, INBOX, SETTINGS, USERS } from "./home.js";
 import { appIcon, picture } from "./icons.js";
 import { t } from "./texts.js";
 
 export const AGENT = "_agent";  // like the inbox and the settings: no app can have a name that starts with "_"
-const OWN = [INBOX, USERS, SETTINGS];
+const OWN = [INBOX, FILES, USERS, SETTINGS];
 
 // What can be started from the app menu, by its name in the address.
 export function startable(shell) {
