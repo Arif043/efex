@@ -89,9 +89,9 @@ class AgentChat:
         finally:
             self._after(chat, self._active.get(chat, talk), finished)
 
-    def _answer(self, chat: str, talk: Conversation, message: str) -> Iterator[Event]:
+    def _answer(self, chat: str, talk: Conversation, message: str, named: bool = True) -> Iterator[Event]:
         """One answer. If a routed agent has used up its quota, another one takes the conversation over."""
-        for event in self._turn(talk, message):
+        for event in self._turn(talk, message, named=named):
             if event.kind != LIMIT:
                 yield event
                 continue
@@ -112,12 +112,16 @@ class AgentChat:
             yield Event(ERROR, event.text) if event.kind == LIMIT else event  # one hand-over an answer, no chain
         return talk
 
-    def _turn(self, talk: Conversation, message: str, taken_over: str = "") -> Iterator[Event]:
+    def _turn(self, talk: Conversation, message: str, taken_over: str = "", named: bool = True) -> Iterator[Event]:
+        """named: the answer begins by saying which agent gives it. The round after a check does not: it
+        belongs to the answer before it."""
         first = talk.turns == 0
         talk.turns += 1  # counts from the start: a stopped answer is part of the conversation too
         talk.said.append(("User", message))
         if first:
-            yield from ([] if taken_over else [Event(FRESH)]) + ([Event(AGENT, talk.agent.name)] if talk.routed else [])
+            yield from [] if taken_over else [Event(FRESH)]
+        if named:
+            yield Event(AGENT, talk.agent.name)
         answer = []
         for event in talk.running.turn(self._preamble() + taken_over + message if first else message):
             if event.kind == SESSION:
@@ -137,7 +141,7 @@ class AgentChat:
         if not (talk.agent.keeps_running and talk.has_process()):
             talk.close()
             talk.running = self._start(talk)
-        talk = yield from self._answer(chat, talk, open_work)
+        talk = yield from self._answer(chat, talk, open_work, named=False)
         still = "" if talk.running.stopped else self._gate()
         if still:
             yield Event(GATE, still, "open")

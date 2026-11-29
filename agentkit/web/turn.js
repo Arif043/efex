@@ -12,17 +12,13 @@ function forgotten(chat) {
   if (earlier > 0) chat.state.messages.splice(earlier, 0, { role: "note", text: FORGOTTEN });
 }
 
-// In automatic mode the server says who answers: shown in the head and above the answer.
+// The server says at the start of every answer who gives it: shown above the answer, with the model
+// if one was chosen, and in automatic mode also in the head.
 function answeredBy(chat, name) {
-  const agent = chat.agents.find((item) => item.name === name) || { label: name, logo: "" };
+  const agent = chat.agents.find((item) => item.name === name) || { label: name, logo: "", models: [] };
+  const chosen = chat.state.agent === name ? model(chat, agent) : null;
   chat.state.by = name;
-  return { kind: "by", text: agent.label, id: agent.logo };
-}
-
-// The server names the agent only when a conversation begins. In automatic mode every answer says
-// who gave it, so a later answer takes the name from the one before.
-function named(chat, reply) {
-  if (chat.state.agent === "auto" && chat.state.by) add(reply, answeredBy(chat, chat.state.by));
+  return { kind: "by", text: chosen?.id ? `${agent.label} · ${chosen.label}` : agent.label, id: agent.logo };
 }
 
 async function receive(chat, reply, body) {
@@ -30,7 +26,6 @@ async function receive(chat, reply, body) {
     for await (const event of chat.api.stream(body)) {
       if (event.kind === "fresh") forgotten(chat);
       if (event.kind === "tool" && chat.tool) event.text = chat.tool(event.text);
-      if (event.kind !== "agent" && !reply.parts.length) named(chat, reply);
       add(reply, event.kind === "agent" ? answeredBy(chat, event.text) : event);
       chat.requestUpdate();
     }

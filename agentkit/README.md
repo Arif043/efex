@@ -78,8 +78,9 @@ use it. Lit can be used by a skill's own pages too: `import { LitElement, html, 
 Every agent is read into the same events: `fresh` (a conversation without memory starts), `text`, `tool`
 (what the agent runs), `ask` (it wants permission; answer with `chat.answer(chat, event.id, allow)`), `error`,
 `gate` (the check after an answer found open work), `done`. `session` stays inside the service. With
-`"auto"` as agent two more arrive: `agent` (the name of who answers from here on) and `limit` (the label of
-an agent that is being left because its quota is used up).
+Every answer begins with `agent`, the name of who gives it. With `"auto"` as agent `limit` may follow (the
+label of an agent that is being left because its quota is used up), and then `agent` again for the one that
+takes over.
 
 ## Conversations
 
