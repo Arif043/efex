@@ -1,14 +1,14 @@
-// Minimal Markdown to DOM nodes: headings, lists, code, bold, italic, inline code.
-// Builds nodes, never HTML strings, so record text cannot inject markup.
-import { h } from "./dom.js";
+// Minimal Markdown as templates: headings, lists, code, bold, italic, inline code.
+// Text is always put in as text, never as HTML, so what an agent writes cannot inject markup.
+import { html } from "./vendor/lit.js";
 
 const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|_[^_]+_)/;
 
 function inline(text) {
   return text.split(INLINE).filter(Boolean).map((part) => {
-    if (part.startsWith("**")) return h("strong", null, part.slice(2, -2));
-    if (part.startsWith("`")) return h("code", null, part.slice(1, -1));
-    if (part.startsWith("_") && part.length > 2) return h("em", null, part.slice(1, -1));
+    if (part.startsWith("**")) return html`<strong>${part.slice(2, -2)}</strong>`;
+    if (part.startsWith("`")) return html`<code>${part.slice(1, -1)}</code>`;
+    if (part.startsWith("_") && part.length > 2) return html`<em>${part.slice(1, -1)}</em>`;
     return part;
   });
 }
@@ -21,20 +21,17 @@ function kind(line) {
 }
 
 function block(type, lines) {
-  if (type === "heading") {
-    const level = Math.min(lines[0].match(/^#+/)[0].length, 3);
-    return h(`h${level}`, null, inline(lines[0].replace(/^#+\s*/, "")));
-  }
-  if (type === "ul" || type === "ol") {
-    return h(type, null, lines.map((line) => h("li", null, inline(line.replace(/^\s*([-*]|\d+[.)])\s+/, "")))));
-  }
-  return h("p", null, lines.flatMap((line, i) => (i ? [h("br"), ...inline(line)] : inline(line))));
+  const items = () => lines.map((line) => html`<li>${inline(line.replace(/^\s*([-*]|\d+[.)])\s+/, ""))}</li>`);
+  if (type === "heading") return html`<h3>${inline(lines[0].replace(/^#+\s*/, ""))}</h3>`;
+  if (type === "ul") return html`<ul>${items()}</ul>`;
+  if (type === "ol") return html`<ol>${items()}</ol>`;
+  return html`<p>${lines.map((line, i) => (i ? [html`<br>`, inline(line)] : inline(line)))}</p>`;
 }
 
 function fenced(lines, start) {
   let end = start + 1;
   while (end < lines.length && !lines[end].startsWith("```")) end += 1;
-  return { node: h("pre", null, h("code", null, lines.slice(start + 1, end).join("\n"))), next: end + 1 };
+  return { node: html`<pre><code>${lines.slice(start + 1, end).join("\n")}</code></pre>`, next: end + 1 };
 }
 
 function grouped(lines, start) {
@@ -54,5 +51,5 @@ export function markdown(text) {
     nodes.push(found.node);
     i = found.next;
   }
-  return h("div", { class: "md" }, nodes);
+  return html`<div class="md">${nodes}</div>`;
 }

@@ -35,7 +35,7 @@ The chat is the shared one of `agentkit/web`, styled through design tokens.
 - The app menu is a grid of tiles like a phone's home screen: one per app, plus "Inbox" (with a count of
   what waits) and "Settings" (workspace name, apps, automations, runs, events).
 - Automations: an event of an app, a prompt, a mode (confirm or auto), optional days and times.
-- Plain HTML, CSS and ES modules, no build, Python standard library on the server.
+- HTML, CSS and ES modules with Lit (one file in the kit), no build and no npm; Python standard library on the server.
 - Responsive, mobile first.
 
 ## Brand Commitments

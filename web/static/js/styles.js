@@ -1,3 +1,8 @@
+// The workspace's own styles, in the feel of iOS. They live in the shadow root of <aios-app>.
+import { css } from "../kit/vendor/lit.js";
+
+export const styles = css`
+:host { display: block; height: 100%; }
 /* The workspace in the feel of iOS, phone first: a home screen of app tiles, a dock, grouped lists,
    sheets. Everything hangs on .aios. The apps inside bring their own design and stand in shadow roots.
    The tint is a step darker than the system blue, so text and filled buttons reach 4.5:1. */
@@ -145,3 +150,4 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
   dialog.sheet[open] { animation: sheet 280ms cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
 }
+`;

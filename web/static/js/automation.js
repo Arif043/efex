@@ -1,48 +1,41 @@
 // The sheet for a new automation: the event, the prompt for the agent, the mode, and when it is active.
 // Built from what the apps declare: choose an event, its arguments are offered for the prompt.
-import { h, t } from "./dom.js";
-import { host } from "./host.js";
-import { named, run } from "./inbox.js";
-
-const DAYS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
-
-function fields(desk) {
-  const names = Object.keys(desk.types).sort();
-  const on = h("select", { id: "on" }, names.map((name) => h("option", { value: name }, named(name, desk))));
-  const offered = h("small");
-  const offer = () => { offered.textContent = `${t("You can use")}: ${Object.keys(desk.types[on.value]?.args || {}).map((arg) => `{${arg}}`).join(" ")}`; };
-  on.addEventListener("change", offer);
-  offer();
-  const prompt = h("textarea", { id: "prompt", rows: 4, placeholder: t("Task for the agent of the workspace"), required: "" });
-  const mode = h("select", { id: "mode" }, h("option", { value: "confirm" }, t("confirm")), h("option", { value: "auto" }, t("auto")));
-  const days = DAYS.map((day) => h("label", { class: "day" }, h("input", { type: "checkbox", value: day, checked: "" }), h("span", null, t(day))));
-  const from = h("input", { type: "time", "aria-label": t("from") });
-  const to = h("input", { type: "time", "aria-label": t("to") });
-  return { on, offered, prompt, mode, days, from, to };
-}
+import { html, nothing } from "../kit/vendor/lit.js";
+import { named } from "./inbox.js";
+import { DAYS } from "./settings.js";
+import { t } from "./texts.js";
 
 function given(form) {
-  const chosen = form.days.map((label) => label.firstChild).filter((box) => box.checked).map((box) => box.value);
-  return { on: form.on.value, prompt: form.prompt.value, mode: form.mode.value,
-    days: chosen.length === DAYS.length ? null : chosen.join(","),  // every day is the default, not a limit
-    from: form.from.value || null, to: form.to.value || null };
+  const days = [...form.querySelectorAll(".day input")].filter((box) => box.checked).map((box) => box.value);
+  return { on: form.elements.on.value, prompt: form.elements.prompt.value, mode: form.elements.mode.value,
+    days: days.length === DAYS.length ? null : days.join(","),  // every day is the default, not a limit
+    from: form.elements.from.value || null, to: form.elements.to.value || null };
 }
 
-export function automationSheet(desk, done) {
-  const form = fields(desk);
-  const note = h("p", { class: "error", hidden: "" });
-  const label = (text, control) => h("label", null, h("span", null, t(text)), control);
-  const dialog = h("dialog", { class: "sheet", onclose: () => dialog.remove() });
+export function automationSheet(shell) {
+  if (!shell.sheet) return nothing;
+  const { desk } = shell;
+  const names = Object.keys(desk.types).sort();
+  const chosen = shell.sheetEvent || names[0];
+  const close = () => { shell.sheet = false; shell.problem = ""; };
   const add = (event) => {
     event.preventDefault();
-    run("automation-add", [], given(form)).then(() => { dialog.close(); done(); }, (error) => { note.textContent = error.message; note.hidden = false; });
+    shell.run("automation-add", [], given(event.currentTarget)).then((done) => { if (done) close(); });
   };
-  dialog.append(h("form", { onsubmit: add },
-    h("header", null, h("button", { type: "button", class: "quiet", onclick: () => dialog.close() }, t("Cancel")),
-      h("b", null, t("New automation")), h("button", { class: "quiet strong" }, t("Add"))),
-    note, h("div", { class: "cells" }, label("Event", form.on), label("Prompt", form.prompt), h("p", { class: "foot" }, form.offered), label("Mode", form.mode)),
-    h("div", { class: "cells" }, h("div", { class: "cell days" }, form.days), h("div", { class: "cell times" }, t("from"), form.from, t("to"), form.to)),
-    h("p", { class: "foot" }, t("All days and no time: always active. Outside its times an event starts nothing."))));
-  host.root.append(dialog);
-  dialog.showModal();
+  return html`<dialog class="sheet" @close=${close}><form @submit=${add}>
+    <header><button type="button" class="quiet" @click=${close}>${t("Cancel")}</button><b>${t("New automation")}</b><button class="quiet strong">${t("Add")}</button></header>
+    ${shell.problem ? html`<p class="error">${shell.problem}</p>` : nothing}
+    <div class="cells">
+      <label><span>${t("Event")}</span><select name="on" @change=${(event) => { shell.sheetEvent = event.target.value; }}>
+        ${names.map((name) => html`<option value=${name} ?selected=${name === chosen}>${named(name, desk)}</option>`)}</select></label>
+      <label><span>${t("Prompt")}</span><textarea name="prompt" rows="4" placeholder=${t("Task for the agent of the workspace")} required></textarea></label>
+      <p class="foot"><small>${t("You can use")}: ${Object.keys(desk.types[chosen]?.args || {}).map((arg) => `{${arg}}`).join(" ")}</small></p>
+      <label><span>${t("Mode")}</span><select name="mode"><option value="confirm">${t("confirm")}</option><option value="auto">${t("auto")}</option></select></label>
+    </div>
+    <div class="cells">
+      <div class="cell days">${DAYS.map((day) => html`<label class="day"><input type="checkbox" value=${day} checked><span>${t(day)}</span></label>`)}</div>
+      <div class="cell times">${t("from")}<input type="time" name="from" aria-label=${t("from")}>${t("to")}<input type="time" name="to" aria-label=${t("to")}></div>
+    </div>
+    <p class="foot">${t("All days and no time: always active. Outside its times an event starts nothing.")}</p>
+  </form></dialog>`;
 }

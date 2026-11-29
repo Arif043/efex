@@ -1,22 +1,4 @@
-// Elements without a framework, and the two languages of the page.
-import { host } from "./host.js";
-
-export function h(tag, attributes, ...children) {
-  const element = document.createElement(tag);
-  for (const [name, value] of Object.entries(attributes || {})) {
-    if (value == null || value === false) continue;
-    if (name.startsWith("on")) element.addEventListener(name.slice(2), value);
-    else element.setAttribute(name, name === "href" && String(value).startsWith("#/") ? host.link(String(value).slice(2)) : value);
-  }
-  element.append(...children.flat(Infinity).filter((child) => child != null && child !== false));
-  return element;
-}
-
-// Puts the children into the target; lists are taken apart and what is missing is left out.
-export function show(target, ...children) {
-  target.replaceChildren(...children.flat(Infinity).filter((child) => child != null && child !== false));
-}
-
+// The words of the workspace, in English and German. The language follows the browser.
 const GERMAN = {
   "Apps": "Apps", "Agent": "Agent", "Views": "Ansichten", "Inbox": "Eingang", "Settings": "Einstellungen", "open": "offen",
   "No app yet. Add one in a terminal:": "Noch keine App. Im Terminal einhängen:", "No app yet.": "Noch keine App.", "Add one in a terminal:": "Im Terminal einhängen:",

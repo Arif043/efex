@@ -1,40 +1,39 @@
 // How the parts of a chat message are drawn: text, folded steps, questions, errors.
-import { h } from "./dom.js";
-import { previewed } from "./preview.js";
+import { html, nothing } from "./vendor/lit.js";
 import { markdown } from "./markdown.js";
+import { looks } from "./preview.js";
 import { t } from "./texts.js";
 
 const ASKED = { yes: "allowed", no: "denied", closed: "not answered" };
 
-function question(item, answer) {
-  const buttons = [h("button", { class: "primary", onclick: () => answer(item, true) }, t("Allow")),
-    h("button", { onclick: () => answer(item, false) }, t("Deny"))];
-  return h("div", { class: "ask" }, h("div", null, t("The agent asks to run this:")),
-    h("div", { class: "tool", title: item.text }, item.text),
-    h("div", { class: "row" }, item.state ? h("small", null, t(ASKED[item.state])) : buttons));
+function question(item, chat) {
+  const buttons = html`<button class="primary" @click=${() => chat.answer(item, true)}>${t("Allow")}</button>
+    <button @click=${() => chat.answer(item, false)}>${t("Deny")}</button>`;
+  return html`<div class="ask"><div>${t("The agent asks to run this:")}</div><div class="tool" title=${item.text}>${item.text}</div>
+    <div class="row">${item.state ? html`<small>${t(ASKED[item.state])}</small>` : buttons}</div></div>`;
 }
 
 // What the check after an answer found. The agent gets one round to fix it; what stays is shown as open.
 function gate(item) {
   const title = item.open ? "Still open after the correction" : "The check found errors. The agent corrects them.";
-  return h("div", { class: `gate ${item.open ? "open" : ""}` }, h("b", null, t(title)), h("pre", null, item.text));
+  return html`<div class="gate ${item.open ? "open" : ""}"><b>${t(title)}</b><pre>${item.text}</pre></div>`;
 }
 
-function part(item, answer) {
+function part(item, chat) {
   if (item.kind === "gate") return gate(item);
-  if (item.kind === "by") return h("div", { class: "by" }, h("span", { class: `logo ${item.logo}`, "aria-hidden": "true" }), item.text);
-  if (item.kind === "limit") return h("div", { class: "note" }, `${item.text}: ${t("limit reached. Another agent takes over.")}`);
-  if (item.kind === "ask") return question(item, answer);
-  if (item.kind === "tool") return h("div", { class: "tool", title: item.text }, item.text);
-  if (item.kind === "error") return h("div", { class: "msg error" }, item.text);
+  if (item.kind === "by") return html`<div class="by"><span class="logo ${item.logo}" aria-hidden="true"></span>${item.text}</div>`;
+  if (item.kind === "limit") return html`<div class="note">${item.text}: ${t("limit reached. Another agent takes over.")}</div>`;
+  if (item.kind === "ask") return question(item, chat);
+  if (item.kind === "tool") return html`<div class="tool" title=${item.text}>${item.text}</div>`;
+  if (item.kind === "error") return html`<div class="msg error">${item.text}</div>`;
   return markdown(item.text);
 }
 
 // The commands an agent ran are detail: folded into one line, open on request.
 function steps(tools) {
   const last = tools[tools.length - 1].text;
-  return h("details", { class: "steps" }, h("summary", null, `${tools.length} ${t(tools.length === 1 ? "step" : "steps")} · ${last}`),
-    tools.map((item) => h("div", { class: "tool", title: item.text }, item.text)));
+  return html`<details class="steps"><summary>${tools.length} ${t(tools.length === 1 ? "step" : "steps")} · ${last}</summary>
+    ${tools.map((item) => html`<div class="tool" title=${item.text}>${item.text}</div>`)}</details>`;
 }
 
 function grouped(parts) {
@@ -47,13 +46,16 @@ function grouped(parts) {
   return groups;
 }
 
-// file: (name) => Promise<Blob> of a file the user attached, for its preview.
-export function bubble(message, answer, file) {
-  if (message.role === "note") return h("div", { class: "note" }, t(message.text));
-  if (message.role === "user") {
-    return h("div", { class: "msg user" }, message.text, (message.files || []).map((name) => previewed(h("button", { type: "button", class: "sent" }, name), () => file(name))));
-  }
-  return h("div", { class: "msg" }, grouped(message.parts).map((item) => (Array.isArray(item) ? steps(item) : part(item, answer))));
+// A file the user sent: its name, and a look at it while the pointer or the focus rests there.
+function sent(name, chat) {
+  const { show, hide } = looks(chat, () => chat.api.file(chat.state.id, name));
+  return html`<button type="button" class="sent" @pointerenter=${show} @focus=${show} @pointerleave=${hide} @blur=${hide}>${name}</button>`;
+}
+
+export function bubble(message, chat) {
+  if (message.role === "note") return html`<div class="note">${t(message.text)}</div>`;
+  if (message.role === "user") return html`<div class="msg user">${message.text}${(message.files || []).map((name) => sent(name, chat))}</div>`;
+  return html`<div class="msg">${grouped(message.parts).map((item) => (Array.isArray(item) ? steps(item) : part(item, chat)))}</div>`;
 }
 
 // A question nobody answered before the turn ended can no longer be answered.

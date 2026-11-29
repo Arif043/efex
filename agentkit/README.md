@@ -24,24 +24,26 @@ for event in chat.stream("claude", "What is in this folder?", chat="c1", model="
 | `live.py` | `Running` (one process), `Conversation`, `Pool` (kept conversations, closed when idle) |
 | `router.py` | `RoundRobin` and `AUTO`: the agents in turn, and the text for a hand-over |
 | `chat.py` | `AgentChat`, the service a frontend or a script talks to |
-| `web/` | the chat for a page: `chat.js` (`Chat`), `chat.css` with the design tokens, their parts |
+| `web/` | the chat for a page: `chat.js` (`<agent-chat>`), `styles.js` with the design tokens, its parts, `vendor/lit.js` |
 
 ## The chat for a page: `web/`
 
 The same chat for every skill: agent and model menus, the conversation with folded steps, questions for
-permission, attached files with previews, voice memos. Plain ES modules and one style sheet, no build.
+permission, attached files with previews, voice memos. It is one custom element, `<agent-chat>`, written
+with [Lit](https://lit.dev) (`web/vendor/lit.js`, the official single file, BSD-3-Clause; no build, no npm).
 `hostkit` serves the folder below every app at `kit/`.
 
 ```js
-import { Chat } from "../kit/chat.js";
+import "../kit/chat.js";
 
-const chat = new Chat(element, { base: "/apps/crm/", token, tokens: { accent: "#17604a", fill: "#17604a", round: "8px" },
-  welcome: { title: "What is on?" }, starters: ["What is due today?"] });
-await chat.mount();
+const chat = Object.assign(document.createElement("agent-chat"), { base: "/apps/crm/", token,
+  tokens: { accent: "#17604a", fill: "#17604a", round: "8px" }, welcome: { title: "What is on?" }, starters: ["What is due today?"] });
+chat.addEventListener("done", () => reload());
+somewhere.append(chat);
 ```
 
-It draws into a shadow root of the element: its styles and those of the page never meet. What it looks like
-is handed over as **design tokens**. `tokens` sets them as variables on the element (`fillInk` becomes
+It draws into its own shadow root: its styles and those of the page never meet. What it looks like
+is handed over as **design tokens**. The property `tokens` sets them as variables on the element (`fillInk` becomes
 `--chat-fill-ink`); a value may be a variable of the page, `"var(--accent)"`, so the chat follows the page
 in light and dark. A page can also set them in its own style sheet. Without a token the default applies.
 
@@ -56,17 +58,20 @@ in light and dark. A page can also set them in its own style sheet. Without a to
 
 The background is not the chat's: it shows the element it stands in.
 
-| Option | Is |
+| Property | Is |
 |---|---|
 | `base`, `token` | where the app is served and the key of this start |
 | `welcome`, `starters`, `placeholder` | the words before the first message |
 | `context` | `() => ({ label, prefix })` or `null`: what the page shows now. The label stands under the field with a checkbox, the prefix goes before the message |
 | `tool` | `(text) => text`: how a step of the agent is worded |
-| `onDone`, `onClose` | after every answer; `onClose` also shows a close button |
+| `wide`, `closable` | the chat is the page itself and keeps its content to a readable width; a close button is shown |
 | `storage` | prefix of what the chat keeps in the browser, default `base` |
 
-`chat.suggest(text)` puts a text into the field, `chat.layout({ wide })` says that the chat is the page
-itself, `chat.showContext()` reads `context` again.
+Events: `done` after every answer, `close` from the close button. `chat.suggest(text)` puts a text into the
+field, `chat.ready` resolves when the agents are known, `chat.requestUpdate()` reads `context` again.
+
+A page may hold several apps that each bring this file: the first one loaded names the element, the others
+use it. Lit can be used by a skill's own pages too: `import { LitElement, html, css } from "../kit/vendor/lit.js"`.
 
 ## Events
 

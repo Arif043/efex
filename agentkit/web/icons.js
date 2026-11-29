@@ -1,5 +1,6 @@
 // The few icons of the chat, as line drawings.
-const NS = "http://www.w3.org/2000/svg";
+import { html } from "./vendor/lit.js";
+
 const PATHS = {
   send: "M12 19V5 M6 11l6-6 6 6",
   stop: "M7 7h10v10H7z",
@@ -10,13 +11,4 @@ const PATHS = {
   documents: "M7 3h7l4 4v14H7z M14 3v4h4",
 };
 
-export function icon(name) {
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("class", "icon");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(NS, "path");
-  path.setAttribute("d", PATHS[name]);
-  svg.append(path);
-  return svg;
-}
+export const icon = (name) => html`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[name]}></path></svg>`;
