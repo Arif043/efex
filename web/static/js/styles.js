@@ -141,6 +141,7 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
 .sheet header > :last-child { justify-self: end; }
 .sheet label { display: grid; gap: 4px; padding: 10px 16px; font-size: 0.82rem; color: var(--muted); }
 .sheet label > :not(span) { font-size: 1rem; color: var(--ink); }
+.sheet label.cell { display: flex; }
 .cell.days { flex-wrap: wrap; gap: 6px; }
 .day { padding: 0; display: block; }
 .day input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }

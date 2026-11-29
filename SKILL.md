@@ -66,6 +66,10 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
   argument). The page has two views
   and a dock to switch: the app menu, tiles like on a phone with every app, the inbox and the settings, and
   the chat with the agent of the root. An app opens in its own design.
+- **"Work through the board" / "the agent should take the cards":** with the skill kanban hooked in, one
+  automation hands every ready card to the agent: `automation-add --on kanban:card.ready --queue …`. The whole
+  command stands in the kanban skill, `references/agent.md`. `--queue` lets events that arrive while the agent
+  works wait and follow one at a time; without it they start nothing.
 - **"Install it" / "as an app on my phone":** the dashboard is a web app. In Chrome or Edge: the install button
   in the address bar. On an iPhone or iPad: Safari, Share, "Add to Home Screen". It then opens in a window of
   its own. A browser offers this only on this computer (`localhost`) or over HTTPS, and the app works only

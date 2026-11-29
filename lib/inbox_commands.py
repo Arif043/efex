@@ -38,10 +38,11 @@ def automation_add(root: Root, args) -> None:
     """An automation is an event, a prompt and a mode. The name is only what it is removed by."""
     types = {name: entry["args"] for name, entry in event_types(root).items()}
     active = Window(days(args.days or ""), getattr(args, "from") or "", args.to or "")
-    new = checked(args.name or _free_name(root, args.on), args.on, args.prompt, args.mode, args.when or [], types, active)
+    new = checked(args.name or _free_name(root, args.on), args.on, args.prompt, args.mode, args.when or [], types, active, args.queue)
     kept = [entry for entry in root.automations() if entry["name"] != new.name]
     root.save(root.title(), root.mounts(), [*kept, new.stored()])
-    print(f"Automation '{new.name}': on {new.on}, {new.mode}, active {new.active.words()}")
+    waits = ", events wait while the agent works" if new.queue else ""
+    print(f"Automation '{new.name}': on {new.on}, {new.mode}, active {new.active.words()}{waits}")
 
 
 def automation_remove(root: Root, args) -> None:
@@ -56,7 +57,7 @@ def automations(root: Root, args) -> None:
     found = [from_stored(entry) for entry in root.automations()]
     for item in found:
         when = " and ".join(f"{field} {op} {value}" for field, op, value in item.when)
-        print(f"- {item.name}: on {item.on}{f' when {when}' if when else ''} [{item.mode}, active {item.active.words()}]\n    {item.prompt}")
+        print(f"- {item.name}: on {item.on}{f' when {when}' if when else ''} [{item.mode}{', queue' if item.queue else ''}, active {item.active.words()}]\n    {item.prompt}")
     known = "\n".join(f"  {name} ({spoken(entry['title'])}): {', '.join(f'{arg} ({kind})' for arg, kind in entry['args'].items())}"
                       for name, entry in sorted(event_types(root).items()))
     print(f"\n{len(found)} automation(s). Events the apps declare:\n{known or '  none'}")

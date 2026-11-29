@@ -5,6 +5,8 @@
     prompt: "{customer} bought …"    the task; {name} is an argument of the event
     mode:   "confirm" (the user approves each run in the inbox) or "auto"
     active: on which days and between which times it reacts at all (window.py); outside, an event starts nothing
+    queue:  an event that arrives while the agent works waits and gets its turn afterwards, one at a time.
+            Without it such an event starts nothing, so no automation sets off the next in a chain
 """
 from __future__ import annotations
 
@@ -36,6 +38,7 @@ class Automation:
     mode: str = "confirm"
     when: tuple = ()
     active: Window = Window()
+    queue: bool = False
 
     def matches(self, app: str, kind: str, args: dict) -> bool:
         return self.on == f"{app}:{kind}" and all(TESTS[op](args.get(field), value) for field, op, value in self.when)
@@ -49,7 +52,8 @@ class Automation:
 
 def from_stored(entry: dict) -> Automation:
     return Automation(entry["name"], entry["on"], entry["prompt"], entry.get("mode", "confirm"),
-                      tuple(tuple(condition) for condition in entry.get("when", [])), window_from(entry.get("active")))
+                      tuple(tuple(condition) for condition in entry.get("when", [])), window_from(entry.get("active")),
+                      entry.get("queue") is True)
 
 
 def condition(text: str, declared: dict) -> tuple:
@@ -69,7 +73,7 @@ def condition(text: str, declared: dict) -> tuple:
 
 
 def checked(name: str, on: str, prompt: str, mode: str, conditions: list[str], types: dict,
-            active: Window = Window()) -> Automation:
+            active: Window = Window(), queue: bool = False) -> Automation:
     """types: "app:type" -> {argument: kind}, what the mounted apps declare. Everything is checked when the
     automation is made, so none fails only when its event comes."""
     if not NAME.fullmatch(name) or mode not in MODES or not prompt.strip():
@@ -79,4 +83,4 @@ def checked(name: str, on: str, prompt: str, mode: str, conditions: list[str], t
     unknown = sorted(set(PLACE.findall(prompt)) - set(types[on]))
     if unknown:
         raise RootError(f"The prompt names {unknown}, but {on} has only {sorted(types[on])}")
-    return Automation(name, on, prompt, mode, tuple(condition(text, types[on]) for text in conditions), active)
+    return Automation(name, on, prompt, mode, tuple(condition(text, types[on]) for text in conditions), active, queue)

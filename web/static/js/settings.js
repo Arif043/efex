@@ -23,7 +23,7 @@ function workspace(shell) {
 
 function automations(shell) {
   const { desk } = shell;
-  const rows = desk.automations.map((entry) => cell(nothing, named(entry.on, desk), [t(entry.mode), active(entry.active)].filter(Boolean).join(" · "),
+  const rows = desk.automations.map((entry) => cell(nothing, named(entry.on, desk), [t(entry.mode), entry.queue ? t("Queue") : "", active(entry.active)].filter(Boolean).join(" · "),
     html`<button class="quiet bad" @click=${() => shell.run("automation-remove", [entry.name])}>${t("Remove")}</button>`));
   const known = Object.keys(desk.types).length > 0;
   const add = known ? html`<button class="cell add" @click=${() => { shell.sheet = true; }}>${icon("plus")}${t("New automation")}</button>` : nothing;
@@ -33,7 +33,7 @@ function automations(shell) {
 const ran = (entry, desk) => html`<details class="cell fold"><summary><div class="what">${named(entry.event, desk)}
   <small>${entry.started.replace("T", " ").slice(5, 16)} · ${t(entry.state)}</small></div></summary><p>${entry.answer || entry.prompt}</p></details>`;
 const happened = (entry, desk) => cell(nothing, named(`${entry.app}:${entry.type}`, desk),
-  [...Object.values(JSON.parse(entry.args)).slice(1), entry.quiet ? t("during a run, started nothing") : ""].filter((part) => part !== "").join(" · "), nothing);
+  [...Object.values(JSON.parse(entry.args)).slice(1), entry.quiet === 1 ? t("during a run, started nothing") : entry.quiet === 2 ? t("waits for the agent") : ""].filter((part) => part !== "").join(" · "), nothing);
 
 export function settings(shell) {
   const { data, desk } = shell;

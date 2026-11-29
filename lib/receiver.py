@@ -1,8 +1,9 @@
 """The one subscriber of the root's host: every event of an app arrives here.
 
 An event that matches an automation becomes a turn of the root's agent, at once or after the user's
-yes in the inbox. Outside the days and times an automation is active, it starts nothing. Events that arrive while such a turn runs start nothing: so no automation sets off
-the next one in a chain."""
+yes in the inbox. Outside the days and times an automation is active, it starts nothing. Events that arrive
+while such a turn runs start nothing, so no automation sets off the next one in a chain; only an automation
+that queues lets them wait and takes them afterwards, one at a time."""
 from __future__ import annotations
 
 import json
@@ -18,6 +19,9 @@ from root import Root
 
 MAX_RUNS_AN_HOUR = 20
 ROOT_APP = ""  # the prefix the root's own app is mounted under
+# What became of an event, kept with it: it started what matched; it came while the agent worked and started
+# nothing; it waits for the agent to be free; it waited and has had its turn.
+HEARD, QUIET, WAITS, WAITED = 0, 1, 2, 3
 
 
 class Receiver(Subscriber):
@@ -26,16 +30,19 @@ class Receiver(Subscriber):
         self._inbox, self._runs = Inbox(desk), Runs(desk)
         self._runs.abandon()
 
+    def _matching(self, event: Event, waited: bool = False) -> list:
+        """The automations this event starts now. waited: it arrived while the agent worked; only those that queue."""
+        found = [auto for auto in map(from_stored, self._root.automations()) if auto.matches(event.app, event.type, event.args)]
+        return [auto for auto in found if auto.active.holds(datetime.now()) and (auto.queue or not waited)]
+
     def receive(self, event: Event) -> None:
-        quiet = self._runs.running() > 0
+        busy = self._runs.running() > 0
+        state = (WAITS if self._matching(event, waited=True) else QUIET) if busy else HEARD
         new = self._desk.run("insert or ignore into events values (?, ?, ?, ?, ?, ?)", event.app, event.id, event.type,
-                             event.time, json.dumps(event.args, ensure_ascii=False), int(quiet))
+                             event.time, json.dumps(event.args, ensure_ascii=False), state)
         self._told()
-        if not new or quiet:
-            return
-        for automation in map(from_stored, self._root.automations()):
-            if automation.matches(event.app, event.type, event.args) and automation.active.holds(datetime.now()):
-                self._triggered(automation, event)
+        for automation in self._matching(event) if new and not busy else []:
+            self._triggered(automation, event)
 
     def _told(self) -> None:
         """The pages of the workspace look again: the inbox, the runs or the events changed."""
@@ -52,10 +59,18 @@ class Receiver(Subscriber):
         self._told()
 
     def idle(self) -> None:
-        """Carries out what the user approved since the last look."""
+        """While the agent is free: carries out one thing the user approved, else lets one event that waited
+        have its turn. One at a time, so the agent finishes a task before it gets the next."""
+        if self._runs.running():
+            return
         for item in self._inbox.approved():
             if self._inbox.taken(item["id"]):
-                self._start(item["source"], item["payload"].get("event", ""), item["payload"].get("prompt") or item["detail"])
+                return self._start(item["source"], item["payload"].get("event", ""), item["payload"].get("prompt") or item["detail"])
+        for row in self._desk.rows("select * from events where quiet = ? order by rowid limit 1", WAITS):
+            self._desk.run("update events set quiet = ? where app = ? and id = ?", WAITED, row["app"], row["id"])
+            event = Event(row["app"], row["id"], row["type"], row["time"], json.loads(row["args"]))
+            for automation in self._matching(event, waited=True):
+                self._triggered(automation, event)
 
     def _start(self, name: str, source: str, task: str) -> None:
         hour_ago = (datetime.now() - timedelta(hours=1)).isoformat(timespec="seconds")

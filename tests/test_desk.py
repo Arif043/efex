@@ -64,7 +64,7 @@ class DeskBase(unittest.TestCase):
     def settle(self):
         for _ in range(200):
             if not self.runs.running():
-                return
+                return time.sleep(0.05)  # the run's last note is written just after it ends
             time.sleep(0.01)
 
 
@@ -140,9 +140,9 @@ class TestInbox(DeskBase):
 
 
 class TestReceiver(DeskBase):
-    def receiver(self, mode):
+    def receiver(self, mode, queue=False):
         self.chat = FakeChat()
-        self.root.save("Agency", [], [Automation("thanks", "crm:deal.won", "{customer} bought {deal}", mode).stored()])
+        self.root.save("Agency", [], [Automation("thanks", "crm:deal.won", "{customer} bought {deal}", mode, queue=queue).stored()])
         host = type("Host", (), {"mounts": {"": FakeMount(self.chat), "apps/crm": FakeMount()}, "changed": lambda self, mount: self.told.append(mount), "told": []})()
         return Receiver(self.root, self.desk, host)
 
@@ -184,6 +184,41 @@ class TestReceiver(DeskBase):
         self.settle()
         self.assertEqual(len(self.chat.tasks), 1)
         self.assertEqual([row["quiet"] for row in self.desk.rows("select quiet from events order by id")], [0, 1])
+
+    def test_an_automation_that_queues_takes_waiting_events_one_after_the_other(self):
+        receiver = self.receiver("auto", queue=True)
+        self.chat.hold = True
+        receiver.receive(WON)
+        for number, deal in ((8, "Second"), (9, "Third")):
+            receiver.receive(Event("crm", number, "deal.won", "", {**WON.args, "deal": deal}))
+        receiver.idle()  # the agent still works: nothing more starts
+        self.assertEqual([row["quiet"] for row in self.desk.rows("select quiet from events order by id")], [0, 2, 2])
+        self.chat.hold = False
+        self.settle()
+        receiver.idle()
+        receiver.idle()  # the second look finds the agent at work again
+        self.settle()
+        self.assertEqual(self.chat.tasks, ["Brandt bought Contract", "Brandt bought Second"])
+        receiver.idle()
+        self.settle()
+        self.assertEqual(self.chat.tasks[-1], "Brandt bought Third")
+        self.assertEqual([row["quiet"] for row in self.desk.rows("select quiet from events order by id")], [0, 3, 3])
+
+    def test_approved_tasks_start_one_after_the_other(self):
+        receiver = self.receiver("confirm")
+        receiver.receive(WON)
+        receiver.receive(Event("crm", 8, "deal.won", "", {**WON.args, "deal": "Second"}))
+        for item in self.inbox.open():
+            self.inbox.answer(item["id"], Inbox.YES)
+        self.chat.hold = True
+        receiver.idle()
+        receiver.idle()
+        self.assertEqual(len(self.runs.recent()), 1)
+        self.chat.hold = False
+        self.settle()
+        receiver.idle()
+        self.settle()
+        self.assertEqual(len(self.chat.tasks), 2)
 
 
 if __name__ == "__main__":

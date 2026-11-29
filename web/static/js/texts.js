@@ -24,6 +24,7 @@ const GERMAN = {
   "Give the password to the person yourself. They change it under My account.": "Gib der Person das Passwort selbst. Sie ändert es unter Mein Konto.",
   "An administrator adds and removes accounts.": "Ein Verwalter legt Konten an und entfernt sie.",
   "Password changed.": "Passwort geändert.", "Password set.": "Passwort gesetzt.", "Account added.": "Konto angelegt.",
+  "Queue": "Warteschlange", "Events that come while the agent works wait and follow one by one.": "Ereignisse, die kommen, während der Agent arbeitet, warten und folgen nacheinander.", "waits for the agent": "wartet auf den Agenten",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

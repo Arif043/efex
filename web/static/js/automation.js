@@ -9,7 +9,7 @@ function given(form) {
   const days = [...form.querySelectorAll(".day input")].filter((box) => box.checked).map((box) => box.value);
   return { on: form.elements.on.value, prompt: form.elements.prompt.value, mode: form.elements.mode.value,
     days: days.length === DAYS.length ? null : days.join(","),  // every day is the default, not a limit
-    from: form.elements.from.value || null, to: form.elements.to.value || null };
+    from: form.elements.from.value || null, to: form.elements.to.value || null, queue: form.elements.queue.checked };
 }
 
 export function automationSheet(shell) {
@@ -31,6 +31,7 @@ export function automationSheet(shell) {
       <label><span>${t("Prompt")}</span><textarea name="prompt" rows="4" placeholder=${t("Task for the agent of the workspace")} required></textarea></label>
       <p class="foot"><small>${t("You can use")}: ${Object.keys(desk.types[chosen]?.args || {}).map((arg) => `{${arg}}`).join(" ")}</small></p>
       <label><span>${t("Mode")}</span><select name="mode"><option value="confirm">${t("confirm")}</option><option value="auto">${t("auto")}</option></select></label>
+      <label class="cell"><input type="checkbox" name="queue"><div class="what">${t("Queue")}<small>${t("Events that come while the agent works wait and follow one by one.")}</small></div></label>
     </div>
     <div class="cells">
       <div class="cell days">${DAYS.map((day) => html`<label class="day"><input type="checkbox" value=${day} checked><span>${t(day)}</span></label>`)}</div>
