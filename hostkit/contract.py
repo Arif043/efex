@@ -44,7 +44,7 @@ class App:
     attached: str = ""           # told to the agent with attached files, e.g. how to keep one
     env: str = ""                # a variable that names the working directory to the agent's commands
     tools: tuple = ()            # what its agent may use without a question, beyond its command line and reading
-    helpers: str = ""            # a folder of the skill with subagents its agent may hand work to (helpers.py)
+    subagents: str = ""          # a folder of the skill with subagents its agent may hand work to (subagents.py)
     delegates: bool = False      # its agent hands work to other apps: it is told the host's address and key
     events_read: tuple = ()      # prints {"events": [...], "cursor": n} for what came after {cursor}
     events_subscribe: tuple = () # takes {url}: the address the app calls when it has something new
@@ -85,7 +85,7 @@ def load(folder: Path) -> App:
                tuple(_route(entry) for entry in data.get("routes") or []), frozenset(data.get("commands") or []),
                tuple(check.get("run") or []), check.get("advice", ""), check.get("lines", ""),
                chat.get("preamble", ""), chat.get("attached", ""), (data.get("workdir") or {}).get("env", ""),
-               tuple(str(tool) for tool in chat.get("tools") or []), str(chat.get("helpers") or ""),
+               tuple(str(tool) for tool in chat.get("tools") or []), str(chat.get("subagents") or ""),
                chat.get("delegates") is True, tuple(events.get("read") or []), tuple(events.get("subscribe") or []),
                tuple(events.get("unsubscribe") or []), *(tuple(files.get(name) or []) for name in ("list", "open")),
                tuple(str(part) for part in data.get("worker") or []),

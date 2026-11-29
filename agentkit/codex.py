@@ -2,6 +2,8 @@
 Its sandbox decides what it may do, so it never asks."""
 from __future__ import annotations
 
+import json
+
 import subprocess
 
 from .agent import DEFAULT, Agent, Model, failure, json_line
@@ -14,12 +16,22 @@ class Codex(Agent):
     name, label, logo, keeps_running, asks = "codex", "Codex", "openai", False, False
 
     def __init__(self, binary: str = "codex", sandbox: str = "workspace-write",
-                 models: tuple[Model, ...] | None = None, network: bool = False) -> None:
+                 models: tuple[Model, ...] | None = None, network: bool = False, subagents: dict | None = None) -> None:
         """sandbox: read-only, workspace-write (writes only below the working directory) or
         danger-full-access. models: a fixed list instead of the catalog Codex reports itself.
-        network: its commands may reach the network although they write only below the working directory."""
+        network: its commands may reach the network although they write only below the working directory.
+        subagents: who it may hand work to, name -> {"description", "file"}: the file is the role as Codex
+        reads it (a .toml with developer_instructions)."""
         super().__init__(binary)
-        self._sandbox, self._models, self._network = sandbox, models, network
+        self._sandbox, self._models, self._network, self._subagents = sandbox, models, network, subagents or {}
+
+    def _roles(self) -> list[str]:
+        """The subagents as settings of this one start: nothing is written into the user's own configuration."""
+        settings = []
+        for name, role in self._subagents.items():
+            for key, value in (("config_file", role["file"]), ("description", role["description"])):
+                settings += ["-c", f"agents.{name}.{key}={json.dumps(str(value))}"]
+        return settings
 
     def models(self) -> tuple[Model, ...]:
         if self._models is None:
@@ -41,6 +53,7 @@ class Codex(Agent):
         head = [self._binary, "exec", "resume"] if session else [self._binary, "exec"]
         flags = ["--json", "--skip-git-repo-check", "-c", f'sandbox_mode="{self._sandbox}"']
         flags += ["-c", "sandbox_workspace_write.network_access=true"] if self._network else []
+        flags += self._roles()
         if self.checked(model):
             flags += ["-m", model]
         return [*head, *flags, session, "-"] if session else [*head, *flags, "-"]

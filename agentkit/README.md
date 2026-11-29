@@ -128,7 +128,7 @@ starts, so no text from a request reaches the command line as an option.
 ## Permissions
 
 - `ClaudeCode(allowed_tools=…)`: what runs without a question. Everything else arrives as an `ask` event.
-  `helpers={name: {"description", "prompt", "tools"}}` gives it subagents it may hand work to (allow `Agent(<name>)`).
+  `subagents={name: {"description", "prompt", "tools"}}` gives it subagents it may hand work to (allow `Agent(<name>)`).
 - `Codex(sandbox=…)`: `read-only`, `workspace-write` (default: writes only below `cwd`) or
   `danger-full-access`. Codex does not ask.
 

@@ -8,7 +8,7 @@ from agentkit import TOOL, AgentChat, ClaudeCode, Codex, Event, Pool
 
 from .cli import Cli
 from .contract import App
-from .helpers import helpers
+from .subagents import codex_roles, subagents
 
 
 def open_work(app: App, cli: Cli) -> str:
@@ -29,11 +29,11 @@ def open_work(app: App, cli: Cli) -> str:
 WAIT_MS = "900000"  # how long an agent waits for work it handed over: a quarter of an hour
 
 
-def _patience(app: App, subagents: dict) -> dict:
+def _patience(app: App, helpers: dict) -> dict:
     """An agent that hands work over waits for it: a subagent runs in sight, not behind its back, and a
     command that asks another app's agent is not cut off after two minutes."""
     waits = {"BASH_DEFAULT_TIMEOUT_MS": WAIT_MS, "BASH_MAX_TIMEOUT_MS": WAIT_MS} if app.delegates else {}
-    return {**waits, **({"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"} if subagents else {})}
+    return {**waits, **({"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"} if helpers else {})}
 
 
 def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None) -> AgentChat:
@@ -41,9 +41,9 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
     further tools, and subagents it may hand work to. Codex writes only inside the working directory. Neither agent's own stop hook is relied on: the service runs the check itself.
     address: HOST_URL and HOST_TOKEN of the host. Only an app that delegates gets them, and with them
     the network for Codex: its command line reaches the other apps through the host."""
-    call, subagents = cli.quoted(), helpers(app.folder, app.helpers)
-    env = {**({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, subagents)}
-    allowed = (f"Bash({call} *)", "Read", "Glob", "Grep", *app.tools, *(f"Agent({name})" for name in subagents))
+    call, helpers = cli.quoted(), subagents(app.folder, app.subagents)
+    env = {**({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, helpers)}
+    allowed = (f"Bash({call} *)", "Read", "Glob", "Grep", *app.tools, *(f"Agent({name})" for name in helpers))
 
     def tidy(event: Event) -> Event:  # tool lines without the long paths of command and skill
         if event.kind != TOOL:
@@ -51,5 +51,5 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
         return Event(TOOL, event.text.replace(call, app.name).replace(f"{app.folder}/", ""))
 
     preamble = app.preamble.format(skill=app.folder, workdir=workdir, call=call)
-    return AgentChat([ClaudeCode(allowed, helpers=subagents), Codex(network=app.delegates)], pool, workdir, tidy=tidy,
+    return AgentChat([ClaudeCode(allowed, subagents=helpers), Codex(network=app.delegates, subagents=codex_roles(app.folder, app.subagents))], pool, workdir, tidy=tidy,
                      preamble=lambda: preamble, env=env, gate=lambda: open_work(app, cli))

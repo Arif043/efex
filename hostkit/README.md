@@ -32,7 +32,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.preamble` | told to the agent before the first message. `{skill}`, `{workdir}`, `{call}` are filled in |
 | `chat.attached` | told to the agent with attached files, e.g. how the skill keeps one |
 | `chat.tools` | what the agent may use without a question beyond its command line and reading, e.g. `["WebSearch", "Bash(agent-browser *)"]` |
-| `chat.helpers` | a folder of the skill with subagents the agent may hand work to, one Markdown file each (`helpers.py`). Claude Code only |
+| `chat.subagents` | a folder of the skill, by convention `agents`, with subagents the agent may hand work to (below) |
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `files` | `list`, `open`: commands through which a page shows the app's files (below) |
@@ -128,6 +128,23 @@ Known limit: the app's media queries follow the window, not the element it stand
 The chat of `agentkit/web/` is served below every app at `kit/`, e.g. `kit/chat.js`.
 
 Every call under `api/` needs a session (below). Static files need none. After each answer of the agent the host runs `check`; open work goes back to the agent once.
+
+## Subagents: who an app's agent hands work to
+
+A skill brings its subagents itself, in the folder `chat.subagents` names. Each is one Markdown file as Claude
+Code reads it: a head with `name`, `description`, `tools` and optionally `model`, `effort`, `maxTurns`, then what
+the subagent is told. The host hands them to Claude Code with every start of the app's agent and lets it use
+exactly these (`Agent(<name>)`), so nothing has to be linked into a user's own folder of agents.
+
+Codex reads another form: a `.toml` beside each file, its name with underscores. The host names these files to
+Codex with every start, as settings of that start. They are written from the Markdown and committed with it,
+never changed by hand:
+
+```bash
+python3 -m hostkit.codex_forms agents
+```
+
+A skill's text should not rely on a subagent being there: it says what to do where none can be started.
 
 ## Files: what an app keeps, shown in one place
 
