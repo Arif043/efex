@@ -91,10 +91,6 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .dot { position: absolute; left: 50%; bottom: -7px; height: 4px; width: 4px; border-radius: 2px; background: var(--ink); opacity: 0; transform: translateX(-50%) scale(0.2); }
 .dot.on { opacity: 0.45; transform: translateX(-50%) scale(1); }
 .dot.here { opacity: 0.85; width: 16px; transform: translateX(-50%) scale(1); }
-.aios.in-app .dock { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); }
-.aios.in-app .glass { padding: 6px 9px; gap: 10px; border-radius: 20px; }
-.aios.in-app .dock-icon, .aios.in-app .dock .app-icon { width: 38px; font-size: 1.1rem; }
-.aios.in-app .dot { bottom: -5px; height: 3px; }
 
 /* Grouped lists, as in the settings of a phone. */
 .group { display: grid; gap: 7px; }
@@ -160,8 +156,7 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
   .dock a:hover .dock-icon { filter: brightness(1.08); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .aios button, .app-icon, .dock-icon { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 140ms, width 260ms cubic-bezier(0.2, 0.9, 0.3, 1); }
-  .glass { transition: padding 260ms cubic-bezier(0.2, 0.9, 0.3, 1), gap 260ms, border-radius 260ms; }
+  .aios button, .app-icon, .dock-icon { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 140ms; }
   .dot { transition: width 320ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 220ms, transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1); }
   /* An app joins the dock: it grows out of nothing with a spring and pushes the bar wider. */
   .dock a.run { animation: arrive 460ms cubic-bezier(0.3, 1.45, 0.5, 1) both; }
