@@ -45,6 +45,10 @@ class Cli:
         """The call as an agent has to type it."""
         return " ".join(shlex.quote(part) for part in self._head)
 
+    def command(self, args: list[str]) -> list[str]:
+        """The whole call, for whoever starts it as a process of its own."""
+        return [*self._head, *args]
+
     def call(self, args: list[str], stdin: str = "") -> subprocess.CompletedProcess:
         return self._run([*self._head, *args], input=stdin, capture_output=True, text=True,
                          timeout=TIMEOUT_SECONDS, check=False)

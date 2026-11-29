@@ -22,6 +22,7 @@ from .host import Host, Mounted
 from .listen import Listen, server_for
 from .routes import fill
 from .speech import local_transcriber
+from .workers import Workers
 
 SWEEP_SECONDS = 60
 IDLE_SECONDS = 5
@@ -82,11 +83,13 @@ def _started(host: Host, address: str, subscriber, cursors) -> Host:
         _subscribed(host, address, True)
         threading.Thread(target=_events_forever, args=(host,), daemon=True).start()
     threading.Thread(target=_sweep_forever, args=(host,), daemon=True).start()
-    return host
+    return replace(host, workers=Workers(host.mounts).started())
 
 
 def _ended(host: Host, address: str, files: Path) -> None:
-    """Agents end with the host, attached files are removed."""
+    """Agents and workers end with the host, attached files are removed."""
+    if host.workers:
+        host.workers.stop()
     if host.pump:
         _subscribed(host, address, False)
     for mount in host.mounts.values():

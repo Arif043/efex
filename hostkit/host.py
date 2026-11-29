@@ -29,6 +29,7 @@ class Host:
     speech: Transcriber
     pump: object = None  # events.Pump, if this host has a subscriber
     access: Access | None = None    # who may call; without one, whoever has the token under a local name
+    workers: object = None  # workers.Workers: the commands apps keep running beside the host
     wake_key: str = ""  # what an app's wake call carries, if the host is reachable by others
 
     def who(self, headers, method: str) -> str | None:

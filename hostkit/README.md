@@ -32,6 +32,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.preamble` | told to the agent before the first message. `{skill}`, `{workdir}`, `{call}` are filled in |
 | `chat.attached` | told to the agent with attached files, e.g. how the skill keeps one |
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
+| `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `description` | one sentence on what the app is for, read by a composing host and its agent |
 
 `image` names a picture below `static` for the app's tile, square and without rounded corners; `icon` names a
