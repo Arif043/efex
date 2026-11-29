@@ -14,7 +14,8 @@ PIECE = 1_000_000
 MAX_FILES = 10
 CHAT = re.compile(r"[\w-]{1,64}")
 UNSAFE = re.compile(r"[^\w.\- ()]")
-MENTION = """[The user attached these files. Read them with your file tools; look at an image as a picture.
+MENTION = """[A note of the system, not of the user: these files are attached. Read them with your file tools;
+look at an image as a picture. Answer in the language of the user's message below, not of this note.
 {hint}{paths}]
 """
 

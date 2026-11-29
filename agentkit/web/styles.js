@@ -86,6 +86,7 @@ form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1
 .logo.auto { mask-image: ${IMAGE.auto}; -webkit-mask-image: ${IMAGE.auto}; }
 .picker .logo { margin-right: 0; }
 .by { display: inline-flex; align-items: center; font-size: 0.8rem; color: var(--muted); }
+.chat > header .by { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu { position: fixed; z-index: 30; min-width: 230px; max-width: min(340px, calc(100vw - 16px)); background: var(--material); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; color: var(--ink); }
 .menu button { width: 100%; display: flex; gap: 8px; align-items: flex-start; text-align: left; white-space: normal; background: transparent; color: var(--ink); border-radius: 0; padding: 11px 16px; min-height: 44px; font-weight: 400; border-bottom: 0.5px solid var(--line); }
 .menu button:last-child { border-bottom: 0; }

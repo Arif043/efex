@@ -19,11 +19,18 @@ function answeredBy(chat, name) {
   return { kind: "by", text: agent.label, id: agent.logo };
 }
 
+// The server names the agent only when a conversation begins. In automatic mode every answer says
+// who gave it, so a later answer takes the name from the one before.
+function named(chat, reply) {
+  if (chat.state.agent === "auto" && chat.state.by) add(reply, answeredBy(chat, chat.state.by));
+}
+
 async function receive(chat, reply, body) {
   try {
     for await (const event of chat.api.stream(body)) {
       if (event.kind === "fresh") forgotten(chat);
       if (event.kind === "tool" && chat.tool) event.text = chat.tool(event.text);
+      if (event.kind !== "agent" && !reply.parts.length) named(chat, reply);
       add(reply, event.kind === "agent" ? answeredBy(chat, event.text) : event);
       chat.requestUpdate();
     }
