@@ -1,62 +1,135 @@
-/* The workspace's own look: a quiet desk of paper and ink, one green for what leads on. Everything
-   hangs on .aios. The apps inside bring their own design and stand in shadow roots. */
+/* The workspace in the feel of iOS, phone first: a home screen of app tiles, a dock, grouped lists,
+   sheets. Everything hangs on .aios. The apps inside bring their own design and stand in shadow roots.
+   The tint is a step darker than the system blue, so text and filled buttons reach 4.5:1. */
 .aios {
-  --paper: #f5f1ea; --sheet: #fffdf9; --ink: #1f1c18; --soft: #5f574d; --rule: #ddd5c8; --lead: #17604a; --lead-ink: #ffffff;
-  --warn: #9a3412; --warn-soft: #fbe9dc;
-  height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--paper); color: var(--ink);
-  font: 15px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif; color-scheme: light dark;
+  --bg: #f2f2f7; --panel: #ffffff; --sunk: rgb(120 120 128 / 0.12); --ink: #000000; --muted: rgb(60 60 67 / 0.8);
+  --line: rgb(60 60 67 / 0.18); --accent: #005fcc; --fill: #005fcc; --accent-ink: #ffffff; --accent-soft: rgb(0 95 204 / 0.18);
+  --warn-soft: rgb(255 149 0 / 0.16); --bad: #c9001a; --bad-soft: rgb(255 59 48 / 0.14); --badge: #e5281c;
+  --material: rgb(249 249 249 / 0.8); --shadow: 0 12px 40px rgb(0 0 0 / 0.16); --radius: 14px;
+  --wall: linear-gradient(165deg, #dfe9fb 0%, #eef0f8 42%, #f2f2f7 100%);
+  height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--bg); color: var(--ink);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; color-scheme: light dark; accent-color: var(--accent); caret-color: var(--accent);
 }
 @media (prefers-color-scheme: dark) {
-  .aios { --paper: #171512; --sheet: #211e1a; --ink: #f1ece3; --soft: #b3aa9c; --rule: #3a352e; --lead: #58c3a0; --lead-ink: #10231c; --warn: #f0a070; --warn-soft: #3a2418; }
+  .aios {
+    --bg: #000000; --panel: #1c1c1e; --sunk: rgb(120 120 128 / 0.24); --ink: #ffffff; --muted: rgb(235 235 245 / 0.7);
+    --line: rgb(84 84 88 / 0.6); --accent: #4da3ff; --fill: #0a6fdb; --accent-soft: rgb(10 132 255 / 0.3);
+    --warn-soft: rgb(255 159 10 / 0.2); --bad: #ff6b61; --bad-soft: rgb(255 69 58 / 0.2); --badge: #e5281c;
+    --material: rgb(30 30 30 / 0.76); --shadow: 0 12px 40px rgb(0 0 0 / 0.6);
+    --wall: linear-gradient(165deg, #10203c 0%, #0b0f1a 45%, #000000 100%);
+  }
 }
-.aios * { box-sizing: border-box; }
+.aios *, .aios *::before { box-sizing: border-box; }
 .aios [hidden] { display: none !important; }
-.bar { display: flex; align-items: center; gap: 22px; padding: 0 20px; height: 48px; border-bottom: 1px solid var(--rule); background: var(--sheet); }
-.title { font: 600 1.05rem/1 "Iowan Old Style", Georgia, serif; letter-spacing: 0.01em; }
-.bar nav { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; }
-.bar a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; color: var(--soft); text-decoration: none; white-space: nowrap; }
-.bar a[aria-current="page"] { color: var(--ink); background: var(--paper); font-weight: 600; }
-.bar a:focus-visible, .aios button:focus-visible, .aios textarea:focus-visible, .card:focus-visible { outline: 2px solid var(--lead); outline-offset: 2px; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
-.state { font-size: 0.85rem; color: var(--soft); white-space: nowrap; }
-.state.open { color: var(--warn); font-weight: 600; }
-.stage, .slot { height: 100%; min-height: 0; }
-.overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 28px; padding: 28px 32px; min-height: 0; max-width: 1240px; width: 100%; margin: 0 auto; }
-.aios h2 { margin: 0; font: 600 1.35rem/1.2 "Iowan Old Style", Georgia, serif; }
-.overview aside { display: grid; gap: 12px; align-content: start; overflow-y: auto; }
-.card { display: grid; gap: 4px; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; color: inherit; text-decoration: none; }
-.card span { color: var(--soft); font-size: 0.9rem; }
-.card.open { border-color: var(--warn); }
-.card pre { margin: 6px 0 0; font-size: 0.72rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--warn); }
-.talk { display: flex; flex-direction: column; min-height: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
-.hint { color: var(--soft); }
-.hint pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
-.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
-.note.bad { color: var(--warn); }
-.aios code { font: 0.85em ui-monospace, Menlo, monospace; background: var(--paper); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
-.row { display: flex; gap: 8px; }
-.aios button { font: inherit; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); padding: 7px 14px; border-radius: 8px; cursor: pointer; }
-.aios button.primary { background: var(--lead); border-color: var(--lead); color: var(--lead-ink); font-weight: 600; }
-.aios button.quiet { border-color: transparent; background: transparent; color: var(--lead); padding: 4px 8px; }
-.desk { overflow-y: auto; padding: 28px 32px; display: grid; gap: 26px; align-content: start; max-width: 900px; width: 100%; margin: 0 auto; }
-.desk section { display: grid; gap: 10px; }
-.item { display: grid; gap: 8px; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
-.item.approval, .item.permission { border-color: var(--lead); }
-.item small { color: var(--soft); }
-.item pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: var(--soft); }
-.item summary { cursor: pointer; }
-.item textarea, .item input, .item select { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; width: 100%; field-sizing: content; }
-.item .row { align-items: center; }
-.item .row input { flex: 1; }
-.item .row select { width: auto; }
-.item .row.wrap { flex-wrap: wrap; }
-.item .row input[type="time"] { flex: 0 0 auto; width: auto; }
-.day { display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem; }
-.day input { width: auto; }
-.line { font-size: 0.9rem; color: var(--soft); display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
-.count { font-style: normal; font-size: 0.75rem; font-weight: 700; background: var(--lead); color: var(--lead-ink); border-radius: 999px; padding: 0 7px; }
-@media (max-width: 860px) {
-  .overview { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; padding: 16px; gap: 16px; }
-  .overview aside { max-height: 30vh; }
-  .state { display: none; }
+.aios ::selection { background: var(--accent-soft); }
+.aios :focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; border-radius: 8px; }
+.aios h1 { margin: 0; font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+.aios h2 { margin: 0; font-size: 0.8rem; font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; padding: 0 16px; }
+.aios p { margin: 0; }
+.aios small { font-size: 0.82rem; color: var(--muted); }
+.aios code { font: 0.82rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.aios button, .aios select, .aios input, .aios textarea { font: inherit; color: inherit; }
+.aios button { background: var(--sunk); color: var(--accent); border: 0; border-radius: 999px; min-height: 44px; padding: 8px 18px; font-weight: 500; cursor: pointer; }
+.aios button.primary { background: var(--fill); color: var(--accent-ink); font-weight: 600; }
+.aios button.quiet { background: transparent; padding: 8px 10px; }
+.aios button.strong { font-weight: 650; }
+.aios button.bad { color: var(--bad); }
+.aios input, .aios select, .aios textarea { background: var(--sunk); border: 0; border-radius: 10px; padding: 9px 12px; min-height: 40px; width: 100%; }
+.aios textarea { resize: vertical; field-sizing: content; }
+.error { color: var(--bad); background: var(--bad-soft); padding: 10px 14px; border-radius: 10px; }
+
+/* The screen and its pages. One page shows at a time; an app or one of the workspace's own pages grows from its tile. */
+.screen { position: relative; min-height: 0; overflow: hidden; }
+.page { position: absolute; inset: 0; overflow-y: auto; }
+.page.inbox, .page.settings { padding: 28px 16px 48px; display: grid; gap: 18px; align-content: start; background: var(--bg); }
+.page.inbox > *, .page.settings > * { width: 100%; max-width: 680px; margin-inline: auto; }
+.page.stage { overflow: hidden; background: var(--bg); }
+.slot { height: 100%; }
+.page.agent { display: flex; flex-direction: column; background: var(--bg); }
+
+/* Home: tiles in four columns on a phone, more as the window grows. */
+.page.home { padding: 44px 18px 32px; background: var(--wall); display: grid; gap: 30px; align-content: start; }
+.page.home > * { width: 100%; max-width: 760px; margin-inline: auto; }
+.tiles { list-style: none; padding: 0; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; }
+.tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; }
+.tile-icon { position: relative; }
+.app-icon { display: grid; place-items: center; width: 62px; aspect-ratio: 1; border-radius: 22.5%; color: #fff; font-size: 1.75rem; font-weight: 600; box-shadow: 0 6px 14px rgb(0 0 0 / 0.14), inset 0 0.5px 0 rgb(255 255 255 / 0.35); }
+.app-icon svg.icon { width: 52%; height: 52%; stroke-width: 1.7; }
+.app-icon.small { width: 30px; font-size: 0.95rem; box-shadow: none; border-radius: 7px; }
+.tile-name { font-size: 0.75rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.badge { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--badge); color: #fff; font-style: normal; font-size: 0.8rem; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
+.hint { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--material); border-radius: var(--radius); color: var(--muted); }
+
+/* The dock: the two views of the workspace. Inside an app it gives way to the app and keeps only its marks. */
+.dock { display: flex; justify-content: center; gap: 8px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); background: var(--material); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); border-top: 0.5px solid var(--line); z-index: 2; }
+.dock a { flex: 0 1 132px; display: grid; justify-items: center; gap: 1px; padding: 4px 8px; border-radius: 12px; color: var(--muted); text-decoration: none; font-size: 0.66rem; font-weight: 500; }
+.dock a svg.icon { width: 1.7rem; height: 1.7rem; }
+.dock a[aria-current="page"] { color: var(--accent); }
+.aios.in-app .dock { padding-block: 2px calc(2px + env(safe-area-inset-bottom)); }
+.aios.in-app .dock a span { display: none; }
+.aios.in-app .dock a svg.icon { width: 1.4rem; height: 1.4rem; }
+
+/* Grouped lists, as in the settings of a phone. */
+.group { display: grid; gap: 7px; }
+.cells { background: var(--panel); border-radius: var(--radius); overflow: hidden; }
+.cell { display: flex; align-items: center; gap: 12px; padding: 11px 16px; min-height: 48px; }
+.cells > * + * { box-shadow: inset 0 0.5px 0 var(--line); }
+.cell .what { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; }
+.cell .edit { display: flex; gap: 8px; flex: 1 1 60%; }
+.aios button.cell.add { width: 100%; border-radius: 0; background: transparent; justify-content: flex-start; }
+.cell.fold { display: block; }
+.cell.fold summary { cursor: pointer; list-style: none; display: flex; }
+.cell.fold p { margin-top: 8px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; }
+.foot { padding: 0 16px; color: var(--muted); font-size: 0.82rem; }
+
+/* What waits in the inbox. */
+.card { display: grid; gap: 10px; padding: 14px 16px; background: var(--panel); border-radius: var(--radius); }
+.card header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.said { overflow-wrap: anywhere; color: var(--muted); max-height: 40vh; overflow-y: auto; font-size: 0.95rem; }
+.said p, .said ul, .said ol { margin: 0 0 0.5em; }
+.said ul, .said ol { padding-left: 1.2em; }
+.said :last-child { margin-bottom: 0; }
+.said strong { color: var(--ink); font-weight: 600; }
+.card footer { display: flex; justify-content: flex-end; gap: 8px; }
+.empty { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 56px 24px; color: var(--muted); }
+.empty b { color: var(--ink); font-size: 1.15rem; }
+
+/* A sheet: Cancel on the left, the title in the middle, the action on the right. */
+dialog.sheet { border: 0; padding: 0; background: var(--bg); color: var(--ink); width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 16px 16px 0 0; max-height: 92dvh; box-shadow: var(--shadow); }
+dialog.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
+.sheet form { display: grid; gap: 12px; padding: 0 16px 24px; }
+.sheet header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 -8px; padding-top: 6px; position: sticky; top: 0; background: var(--bg); z-index: 1; }
+.sheet header > :first-child { justify-self: start; }
+.sheet header > :last-child { justify-self: end; }
+.sheet label { display: grid; gap: 4px; padding: 10px 16px; font-size: 0.82rem; color: var(--muted); }
+.sheet label > :not(span) { font-size: 1rem; color: var(--ink); }
+.cell.days { flex-wrap: wrap; gap: 6px; }
+.day { padding: 0; display: block; }
+.day input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.day span { display: grid; place-items: center; min-width: 42px; height: 36px; border-radius: 18px; background: var(--sunk); color: var(--ink); font-size: 0.9rem; cursor: pointer; }
+.day input:checked + span { background: var(--fill); color: var(--accent-ink); font-weight: 600; }
+.day input:focus-visible + span { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.cell.times input { width: auto; flex: 1; }
+
+@media (min-width: 720px) {
+  .page.home { padding-top: 72px; gap: 40px; }
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 34px 12px; }
+  .app-icon { width: 72px; }
+  .tile-name { font-size: 0.82rem; }
+  dialog.sheet { width: min(560px, calc(100vw - 32px)); margin: auto; border-radius: 16px; }
+}
+@media (hover: hover) {
+  .aios button:hover:not(:disabled) { filter: brightness(0.94); }
+  .tile:hover .app-icon { filter: brightness(1.06); }
+  .dock a:hover { color: var(--accent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aios button, .app-icon { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 140ms; }
+  .aios button:active:not(:disabled), .tile:active .app-icon { transform: scale(0.94); }
+  .page.opening { animation: open 340ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes open { from { transform: scale(0.12); opacity: 0; border-radius: 80px; filter: blur(6px); } }
+  dialog.sheet[open] { animation: sheet 280ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
 }

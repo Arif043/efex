@@ -1,107 +1,97 @@
-// The workspace as a module: mount(target, host) draws the bar, the overview with the chat of the
-// workspace's agent, and the apps. Like every app it keeps to its element, so a workspace can itself
-// be an app of a larger one.
+// The workspace as a module: mount(target, host) draws two views, the app menu and the chat with the
+// workspace's agent, and a dock that switches between them. An app opened from the menu fills the
+// screen above the dock. Like every app the workspace keeps to its element, so it can itself be an
+// app of a larger one.
 import { hideApps, showApp } from "./apps.js";
 import { workspaceChat } from "./chat_setup.js";
 import { h, language, t } from "./dom.js";
+import { homePage, INBOX, SETTINGS } from "./home.js";
 import { get, host, post, setHost } from "./host.js";
+import { icon } from "./icons.js";
 import { inboxPage } from "./inbox.js";
+import { settingsPage } from "./settings.js";
 
-const INBOX = "_inbox";  // no app can have this name
+const AGENT = "_agent";  // like the inbox and the settings: no app can have a name that starts with "_"
 const LOOK_MS = 5000;
-const view = { data: null, open: {}, waiting: 0, chat: null, talk: null, bar: null, overview: null, stage: null, desk: null };
+const view = { data: null, open: {}, desk: null, seen: "", origin: null, chat: null, pages: {}, dock: null, screen: null, root: null };
 
-function state() {
-  const count = Object.values(view.open).filter(Boolean).length;
-  return h("span", { class: `state ${count ? "open" : ""}` }, count ? `${count} ${t("open points")}` : t("all in order"));
+const place = () => host.path().split("/")[0];
+const appAt = () => view.data.apps.find((app) => app.name === place());
+
+function dock() {
+  const at = place();
+  const entry = (name, text, mark) => h("a", { href: `#/${name}`, "aria-current": (name === AGENT) === (at === AGENT) ? "page" : null },
+    icon(mark), h("span", null, t(text)));
+  view.dock.replaceChildren(entry("", "Apps", "apps"), entry(AGENT, "Agent", "agent"));
 }
 
-function bar(current) {
-  const tab = (name, title) => h("a", { href: `#/${name}`, "aria-current": name === current ? "page" : null },
-    title, view.open[name] ? h("i", { class: "dot", title: t("open points") }) : null);
-  view.bar.replaceChildren(h("b", { class: "title" }, view.data.title || "aios"),
-    h("nav", null, tab("", t("Overview")), view.data.apps.map((app) => tab(`${app.name}/`, app.title)),
-      view.data.initialized ? h("a", { href: `#/${INBOX}`, "aria-current": current === INBOX ? "page" : null }, t("Inbox"),
-        view.waiting ? h("i", { class: "count" }, view.waiting) : null) : null), state());
+// The page grows from the tile that was tapped, as an app does on a phone.
+function grow(page) {
+  if (!view.origin) return;
+  const frame = view.screen.getBoundingClientRect();
+  page.style.transformOrigin = `${view.origin.x - frame.left}px ${view.origin.y - frame.top}px`;
+  page.classList.remove("opening");
+  void page.offsetWidth;  // lets the animation start again
+  page.classList.add("opening");
+  view.origin = null;
 }
 
-function card(app) {
-  const open = view.open[`${app.name}/`];
-  return h("a", { class: `card ${open ? "open" : ""}`, href: `#/${app.name}/` }, h("b", null, app.title), h("span", null, app.description),
-    open ? h("pre", null, open.split("\n").slice(1, -1).join("\n")) : null);
+function only(name) {
+  for (const [key, page] of Object.entries(view.pages)) page.hidden = key !== name;
+  if (name !== "stage") hideApps();
+  if (name !== "home" && name !== "agent") grow(view.pages[name]);
 }
 
-function setup() {
-  const create = () => post("run", { command: "init" }).then(load);
-  return view.data.initialized
-    ? h("div", { class: "hint" }, t("No app yet."), " ", t("Add an app in a terminal:"), h("pre", null, `aios.py --root "${view.data.root}" add <skill> <folder>`))
-    : h("div", { class: "hint" }, t("This folder is no workspace yet."), h("pre", null, view.data.root), h("button", { class: "primary", onclick: create }, t("Create workspace")));
-}
+const opened = (tile) => { const box = tile.querySelector(".app-icon").getBoundingClientRect(); view.origin = { x: box.left + box.width / 2, y: box.top + box.height / 2 }; };
+const fresh = () => { view.seen = ""; return load(); };
 
-function overview() {
-  const side = h("aside", null, h("h2", null, t("Apps")), view.data.apps.length ? view.data.apps.map(card) : setup());
-  view.overview.replaceChildren(view.talk, side);
-}
-
-// What every app's own check reports. Asked after the page stands and after every answer of the agent.
-async function look() {
-  const found = await get("check").catch(() => ({ apps: [] }));
-  view.open = Object.fromEntries(found.apps.map((app) => [`${app.name}/`, app.open]));
-  render();
-}
-
-// The inbox is asked every few seconds: an automation may wait for a yes at any time.
-async function desk() {
-  if (!view.data?.initialized) return;
-  const data = await get("inbox").catch(() => null);
-  if (!data) return;
-  const changed = JSON.stringify(data) !== view.deskSeen;
-  view.deskSeen = JSON.stringify(data);
-  if (view.waiting !== data.items.length) { view.waiting = data.items.length; bar(current()); }
-  const focused = view.desk.getRootNode().activeElement;  // never redraw under the user's hands
-  const typing = view.desk.contains(focused) && ["TEXTAREA", "INPUT", "SELECT"].includes(focused.tagName) && Boolean(focused.value);
-  if (current() === INBOX && changed && !typing) inboxPage(view.desk, data, () => { view.deskSeen = ""; desk(); });
-}
-
-function current() {
-  const name = host.path().split("/")[0];
-  if (name === INBOX) return INBOX;
-  return view.data.apps.some((item) => item.name === name) ? `${name}/` : "";
+function drawHome() {
+  homePage(view.pages.home, { data: view.data, open: view.open, waiting: view.desk?.items.length || 0, opened,
+    create: () => post("run", { command: "init" }).then(fresh) });
 }
 
 async function render() {
-  const name = host.path().split("/")[0];
-  const app = view.data.apps.find((item) => item.name === name);
-  bar(current());
-  view.overview.hidden = Boolean(app) || name === INBOX;
-  view.stage.hidden = !app;
-  view.desk.hidden = name !== INBOX;
-  if (name === INBOX) {
-    hideApps();
-    view.deskSeen = "";
-    return desk();
-  }
-  if (!app) {
-    hideApps();
-    return overview();
-  }
-  return showApp(view.stage, app);
+  const at = place();
+  const app = appAt();
+  view.root.classList.toggle("in-app", Boolean(app));
+  dock();
+  if (app) { only("stage"); return showApp(view.pages.stage, app); }
+  if (at === AGENT) return only("agent");
+  if (at === INBOX.name && view.desk) { only("inbox"); return inboxPage(view.pages.inbox, view.desk, fresh); }
+  if (at === SETTINGS.name && view.desk) { only("settings"); return settingsPage(view.pages.settings, view.data, view.desk, fresh); }
+  only("home");
+  return drawHome();
+}
+
+// What waits, what ran and what every app's check reports: asked every few seconds, drawn only when it changed.
+async function look() {
+  if (!view.data?.initialized) return;
+  const [desk, check] = await Promise.all([get("inbox").catch(() => null), get("check").catch(() => ({ apps: [] }))]);
+  const seen = JSON.stringify([desk, check]);
+  const focused = view.root.getRootNode().activeElement;  // never redraw under the user's hands
+  const typing = view.root.contains(focused) && ["TEXTAREA", "INPUT", "SELECT"].includes(focused?.tagName);
+  if (!desk || seen === view.seen || typing || view.root.querySelector("dialog[open]")) return;
+  view.seen = seen;
+  view.desk = desk;
+  view.open = Object.fromEntries(check.apps.map((app) => [app.name, app.open]));
+  if (!appAt() && place() !== AGENT) render();
 }
 
 async function load() {
   view.data = await get("apps");
+  await look();
   await render();
-  if (view.data.apps.length) look();
 }
 
 function frame(target) {
   const sheet = h("link", { rel: "stylesheet", href: new URL("../css/aios.css", import.meta.url).href });
   const styled = new Promise((done) => { sheet.onload = sheet.onerror = done; });
-  view.bar = h("header", { class: "bar" });
-  view.overview = h("main", { class: "overview" });
-  view.stage = h("div", { class: "stage", hidden: "" });
-  view.desk = h("main", { class: "desk", hidden: "" });
-  target.replaceChildren(sheet, h("div", { class: "aios", lang: language }, view.bar, view.overview, view.stage, view.desk));
+  const page = (name, kind = "section") => { view.pages[name] = h(kind, { class: `page ${name}`, hidden: "" }); return view.pages[name]; };
+  view.screen = h("main", { class: "screen" }, page("home"), page("agent"), page("inbox"), page("settings"), page("stage", "div"));
+  view.dock = h("nav", { class: "dock", "aria-label": t("Views") });
+  view.root = h("div", { class: "aios", lang: language }, view.screen, view.dock);
+  target.replaceChildren(sheet, view.root);
+  setHost({ root: view.root });
   return styled;
 }
 
@@ -110,13 +100,14 @@ export async function mount(target, given) {
   setHost(given);
   await frame(target);
   if (!host.token) {
-    return view.overview.replaceChildren(h("p", { class: "note bad" }, t("Open the address that aios printed. It carries the key for this start.")));
+    view.pages.home.hidden = false;
+    return view.pages.home.replaceChildren(h("p", { class: "error" }, t("Open the address that aios printed. It carries the key for this start.")));
   }
-  view.talk = h("section", { class: "talk" });
-  view.overview.append(view.talk);  // on the page before the chat draws: its style sheet loads only there
-  view.chat = workspaceChat(view.talk, look);
+  view.chat = workspaceChat(view.pages.agent, look);
+  view.pages.agent.hidden = false;  // on the page while the chat draws: its style sheet loads only there
   await view.chat.mount();
+  view.chat.layout({ wide: true });
   host.onPath(render);
-  setInterval(desk, LOOK_MS);
-  return load().then(desk).catch((problem) => view.overview.replaceChildren(h("p", { class: "note bad" }, problem.message)));
+  setInterval(look, LOOK_MS);
+  return load().catch((problem) => { only("home"); view.pages.home.replaceChildren(h("p", { class: "error" }, problem.message)); });
 }

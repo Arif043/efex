@@ -41,6 +41,7 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 | Create a root | `init [--title …]` |
 | Hook a skill in | `add <skill folder> <working directory> [--name …]` |
 | Unhook an app (its data stays) | `remove <name>` |
+| Name the workspace | `rename --title …` |
 | What is there, how to hand over | `context` |
 | Hand a task to an app | `ask <app> "<task>" [--agent auto\|claude\|codex]` |
 | What is open in every app | `check` |
@@ -59,8 +60,9 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 - **A task across apps:** split it, `ask` each app in the order the flow in `AGENTS.md` names, hand the
   result of one to the next inside the task text. Without a written flow, show the user the split first.
 - **"What is open?":** `check`. It runs every app's own check.
-- **"Start the dashboard":** `web`. It prints an address with the key of this start. The page shows the
-  apps, each in its own design, and a chat with the agent of the root.
+- **"Start the dashboard":** `web`. It prints an address with the key of this start. The page has two views
+  and a dock to switch: the app menu, tiles like on a phone with every app, the inbox and the settings, and
+  the chat with the agent of the root. An app opens in its own design.
 
 ## Events and automations
 

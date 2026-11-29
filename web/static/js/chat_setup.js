@@ -5,10 +5,10 @@ import { Chat } from "../kit/chat.js";
 import { t } from "./dom.js";
 import { host } from "./host.js";
 
-const TOKENS = { panel: "var(--sheet)", sunk: "color-mix(in srgb, var(--ink) 7%, transparent)", ink: "var(--ink)", muted: "var(--soft)",
-  line: "var(--rule)", accent: "var(--lead)", accentSoft: "color-mix(in srgb, var(--lead) 35%, transparent)", fill: "var(--lead)",
-  fillInk: "var(--lead-ink)", warnSoft: "var(--warn-soft)", bad: "var(--warn)", badSoft: "var(--warn-soft)", material: "var(--sheet)",
-  radius: "8px", round: "8px" };
+const TOKENS = { panel: "var(--panel)", sunk: "var(--sunk)", ink: "var(--ink)", muted: "var(--muted)", line: "var(--line)",
+  accent: "var(--accent)", accentSoft: "var(--accent-soft)", fill: "var(--fill)", fillInk: "var(--accent-ink)",
+  warnSoft: "var(--warn-soft)", bad: "var(--bad)", badSoft: "var(--bad-soft)", material: "var(--material)",
+  shadow: "var(--shadow)", radius: "var(--radius)" };
 // "… aios.py --root … ask crm "task"" in a step of the agent: the app and the task.
 const HANDED = /\bask\s+([a-z][a-z0-9-]*)\s+["']?(.*?)["']?$/s;
 

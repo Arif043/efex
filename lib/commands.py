@@ -51,6 +51,13 @@ def add(root: Root, args) -> None:
     print(f"App '{mount.name}' added: {skill} works in {workdir}")
 
 
+def rename(root: Root, args) -> None:
+    if not args.title.strip():
+        raise RootError("A workspace needs a name")
+    root.save(args.title.strip(), root.mounts())
+    print(f"The workspace is now called '{args.title.strip()}'")
+
+
 def remove(root: Root, args) -> None:
     root.mount(args.name)
     _written(root, root.title(), [mount for mount in root.mounts() if mount.name != args.name])

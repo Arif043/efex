@@ -27,6 +27,7 @@ GUIDE = {
     "init": ("create a root in the folder", 'init --title "Agency Winkler"', commands.init),
     "add": ("hook a skill in as an app", "add ~/.agents/skills/crm customers", commands.add),
     "remove": ("unhook an app; its folder and data stay", "remove crm", commands.remove),
+    "rename": ("give the workspace another name", 'rename --title "Agency Winkler"', commands.rename),
     "context": ("the apps of this root and how to hand them a task", "context", commands.context),
     "ask": ("hand a task to the main agent of an app, prints its answer",
             'ask crm "Note for Reiner Winkler: he called today and wants the offer by Friday."', delegate.ask),
@@ -51,6 +52,8 @@ def _options(name: str, p: argparse.ArgumentParser) -> None:
         p.add_argument("skill", help="folder of the skill; it must hold an app.json")
         p.add_argument("workdir", help="folder the skill works in, relative to the root; created if missing")
         p.add_argument("--name", help="name of the app here, default the name in its app.json")
+    if name == "rename":
+        p.add_argument("--title", required=True, help="the new name")
     if name == "remove":
         p.add_argument("name", help="name of the app, see 'context'")
     if name == "ask":

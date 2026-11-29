@@ -49,11 +49,11 @@ label.check { display: flex; align-items: center; gap: 10px; }
 .chat > header { display: flex; gap: 8px; align-items: center; padding: 12px; }
 .chat > header .gap { flex: 1; }
 .log { flex: 1; overflow: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
-form { padding: 8px 12px 12px; display: grid; gap: 6px; margin: 0; }
+form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }
 :host([wide]) .chat > header, :host([wide]) .log, :host([wide]) form { width: 100%; max-width: 780px; margin-inline: auto; }
 :host([wide]) .close { display: none; }
 .compose { display: flex; align-items: flex-end; gap: 8px; background: var(--sunk); border-radius: calc(min(var(--round), 22px)); padding: 5px; }
-.compose textarea { flex: 1; width: 100%; border: 0; background: transparent; padding: 7px 4px; min-height: 34px; max-height: 40vh; resize: none; field-sizing: content; }
+.compose textarea { flex: 1; width: 100%; min-width: 0; border: 0; background: transparent; padding: 7px 4px; min-height: 34px; max-height: 40vh; resize: none; field-sizing: content; }
 .compose textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .compose textarea:focus { outline: none; }
 .compose button { flex-shrink: 0; }
