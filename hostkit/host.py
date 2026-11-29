@@ -1,0 +1,55 @@
+"""A host and the apps mounted in it, apart from the server that answers for them."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from agentkit import AgentChat
+
+from .access import Access, KeyAccess
+from .attachments import Attachments
+from .cli import Cli
+from .contract import App, HostError
+from .speech import Transcriber
+
+
+@dataclass(frozen=True)
+class Mounted:
+    """One app as this host runs it: its contract, its command line for one working directory, its chat."""
+    app: App
+    cli: Cli
+    chat: AgentChat
+    attachments: Attachments
+    name: str = ""      # the name it is mounted under, for its events
+
+
+@dataclass(frozen=True)
+class Host:
+    token: str
+    mounts: dict        # prefix -> Mounted. "" serves an app at the root, "apps/crm" below it
+    speech: Transcriber
+    pump: object = None  # events.Pump, if this host has a subscriber
+    access: Access | None = None    # who may call; without one, whoever has the token under a local name
+    wake_key: str = ""  # what an app's wake call carries, if the host is reachable by others
+
+    def who(self, headers, method: str) -> str | None:
+        """Who calls the API, or None if the call is not allowed."""
+        return (self.access or KeyAccess(self.token)).who(headers, method)
+
+    def woken(self, mount: "Mounted", key: str) -> int | None:
+        """An app says it has something new. None: the call did not come from an app of this host."""
+        return self.wake(mount) if not self.wake_key or key == self.wake_key else None
+
+    def wake(self, mount: Mounted) -> int:
+        """Looks for new events of the app. Never fails the request that caused the look."""
+        try:
+            return self.pump.wake(mount) if self.pump else 0
+        except (HostError, ValueError, OSError):
+            return 0
+
+    def find(self, path: str) -> tuple[Mounted, str] | None:
+        """The app the path belongs to and the rest of the path. The longest prefix wins."""
+        path = path.lstrip("/")
+        for prefix in sorted(self.mounts, key=len, reverse=True):
+            if not prefix or path == prefix or path.startswith(prefix + "/"):
+                return self.mounts[prefix], path[len(prefix):].lstrip("/")
+        return None

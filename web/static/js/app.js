@@ -42,7 +42,7 @@ export class AiosApp extends LitElement {
     this.slots = new Slots(this.host);
     this.path = this.host.path();
     this.host.onPath(() => { this.path = this.host.path(); });
-    if (!this.host.token) return;
+    if (!this.host.token && !this.host.user) return;
     this.load().catch((error) => { this.problem = error.message; });
     this.timer = setInterval(() => this.look(), LOOK_MS);
   }
@@ -118,7 +118,7 @@ export class AiosApp extends LitElement {
   }
 
   render() {
-    if (!this.host.token) return html`<div class="aios"><p class="error">${t("Open the address that aios printed. It carries the key for this start.")}</p></div>`;
+    if (!this.host.token && !this.host.user) return html`<div class="aios"><p class="error">${t("Open the address that aios printed. It carries the key for this start.")}</p></div>`;
     const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : "home";
     const note = this.problem && !this.sheet ? html`<p class="error">${this.problem}</p>` : nothing;
     return html`<div class="aios ${this.app ? "in-app" : ""}" lang=${language}>

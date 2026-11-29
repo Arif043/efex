@@ -1,0 +1,8 @@
+# A reverse proxy in front of a host for a team. Caddy fetches and renews the certificate by itself.
+# Replace the name; it is the one given to the host as --public-name.
+os.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8400 {
+		flush_interval -1    # answers of an agent arrive word by word: pass them on at once
+	}
+}

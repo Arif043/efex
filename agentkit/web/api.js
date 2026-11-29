@@ -1,4 +1,6 @@
 // The chat's calls to its server: the addresses hostkit gives every app under api/chat.
+import { checked } from "./session.js";
+
 export class ChatApi {
   // base: where the app is served, e.g. "/" or "/apps/crm/". token: the key of this start.
   constructor(base, token) {
@@ -8,8 +10,8 @@ export class ChatApi {
 
   async send(path, body, headers = {}) {
     const json = body && !(body instanceof Blob);
-    return fetch(`${this.base}api/${path}`, { method: body ? "POST" : "GET", body: json ? JSON.stringify(body) : body,
-      headers: { "X-Host-Token": this.token, "Content-Type": json ? "application/json" : "application/octet-stream", ...headers } });
+    return checked(await fetch(`${this.base}api/${path}`, { method: body ? "POST" : "GET", body: json ? JSON.stringify(body) : body,
+      headers: { "X-Host-Token": this.token, "Content-Type": json ? "application/json" : "application/octet-stream", ...headers } }));
   }
 
   async call(path, body, headers) {

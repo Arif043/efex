@@ -21,6 +21,12 @@ function workspace(shell) {
   return group("Workspace", [cell(nothing, t("Name"), "", name), cell(nothing, t("Folder"), shell.data.root, nothing)]);
 }
 
+// Only on a host for a team: who is signed in, and the way out.
+function account(shell) {
+  const { user, signOut } = shell.host;
+  return signOut ? group("Account", [cell(nothing, t("Signed in as"), user, html`<button class="quiet" @click=${signOut}>${t("Sign out")}</button>`)]) : nothing;
+}
+
 function automations(shell) {
   const { desk } = shell;
   const rows = desk.automations.map((entry) => cell(nothing, named(entry.on, desk), [t(entry.mode), active(entry.active)].filter(Boolean).join(" · "),
@@ -42,5 +48,6 @@ export function settings(shell) {
     ${group("Apps", apps, html`${t("Add one in a terminal:")} <code>aios.py add &lt;skill&gt; &lt;folder&gt;</code>`)}
     ${automations(shell)}
     ${desk.runs.length ? group("Runs", desk.runs.map((entry) => ran(entry, desk))) : nothing}
-    ${desk.events.length ? group("Events", desk.events.map((entry) => happened(entry, desk))) : nothing}`;
+    ${desk.events.length ? group("Events", desk.events.map((entry) => happened(entry, desk))) : nothing}
+    ${account(shell)}`;
 }

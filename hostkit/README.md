@@ -2,7 +2,8 @@
 
 Shows a skill in a browser. A skill describes itself in one file, `app.json`; a host serves it. The same
 host serves one skill on its own or many side by side, each below its own address. Python 3.9+, standard
-library only, beside `agentkit`, which it uses for the chat. It depends on nothing of any skill: copy both
+library only, beside `agentkit`, which it uses for the chat; only a host for a team (below) needs FastAPI
+and uvicorn. It depends on nothing of any skill: copy both
 folders into another project.
 
 ```python
@@ -124,6 +125,51 @@ The chat of `agentkit/web/` is served below every app at `kit/`, e.g. `kit/chat.
 Every call under `api/` needs the token of this start in `X-Host-Token` and a local `Host`. Static files
 need neither. After each answer of the agent the host runs `check`; open work goes back to the agent once.
 
+## A host for a team
+
+Started plainly, a host is for one person on one computer: it listens on 127.0.0.1, prints an address with
+the key of this start, and is served by Python's own HTTP server. That server is not made to face a network.
+
+With `Listen(port, accounts=file)` — `--team` on a skill's command line — the same host is served by uvicorn
+with FastAPI, and people sign in with an account instead of the key:
+
+```bash
+uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r hostkit/requirements.txt   # once
+.venv/bin/python scripts/aios.py --root ~/workspace users add anna      # asks for the password
+.venv/bin/python scripts/aios.py --root ~/workspace web --team --public-name os.example.com
+```
+
+| Where | Start | What is in front |
+|---|---|---|
+| A server (VPS) | `--team --public-name os.example.com` | a reverse proxy on the same computer that does TLS and passes on to the port: `deploy/Caddyfile`. As a service: `deploy/host.service` |
+| Your own computer, for people in your VPN | `--team --bind <address of this computer in the VPN>` | nothing: the VPN encrypts. Never on an open network, the password would cross it readable |
+| Your own computer, from the internet | `--team --public-name <name>` | a tunnel that does TLS and ends on this computer (Tailscale Funnel, Cloudflare Tunnel) |
+
+What holds in every case:
+
+- The host listens on one address you name, never on all. Without `--team` it refuses any but the local one.
+- Accounts lie in one SQLite file (`accounts.py`): of a password a scrypt hash with its own salt, of a session
+  a hash of its key. A password has at least 12 characters and is asked for at the terminal, never given as an
+  argument. `users add` for an existing name sets a new password and signs that account out everywhere.
+- A session lasts 30 days and lives in a cookie no script can read (`HttpOnly`, `SameSite=Strict`; with a
+  public name also `Secure` and tied to the host by its `__Host-` name). A call counts only under a name of
+  the host, and one that changes something only if a page of the host sent it (`Origin`).
+- Five wrong passwords for one name from one place block that pair for five minutes. A wrong name and a wrong
+  password get the same answer after the same time.
+- Every answer carries a content security policy: scripts only from the host itself.
+- The agents of the host still reach it with the key (`HOST_URL`, `HOST_TOKEN` in their environment), and an
+  app's wake call carries a key of its own, so nobody outside can make the host fetch events.
+- One process, one worker: the conversations with the agents live in it. `GET /health` answers `{"ok": true}`.
+- `Ctrl+C` or a plain kill closes the agents and tells the apps the host is gone.
+
+What an account does not give: everyone who signs in sees and changes the same data, and the agents run as
+the one user that started the host, with that user's sign-in to Claude Code or Codex. For a team give the
+agents API keys of the organisation (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` in the service's environment)
+instead of one person's subscription.
+
+Both servers share everything but HTTP itself: `core.py` defines a request and three replies (JSON, a file,
+a stream of events), `api.py` answers in those, and `server.py` and `asgi.py` only translate.
+
 ## Parts
 
 | File | What it holds |
@@ -131,11 +177,21 @@ need neither. After each answer of the agent the host runs `check`; open work go
 | `contract.py` | `App`, `Route`, `load`: reads and checks `app.json` |
 | `cli.py` | `Cli`: calls the command line; checks what a page asks to run |
 | `routes.py` | matches an address, fills the command |
-| `server.py` | `Host`, `Mounted`, the HTTP handler |
-| `api.py`, `files.py` | the addresses under `api/` |
+| `host.py` | `Host`, `Mounted`: a host and the apps in it |
+| `core.py` | `Request` and the replies `Json`, `FilePart`, `Events`, apart from any server |
+| `api.py`, `files.py` | the addresses under `api/`, answered in those replies |
+| `server.py` | the standard library's HTTP handler, for one person |
+| `asgi.py`, `asgi_auth.py` | the FastAPI application for a team, and signing in and out |
+| `access.py` | who may call: `KeyAccess`, `SessionAccess`, `SessionCookie` |
+| `accounts.py`, `passwords.py` | `Accounts` with their sessions, `Throttle`, the hashing of passwords |
+| `listen.py` | `Listen`: where and for whom; picks the server |
+| `team.py` | the options `--team`, `--bind`, `--public-name` and the command `users` for a skill's command line |
+| `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |
 | `chat.py` | the agent of an app and the check after its answers |
 | `events.py` | `Event`, `Subscriber`, `Cursors`, `Pump`: fetching, checking and delivering events |
 | `attachments.py`, `speech.py` | files of a chat, speech to text |
-| `run.py` | `mounted`, `host_of`, `serve` |
+| `run.py` | `mounted`, `host_of`, `serve(…, listen=Listen(…))` |
 
-Tests: `tests/test_hostkit.py` with a tiny skill of its own, `tests/test_web_http.py` with the CRM.
+Tests: `tests/test_hostkit.py` with a tiny skill of its own, `tests/test_web_http.py` with the CRM,
+`tests/test_accounts.py`, and `tests/test_team_http.py` (skipped without FastAPI; run it with
+`uv run --python 3.14 --with-requirements hostkit/requirements.txt python -m unittest discover -s tests`).

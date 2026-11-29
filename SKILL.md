@@ -63,6 +63,11 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 - **"Start the dashboard":** `web`. It prints an address with the key of this start. The page has two views
   and a dock to switch: the app menu, tiles like on a phone with every app, the inbox and the settings, and
   the chat with the agent of the root. An app opens in its own design.
+- **"Several people should use it" / "put it on a server":** `web --team`. People then sign in with an account
+  instead of the key; add one with `users add <name>` (the user types the password at the terminal: never ask
+  for it in the chat and never pass it as an argument). `--team` needs FastAPI and uvicorn and a reverse proxy
+  or a VPN in front. Read `hostkit/README.md`, "A host for a team", before setting it up, and tell the user
+  that everyone who signs in shares the same data and the same agents.
 
 ## Events and automations
 

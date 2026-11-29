@@ -20,6 +20,7 @@ import delegate  # noqa: E402
 import inbox_commands  # noqa: E402
 import web  # noqa: E402
 from hostkit import HostError  # noqa: E402
+from hostkit.team import add_listen_options, add_user_options  # noqa: E402
 from root import Root, RootError  # noqa: E402
 
 # command: (summary, example, function)
@@ -33,7 +34,8 @@ GUIDE = {
             'ask crm "Note for Reiner Winkler: he called today and wants the offer by Friday."', delegate.ask),
     "check": ("run the check of every app; exit code 1 if anything is open", "check", commands.check),
     "view": ("what a frontend shows, as JSON", "view apps", commands.view),
-    "web": ("serve the dashboard with every app in it", "web --port 8400", web.serve_root),
+    "web": ("serve the dashboard with every app in it; for a team with --team", "web --port 8400", web.serve_root),
+    "users": ("the accounts of the people who may sign in to a dashboard served with --team", "users add anna", web.users),
     "inbox": ("what waits for the user: approvals, questions of agents, notices", "inbox", inbox_commands.inbox),
     "answer": ("say yes or no to an item of the inbox", "answer 3 yes", inbox_commands.answer),
     "automations": ("the automations of this root and the events the apps declare", "automations", inbox_commands.automations),
@@ -82,6 +84,9 @@ def _options(name: str, p: argparse.ArgumentParser) -> None:
     if name == "web":
         p.add_argument("--port", type=int, default=8400, help="default 8400")
         p.add_argument("--open", action="store_true", help="open the browser")
+        add_listen_options(p)
+    if name == "users":
+        add_user_options(p)
 
 
 def parser() -> argparse.ArgumentParser:

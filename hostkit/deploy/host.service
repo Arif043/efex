@@ -1,0 +1,27 @@
+# systemd unit for a host a team signs in to. Copy to /etc/systemd/system/aios.service, adjust the four
+# marked lines, then: systemctl daemon-reload && systemctl enable --now aios
+[Unit]
+Description=aios workspace
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# 1: the user the agents run as. Its home holds the sign-in of Claude Code and Codex. Never root.
+User=aios
+# 2: the folder of the skill
+WorkingDirectory=/home/aios/.agents/skills/aios
+# 3: the keys of the agents, one per line (ANTHROPIC_API_KEY=..., OPENAI_API_KEY=...), readable by that user only
+EnvironmentFile=/home/aios/agents.env
+# 4: the root folder and the public name
+ExecStart=/home/aios/.agents/skills/aios/.venv/bin/python scripts/aios.py --root /home/aios/workspace web --team --public-name os.example.com
+Restart=on-failure
+RestartSec=3
+# A stop lets running agents end and tells the apps that the host is gone.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

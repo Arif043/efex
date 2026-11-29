@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sign in</title>
+<style>
+  :root { --bg: #f2f2f7; --card: #fff; --ink: #1c1c1e; --muted: #6c6c70; --line: #d1d1d6; --accent: #005fcc; --bad: #c4261d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000; --card: #1c1c1e; --ink: #f2f2f7; --muted: #aeaeb2; --line: #3a3a3c; --accent: #4da3ff; --bad: #ff6961; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--ink);
+    font: 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+  form { width: min(100%, 360px); display: grid; gap: 20px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .fields { background: var(--card); border-radius: 12px; overflow: hidden; }
+  label { display: grid; grid-template-columns: 96px 1fr; align-items: center; padding: 0 16px; min-height: 48px; }
+  label + label { border-top: 0.5px solid var(--line); }
+  label span { color: var(--ink); }
+  input { min-width: 0; height: 48px; border: 0; background: none; color: inherit; font: inherit; outline: none; }
+  label:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+  label:first-child:focus-within { border-radius: 12px 12px 0 0; }
+  label:last-child:focus-within { border-radius: 0 0 12px 12px; }
+  button { height: 50px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button { color: #000; } }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  #problem { min-height: 1.4em; margin: -8px 4px 0; color: var(--bad); font-size: 15px; }
+</style>
+</head>
+<body>
+<form id="sign-in" autocomplete="on">
+  <h1 data-text="title">Sign in</h1>
+  <div class="fields">
+    <label><span data-text="name">Name</span><input name="name" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></label>
+    <label><span data-text="password">Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+  </div>
+  <p id="problem" role="alert"></p>
+  <button data-text="go">Sign in</button>
+</form>
+<script type="module" src="/login.js"></script>
+</body>
+</html>

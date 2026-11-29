@@ -14,7 +14,7 @@ const GERMAN = {
   "Remove": "Entfernen", "New automation": "Neue Automatisierung", "confirm": "mit Freigabe", "auto": "automatisch",
   "On an event of an app the agent of the workspace gets a task.": "Bei einem Ereignis einer App bekommt der Agent des Arbeitsbereichs eine Aufgabe.",
   "No app declares events.": "Keine App gibt Ereignisse an.", "during a run, started nothing": "während eines Laufs, hat nichts ausgelöst",
-  "Event": "Ereignis", "Prompt": "Prompt", "Mode": "Modus", "Cancel": "Abbrechen", "Add": "Hinzufügen", "You can use": "Verwendbar",
+  "Event": "Ereignis", "Prompt": "Prompt", "Mode": "Modus", "Cancel": "Abbrechen", "Account": "Konto", "Signed in as": "Angemeldet als", "Sign out": "Abmelden", "Add": "Hinzufügen", "You can use": "Verwendbar",
   "Task for the agent of the workspace": "Aufgabe für den Agenten des Arbeitsbereichs", "from": "von", "to": "bis",
   "All days and no time: always active. Outside its times an event starts nothing.": "Alle Tage und keine Uhrzeit: immer aktiv. Außerhalb der Zeiten löst ein Ereignis nichts aus.",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",

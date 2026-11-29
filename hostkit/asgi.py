@@ -1,0 +1,135 @@
+"""The host as an ASGI application (FastAPI), for a team: the same answers as the standard server, with
+accounts instead of the key of a start. It only turns HTTP into core.Request and replies back into HTTP."""
+import json
+import tempfile
+from pathlib import Path
+
+import anyio
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
+
+from . import api, core
+from .access import SessionCookie
+from .accounts import Accounts, Throttle
+from .asgi_auth import Auth
+from .host import Host
+from .server import ERRORS, KIT, TYPES, content_type, event_line, first_bytes, static_file
+
+PAGES = Path(__file__).resolve().parent / "web"
+IN_MEMORY = 1_000_000
+PIECE = 64 * 1024
+POLICY = ("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; "
+          "frame-src 'self' blob:; object-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "Content-Security-Policy": POLICY,
+           "Cache-Control": "no-store"}
+
+
+def _file(file: Path | None):
+    if file is None:
+        return JSONResponse({"error": "Not found"}, 404)
+    return FileResponse(file, media_type=content_type(TYPES[file.suffix]), headers={"Cache-Control": "no-cache"})
+
+
+async def _body(request: Request):
+    """The body on disk once it is large, so a file of any size passes without filling the memory."""
+    held = tempfile.SpooledTemporaryFile(max_size=IN_MEMORY)
+    async for piece in request.stream():
+        held.write(piece)
+    length = held.tell()
+    held.seek(0)
+    return held, length
+
+
+def _pieces(part: core.FilePart):
+    with part.path.open("rb") as source:
+        limited = first_bytes(source, part.size)
+        while piece := limited.read(PIECE):
+            yield piece
+
+
+async def _lines(first, reply: core.Events):
+    """The events of an agent as they arrive. Ends the agent's turn when the reader has gone."""
+    try:
+        if first is not None:
+            yield event_line(first)
+        async for event in iterate_in_threadpool(reply.events):
+            yield event_line(event)
+    finally:
+        with anyio.CancelScope(shield=True):
+            await run_in_threadpool(reply.events.close)
+            await run_in_threadpool(reply.after)
+
+
+async def _answer(reply):
+    if isinstance(reply, core.Json):
+        return JSONResponse(reply.data, reply.status)
+    if isinstance(reply, core.FilePart):
+        return StreamingResponse(_pieces(reply), media_type=content_type(reply.kind), headers={"Content-Length": str(reply.size)})
+    first = await run_in_threadpool(next, reply.events, None)  # an error before the first event is still JSON
+    return StreamingResponse(_lines(first, reply), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
+
+
+async def _api(host: Host, mount, path: str, request: Request):
+    headers = {name.lower(): value for name, value in request.headers.items()}
+    if host.who(headers, request.method) is None:
+        return JSONResponse({"error": "Sign in first."}, 401)
+    held, length = await _body(request)
+    asked = core.Request(request.method, path, dict(request.query_params), headers, held, length,
+                         lambda: json.loads(held.read() or b"{}"))
+    try:
+        return await _answer(await run_in_threadpool(api.handle, host, mount, asked))
+    except ERRORS as error:
+        return JSONResponse({"error": str(error)}, 400)
+    finally:
+        held.close()
+
+
+async def _routed(host: Host, path: str, request: Request):
+    found = host.find(path)
+    if found is None:
+        return _file(None)
+    mount, rest = found
+    if rest == "api/events/wake" and request.method == "POST":
+        woken = await run_in_threadpool(host.woken, mount, request.query_params.get("key", ""))
+        return JSONResponse({"woken": woken or 0}, 200 if woken is not None else 403)
+    if rest.startswith("api/"):
+        return await _api(host, mount, rest[4:], request)
+    if request.method != "GET":
+        return JSONResponse({"error": "Unknown path"}, 404)
+    return _file(static_file(KIT, rest[4:]) if rest.startswith("kit/") else static_file(mount.app.static, rest))
+
+
+def _plain_errors(app: FastAPI) -> None:
+    """Errors in the one shape every page of a host reads: {"error": text}."""
+    app.add_exception_handler(HTTPException, lambda _, error: JSONResponse({"error": error.detail}, error.status_code))
+    app.add_exception_handler(RequestValidationError, lambda *_: JSONResponse({"error": "Name and password are needed."}, 400))
+
+
+def _guarded(app: FastAPI, secure: bool) -> None:
+    """Every answer says what a browser may do with it."""
+    @app.middleware("http")
+    async def guarded(request: Request, proceed):
+        response = await proceed(request)
+        for name, value in HEADERS.items():
+            response.headers.setdefault(name, value)
+        if secure:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        return response
+
+
+def asgi_app(host: Host, accounts: Accounts, cookie: SessionCookie) -> FastAPI:
+    app = FastAPI(title="host", docs_url=None, redoc_url=None, openapi_url=None)
+    _plain_errors(app)
+    _guarded(app, cookie.secure)
+    app.include_router(Auth(accounts, cookie, Throttle()).router())
+    app.add_api_route("/health", lambda: {"ok": True}, methods=["GET"])
+    app.add_api_route("/login", lambda: _file(PAGES / "login.html"), methods=["GET"])
+    app.add_api_route("/login.js", lambda: _file(PAGES / "login.js"), methods=["GET"])
+
+    @app.api_route("/{path:path}", methods=["GET", "POST"])
+    async def routed(path: str, request: Request):
+        return await _routed(host, path, request)
+
+    return app

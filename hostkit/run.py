@@ -9,7 +9,6 @@ import threading
 import time
 import webbrowser
 from dataclasses import replace
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from agentkit import Pool
@@ -19,8 +18,9 @@ from .chat import agent_chat
 from .cli import Cli
 from .contract import load
 from .events import Pump
+from .host import Host, Mounted
+from .listen import Listen, server_for
 from .routes import fill
-from .server import Host, Mounted, make_handler
 from .speech import local_transcriber
 
 SWEEP_SECONDS = 60
@@ -44,7 +44,7 @@ def host_of(apps: dict, files: Path, idle_seconds: float = 900, url: str = "", p
     address = {"HOST_URL": url, "HOST_TOKEN": token} if url else None
     mounts = {prefix.strip("/"): mounted(skill, workdir, files, idle_seconds, address, prefix.strip("/").rsplit("/", 1)[-1])
               for prefix, (skill, workdir) in apps.items()}
-    return Host(token, mounts, local_transcriber(), pump)
+    return Host(token, mounts, local_transcriber(), pump, wake_key=secrets.token_urlsafe(16))
 
 
 def _sweep_forever(host: Host) -> None:
@@ -61,7 +61,7 @@ def _subscribed(host: Host, address: str, on: bool) -> None:
         command = mount.app.events_subscribe if on else mount.app.events_unsubscribe
         if command:
             url = "/".join(part for part in (address, prefix, "api/events/wake") if part)
-            mount.cli.call(fill(command, {"url": url}))
+            mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}"}))
 
 
 def _events_forever(host: Host) -> None:
@@ -75,35 +75,52 @@ def _events_forever(host: Host) -> None:
         time.sleep(IDLE_SECONDS)
 
 
-def serve(apps: dict, port: int, title: str, idle_seconds: float = 900, open_browser: bool = False,
-          subscriber=None, cursors=None) -> int:
-    """Serves until Ctrl+C or a kill. Agents end with it, attached files are removed.
-    subscriber: a function host -> events.Subscriber. With one, the apps' events are fetched and delivered."""
-    files = Path(tempfile.mkdtemp(prefix="host-chat-"))
-    handler = make_handler(None)  # the port is known only once the server stands; the host needs it
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
-    address = f"http://127.0.0.1:{server.server_address[1]}"
-    host = host_of(apps, files, idle_seconds, address)
+def _started(host: Host, address: str, subscriber, cursors) -> Host:
+    """The host with its helpers running: events to the subscriber, idle agents closed."""
     if subscriber:
         host = replace(host, pump=Pump(subscriber(host), cursors))
         _subscribed(host, address, True)
         threading.Thread(target=_events_forever, args=(host,), daemon=True).start()
-    handler.host = host
     threading.Thread(target=_sweep_forever, args=(host,), daemon=True).start()
-    url = f"{address}/#token={host.token}"
-    print(f"{title}\n{url}\nStop with Ctrl+C.", flush=True)
+    return host
+
+
+def _ended(host: Host, address: str, files: Path) -> None:
+    """Agents end with the host, attached files are removed."""
+    if host.pump:
+        _subscribed(host, address, False)
+    for mount in host.mounts.values():
+        mount.chat.close()
+        mount.attachments.clear_all()
+    Attachments(files).clear_all()
+
+
+def _announced(title: str, address: str, host: Host, listen: Listen, open_browser: bool) -> None:
+    """Says where the host is reached. The key of a start goes only to who started it."""
+    url = f"{address}/" if listen.accounts else f"{address}/#token={host.token}"
+    reached = [f"https://{name}/" for name in listen.names] or [url]
+    hint = "Sign in with an account." if listen.accounts else ""
+    print("\n".join(part for part in (title, *reached, hint, "Stop with Ctrl+C.") if part), flush=True)
     if open_browser:
         webbrowser.open(url)
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill also ends the agents
+
+
+def serve(apps: dict, port: int, title: str, idle_seconds: float = 900, open_browser: bool = False,
+          subscriber=None, cursors=None, listen: Listen | None = None) -> int:
+    """Serves until Ctrl+C or a kill. subscriber: a function host -> events.Subscriber; with one, the
+    apps' events are fetched and delivered. listen: where and for whom; without, this computer only."""
+    listen = (listen or Listen(port)).checked()
+    server = server_for(listen)
+    address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
+    files = Path(tempfile.mkdtemp(prefix="host-chat-"))
+    host = host_of(apps, files, idle_seconds, address)
+    host = _started(replace(host, access=server.access(host.token)), address, subscriber, cursors)
+    _announced(title, address, host, listen, open_browser)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told
     try:
-        server.serve_forever()
+        server.run(host)
     except KeyboardInterrupt:
         pass
     finally:
-        if subscriber:
-            _subscribed(host, address, False)
-        for mount in host.mounts.values():
-            mount.chat.close()
-            mount.attachments.clear_all()
-        Attachments(files).clear_all()
+        _ended(host, address, files)
     return 0

@@ -1,70 +1,70 @@
 """What a mounted app answers under <prefix>/api/: the routes of its contract, commands of its pages,
-its chat and the files of that chat."""
+its chat and the files of that chat. Every function takes a request and returns a reply (core.py)."""
 from __future__ import annotations
 
 from pathlib import Path
 
 from . import files
 from .contract import HostError
+from .core import NOT_FOUND, Events, Json, Request
 from .routes import filled, find
 
 
-def get(handler, mount, path: str, query: dict) -> None:
-    if path == "chat/info":
-        return handler.json({"agents": mount.chat.agents(), "speech": handler.host.speech.available(),
-                             "app": {"name": mount.app.name, "title": mount.app.title, **mount.app.extra}})
-    _contract(handler, mount, "get", path, {name: values[0] for name, values in query.items()})
-
-
-def _contract(handler, mount, method: str, path: str, values: dict) -> None:
+def _contract(mount, method: str, path: str, values: dict):
     found = find(mount.app, method, path)
     if found is None:
-        return handler.json({"error": "Unknown path"}, 404)
+        return NOT_FOUND
     route, from_path = found
     data = mount.cli.json(filled(route, {**values, **from_path}))
-    if route.kind == "file":
-        return files.hand_back(handler, Path(str(data.get("path", ""))))
-    handler.json(data)
+    return files.hand_back(Path(str(data.get("path", "")))) if route.kind == "file" else Json(data)
 
 
-def _chat(handler, mount) -> None:
-    body = handler.body()
+def _info(host, mount, request: Request) -> Json:
+    return Json({"agents": mount.chat.agents(), "speech": host.speech.available(),
+                 "app": {"name": mount.app.name, "title": mount.app.title, **mount.app.extra}})
+
+
+def _chat(host, mount, request: Request) -> Events:
+    body = request.json()
     agent, message, chat, model = (str(body.get(name, "")) for name in ("agent", "message", "chat", "model"))
     named = body.get("files") if isinstance(body.get("files"), list) else []
     message = mount.attachments.mention(chat, named) + message if message.strip() else message
-    handler.stream(mount.chat.stream(agent, message, chat[:64], model))
-    handler.host.wake(mount)  # the agent may have changed something
+    # the agent may have changed something: look for events once its answer is out
+    return Events(mount.chat.stream(agent, message, chat[:64], model), lambda: host.wake(mount))
 
 
-def _ran(handler, mount) -> None:
-    handler.json(mount.cli.page_command(handler.body()))
-    handler.host.wake(mount)
+def _run(host, mount, request: Request) -> Json:
+    done = Json(mount.cli.page_command(request.json()))
+    host.wake(mount)
+    return done
 
 
-def _answer(handler, mount) -> None:
-    body = handler.body()
-    known = mount.chat.answer(str(body.get("chat", "")), str(body.get("id", "")), body.get("allow") is True)
-    handler.json({"answered": known})
+def _answer(host, mount, request: Request) -> Json:
+    body = request.json()
+    return Json({"answered": mount.chat.answer(str(body.get("chat", "")), str(body.get("id", "")), body.get("allow") is True)})
 
 
-def _end(handler, mount) -> None:
-    chat = str(handler.body().get("chat", ""))
+def _end(host, mount, request: Request) -> Json:
+    chat = str(request.json().get("chat", ""))
     mount.attachments.clear(chat)
-    handler.json({"ended": mount.chat.end(chat)})
+    return Json({"ended": mount.chat.end(chat)})
 
 
-FIXED = {
-    "run": lambda handler, mount: _ran(handler, mount),
-    "chat": _chat, "chat/answer": _answer, "chat/end": _end,
-    "chat/stop": lambda handler, mount: handler.json({"stopped": mount.chat.stop(str(handler.body().get("chat", "")))}),
-    "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached,
-}
+def _stop(host, mount, request: Request) -> Json:
+    return Json({"stopped": mount.chat.stop(str(request.json().get("chat", "")))})
 
 
-def post(handler, mount, path: str) -> None:
-    if path in FIXED:
-        return FIXED[path](handler, mount)
-    body = handler.body()
+FIXED = {"run": _run, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop,
+         "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached}
+
+
+def handle(host, mount, request: Request):
+    """The reply to a request under an app's api/."""
+    if request.method == "GET":
+        return _info(host, mount, request) if request.path == "chat/info" else _contract(mount, "get", request.path, request.query)
+    if request.path in FIXED:
+        return FIXED[request.path](host, mount, request)
+    body = request.json()
     if not all(isinstance(value, (str, int, float)) for value in body.values()):
         raise HostError("Values of a request must be plain")
-    _contract(handler, mount, "post", path, body)
+    return _contract(mount, "post", request.path, body)

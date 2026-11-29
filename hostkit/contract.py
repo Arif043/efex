@@ -58,13 +58,17 @@ def _route(entry: dict) -> Route:
     return Route(method, str(entry[method]).strip("/"), tuple(str(part) for part in entry[kind]), kind)
 
 
+def _read(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise HostError(f"{path} cannot be read: {error}") from None
+
+
 def load(folder: Path) -> App:
     """Reads and checks <folder>/app.json. A defect names the field, so the author of the skill can fix it."""
     path = folder / FILE
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        raise HostError(f"{path} cannot be read: {error}") from None
+    data = _read(path)
     missing = [key for key in ("name", "cli", "static") if not data.get(key)]
     if missing or not NAME.fullmatch(str(data.get("name", ""))):
         raise HostError(f"{path}: 'name' (lower case), 'cli' and 'static' are needed, missing or wrong: {missing or ['name']}")
