@@ -44,6 +44,7 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 | Name the workspace | `rename --title …` |
 | What is there, how to hand over | `context` |
 | Hand a task to an app | `ask <app> "<task>" [--agent auto\|claude\|codex]` |
+| Go on with that conversation | `ask <app> --talk <name> "<answer or next step>"`, the name stands under the answer |
 | What is open in every app | `check` |
 | Dashboard with every app | `web [--port 8400] [--open]` |
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
@@ -66,6 +67,10 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
   argument). The page has two views
   and a dock to switch: the app menu, tiles like on a phone with every app, the inbox and the settings, and
   the chat with the agent of the root. An app opens in its own design.
+- **An app's agent asks back.** Inside a running host a conversation stays open after `ask`: the last line of
+  the answer names it. If the answer is a question, get what it needs (from the user, or with `ask` from the app
+  that holds it) and answer with `ask <app> --talk <name> "…"`. The app's agent still knows everything said. A
+  conversation nobody goes on with closes by itself after a while. Without a running host every `ask` stands alone.
 - **"Work through the board" / "the agent should take the cards":** with the skill kanban hooked in, one
   automation hands every ready card to the agent: `automation-add --on kanban:card.ready --queue …`. The whole
   command stands in the kanban skill, `references/agent.md`. `--queue` lets events that arrive while the agent

@@ -68,6 +68,8 @@ def _remove_options(p: argparse.ArgumentParser) -> None:
 def _ask_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("app", help="name of the app, see 'context'")
     p.add_argument("task", help="the task in full sentences, with every name and date it needs")
+    p.add_argument("--talk", help="go on with a conversation: the name 'ask' printed after an earlier answer. The app's "
+                                  "agent still knows what was said. Only inside a running host")
     p.add_argument("--agent", default="auto", choices=("auto", "claude", "codex"), help="which agent does it (default auto)")
 
 

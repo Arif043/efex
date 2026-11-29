@@ -22,6 +22,8 @@ The agent of this workspace hands work over. It never does a task itself: what n
 - **A task that belongs to one app:** hand it to that app's own agent, which knows its rules:
   `{call} ask <app> "<the task in full sentences, with every name and date it needs>"`.
   Do not call an app's command line yourself and do not change files in its folder.
+- **An app's agent asks back:** answer in the same conversation, `{call} ask <app> --talk <name> "<answer>"`.
+  The name stands under its answer. It still knows what was said; a new `ask` without `--talk` knows nothing.
 - **A task across apps:** split it, hand each part to its app, connect the answers here.
 - **What is there:** `{call} context`. **Is anything open:** `{call} check`.
 - In this folder itself only this file and `aios.json` live. No app writes here.

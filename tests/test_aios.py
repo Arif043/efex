@@ -6,13 +6,16 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SKILL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL / "scripts"))
 
 import aios  # noqa: E402
+import delegate  # noqa: E402
 from delegate import report  # noqa: E402
 from hostkit import load  # noqa: E402
+from root import RootError  # noqa: E402
 
 SCRIPT = '''import sys
 sys.exit(1) if "check" in sys.argv and "--broken" in open(__file__).read().split("#")[-1] else print("ok")
@@ -135,6 +138,47 @@ class TestReport(unittest.TestCase):
     def test_an_error_without_an_answer_fails(self):
         code, out, progress = self.told([{"kind": "error", "text": "not logged in"}])
         self.assertEqual((code, out, progress), (1, "(the agent gave no answer)\n", "Error: not logged in\n"))
+
+    def test_an_answer_says_how_to_go_on_with_the_conversation(self):
+        out = io.StringIO()
+        report(iter([{"kind": "text", "text": "Which customer?"}]), out, io.StringIO(), open_talk="[go on: ask crm --talk ab12cd]")
+        self.assertEqual(out.getvalue(), "Which customer?\n\n[go on: ask crm --talk ab12cd]\n")
+
+
+class FakeStream:
+    def __init__(self, lines):
+        self.lines = lines
+
+    def __enter__(self):
+        return iter(self.lines)
+
+    def __exit__(self, *exc):
+        return False
+
+    def close(self):
+        pass
+
+
+class TestTalk(unittest.TestCase):
+    """A conversation with an app's agent stays open, so the agent may ask back."""
+
+    def setUp(self):
+        self.calls = []
+        said = [b'data: {"kind": "text", "text": "Which customer?"}\n', b"\n", b'data: {"kind": "done", "text": ""}\n']
+        patched = mock.patch.object(delegate, "_post", lambda url, token, body: self.calls.append((url, body)) or FakeStream(said))
+        patched.start()
+        self.addCleanup(patched.stop)
+
+    def test_the_conversation_is_named_and_not_ended(self):
+        events = list(delegate._through_host(None, "http://h", "key", "crm", "Note for Brandt", "auto", "ab12cd34"))
+        self.assertEqual([event["text"] for event in events], ["Which customer?", ""])
+        self.assertEqual(self.calls, [("http://h/apps/crm/api/chat", {"agent": "auto", "message": "Note for Brandt", "chat": "ask-ab12cd34"})])
+
+    def test_going_on_needs_a_running_host_and_a_name_ask_gave(self):
+        self.assertEqual(delegate._talk("ab12cd34", True), "ab12cd34")
+        self.assertRegex(delegate._talk(None, True), "^[a-z0-9]{10}$")
+        self.assertRaises(RootError, delegate._talk, "ab12cd34", False)
+        self.assertRaises(RootError, delegate._talk, "../x", True)
 
 
 if __name__ == "__main__":
