@@ -75,7 +75,7 @@ An app may declare events with typed arguments. It keeps them itself; the host a
 - `subscribe` hands the app an address on this computer, `<app>/api/events/wake`. The app calls it, without
   data and without a key, when a command raised something. The call only wakes the host; the events stay with
   the app until they are fetched. So nothing is lost while no host runs, and an app alone calls nobody.
-- The host also looks after every page command and every answer of an agent, and every five minutes for
+- The host also looks after every page command and every answer of an agent, and every minute for
   events that no command raises (a day that has come).
 
 A host has one subscriber or none: `serve(apps, …, subscriber=lambda host: MySubscriber(host), cursors=…)`.
@@ -154,7 +154,7 @@ The host says so
 - after every page command and every answer of an agent,
 - when `POST <app>/api/changed` is called, for something that changed outside the host (an app's own command
   line run by hand or by an agent, with the key),
-- and every five minutes for every app, for what nothing raises, like a day that has come.
+- and every minute for every app, for what nothing raises, like a day that has come.
 
 ## Signing in, and where a host may stand
 

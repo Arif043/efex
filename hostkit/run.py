@@ -27,7 +27,7 @@ from .workers import Workers
 
 SWEEP_SECONDS = 60
 IDLE_SECONDS = 5
-LOOK_SECONDS = 300
+LOOK_SECONDS = 60
 
 
 def mounted(skill: Path, workdir: Path, files: Path, idle_seconds: float = 900, address: dict | None = None,
