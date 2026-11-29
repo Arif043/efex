@@ -15,6 +15,8 @@ from .events import AGENT, ASK, DONE, ERROR, FRESH, GATE, LIMIT, SESSION, TEXT, 
 from .live import IDLE_SECONDS, Conversation, Pool, Running
 from .router import AUTO, RoundRobin
 
+__version__ = "0.1.0"
+
 __all__ = ["AGENT", "ASK", "AUTO", "DEFAULT", "DONE", "ERROR", "FRESH", "GATE", "IDLE_SECONDS", "LIMIT", "RoundRobin", "SESSION", "TEXT", "TOOL", "Agent",
            "AgentChat", "AgentError", "ClaudeCode", "Codex", "Conversation", "Event", "Model",
            "Pool", "Running"]

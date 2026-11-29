@@ -110,6 +110,7 @@ run the app's check after the answer and give the agent one round to fix what is
 
 - An app's agent that needs a permission nobody can give in `ask` is told no; its answer says so. Do that
   step in the app's own chat.
-- The agents and the server are `agentkit/` and `hostkit/`, copies of the same folders in the `crm` skill.
+- The agents and the server are `agentkit/` and `hostkit/`, copies of the kits of the same name (repositories
+  `Arif043/agentkit` and `Arif043/hostkit`). Never change them here: a new version comes in with the kit's `install.py`.
   Change them in one place and copy.
 - A long task can outlast the time an agent's shell allows for one command. Then ask for less at once.

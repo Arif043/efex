@@ -12,5 +12,7 @@ from .run import host_of, mounted, serve
 from .server import make_handler
 from .speech import Transcriber, local_transcriber
 
+__version__ = "0.1.0"
+
 __all__ = ["Accounts", "App", "Attachments", "Cli", "Cursors", "Event", "Host", "Pump", "Subscriber", "HostError", "Listen", "Mounted", "Route", "Transcriber", "host_of", "load",
            "local_transcriber", "make_handler", "mounted", "serve"]
