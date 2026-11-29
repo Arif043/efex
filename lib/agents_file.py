@@ -17,6 +17,8 @@ and knows nothing of the others. What connects them stands in this file.
 
 ## Working here
 
+The agent of this workspace hands work over. It never does a task itself: what no app can do, it reports.
+
 - **A task that belongs to one app:** hand it to that app's own agent, which knows its rules:
   `{call} ask <app> "<the task in full sentences, with every name and date it needs>"`.
   Do not call an app's command line yourself and do not change files in its folder.

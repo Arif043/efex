@@ -11,6 +11,7 @@ from pathlib import Path
 
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
+KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files")
 KINDS = ("run", "file")  # run: the command prints JSON. file: it prints {"path": …}, the file is handed back
 
 
@@ -42,6 +43,8 @@ class App:
     preamble: str = ""           # told to the agent before the first message: {skill}, {workdir}, {call}
     attached: str = ""           # told to the agent with attached files, e.g. how to keep one
     env: str = ""                # a variable that names the working directory to the agent's commands
+    tools: tuple = ()            # what its agent may use without a question, beyond its command line and reading
+    helpers: str = ""            # a folder of the skill with subagents its agent may hand work to (helpers.py)
     delegates: bool = False      # its agent hands work to other apps: it is told the host's address and key
     events_read: tuple = ()      # prints {"events": [...], "cursor": n} for what came after {cursor}
     events_subscribe: tuple = () # takes {url}: the address the app calls when it has something new
@@ -76,15 +79,15 @@ def load(folder: Path) -> App:
     if missing or not NAME.fullmatch(str(data.get("name", ""))):
         raise HostError(f"{path}: 'name' (lower case), 'cli' and 'static' are needed, missing or wrong: {missing or ['name']}")
     check, chat = data.get("check") or {}, data.get("chat") or {}
-    known = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files")
     events, files = data.get("events") or {}, data.get("files") or {}
     return App(folder, data["name"], data.get("title") or data["name"], tuple(data["cli"]),
                (data.get("workdir") or {}).get("option", ""), folder / data["static"],
                tuple(_route(entry) for entry in data.get("routes") or []), frozenset(data.get("commands") or []),
                tuple(check.get("run") or []), check.get("advice", ""), check.get("lines", ""),
                chat.get("preamble", ""), chat.get("attached", ""), (data.get("workdir") or {}).get("env", ""),
+               tuple(str(tool) for tool in chat.get("tools") or []), str(chat.get("helpers") or ""),
                chat.get("delegates") is True, tuple(events.get("read") or []), tuple(events.get("subscribe") or []),
                tuple(events.get("unsubscribe") or []), *(tuple(files.get(name) or []) for name in ("list", "open")),
                tuple(str(part) for part in data.get("worker") or []),
                events.get("types") or {},
-               {key: value for key, value in data.items() if key not in known})
+               {key: value for key, value in data.items() if key not in KNOWN})

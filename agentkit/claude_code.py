@@ -20,11 +20,12 @@ class ClaudeCode(Agent):
     name, label, logo, keeps_running, asks = "claude", "Claude Code", "claude", True, True
 
     def __init__(self, allowed_tools: tuple[str, ...] = (), binary: str = "claude",
-                 models: tuple[Model, ...] = MODELS) -> None:
+                 models: tuple[Model, ...] = MODELS, helpers: dict | None = None) -> None:
         """allowed_tools: what runs without a question, e.g. "Read" or "Bash(python3 tool.py *)".
-        Everything else is asked on stdout and answered on stdin."""
+        Everything else is asked on stdout and answered on stdin.
+        helpers: subagents this agent may hand work to, name -> {"description", "prompt", "tools": [...]}."""
         super().__init__(binary)
-        self._allowed, self._models = tuple(allowed_tools), models
+        self._allowed, self._models, self._helpers = tuple(allowed_tools), models, helpers or {}
 
     def models(self) -> tuple[Model, ...]:
         return self._models
@@ -37,6 +38,8 @@ class ClaudeCode(Agent):
             argv += ["--model", model]
         if session:
             argv += ["--resume", session]
+        if self._helpers:
+            argv += ["--agents", json.dumps(self._helpers)]
         return [*argv, "--allowedTools", *self._allowed] if self._allowed else argv
 
     def encode(self, message: str) -> str:

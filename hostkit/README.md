@@ -31,6 +31,8 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `check` | `run`: a command, exit code 0 means nothing is open. `lines`: a pattern, only matching lines count. `advice`: added for the agent |
 | `chat.preamble` | told to the agent before the first message. `{skill}`, `{workdir}`, `{call}` are filled in |
 | `chat.attached` | told to the agent with attached files, e.g. how the skill keeps one |
+| `chat.tools` | what the agent may use without a question beyond its command line and reading, e.g. `["WebSearch", "Bash(agent-browser *)"]` |
+| `chat.helpers` | a folder of the skill with subagents the agent may hand work to, one Markdown file each (`helpers.py`). Claude Code only |
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `files` | `list`, `open`: commands through which a page shows the app's files (below) |
