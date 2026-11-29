@@ -74,6 +74,8 @@ agent, and the mode.
 - **Mode `confirm` (default):** the run waits in the inbox for the user's yes; they may change the task
   there. **`auto`:** it runs at once. Make an automation `auto` only when the user says so: it uses their
   quota without them.
+- **Active times:** `--days mo-fr --from 08:00 --to 18:00`. Outside them an event starts nothing; it is
+  not caught up later. Without them the automation is always active.
 - **No chains:** events that arrive while an automation runs start nothing. At most 20 runs an hour.
 - Automations run only while `web` runs. Until then events wait in their app and arrive at the next start.
 

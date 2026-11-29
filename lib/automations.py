@@ -4,6 +4,7 @@
     when:   [["value", ">=", 5000]]  conditions on the event's typed arguments, all must hold
     prompt: "{customer} bought …"    the task; {name} is an argument of the event
     mode:   "confirm" (the user approves each run in the inbox) or "auto"
+    active: on which days and between which times it reacts at all (window.py); outside, an event starts nothing
 """
 from __future__ import annotations
 
@@ -11,6 +12,8 @@ import re
 from dataclasses import asdict, dataclass
 
 from root import NAME, RootError
+from window import Window
+from window import from_stored as window_from
 
 MODES = ("confirm", "auto")
 PLACE = re.compile(r"\{([a-z_]+)\}")
@@ -32,6 +35,7 @@ class Automation:
     prompt: str
     mode: str = "confirm"
     when: tuple = ()
+    active: Window = Window()
 
     def matches(self, app: str, kind: str, args: dict) -> bool:
         return self.on == f"{app}:{kind}" and all(TESTS[op](args.get(field), value) for field, op, value in self.when)
@@ -40,12 +44,12 @@ class Automation:
         return PLACE.sub(lambda found: worded(args.get(found[1], found[0])), self.prompt)
 
     def stored(self) -> dict:
-        return {**asdict(self), "when": [list(condition) for condition in self.when]}
+        return {**asdict(self), "when": [list(condition) for condition in self.when], "active": self.active.stored()}
 
 
 def from_stored(entry: dict) -> Automation:
     return Automation(entry["name"], entry["on"], entry["prompt"], entry.get("mode", "confirm"),
-                      tuple(tuple(condition) for condition in entry.get("when", [])))
+                      tuple(tuple(condition) for condition in entry.get("when", [])), window_from(entry.get("active")))
 
 
 def condition(text: str, declared: dict) -> tuple:
@@ -64,7 +68,8 @@ def condition(text: str, declared: dict) -> tuple:
     return field, op, value
 
 
-def checked(name: str, on: str, prompt: str, mode: str, conditions: list[str], types: dict) -> Automation:
+def checked(name: str, on: str, prompt: str, mode: str, conditions: list[str], types: dict,
+            active: Window = Window()) -> Automation:
     """types: "app:type" -> {argument: kind}, what the mounted apps declare. Everything is checked when the
     automation is made, so none fails only when its event comes."""
     if not NAME.fullmatch(name) or mode not in MODES or not prompt.strip():
@@ -74,4 +79,4 @@ def checked(name: str, on: str, prompt: str, mode: str, conditions: list[str], t
     unknown = sorted(set(PLACE.findall(prompt)) - set(types[on]))
     if unknown:
         raise RootError(f"The prompt names {unknown}, but {on} has only {sorted(types[on])}")
-    return Automation(name, on, prompt, mode, tuple(condition(text, types[on]) for text in conditions))
+    return Automation(name, on, prompt, mode, tuple(condition(text, types[on]) for text in conditions), active)

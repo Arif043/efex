@@ -14,6 +14,14 @@ function named(on, data) {
   return words ? `${data.apps[app] || app}: ${words}` : on;
 }
 
+const DAYS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
+
+// "Mo, Di · 08:00–18:00", nothing for an automation that is always active.
+function active(window) {
+  const days = (window?.days || []).map((day) => t(DAYS[day])).join(", ");
+  return [days, window?.from ? `${window.from}–${window.to}` : ""].filter(Boolean).join(" · ");
+}
+
 function item(entry, reload, problem, data) {
   const task = entry.kind === "approval" ? h("textarea", { rows: 4 }, entry.payload.prompt || entry.detail) : null;
   const say = (decision) => run("answer", [String(entry.id), decision], task && decision === "yes" ? { prompt: task.value } : {}).then(reload, problem);
@@ -27,7 +35,7 @@ function item(entry, reload, problem, data) {
 
 function automation(entry, reload, problem, data) {
   const when = (entry.when || []).map(([field, op, value]) => `${field} ${op} ${value}`).join(", ");
-  return h("article", { class: "item" }, h("b", null, named(entry.on, data)), h("small", null, [when, t(entry.mode)].filter(Boolean).join(" · ")),
+  return h("article", { class: "item" }, h("b", null, named(entry.on, data)), h("small", null, [when, t(entry.mode), active(entry.active)].filter(Boolean).join(" · ")),
     h("pre", null, entry.prompt), h("div", { class: "row" }, h("button", { onclick: () => run("automation-remove", [entry.name]).then(reload, problem) }, t("Remove"))));
 }
 
@@ -43,11 +51,17 @@ function form(data, reload, problem) {
   offer();
   const prompt = h("textarea", { rows: 3, placeholder: t("Task for the agent of the workspace"), "aria-label": t("Prompt"), required: "" });
   const mode = h("select", { "aria-label": t("Mode") }, h("option", { value: "confirm" }, t("confirm")), h("option", { value: "auto" }, t("auto")));
+  const boxes = DAYS.map((day) => h("label", { class: "day" }, h("input", { type: "checkbox", value: day, checked: "" }), t(day)));
+  const from = h("input", { type: "time", "aria-label": t("from") });
+  const to = h("input", { type: "time", "aria-label": t("to") });
   const add = (event) => {
     event.preventDefault();
-    run("automation-add", [], { on: on.value, prompt: prompt.value, mode: mode.value }).then(reload, problem);
+    const chosen = boxes.map((box) => box.firstChild).filter((box) => box.checked).map((box) => box.value);
+    const days = chosen.length === DAYS.length ? null : chosen.join(",");  // every day is the default, not a limit
+    run("automation-add", [], { on: on.value, prompt: prompt.value, mode: mode.value, days, from: from.value || null, to: to.value || null }).then(reload, problem);
   };
   return h("form", { class: "item", onsubmit: add }, h("b", null, t("New automation")), on, prompt, offered,
+    h("div", { class: "row wrap" }, h("small", null, t("Active")), boxes, from, "–", to),
     h("div", { class: "row" }, mode, h("button", { class: "primary" }, t("Add"))));
 }
 

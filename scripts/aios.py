@@ -69,6 +69,9 @@ def _options(name: str, p: argparse.ArgumentParser) -> None:
         p.add_argument("--prompt", required=True, help="the task for the root's agent; {argument} is filled from the event")
         p.add_argument("--when", action="append", help='condition on an argument, e.g. "value>=5000"; may be given several times')
         p.add_argument("--mode", default="confirm", choices=("confirm", "auto"), help="confirm: the user approves each run in the inbox (default). auto: runs at once")
+        p.add_argument("--days", help='days it is active, e.g. "mo-fr" or "sa,su"; default every day')
+        p.add_argument("--from", help="active from this time of day, HH:MM; needs --to")
+        p.add_argument("--to", help='active until this time, HH:MM; "22:00" to "06:00" runs over midnight')
     if name == "automation-remove":
         p.add_argument("name", help="name of the automation")
     if name == "runs":

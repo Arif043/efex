@@ -3,6 +3,7 @@ after the user's yes, and never in a chain."""
 import sys
 import tempfile
 import time
+from datetime import datetime
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,12 +12,13 @@ SKILL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL / "scripts"))
 
 import aios  # noqa: E402,F401  (puts lib and the kits on the path)
-from automations import Automation, checked  # noqa: E402
+from automations import Automation, checked, from_stored  # noqa: E402
 from delegate import permitted  # noqa: E402
 from desk import Desk, Inbox, Runs, StoredCursors  # noqa: E402
 from hostkit import Event  # noqa: E402
 from receiver import Receiver  # noqa: E402
 from root import Root, RootError  # noqa: E402
+from window import Window, days  # noqa: E402
 
 TYPES = {"crm:deal.won": {"customer": "text", "deal": "text", "value": "number"}}
 WON = Event("crm", 7, "deal.won", "2026-11-29T10:00:00", {"customer": "Brandt", "deal": "Contract", "value": 2400.0})
@@ -81,6 +83,36 @@ class TestAutomations(unittest.TestCase):
                                        ("crm:deal.won", "x", ["nonsense"], "Condition")):
             with self.assertRaisesRegex(RootError, word):
                 checked("a", on, prompt, "confirm", when, TYPES)
+
+
+class TestWindow(unittest.TestCase):
+    def at(self, text):
+        return datetime.fromisoformat(text)
+
+    def test_days_and_times_decide_when_an_automation_is_active(self):
+        office = Window(days("mo-fr"), "08:00", "18:00")
+        self.assertEqual(days("mo-fr"), (0, 1, 2, 3, 4))
+        self.assertEqual(days("Fr-Mo,mi"), (0, 2, 4, 5, 6))
+        for moment, holds in (("2026-11-30T08:00", True), ("2026-11-30T17:59", True), ("2026-11-30T18:00", False),
+                              ("2026-11-30T07:59", False), ("2026-11-29T12:00", False)):  # the 30th is a Monday
+            self.assertEqual(office.holds(self.at(moment)), holds, moment)
+        self.assertTrue(Window().holds(self.at("2026-11-29T03:00")))
+        self.assertEqual((office.words(), Window().words()), ("mo,tu,we,th,fr 08:00-18:00", "always"))
+
+    def test_a_window_over_midnight_belongs_to_the_day_it_began(self):
+        night = Window(days("fr"), "22:00", "06:00")
+        for moment, holds in (("2026-11-27T23:00", True), ("2026-11-28T05:00", True), ("2026-11-28T23:00", False), ("2026-11-27T05:00", False)):
+            self.assertEqual(night.holds(self.at(moment)), holds, moment)  # the 27th is a Friday
+
+    def test_half_a_window_and_unknown_days_are_refused(self):
+        for make in (lambda: Window((), "08:00", ""), lambda: Window((), "8", "18:00"), lambda: days("mo-xx")):
+            with self.assertRaises(RootError):
+                make()
+
+    def test_outside_its_window_an_automation_starts_nothing(self):
+        asleep = Automation("a", "crm:deal.won", "x", "auto", (), Window((), "00:00", "00:01") if datetime.now().strftime("%H:%M") != "00:00" else Window((), "12:00", "12:01"))
+        self.assertFalse(asleep.active.holds(datetime.now()))
+        self.assertEqual(from_stored(asleep.stored()), asleep)
 
 
 class TestInbox(DeskBase):

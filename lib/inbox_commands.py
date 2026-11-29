@@ -7,6 +7,7 @@ from apps import described, event_types, spoken
 from automations import checked, from_stored
 from desk import Desk, Inbox, Runs
 from root import Root, RootError
+from window import Window, days
 
 
 def inbox(root: Root, args) -> None:
@@ -36,10 +37,11 @@ def _free_name(root: Root, on: str) -> str:
 def automation_add(root: Root, args) -> None:
     """An automation is an event, a prompt and a mode. The name is only what it is removed by."""
     types = {name: entry["args"] for name, entry in event_types(root).items()}
-    new = checked(args.name or _free_name(root, args.on), args.on, args.prompt, args.mode, args.when or [], types)
+    active = Window(days(args.days or ""), getattr(args, "from") or "", args.to or "")
+    new = checked(args.name or _free_name(root, args.on), args.on, args.prompt, args.mode, args.when or [], types, active)
     kept = [entry for entry in root.automations() if entry["name"] != new.name]
     root.save(root.title(), root.mounts(), [*kept, new.stored()])
-    print(f"Automation '{new.name}': on {new.on}, {new.mode}")
+    print(f"Automation '{new.name}': on {new.on}, {new.mode}, active {new.active.words()}")
 
 
 def automation_remove(root: Root, args) -> None:
@@ -54,7 +56,7 @@ def automations(root: Root, args) -> None:
     found = [from_stored(entry) for entry in root.automations()]
     for item in found:
         when = " and ".join(f"{field} {op} {value}" for field, op, value in item.when)
-        print(f"- {item.name}: on {item.on}{f' when {when}' if when else ''} [{item.mode}]\n    {item.prompt}")
+        print(f"- {item.name}: on {item.on}{f' when {when}' if when else ''} [{item.mode}, active {item.active.words()}]\n    {item.prompt}")
     known = "\n".join(f"  {name} ({spoken(entry['title'])}): {', '.join(f'{arg} ({kind})' for arg, kind in entry['args'].items())}"
                       for name, entry in sorted(event_types(root).items()))
     print(f"\n{len(found)} automation(s). Events the apps declare:\n{known or '  none'}")

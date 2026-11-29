@@ -1,7 +1,7 @@
 """The one subscriber of the root's host: every event of an app arrives here.
 
 An event that matches an automation becomes a turn of the root's agent, at once or after the user's
-yes in the inbox. Events that arrive while such a turn runs start nothing: so no automation sets off
+yes in the inbox. Outside the days and times an automation is active, it starts nothing. Events that arrive while such a turn runs start nothing: so no automation sets off
 the next one in a chain."""
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class Receiver(Subscriber):
         if not new or quiet:
             return
         for automation in map(from_stored, self._root.automations()):
-            if automation.matches(event.app, event.type, event.args):
+            if automation.matches(event.app, event.type, event.args) and automation.active.holds(datetime.now()):
                 self._triggered(automation, event)
 
     def _triggered(self, automation, event: Event) -> None:
