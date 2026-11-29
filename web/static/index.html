@@ -2,11 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- viewport-fit=cover: on a phone the dock reaches the lower edge and keeps clear of the home bar itself -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
+  <!-- Installed as an app: its own window and icon, without the browser's bars -->
+  <link rel="manifest" href="app.webmanifest">
+  <meta name="theme-color" content="#dfe9fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10203c" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="aios">
+  <link rel="apple-touch-icon" href="img/app-180.png">
+  <link rel="icon" href="img/app-192.png">
   <title>Workspace</title>
-  <style>html, body, #app { height: 100%; margin: 0; }</style>
+  <style>html, body, #app { height: 100%; margin: 0; overscroll-behavior: none; }</style>
 </head>
 <body>
   <div id="app"></div>

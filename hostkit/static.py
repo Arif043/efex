@@ -6,7 +6,8 @@ from pathlib import Path
 import agentkit
 
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
-         ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
+         ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
+         ".webmanifest": "application/manifest+json"}  # what lets a browser install the page as an app
 KIT = Path(agentkit.__file__).resolve().parent / "web"  # the chat every app may take in, served below kit/
 
 

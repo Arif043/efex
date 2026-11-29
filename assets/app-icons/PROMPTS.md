@@ -70,6 +70,10 @@ overlapping the one behind, both as simple rounded silhouettes.
 
 The five pictures in the skills were made from these prompts on 2026-11-29 with the image generation of Codex.
 
+The icon of the workspace itself is drawn, not generated: `aios.svg` here, the grid of apps with a sparkle as
+its fourth tile on indigo. It is what a phone or a computer shows once the workspace is installed as an app.
+After a change: `for s in 180 192 512; do rsvg-convert -w $s -h $s assets/app-icons/aios.svg -o web/static/img/app-$s.png; done`
+
 ## After generating
 
 - Check all five side by side at 60 pixels: same motif size, same weight, same light. Regenerate the one

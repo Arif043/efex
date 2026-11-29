@@ -66,6 +66,10 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
   argument). The page has two views
   and a dock to switch: the app menu, tiles like on a phone with every app, the inbox and the settings, and
   the chat with the agent of the root. An app opens in its own design.
+- **"Install it" / "as an app on my phone":** the dashboard is a web app. In Chrome or Edge: the install button
+  in the address bar. On an iPhone or iPad: Safari, Share, "Add to Home Screen". It then opens in a window of
+  its own. A browser offers this only on this computer (`localhost`) or over HTTPS, and the app works only
+  while the host runs and can be reached: nothing is kept on the device.
 - **"Add a user" / "who may sign in":** the app Users in the dashboard, for an administrator (the first account
   is one), or `users add <name> [--admin]`, `users list`, `users remove <name>`. Everyone changes their own
   password in that app. Never type a password for the user and never ask for one in the chat.
