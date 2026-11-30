@@ -26,7 +26,8 @@ taken in by its contract (`app.json`) and keeps its own design.
 
 ## Operating Context
 
-Runs on the user's own computer, served on 127.0.0.1, opened in a browser. Apps are mounted in shadow roots.
+A program, not a skill: it runs on the user's own computer as a service that is always there, served on
+127.0.0.1, opened in a browser. A coding agent opened in the root folder is the same workspace's agent, by `AGENTS.md`. Apps are mounted in shadow roots.
 The chat is the shared one of `agentkit/web`, styled through design tokens.
 
 ## Capabilities and Constraints

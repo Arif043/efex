@@ -23,6 +23,8 @@ import { tokens } from "../ui/all.js";
 import { wallStyles } from "./styles-wall.js";
 import { styles } from "./styles.js";
 import { users } from "./users.js";
+import { appSheet, tileMenu } from "./tile-menu.js";
+import { menuStyles } from "./styles-menu.js";
 import { language, t } from "./texts.js";
 
 const STATE = { state: true };
@@ -35,13 +37,13 @@ const HANDED = /\bask\s+([a-z][a-z0-9-]*)\s+["']?(.*?)["']?$/s;
 const worded = (step) => { const handed = step.match(HANDED); return handed ? `→ ${handed[1]}: ${handed[2]}` : step; };
 
 export class AiosApp extends LitElement {
-  static styles = [tokens, styles, dockStyles, wallStyles];
+  static styles = [tokens, styles, dockStyles, wallStyles, menuStyles];
   static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,
-    running: STATE, launched: STATE, people: STATE, notice: STATE, shelf: STATE, doc: STATE, dockMode: STATE };
+    running: STATE, launched: STATE, people: STATE, notice: STATE, shelf: STATE, doc: STATE, dockMode: STATE, menu: STATE, edit: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "", people: null, notice: "", shelf: null, doc: null, dockMode: dockMode() });
+    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "", people: null, notice: "", shelf: null, doc: null, dockMode: dockMode(), menu: null, edit: null });
   }
 
   connectedCallback() {
@@ -168,7 +170,7 @@ export class AiosApp extends LitElement {
 
   render() {
     const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : this.place === FILES.name && this.data ? "files" : "home";
-    const note = this.problem && !this.sheet ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing;
+    const note = this.problem && !this.sheet && !this.edit ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing;
     return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
       <div class="wall" aria-hidden="true"><i></i></div><main class="screen">
         <section class="page home" ?hidden=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>
@@ -182,7 +184,7 @@ export class AiosApp extends LitElement {
         <section class="page settings files" ?hidden=${at !== "files"}>${at === "files" ? [files(this), note] : nothing}</section>
         <div class="page stage" ?hidden=${at !== "stage"}></div>
       </main>
-      ${dock(this)}${this.desk ? automationSheet(this) : nothing}${fileSheet(this)}
+      ${dock(this)}${this.desk ? automationSheet(this) : nothing}${fileSheet(this)}${tileMenu(this)}${appSheet(this)}
     </div>`;
   }
 }

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_aios import AiosBase
+from test_aios import HOME, AiosBase
 
 import shared  # noqa: E402
 from root import Root  # noqa: E402
@@ -77,6 +77,24 @@ class TestShared(AiosBase):
         self.assertIn("Never write", told)
         (self.root / "a" / "wissensbasis").unlink()
         self.assertEqual(shared.briefing(root, root.mount("notes")), "")
+
+    def test_the_rules_of_working_here_follow_aios_and_leave_the_users_text(self):
+        path = self.root / "AGENTS.md"
+        path.write_text(path.read_text().replace("## Working here", "## Working here, as an older aios wrote it") + "\nWe sell bread.\n")
+        self.run_cli("link")
+        text = path.read_text()
+        self.assertEqual((text.count("## Working here\n"), "as an older aios" in text, "We sell bread." in text), (1, False, True))
+        self.assertIn(str(HOME / "references" / "workspace.md"), text)
+        self.assertTrue((HOME / "references" / "workspace.md").is_file())
+
+    def test_a_coding_agent_opened_in_the_root_finds_the_reviewer(self):
+        claude, codex = self.root / ".claude/agents/knowledge-reviewer.md", self.root / ".codex/agents/knowledge_reviewer.toml"
+        self.assertEqual(claude.read_text(), (HOME / "agents" / claude.name).read_text())
+        self.assertEqual(codex.read_text(), (HOME / "agents" / codex.name).read_text())
+
+    def test_aios_is_a_program_and_no_skill(self):
+        self.assertEqual(((HOME / "HOME.md").exists(), (HOME / "README.md").is_file()), (False, True))
+        self.assertNotIn("HOME.md", self.run_cli("context")[1] + (self.root / "AGENTS.md").read_text())
 
     def test_context_names_the_knowledge_base(self):
         self.run_cli("note-add", "--title", "A", "--text", "known")

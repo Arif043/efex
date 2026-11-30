@@ -19,7 +19,8 @@ def described(root: Root) -> list[dict]:
     found = []
     for mount in root.mounts():
         app = contract(root, mount)
-        found.append({"name": mount.name, "title": app.title, "description": app.extra.get("description", ""),
+        found.append({"name": mount.name, "title": mount.title or app.title, "kind": app.title, "purpose": mount.purpose,
+                      "description": app.extra.get("description", ""), "setup": (app.extra.get("setup") or {}).get("ask", {}),
                       "icon": app.extra.get("icon", ""), "image": app.extra.get("image", ""), "module": (app.extra.get("frontend") or {}).get("module", ""),
                       "base": f"apps/{mount.name}/", "skill": str(app.folder), "folder": mount.workdir,
                       "workdir": str(root.workdir_of(mount)), "files": bool(app.files_list)})
@@ -43,6 +44,6 @@ def open_points(root: Root) -> list[dict]:
     for mount in root.mounts():
         app = contract(root, mount)
         missing = "" if root.workdir_of(mount).is_dir() else f"Working directory {root.workdir_of(mount)} is missing"
-        points.append({"name": mount.name, "title": app.title,
+        points.append({"name": mount.name, "title": mount.title or app.title,
                        "open": missing or open_work(app, Cli(app, root.workdir_of(mount)))})
     return points

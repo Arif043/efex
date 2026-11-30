@@ -8,8 +8,8 @@ import unittest
 from dataclasses import dataclass
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(SKILL / "scripts"))
+HOME = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HOME / "scripts"))
 
 import aios  # noqa: E402,F401  (puts lib and the kits on the path)
 from automations import Automation, checked, from_stored  # noqa: E402

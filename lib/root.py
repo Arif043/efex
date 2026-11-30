@@ -1,7 +1,8 @@
 """The working directory of the operating system: a folder that composes skills.
 
-<root>/aios.json lists the apps: which skill, working in which folder. Nothing else of the root is
-state of this skill; AGENTS.md beside it is text for agents and people."""
+<root>/aios.json lists the apps: which skill, working in which folder, and for an app that stands beside
+another of the same skill what it is called and what it is for. Nothing else of the root is
+state of aios; AGENTS.md beside it is text for agents and people."""
 from __future__ import annotations
 
 import json
@@ -23,10 +24,16 @@ class Mount:
     name: str
     skill: str     # folder of the skill, as given: absolute or beginning with ~
     workdir: str   # the skill's working directory, relative to the root or absolute
+    title: str = ""    # what people read on its tile; empty: the title of the skill
+    purpose: str = ""  # one sentence: what this app is for, beside others of the same skill
 
     def __post_init__(self) -> None:
         if not NAME.fullmatch(self.name):
             raise RootError(f"App name '{self.name}' invalid: lower case letters, digits and hyphens")
+
+    def stored(self) -> dict:
+        """As the file keeps it: what is empty is left out."""
+        return {key: value for key, value in asdict(self).items() if value}
 
 
 class Root:
@@ -65,7 +72,7 @@ class Root:
         """automations: None keeps what is there."""
         self.folder.mkdir(parents=True, exist_ok=True)
         kept = self.automations() if automations is None and self.exists() else automations or []
-        data = {"title": title, "apps": [asdict(mount) for mount in mounts], "automations": kept}
+        data = {"title": title, "apps": [mount.stored() for mount in mounts], "automations": kept}
         (self.folder / FILE).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     def skill_of(self, mount: Mount) -> Path:

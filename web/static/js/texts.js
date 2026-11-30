@@ -33,6 +33,10 @@ const GERMAN = {
   "Queue": "Warteschlange", "Events that come while the agent works wait and follow one by one.": "Ereignisse, die kommen, während der Agent arbeitet, warten und folgen nacheinander.", "waits for the agent": "wartet auf den Agenten",
   "Files": "Dateien", "No app keeps files.": "Keine App hat Dateien.", "Nothing here.": "Nichts hier.", "Close": "Schließen",
   "This file cannot be shown here.": "Diese Datei lässt sich hier nicht anzeigen.", "Only the beginning is shown.": "Es wird nur der Anfang gezeigt.",
+  "Clone": "Klonen", "Name and purpose": "Name und Zweck", "What is this app for?": "Wofür ist diese App?", "What it is for": "Wofür sie ist",
+  "The agent decides by this sentence which of the apps it takes.": "Der Agent entscheidet nach diesem Satz, welche der Apps er nimmt.",
+  "And what is “{app}” for from now on?": "Und wofür ist „{app}“ ab jetzt?",
+  "The app leaves the workspace. Its folder and its data stay where they are:": "Die App verlässt den Arbeitsbereich. Ihr Ordner und ihre Daten bleiben, wo sie sind:",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

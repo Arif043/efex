@@ -39,7 +39,7 @@ const happened = (entry, desk) => cell(nothing, named(`${entry.app}:${entry.type
 
 export function settings(shell) {
   const { data, desk } = shell;
-  const apps = data.apps.length ? data.apps.map((app) => cell(appIcon(app, "small"), app.title, app.folder, nothing)) : cell(nothing, t("No app yet."), "", nothing);
+  const apps = data.apps.length ? data.apps.map((app) => cell(appIcon(app, "small"), app.title, [app.purpose, app.folder].filter(Boolean).join(" · "), nothing)) : cell(nothing, t("No app yet."), "", nothing);
   return html`<h1>${t("Settings")}</h1>${workspace(shell)}${display(shell)}
     ${group("Apps", apps, html`${t("Add one in a terminal:")} <code>aios.py add &lt;skill&gt; &lt;folder&gt;</code>`)}
     ${automations(shell)}

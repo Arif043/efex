@@ -7,24 +7,35 @@ from pathlib import Path
 from hostkit import serve
 from hostkit import team
 
+import commands
 from desk import Desk, StoredCursors
 from receiver import Receiver
-from root import Root
+from root import Root, RootError
 import shared
 
-SKILL = Path(__file__).resolve().parent.parent
+HOME = Path(__file__).resolve().parent.parent  # the folder of aios: its own pages and contract
 ACCOUNTS = "accounts.sqlite"  # in the root's folder: hashes of passwords and of session keys, nothing readable
 
 
+def _named(root: Root, own: dict) -> dict:
+    """The apps the host serves now: the root's own pages and every app of the root. Asked again while the host
+    runs, so an app that is added or cloned is there without a new start."""
+    try:
+        mounts = root.mounts()
+    except RootError:  # the file is being written, or broken: the root's own pages still answer
+        mounts = []
+    return {**own, **{f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount), shared.briefing(root, mount)) for mount in mounts}}
+
+
 def serve_root(root: Root, args) -> None:
-    apps = {"": (SKILL, root.folder)}
+    apps = {"": (HOME, root.folder)}
     listen = team.listen_of(args, root.folder / ACCOUNTS)
     title = f"aios for {root.folder}"
     if not root.exists():  # nothing to receive yet: the page only offers to create the root
         return serve(apps, listen, title, open_browser=args.open)
-    apps.update({f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount), shared.briefing(root, mount)) for mount in root.mounts()})
+    commands.refresh(root)  # what aios keeps in the root is as this version of aios writes it
     desk = Desk(root.folder)
-    serve(apps, listen, title, open_browser=args.open,
+    serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
           subscriber=lambda host: Receiver(root, desk, host), cursors=StoredCursors(desk))
 
 

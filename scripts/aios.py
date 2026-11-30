@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""aios: compose skills into one workspace. Python standard library only, from Python 3.9.
+"""aios: compose skills into one workspace and serve it. Python standard library only, from Python 3.9.
 
 Root: --root, otherwise $AIOS_DIR, otherwise the current folder.
 A call without a command shows the help.
@@ -11,14 +11,16 @@ import os
 import sys
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(SKILL / "lib"))
-sys.path.insert(0, str(SKILL))  # agentkit, hostkit
+HOME = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HOME / "lib"))
+sys.path.insert(0, str(HOME))  # agentkit, hostkit
 
+import clones  # noqa: E402
 import commands  # noqa: E402
 import delegate  # noqa: E402
 import inbox_commands  # noqa: E402
 import note_options  # noqa: E402
+import service  # noqa: E402
 import web  # noqa: E402
 from hostkit import HostError  # noqa: E402
 from hostkit.team import add_listen_options, add_user_options  # noqa: E402
@@ -28,6 +30,9 @@ from root import Root, RootError  # noqa: E402
 GUIDE = {
     "init": ("create a root in the folder", 'init --title "Agency Winkler"', commands.init),
     "add": ("hook a skill in as an app", "add ~/.agents/skills/crm customers", commands.add),
+    "clone": ("a second app of the same skill beside one that is there, with an empty folder of its own",
+              'clone crm --title "CRM Privatkunden" --purpose "Private customers." --original-purpose "Companies."', clones.clone),
+    "describe": ("what an app is called and what it is for", 'describe crm --purpose "Companies, no private customers."', clones.describe),
     "remove": ("unhook an app; its folder and data stay", "remove crm", commands.remove),
     "link": ("make the knowledge base and the link to it in every app's folder, where they are missing", "link", commands.link),
     "rename": ("give the workspace another name", 'rename --title "Agency Winkler"', commands.rename),
@@ -37,6 +42,7 @@ GUIDE = {
     "check": ("run the check of every app; exit code 1 if anything is open", "check", commands.check),
     "view": ("what a frontend shows, as JSON", "view apps", commands.view),
     "web": ("serve the dashboard with every app in it; people sign in with an account (see users)", "web --port 8400", web.serve_root),
+    "service": ("keep the dashboard running as a service of this computer: install, remove or status", "service install --port 8400", service.service),
     "users": ("the accounts of the people who may sign in to the dashboard", "users add anna", web.users),
     "inbox": ("what waits for the user: approvals, questions of agents, notices", "inbox", inbox_commands.inbox),
     "answer": ("say yes or no to an item of the inbox", "answer 3 yes", inbox_commands.answer),
@@ -58,6 +64,22 @@ def _add_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("skill", help="folder of the skill; it must hold an app.json")
     p.add_argument("workdir", help="folder the skill works in, relative to the root; created if missing")
     p.add_argument("--name", help="name of the app here, default the name in its app.json")
+    p.add_argument("--title", default="", help="what people read on its tile, default the title of the skill")
+    p.add_argument("--purpose", default="", help="one sentence: what this app is for, beside others of the same skill")
+
+
+def _clone_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("name", help="the app to clone, see 'context'")
+    p.add_argument("--title", required=True, help="what the new app is called; its name and its folder are made from it")
+    p.add_argument("--purpose", required=True, help="one sentence: what the new app is for. The agent of the workspace chooses by it")
+    p.add_argument("--original-purpose", help="what the app it is cloned from is for from now on; needed unless it says so already")
+    p.add_argument("--setup", help="what the skill asks before it makes an empty store, as JSON: '{\"industry\": \"neutral\"}'")
+
+
+def _describe_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("name", help="name of the app, see 'context'")
+    p.add_argument("--title", help='what people read on its tile; "" is the title of the skill again')
+    p.add_argument("--purpose", help="one sentence: what this app is for")
 
 
 def _rename_options(p: argparse.ArgumentParser) -> None:
@@ -117,11 +139,18 @@ def _web_options(p: argparse.ArgumentParser) -> None:
     add_listen_options(p)
 
 
+def _service_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("action", choices=("install", "remove", "status"), help="install: start it now and at every sign-in to this computer. "
+                                                                         "remove: stop it and take it out. status: whether it runs")
+    p.add_argument("--port", type=int, default=8400, help="default 8400")
+    add_listen_options(p)
+
+
 def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "automation-add": _automation_add_options, "automation-remove": _automation_remove_options, "runs": _runs_options, "web": _web_options, "users": _users_options, **note_options.OPTIONS}
+OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "automation-add": _automation_add_options, "automation-remove": _automation_remove_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **note_options.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:
@@ -137,7 +166,7 @@ def parser() -> argparse.ArgumentParser:
     for name, (summary, example, fn) in GUIDE.items():
         child = sub.add_parser(name, help=summary, description=summary[:1].upper() + summary[1:] + ".",
                                formatter_class=argparse.RawDescriptionHelpFormatter,
-                               epilog=f"example:\n  aios.py {example}\n\nrules: SKILL.md")
+                               epilog=f"example:\n  aios.py {example}\n\nmore: {HOME / 'README.md'}")
         _options(name, child)
         child.set_defaults(fn=fn)
     return p

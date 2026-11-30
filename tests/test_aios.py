@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-SKILL = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(SKILL / "scripts"))
+HOME = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HOME / "scripts"))
 
 import aios  # noqa: E402
 import delegate  # noqa: E402
@@ -111,8 +111,8 @@ class TestRoot(AiosBase):
         code, out, _ = self.run_cli("check")
         self.assertEqual((code, "notes: open" in out, "line 3 is wrong" in out), (1, True, True))
 
-    def test_the_skill_fulfils_its_own_contract(self):
-        app = load(SKILL)
+    def test_aios_fulfils_its_own_contract(self):
+        app = load(HOME)
         self.assertEqual((app.name, app.delegates, (app.static / "js" / "app.js").is_file()), ("aios", True, True))
         for name, (_, example, _) in aios.GUIDE.items():
             self.assertTrue(example.startswith(name), name)

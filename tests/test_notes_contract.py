@@ -2,7 +2,7 @@
 reviewer of notes is there in both forms."""
 import unittest
 
-from test_aios import SKILL
+from test_aios import HOME
 from test_notes import NotesBase
 
 import aios  # noqa: E402
@@ -11,7 +11,7 @@ from hostkit import load  # noqa: E402
 
 class TestContract(NotesBase):
     def test_every_command_and_route_of_the_contract_exists(self):
-        app, known = load(SKILL), set(aios.GUIDE)
+        app, known = load(HOME), set(aios.GUIDE)
         self.assertLessEqual(app.commands, known)
         self.assertLessEqual({route.args[0] for route in app.routes} | {app.check[0]}, known)
         self.assertLessEqual({route.args[1] for route in app.routes}, set(aios.commands.VIEWS))
@@ -22,12 +22,12 @@ class TestContract(NotesBase):
         code, out, _ = self.run_cli("note-review", "A", "b")
         self.assertEqual((code, out.count("  Note:")), (0, 2))
         self.assertIn(f"--root {self.root} note-show B", out)
-        self.assertTrue(all((SKILL / part).exists() for part in ("references/zettelkasten.md", "references/review.md", "examples")))
+        self.assertTrue(all((HOME / part).exists() for part in ("references/zettelkasten.md", "references/review.md", "examples")))
         self.assertEqual(self.run_cli("note-review", "Nothing")[0], 2)
 
     def test_the_form_for_codex_is_what_the_markdown_says(self):
         from hostkit.subagents import codex_form, codex_name, subagents
-        app = load(SKILL)
+        app = load(HOME)
         found = subagents(app.folder, app.subagents)
         self.assertEqual(list(found), ["knowledge-reviewer"])
         for name, definition in found.items():

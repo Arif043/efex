@@ -4,6 +4,7 @@
 import { html, nothing } from "../kit/vendor/lit.js";
 import { appIcon, picture } from "./icons.js";
 import { t } from "./texts.js";
+import { menuOf } from "./tile-menu.js";
 
 // The knowledge base is drawn by a module of the workspace itself, mounted like the module of an app.
 export const NOTES = { name: "_notes", title: "Knowledge base", icon: "notes", colour: "#6b4ee6", base: "", module: "js/notes/app.js" };
@@ -12,8 +13,11 @@ export const USERS = { name: "_users", title: "Users", icon: "customers", colour
 export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "#0a84ff" };
 export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
 
-function tile(app, target, title, badge, shell) {
-  return html`<li><a class="tile" draggable="false" href=${shell.host.link(target)} @click=${(event) => shell.from(event.currentTarget)}>
+// own: a tile of the workspace itself. An app's tile has a menu besides: clone, name and purpose, remove.
+function tile(app, target, title, badge, shell, own = true) {
+  const menu = own ? { click: (event) => shell.from(event.currentTarget) } : menuOf(shell, app);
+  return html`<li><a class="tile" draggable="false" href=${shell.host.link(target)} title=${app.purpose || nothing} aria-haspopup=${own ? nothing : "menu"} @click=${menu.click}
+    @contextmenu=${menu.contextmenu} @pointerdown=${menu.pointerdown} @pointerup=${menu.stop} @pointermove=${menu.stop} @pointercancel=${menu.stop}>
     <span class="tile-icon">${appIcon(app)}${badge ? html`<i class="badge" aria-label=${`${badge} ${t("open")}`}>${badge}</i>` : nothing}</span>
     <span class="tile-name">${title}</span></a></li>`;
 }
@@ -32,7 +36,7 @@ export function home(shell) {
   const waiting = shell.desk?.items.length || "";
   return html`<h1>${data.title || "aios"}</h1>
     <ul class="tiles">
-      ${data.apps.map((app) => tile(app, `${app.name}/`, app.title, shell.open[app.name] ? "!" : "", shell))}
+      ${data.apps.map((app) => tile(app, `${app.name}/`, app.title, shell.open[app.name] ? "!" : "", shell, false))}
       ${data.initialized ? [tile(NOTES, `${NOTES.name}/`, t(NOTES.title), "", shell), tile(INBOX, INBOX.name, t(INBOX.title), waiting, shell), tile(FILES, FILES.name, t(FILES.title), "", shell), tile(USERS, USERS.name, t(USERS.title), "", shell),
         tile(SETTINGS, SETTINGS.name, t(SETTINGS.title), "", shell)] : nothing}
     </ul>${empty(shell)}`;

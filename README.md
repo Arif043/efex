@@ -1,0 +1,131 @@
+# aios
+
+aios composes skills into one workspace and serves it. A **root** is a folder that lists skills as apps: each
+works only in its own subfolder and knows nothing of the others. What they share is the knowledge base of the
+root. aios is a program, not a skill: it holds no state, everything of a root lies in the root.
+
+| In the root | What |
+|---|---|
+| `aios.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by aios |
+| `AGENTS.md` | for every agent: the apps, the knowledge base and the rules of working here (three marked blocks aios writes), the business and the flows between apps (written by the user or with them) |
+| `CLAUDE.md` | points to `AGENTS.md` |
+| `.claude/agents/`, `.codex/agents/` | the subagents of the workspace's agent, copies aios writes |
+| `aios.sqlite` | the inbox, the runs of automations, the events that arrived. Written only by aios |
+| `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
+| `wissensbasis/` | the knowledge base: one Markdown file per note, in folders. Written through aios and by people |
+| `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `wissensbasis` to the knowledge base |
+
+Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
+
+## Who works with a root
+
+| Who | How | Reads |
+|---|---|---|
+| The agent of the workspace, in the dashboard | the chat of the dashboard | the preamble in `app.json`, then `AGENTS.md` of the root |
+| The agent of the workspace, in a terminal | Claude Code or Codex opened in the root folder | `AGENTS.md` of the root |
+| The main agent of an app | started by `ask` or by the app's own chat | what aios tells it about the knowledge base, then the app's own preamble and skill |
+| A person | the dashboard, or an editor in `wissensbasis/` | |
+
+Both agents of the workspace are the same role with the same rules. Those rules are not in this file: they
+stand in `AGENTS.md` of the root and in [references/workspace.md](references/workspace.md),
+[references/zettelkasten.md](references/zettelkasten.md) and [references/review.md](references/review.md).
+
+## Setting a workspace up
+
+For a coding agent or a person. Every command explains itself: `python3 scripts/aios.py <command> --help`.
+
+1. Ask where the workspace lies and for what business. Then `aios.py --root <folder> init --title "<name>"`.
+2. Per skill: `aios.py --root <folder> add <skill folder> <working directory>`. A skill is an app only with a
+   contract: `add` refuses a folder without `app.json`. Do not write one for a foreign skill without the user:
+   it decides what that skill shows and what its pages may run ([hostkit/README.md](hostkit/README.md)).
+3. Write the section "The business" in `AGENTS.md` with the user. That text and the flows are theirs: change
+   them only with them. The three marked blocks are written by aios, never by hand.
+4. An account per person: `aios.py --root <folder> users add <name>` (the first one is an administrator). The
+   user types the password at the terminal: never ask for it in a chat and never pass it as an argument.
+5. Keep it running: `aios.py --root <folder> service install`. The dashboard is at http://127.0.0.1:8400.
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Create a root | `init [--title …]` |
+| Hook a skill in | `add <skill folder> <working directory> [--name …]` |
+| A second app of the same skill, with an empty folder of its own | `clone <name> --title … --purpose … [--original-purpose …] [--setup '{…}']` |
+| What an app is called and what it is for | `describe <name> [--title …] [--purpose …]` |
+| Unhook an app (its data stays) | `remove <name>` |
+| Write again what aios keeps in a root: its blocks of `AGENTS.md`, the subagents, the links to the knowledge base | `link` |
+| Name the workspace | `rename --title …` |
+| Keep the dashboard running | `service install [--port 8400]`, `service status`, `service remove` |
+| Serve the dashboard until the command ends | `web [--port 8400] [--open]` |
+| Who may sign in | `users add <name> [--admin]`, `users list`, `users remove <name>` |
+| What is there, how to hand over | `context` |
+| Hand a task to an app | `ask <app> "<task>" [--agent auto\|claude\|codex]`, go on with `--talk <name>` |
+| What is open in every app | `check` |
+| What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
+| Automations | `automations`, `automation-add`, `automation-remove <name>`, `runs` |
+| The knowledge base | `note-search`, `note-list`, `note-show`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove` |
+
+## Several apps of one skill
+
+A skill holds no state, so it may work in more than one folder of a root: a CRM for companies and one for
+private customers. In the dashboard a tile's menu (right mouse button, the menu key, or a long touch) offers
+"Clone", "Name and purpose" and "Remove"; `clone` and `describe` do the same from a terminal.
+
+- **Whoever has two of a kind says what each is for.** `clone` asks for the purpose of the new app and of the
+  one it is cloned from. The sentence stands first in the table of `AGENTS.md` and in `context`: the agent of
+  the workspace chooses by it. One app of a skill needs none.
+- **The name and the folder are made from the title:** "CRM Privatkunden" is the app `crm-privatkunden`, working
+  in `<root>/crm-privatkunden`. No two apps share a name, a title or a folder.
+- **The empty folder is set up by the skill.** A skill that needs more than an empty folder to begin says so in
+  its `app.json`, and what to ask first:
+  `"setup": {"run": ["init", "--industry={industry}"], "ask": {"industry": {"title": {"en": "Template", "de": "Vorlage"}, "choices": ["neutral", "insurance"]}}}`.
+  aios runs it for a clone with the answers given (`--setup`, or the choices in the dashboard). Without `setup`
+  the folder stays empty.
+- **A running host follows.** An app that is added, cloned or removed is there, or gone, without a new start:
+  at once after a command of the dashboard, within a few seconds after one from a terminal.
+
+## The service
+
+aios is meant to run all the time: automations react to events only while the host runs, and a conversation
+with an app's agent stays open only inside it.
+
+- `service install` starts the host now and at every sign-in to the computer, and again when it fell: macOS
+  through launchd (`~/Library/LaunchAgents/com.aios-….plist`), Linux through systemd of the user
+  (`~/.config/systemd/user/aios-….service`). One service per root.
+- It runs as the user who installed it, because the agents need that user's sign-in to Claude Code and Codex,
+  and with the `PATH` of the shell that installed it. Install it again after one of them moved.
+- It is started with [uv](https://docs.astral.sh/uv/), which brings FastAPI and uvicorn
+  (`hostkit/requirements.txt`). What it prints goes to `aios.log` in the root.
+- On Linux a service of the user ends when they sign out. `loginctl enable-linger <user>` keeps it.
+- After a new version of aios: `service install` again. At every start the host writes its blocks of `AGENTS.md`
+  and the subagents again, so a root follows the version of aios that serves it.
+- Without the service, `web` serves until it is stopped:
+  `uv run --python 3.14 --with-requirements hostkit/requirements.txt python scripts/aios.py --root <root> web`.
+  Without any host, `ask` still works from a terminal: it starts the app's agent itself, each `ask` on its own.
+
+**Several people, or a server:** one account each, and a reverse proxy or a VPN in front
+(`--public-name <name>` or `--bind <address>`, for `web` and for `service install`). Read
+[hostkit/README.md](hostkit/README.md), "Signing in, and where a host may stand", before setting it up, and
+tell the user that everyone who signs in shares the same data and the same agents. `hostkit/deploy/` holds a
+unit for systemd of the system and a Caddyfile.
+
+**As an app on a phone:** the dashboard is a web app. Chrome or Edge: the install button in the address bar.
+iPhone or iPad: Safari, Share, "Add to Home Screen". A browser offers this only on this computer (`localhost`)
+or over HTTPS, and the app works only while the host runs and can be reached: nothing is kept on the device.
+
+## The program
+
+| Folder | What |
+|---|---|
+| `scripts/aios.py` | the command line. Python standard library only |
+| `lib/` | the root, its apps, `AGENTS.md`, the knowledge base (`note_*.py`, `notebook.py`), handing over (`delegate.py`), inbox and automations, the service |
+| `app.json` | the contract of the dashboard itself: its routes, the commands its pages may run, the preamble of the workspace's agent there |
+| `web/static/` | the dashboard: HTML, CSS and ES modules with Lit, no build |
+| `agents/` | the subagents of the workspace's agent, as Claude Code and as Codex read them |
+| `references/`, `examples/` | what the workspace's agent reads: how the workspace is run, the rules of the Zettelkasten, the review |
+| `hostkit/`, `agentkit/` | copies of the kits of the same name (repositories `Arif043/hostkit` and `Arif043/agentkit`). Never change them here: a new version comes in with the kit's `install.py` |
+
+Tests: `python3 -m unittest discover -s tests` and `node --test tests/js/`.
+
+aios may lie anywhere. A root names it by its path, in `AGENTS.md` and in the service: after moving aios run
+`link` and `service install` for every root.
