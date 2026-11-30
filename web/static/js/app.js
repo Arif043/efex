@@ -167,7 +167,7 @@ export class AiosApp extends LitElement {
   render() {
     const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : this.place === FILES.name && this.data ? "files" : "home";
     const note = this.problem && !this.sheet ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing;
-    return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} ${at}" lang=${language}>
+    return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
       <div class="wall" aria-hidden="true"><i></i></div><main class="screen">
         <section class="page home" ?hidden=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>
         <section class="page agent" ?hidden=${at !== "agent"}>

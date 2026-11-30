@@ -12,8 +12,8 @@ export const wallStyles = css`
 .wall::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / var(--wall-dark)); }
 .screen { z-index: 1; }
 /* On the app menu the wallpaper is the ground of everything, the strip of the dock included. */
-.aios.home .page.home { background: none; }
-.aios.home .dock { background: none; box-shadow: none; }
+.aios.at-home .page.home { background: none; }
+.aios.at-home .dock { background: none; box-shadow: none; }
 .wall.preview { position: relative; inset: auto; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; }
 .sliders { display: grid; gap: 10px; flex: 1; }
 .sliders label { display: grid; grid-template-columns: minmax(96px, 30%) 1fr; align-items: center; gap: 12px; }
