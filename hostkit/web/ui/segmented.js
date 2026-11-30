@@ -1,4 +1,5 @@
-// <ui-segmented .options=${[[value, text]]} value label>: one of a few, all in sight. Fires "change".
+// <ui-segmented .options=${[[value, text]]} value label>: one of a few, all in sight. One raised field marks
+// what is chosen and glides to the next choice. Fires "change".
 import { LitElement, css, html } from "../kit/vendor/lit.js";
 import { control, told } from "./tokens.js";
 
@@ -6,14 +7,46 @@ export class UiSegmented extends LitElement {
   static properties = { value: {}, options: { attribute: false }, label: {} };
   static styles = [control, css`
     :host { display: inline-flex; }
-    div { display: flex; gap: 2px; padding: 2px; border-radius: var(--ui-radius); background: var(--ui-control); }
-    button { font: inherit; color: var(--ui-muted); border: 0; background: transparent; cursor: pointer; min-height: calc(var(--ui-height) - 4px); padding: 0 12px; border-radius: calc(var(--ui-radius) - 2px); white-space: nowrap; }
-    button[aria-checked="true"] { background: var(--ui-raised); color: var(--ui-ink); font-weight: 500; box-shadow: var(--ui-lift); }
-    @media (hover: hover) { button:not([aria-checked="true"]):hover { color: var(--ui-ink); } }`];
+    div { position: relative; display: flex; gap: 2px; padding: 2px; border-radius: var(--ui-radius); background: var(--ui-control); }
+    button { position: relative; font: inherit; color: var(--ui-muted); border: 0; background: transparent; cursor: pointer; min-height: calc(var(--ui-height) - 4px); padding: 0 12px; border-radius: calc(var(--ui-radius) - 2px); white-space: nowrap; }
+    button[aria-checked="true"] { color: var(--ui-ink); font-weight: 500; }
+    /* The field under what is chosen: one for all segments, placed by place() and moved from there. */
+    i { position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--wide, 0); translate: var(--at, 0) 0; border-radius: calc(var(--ui-radius) - 2px);
+      background: var(--ui-raised); box-shadow: var(--ui-lift); pointer-events: none; }
+    @media (hover: hover) { button:not([aria-checked="true"]):hover { color: var(--ui-ink); } }
+    @media (prefers-reduced-motion: no-preference) {
+      i.placed { transition: translate 300ms cubic-bezier(0.3, 1.2, 0.5, 1), width 300ms cubic-bezier(0.3, 1.2, 0.5, 1); }
+      button { transition: color 200ms; }
+    }`];
 
   constructor() {
     super();
     Object.assign(this, { options: [], value: "", label: "" });
+  }
+
+  firstUpdated() {
+    this.sized = new ResizeObserver(() => this.place());  // a segment changes its width, e.g. when its type has loaded
+    this.sized.observe(this);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.sized?.disconnect();
+  }
+
+  updated() {
+    this.place();
+  }
+
+  // Puts the field under the segment that is chosen. The first place is taken at once, every later one glides.
+  place() {
+    const field = this.renderRoot.querySelector("i");
+    const chosen = this.renderRoot.querySelector('button[aria-checked="true"]');
+    if (!field || !chosen) return;
+    field.classList.toggle("placed", Boolean(this.placed));
+    field.style.setProperty("--at", `${chosen.offsetLeft}px`);
+    field.style.setProperty("--wide", `${chosen.offsetWidth}px`);
+    this.placed = true;
   }
 
   choose(value) {
@@ -23,7 +56,7 @@ export class UiSegmented extends LitElement {
   }
 
   render() {
-    return html`<div role="radiogroup" aria-label=${this.label}>${this.options.map(([value, text]) =>
+    return html`<div role="radiogroup" aria-label=${this.label}><i aria-hidden="true"></i>${this.options.map(([value, text]) =>
       html`<button role="radio" aria-checked=${value === this.value ? "true" : "false"} @click=${() => this.choose(value)}>${text}</button>`)}</div>`;
   }
 }
