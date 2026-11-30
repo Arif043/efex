@@ -31,21 +31,22 @@ LOOK_SECONDS = 60
 
 
 def mounted(skill: Path, workdir: Path, files: Path, idle_seconds: float = 900, address: dict | None = None,
-            name: str = "") -> Mounted:
-    """The app of a skill for one working directory. files: where its chats keep attached files."""
+            name: str = "", briefing: str = "") -> Mounted:
+    """The app of a skill for one working directory. files: where its chats keep attached files.
+    briefing: told to its agent before the app's own preamble."""
     app = load(skill)
     cli = Cli(app, workdir)
-    chat = agent_chat(app, cli, workdir, Pool(idle_seconds), address)
+    chat = agent_chat(app, cli, workdir, Pool(idle_seconds), address, briefing)
     return Mounted(app, cli, chat, Attachments(files / (name or app.name), app.attached), name or app.name)
 
 
 def host_of(apps: dict, files: Path, idle_seconds: float = 900, url: str = "", pump: Pump | None = None) -> Host:
-    """apps: prefix -> (skill folder, working directory). The prefix "" puts an app at the root.
-    An app is named after the last part of its prefix."""
+    """apps: prefix -> (skill folder, working directory) or (skill folder, working directory, briefing).
+    The prefix "" puts an app at the root. An app is named after the last part of its prefix."""
     token = secrets.token_urlsafe(24)
     address = {"HOST_URL": url, "HOST_TOKEN": token} if url else None
-    mounts = {prefix.strip("/"): mounted(skill, workdir, files, idle_seconds, address, prefix.strip("/").rsplit("/", 1)[-1])
-              for prefix, (skill, workdir) in apps.items()}
+    mounts = {prefix.strip("/"): mounted(skill, workdir, files, idle_seconds, address, prefix.strip("/").rsplit("/", 1)[-1], *briefing)
+              for prefix, (skill, workdir, *briefing) in apps.items()}
     return Host(token, mounts, local_transcriber(), pump, changes=Changes(), wake_key=secrets.token_urlsafe(16))
 
 

@@ -56,11 +56,13 @@ def _patience(app: App, helpers: dict) -> dict:
     return {**waits, **({"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"} if helpers else {})}
 
 
-def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None) -> AgentChat:
+def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None, briefing: str = "") -> AgentChat:
     """Claude Code may call the app's command line and read without a question, and use what the contract adds:
     further tools, and subagents it may hand work to. Codex writes only inside the working directory. Neither agent's own stop hook is relied on: the service runs the check itself.
     address: HOST_URL and HOST_TOKEN of the host. Only an app that delegates gets them, and with them
-    the network for Codex: its command line reaches the other apps through the host."""
+    the network for Codex: its command line reaches the other apps through the host.
+    briefing: what whoever composes this app with others tells its agent, said before the app's own preamble:
+    something the app cannot know itself, like a folder it shares with the others."""
     call, helpers = cli.quoted(), subagents(app.folder, app.subagents)
     env = {**({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, helpers)}
     allowed = (f"Bash({call} *)", "Read", "Glob", "Grep", *app.tools, *(f"Agent({name})" for name in helpers))
@@ -71,6 +73,6 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
         return Event(TOOL, event.text.replace(call, app.name).replace(f"{app.folder}/", ""))
 
     gate = Gate(app, cli)
-    preamble = app.preamble.format(skill=app.folder, workdir=workdir, call=call)
+    preamble = briefing + app.preamble.format(skill=app.folder, workdir=workdir, call=call)
     return AgentChat([ClaudeCode(allowed, subagents=helpers), Codex(network=app.delegates, subagents=codex_roles(app.folder, app.subagents))], pool, workdir, tidy=tidy,
                      preamble=lambda: preamble, env=env, gate=gate, before=gate.look)

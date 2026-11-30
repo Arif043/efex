@@ -12,7 +12,11 @@ from hostkit import Listen, serve
 listen = Listen(8377, Path.home() / "crm" / "accounts.sqlite")              # the port, and who may sign in
 serve({"": (Path("skills/crm"), Path.home() / "crm")}, listen, "CRM")      # one skill, at /
 serve({"apps/crm": (crm, store), "apps/notes": (notes, folder)}, listen, "OS")  # several
+serve({"apps/crm": (crm, store, "Shared notes lie in ./shared.\n\n")}, listen, "OS")  # with a briefing
 ```
+
+A third value is a briefing: told to the app's agent before the app's own preamble. It is for what only
+whoever composes the apps knows, like a folder every app shares. The app's contract stays as it is.
 
 The host never imports code of a skill. It reads `app.json` and calls the skill's command line, one process
 per request. So two skills cannot disturb each other, and a skill may be written in any language.
