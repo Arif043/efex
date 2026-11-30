@@ -6,6 +6,7 @@ import { html, nothing } from "../../kit/vendor/lit.js";
 import { icon } from "./icons.js";
 import { parse } from "./md-blocks.js";
 import { pieces } from "./md-code.js";
+import { entered } from "../lead.js";
 import { t } from "./texts.js";
 
 const outside = (href, words) => html`<a href=${href} target="_blank" rel="noopener noreferrer">${words}</a>`;
@@ -19,8 +20,8 @@ function picture(part) {
 // The mark of a footnote leads to the footnote, which stands in the same shadow root.
 function mark(part, ctx) {
   const number = ctx.numbers.get(part.id);
-  const jump = (event) => { event.preventDefault(); event.target.getRootNode().getElementById(`fn-${part.id}`)?.scrollIntoView({ block: "center" }); };
-  return number ? html`<sup><a class="footref" href="#" aria-label=${`${t("Footnote")} ${number}`} @click=${jump}>${number}</a></sup>` : `[^${part.id}]`;
+  const jump = (event) => { event.target.getRootNode().getElementById(`fn-${part.id}`)?.scrollIntoView({ block: "center" }); };
+  return number ? html`<sup><a class="footref" role="link" tabindex="0" aria-label=${`${t("Footnote")} ${number}`} @click=${jump} @keydown=${entered}>${number}</a></sup>` : `[^${part.id}]`;
 }
 
 const INLINE = {

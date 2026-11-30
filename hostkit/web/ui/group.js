@@ -57,9 +57,21 @@ export class UiRow extends LitElement {
     :host([wide]) .control { display: block; margin-left: 0; }
     :host([wide]) ::slotted(:is(ui-input, ui-select)) { display: flex; }`];
 
+  // A row that leads somewhere is a link of the app, not of the browser: it carries no address the browser would
+  // show while the pointer is over it. With the key for a new tab it opens there, as a link does.
+  follow(event) {
+    if (event.metaKey || event.ctrlKey) window.open(this.href, "_blank", "noopener");
+    else location.assign(this.href);
+  }
+
+  keyed(event) {
+    if (event.key === "Enter") this.follow(event);
+  }
+
   render() {
     const inside = html`<slot name="lead"></slot>${what(this.label, this.detail)}<div class="control"><slot></slot></div>`;
-    if (this.href) return html`<a class="in" href=${this.href} draggable=${this.drag ? "true" : "false"} aria-current=${this.current ? "true" : nothing}>${inside}${this.drag || this.bare ? nothing : arrow}</a>`;
+    if (this.href) return html`<a class="in" role="link" tabindex="0" draggable=${this.drag ? "true" : "false"} aria-current=${this.current ? "true" : nothing}
+      @click=${this.follow} @keydown=${this.keyed}>${inside}${this.drag || this.bare ? nothing : arrow}</a>`;
     return this.press ? html`<button class="in" type="button">${inside}</button>` : html`<div class="in">${inside}</div>`;
   }
 }

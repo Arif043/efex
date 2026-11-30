@@ -3,6 +3,7 @@
 // the users and the settings. It is the element <aios-home>.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { appIcon, picture } from "./icons.js";
+import { entered } from "./lead.js";
 import { Page, say } from "./page.js";
 import { homeStyles } from "./styles-home.js";
 import { iconStyles, pageStyles } from "./styles-page.js";
@@ -22,14 +23,15 @@ export class AiosHome extends Page {
   static properties = { ...Page.properties, data: { attribute: false }, open: { attribute: false }, waiting: { type: Number } };
   static styles = [pageStyles, iconStyles, homeStyles];
 
-  // The tile that was tapped: the page of the app grows from there, as an app does on a phone.
-  from(tile) {
+  // Opens what a tile stands for. The page grows from the tile that was tapped, as an app does on a phone.
+  start(tile, target) {
     const box = tile.querySelector(".app-icon").getBoundingClientRect();
     say(this, "origin", { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+    this.host.go(target);
   }
 
   // What an app's tile answers to besides a tap: the right mouse button, the menu key, a long touch.
-  menuOf(app) {
+  menuOf(app, target) {
     let timer = 0;
     let held = false;
     const open = (tile, event) => this.renderRoot.querySelector("aios-app-actions").open(app, tile, event);
@@ -39,13 +41,13 @@ export class AiosHome extends Page {
         const tile = event.currentTarget;
         if (event.pointerType !== "mouse") timer = setTimeout(() => { held = true; open(tile); }, HOLD_MS);
       },
-      click: (event) => { if (held) { event.preventDefault(); held = false; } else this.from(event.currentTarget); } };
+      click: (event) => { if (held) held = false; else this.start(event.currentTarget, target); } };
   }
 
   // own: a tile of the workspace itself. An app's tile has a menu besides: clone, name and purpose, remove.
   tile(app, target, title, badge = "", own = true) {
-    const on = own ? { click: (event) => this.from(event.currentTarget) } : this.menuOf(app);
-    return html`<li><a class="tile" draggable="false" href=${this.host.link(target)} title=${app.purpose || nothing} aria-haspopup=${own ? nothing : "menu"} @click=${on.click}
+    const on = own ? { click: (event) => this.start(event.currentTarget, target) } : this.menuOf(app, target);
+    return html`<li><a class="tile" draggable="false" role="link" tabindex="0" title=${app.purpose || nothing} aria-haspopup=${own ? nothing : "menu"} @click=${on.click} @keydown=${entered}
       @contextmenu=${on.contextmenu} @pointerdown=${on.pointerdown} @pointerup=${on.stop} @pointermove=${on.stop} @pointercancel=${on.stop}>
       <span class="tile-icon">${appIcon(app)}${badge ? html`<i class="badge" aria-label=${`${badge} ${t("open")}`}>${badge}</i>` : nothing}</span>
       <span class="tile-name">${title}</span></a></li>`;

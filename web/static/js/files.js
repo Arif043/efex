@@ -7,6 +7,7 @@ import { css, html, nothing } from "../kit/vendor/lit.js";
 import { Page } from "./page.js";
 import { iconStyles, pageStyles } from "./styles-page.js";
 import { appIcon, icon } from "./icons.js";
+import { entered } from "./lead.js";
 import { language, t } from "./texts.js";
 
 const WHOLE_TEXT = 64000;  // of a longer text only the beginning comes back
@@ -16,7 +17,7 @@ const sized = (bytes) => (bytes < 1000 ? `${bytes} B` : bytes < 1e6 ? `${Math.ro
 
 const lead = (drawing) => html`<span slot="lead">${drawing}</span>`;
 const shelfStyles = css`
-.up { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); text-decoration: none; margin-bottom: -8px; }
+.up { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); text-decoration: none; margin-bottom: -8px; cursor: pointer; justify-self: start; }
 .doc img { max-width: 100%; max-height: 70dvh; border-radius: 10px; justify-self: center; }
 .doc iframe { width: 100%; height: 70dvh; border: 0; border-radius: 10px; background: #fff; }
 .doc pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; font: 0.9rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; user-select: text; -webkit-user-select: text; }`;
@@ -93,7 +94,7 @@ export class AiosFiles extends Page {
     const file = (entry) => html`<ui-row press label=${spoken(entry.title)} detail=${[sized(entry.size), entry.modified].filter(Boolean).join(" · ")}
       @click=${() => this.open(entry)}>${lead(icon("file"))}</ui-row>`;
     const empty = !folders.length && !files.length;
-    return html`<a class="up" href=${this.host.link(up)}>${icon("back")}${folder ? app.title : t("Files")}</a>
+    return html`<a class="up" role="link" tabindex="0" @click=${() => this.host.go(up)} @keydown=${entered}>${icon("back")}${folder ? app.title : t("Files")}</a>
       <h1>${folder ? titles.get(`${app.name}/${folder}`) || folder : app.title}</h1>
       ${empty ? html`<ui-empty heading=${t("Nothing here.")}></ui-empty>` : html`<ui-group>${folders.map(into)}${files.map(file)}</ui-group>`}`;
   }

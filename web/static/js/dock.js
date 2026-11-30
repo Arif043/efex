@@ -5,6 +5,7 @@
 import { html, nothing } from "../kit/vendor/lit.js";
 import { FILES, INBOX, NOTES, SETTINGS, USERS } from "./home.js";
 import { appIcon, picture } from "./icons.js";
+import { entered } from "./lead.js";
 import { t } from "./texts.js";
 
 export const AGENT = "_agent";  // like the inbox and the settings: no app can have a name that starts with "_"
@@ -32,14 +33,14 @@ export const away = (shell, inApp) => shell.dockMode === "hidden" || (shell.dock
 const dot = (state) => html`<i class="dot ${state}"></i>`;
 
 function view(shell, name, text, mark, current) {
-  return html`<a draggable="false" href=${shell.host.link(name)} class=${mark} title=${t(text)} aria-label=${t(text)} aria-current=${current ? "page" : nothing}>
+  return html`<a draggable="false" role="link" tabindex="0" @click=${() => shell.host.go(name)} @keydown=${entered} class=${mark} title=${t(text)} aria-label=${t(text)} aria-current=${current ? "page" : nothing}>
     ${appIcon({ picture: picture(mark) })}${dot("")}</a>`;
 }
 
 // An app that was started. It arrives with a spring; the one just started bounces once.
 function started(shell, app) {
   const current = shell.place === app.name;
-  return html`<a draggable="false" href=${shell.host.link(app.target)} class="run ${shell.launched === app.name ? "launch" : ""}" title=${app.title} aria-label=${app.title}
+  return html`<a draggable="false" role="link" tabindex="0" @click=${() => shell.host.go(app.target)} @keydown=${entered} class="run ${shell.launched === app.name ? "launch" : ""}" title=${app.title} aria-label=${app.title}
     aria-current=${current ? "page" : nothing}>${appIcon(app)}${dot("on")}</a>`;
 }
 

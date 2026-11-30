@@ -15,6 +15,7 @@ import { AGENT, away, dock, dockMode, keptDock, mark, startable } from "./dock.j
 import "./files.js";
 import { FILES, INBOX, NOTES, SETTINGS, USERS } from "./home.js";
 import "./inbox.js";
+import { ownMenu } from "./lead.js";
 import { Look } from "./look.js";
 import "./settings.js";
 import { slide } from "./slide.js";
@@ -49,6 +50,7 @@ export class AiosApp extends LitElement {
     this.api = new Api(this.host.base);
     this.slots = new Slots(this.host);
     this.look = new Look(this);
+    this.addEventListener("contextmenu", ownMenu);  // also for what an app shows inside: the event comes up through it
     this.path = this.host.path();
     this.host.onPath(() => { this.path = this.host.path(); });
     this.load().catch((error) => { this.problem = error.message; });

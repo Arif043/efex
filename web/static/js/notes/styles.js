@@ -70,7 +70,7 @@ span[slot="lead"] { display: flex; color: var(--link); }
 .reading code, .reading pre { font: 0.84em/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--field); border-radius: 6px; padding: 1px 5px; }
 .reading pre { margin: 0; padding: 12px 14px; overflow-x: auto; white-space: pre; }
 /* A link is a line: solid where the note exists, dashed where it is still to be written. */
-.reading a { color: var(--link); text-decoration: underline solid 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--link) 50%, transparent); }
+.reading a { cursor: pointer; color: var(--link); text-decoration: underline solid 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--link) 50%, transparent); }
 .reading a.unwritten { color: var(--muted); text-decoration: underline dashed 1px; text-decoration-color: currentColor; }
 .writing { display: flex; flex-direction: column; min-height: calc(100% - 82px); }
 /* The title wraps like the heading of the page it becomes; a line break ends it. */

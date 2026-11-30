@@ -5,7 +5,7 @@ import { css } from "../kit/vendor/lit.js";
 export const homeStyles = css`
 :host { max-width: 760px; gap: 30px; }
 .tiles { list-style: none; padding: 0; margin: 0 auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; }
-.tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px;
+.tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; cursor: pointer;
   -webkit-touch-callout: none; }  /* a long touch opens the menu of the workspace, not the browser's */
 .tile-icon { position: relative; }
 .tile-name { font-size: 0.75rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

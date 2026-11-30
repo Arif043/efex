@@ -1,5 +1,6 @@
 // One note in the middle: written or read. Beside it, always in sight, the graph of what it is linked with,
 // then what links here, what it links to and what is not written yet.
+import { entered } from "../lead.js";
 import "./graph.js";
 import { html, nothing } from "../../kit/vendor/lit.js";
 import { chatButton } from "./chat.js";
@@ -25,7 +26,7 @@ const body = (title, text) => text.replace(new RegExp(`^#\\s+${title.replace(/[.
 // Another note shown inside the one that is read. What it embeds itself is only linked: one level, no circle.
 function embedded(shell, id, title) {
   const text = shell.embeds.text(id);
-  return html`<section class="embed"><a class="from" href=${shell.host.link(`n/${id}`)}>${title}${icon("chevron")}</a>
+  return html`<section class="embed"><a class="from" role="link" tabindex="0" @click=${() => shell.host.go(`n/${id}`)} @keydown=${entered}>${title}${icon("chevron")}</a>
     ${text === null ? nothing : markdown(body(title, text), draw(shell, true))}</section>`;
 }
 
@@ -35,11 +36,11 @@ function draw(shell, inside = false) {
   const byTitle = new Map(shell.notes.map((note) => [note.title.toLowerCase(), note.id]));
   const note = (title, label) => {
     const id = byTitle.get(title.toLowerCase());
-    return id ? html`<a class="wiki" href=${shell.host.link(`n/${id}`)}>${label}</a>`
-      : html`<a class="wiki unwritten" href="#" title=${t("Not written yet")} @click=${(event) => { event.preventDefault(); shell.create(title); }}>${label}</a>`;
+    return id ? html`<a class="wiki" role="link" tabindex="0" @click=${() => shell.host.go(`n/${id}`)} @keydown=${entered}>${label}</a>`
+      : html`<a class="wiki unwritten" role="link" tabindex="0" title=${t("Not written yet")} @click=${() => shell.create(title)} @keydown=${entered}>${label}</a>`;
   };
   const embed = (title, label) => (byTitle.has(title.toLowerCase()) && !inside ? embedded(shell, byTitle.get(title.toLowerCase()), title) : html`<p>${note(title, label)}</p>`);
-  const tag = (name) => html`<a class="tag" href="#" @click=${(event) => { event.preventDefault(); shell.search(`#${name}`); }}>#${name}</a>`;
+  const tag = (name) => html`<a class="tag" role="link" tabindex="0" @click=${() => shell.search(`#${name}`)} @keydown=${entered}>#${name}</a>`;
   return { note, embed, tag };
 }
 
