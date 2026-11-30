@@ -9,7 +9,7 @@ from datetime import datetime
 from calls import RING_SECONDS, Calls, Hours, hours_of
 from desk import Desk, Inbox
 from root import Root, RootError
-from voice_commands import provider
+from voice_commands import provider, view as voicing
 from window import Window
 
 REASON_LETTERS = 80
@@ -83,7 +83,7 @@ def calls(root: Root, args) -> None:
 
 def view(root: Root) -> dict:
     """What the dashboard shows of the calls: the one that rings, when calls may ring, and whose voice talks."""
-    return {"call": Calls(Desk(root.folder)).ringing(), "hours": hours_of(root.setting("calls")).stored(), "voice": provider(root)}
+    return {"call": Calls(Desk(root.folder)).ringing(), "hours": hours_of(root.setting("calls")).stored(), "voice": provider(root), "voicing": voicing(root)}
 
 
 def _call_options(p) -> None:

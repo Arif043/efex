@@ -45,7 +45,7 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
    in the dock slides (slide.js). */
 .screen { position: relative; min-height: 0; overflow: hidden; }
 .page { position: absolute; inset: 0; overflow-y: auto; }
-.page:is(.inbox, .settings, .users, .files) { padding: 28px 16px 48px; display: grid; gap: 18px; align-content: start; background: var(--bg); }
+.page:is(.inbox, .settings, .users, .files, .vault) { padding: 28px 16px 48px; display: grid; gap: 18px; align-content: start; background: var(--bg); }
 .page.stage { overflow: hidden; background: var(--bg); }
 /* Every app fills the stage, one over the other: while one slides out and the next slides in, both are in sight. */
 .slot { position: absolute; inset: 0; }

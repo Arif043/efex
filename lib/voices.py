@@ -2,7 +2,8 @@
 
 Such a model runs at a provider. aios knows a provider as a Voice: given what the agent is to know, it opens
 a session the browser talks to directly, so the sound takes the short way. The key of the provider stays
-here; the browser gets only a pass for the one session. Another provider is another Voice in VOICES."""
+here, in the vault (vault.py); the browser gets only a pass for the one session. Another provider is another
+Voice in VOICES."""
 from __future__ import annotations
 
 import json
@@ -15,7 +16,6 @@ from typing import Callable, Protocol
 
 from root import RootError
 
-KEY_FILE = "voice.key"  # in the root's folder, readable by its owner only
 # What every voice may do besides talking: give work to the workspace's agent, which takes its time.
 HAND_OVER = {"name": "hand_over", "description": "Give a task to the workspace's agent, which can read and change what the apps keep. "
              "It takes a while: say that you are on it, go on talking, and tell the result when it arrives.",
@@ -84,24 +84,6 @@ class GeminiLive:
 
 
 VOICES = {GeminiLive.name: GeminiLive}
-
-
-class VoiceKey:
-    """The provider's key, in a file of the root that only its owner reads. It is never printed."""
-
-    def __init__(self, folder: Path) -> None:
-        self._path = folder / KEY_FILE
-
-    def read(self) -> str:
-        return self._path.read_text(encoding="utf-8").strip() if self._path.is_file() else ""
-
-    def keep(self, key: str) -> None:
-        self._path.touch(mode=0o600, exist_ok=True)
-        self._path.chmod(0o600)
-        self._path.write_text(key.strip() + "\n", encoding="utf-8")
-
-    def forget(self) -> None:
-        self._path.unlink(missing_ok=True)
 
 
 def voice_of(setting: dict, key: str) -> Voice | None:

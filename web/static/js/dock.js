@@ -3,13 +3,13 @@
 // icon to icon while the screen slides. Before the dock lies the bottom edge of the screen: inside an app the
 // dock is out of sight until the pointer meets that edge.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { FILES, INBOX, NOTES, SETTINGS, USERS } from "./home.js";
+import { FILES, INBOX, NOTES, SETTINGS, USERS, VAULT } from "./home.js";
 import { appIcon, picture } from "./icons.js";
 import { entered } from "./lead.js";
 import { t } from "./texts.js";
 
 export const AGENT = "_agent";  // like the inbox and the settings: no app can have a name that starts with "_"
-const OWN = [INBOX, FILES, USERS, SETTINGS];
+const OWN = [INBOX, FILES, VAULT, USERS, SETTINGS];
 
 // What can be started from the app menu, by its name in the address.
 export function startable(shell) {

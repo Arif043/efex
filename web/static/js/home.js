@@ -1,6 +1,6 @@
-// The app menu: one tile per app, as on a phone's home screen. Five tiles are the workspace's own:
+// The app menu: one tile per app, as on a phone's home screen. Six tiles are the workspace's own:
 // the knowledge base every app shares, the inbox, with the number of what waits, the files of the apps,
-// the users and the settings. It is the element <aios-home>.
+// the vault, the users and the settings. It is the element <aios-home>.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { appIcon, picture } from "./icons.js";
 import { entered } from "./lead.js";
@@ -11,10 +11,11 @@ import { t } from "./texts.js";
 import "./tile-menu.js";
 
 // The knowledge base is drawn by a module of the workspace itself, mounted like the module of an app.
-export const NOTES = { name: "_notes", title: "Knowledge base", icon: "notes", colour: "#6b4ee6", base: "", module: "js/notes/app.js" };
+export const NOTES = { name: "_notes", title: "Knowledge base", icon: "notes", colour: "#8b5cf6", picture: picture("knowledge"), base: "", module: "js/notes/app.js" };
 export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#ff453a", picture: picture("inbox") };
-export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#5e5ce6" };
-export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "#0a84ff" };
+export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#f76707", picture: picture("users") };
+export const VAULT = { name: "_vault", title: "Vault", icon: "lock", colour: "#b07a45", picture: picture("vault") };
+export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "#f5b014", picture: picture("files") };
 export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
 const HOLD_MS = 520;
 
@@ -64,7 +65,7 @@ export class AiosHome extends Page {
 
   render() {
     const { data } = this;
-    const own = [[NOTES, `${NOTES.name}/`, ""], [INBOX, INBOX.name, this.waiting || ""], [FILES, FILES.name, ""], [USERS, USERS.name, ""], [SETTINGS, SETTINGS.name, ""]];
+    const own = [[NOTES, `${NOTES.name}/`, ""], [INBOX, INBOX.name, this.waiting || ""], [FILES, FILES.name, ""], [VAULT, VAULT.name, ""], [USERS, USERS.name, ""], [SETTINGS, SETTINGS.name, ""]];
     return html`<h1>${data.title || "aios"}</h1>
       <ul class="tiles">
         ${data.apps.map((app) => this.tile(app, `${app.name}/`, app.title, this.open[app.name] ? "!" : "", false))}

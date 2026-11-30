@@ -14,7 +14,7 @@ import "./call.js";
 import { TOKENS, worded } from "./chat-look.js";
 import { AGENT, away, dock, dockMode, keptDock, mark, startable } from "./dock.js";
 import "./files.js";
-import { FILES, INBOX, NOTES, SETTINGS, USERS } from "./home.js";
+import { FILES, INBOX, NOTES, SETTINGS, USERS, VAULT } from "./home.js";
 import "./inbox.js";
 import { ownMenu } from "./lead.js";
 import { Look } from "./look.js";
@@ -26,11 +26,12 @@ import { tokens } from "../ui/all.js";
 import { wallPicture, wallStyles } from "./styles-wall.js";
 import { styles } from "./styles.js";
 import "./users.js";
+import "./vault.js";
 import { language, t } from "./texts.js";
 
 const STATE = { state: true };
 // The pages of the workspace itself, by their place in the address: the class of the section that shows each.
-const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [USERS.name]: "users", [FILES.name]: "files", [SETTINGS.name]: "settings" };
+const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [USERS.name]: "users", [FILES.name]: "files", [VAULT.name]: "vault", [SETTINGS.name]: "settings" };
 
 export class AiosApp extends LitElement {
   static styles = [tokens, styles, iconStyles, dockStyles, wallPicture, wallStyles];
@@ -43,7 +44,7 @@ export class AiosApp extends LitElement {
     super();
     Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", origin: null, running: [], launched: "", dockMode: dockMode() });
     // A command of the workspace, handed to every page. It fails with the command's words; then nothing is read again.
-    this.run = async (command, positional = [], options = {}) => { await this.api.run(command, positional, options); await this.load(); };
+    this.run = async (...given) => { await this.api.run(...given); await this.load(); };
   }
 
   connectedCallback() {
@@ -158,9 +159,10 @@ export class AiosApp extends LitElement {
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
       <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<aios-inbox .run=${run} .desk=${desk}></aios-inbox>` : nothing}</section>
-      <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<aios-settings .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
+      <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<aios-settings .host=${host} .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
         .dockMode=${this.dockMode} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></aios-settings>` : nothing}</section>
       <section class="page users" ?hidden=${at !== "users"}><aios-users .host=${host} ?active=${at === "users"}></aios-users></section>
+      <section class="page vault" ?hidden=${at !== "vault"}><aios-vault .host=${host} .run=${run} ?active=${at === "vault"}></aios-vault></section>
       <section class="page files" ?hidden=${at !== "files"}>${data ? html`<aios-files .host=${host} .apps=${data.apps} .path=${this.path}></aios-files>` : nothing}</section>
       <div class="page stage" ?hidden=${at !== "stage"}></div>`;
   }

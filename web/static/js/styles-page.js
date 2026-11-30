@@ -21,6 +21,7 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 ui-input.long { width: 240px; max-width: 100%; }
 ui-row span[slot="lead"], ui-fold span[slot="lead"] { display: flex; color: var(--accent); }
 .foot { padding: 0 16px; color: var(--muted); font-size: 0.82rem; }
+.foot a { color: var(--accent); cursor: pointer; }
 `;
 
 // The rounded square of an app, on its tile, in the dock and small in a row.

@@ -1,6 +1,6 @@
 # Prompts for the app icons
 
-Five icons in one style, for the tiles of the app menu and for the dock. Each prompt is the shared style
+Eleven icons in one style, for the tiles of the app menu and for the dock. Each prompt is the shared style
 followed by the motif of one icon. Generate each as its own image and save it under the name given.
 
 | Icon | File | Shown |
@@ -10,10 +10,16 @@ followed by the motif of one icon. Generate each as its own image and save it un
 | Inbox | `web/static/img/icons/inbox.png` (aios) | app menu, dock |
 | Settings | `web/static/img/icons/settings.png` (aios) | app menu, dock |
 | CRM | `web/static/img/icon.png` (crm skill) | app menu, dock, settings |
+| Knowledge base | `web/static/img/icons/knowledge.png` (aios) | app menu, dock |
+| Files | `web/static/img/icons/files.png` (aios) | app menu, dock |
+| Vault | `web/static/img/icons/vault.png` (aios) | app menu, dock |
+| Users | `web/static/img/icons/users.png` (aios) | app menu, dock |
+| Kanban | `web/static/img/icon.png` (kanban skill) | app menu, dock |
+| Communication | `web/static/img/icon.png` (kommunikation skill) | app menu, dock |
 
 ## Shared style
 
-Put this before every motif, word for word, so the five match:
+Put this before every motif, word for word, so all icons match:
 
 ```
 An iOS app icon, 1024 by 1024 pixels, square. The colour fills the whole square edge to edge: no rounded
@@ -68,7 +74,54 @@ Motif: the head and shoulders of two people side by side, the one in front sligh
 overlapping the one behind, both as simple rounded silhouettes.
 ```
 
-The five pictures in the skills were made from these prompts on 2026-11-29 with the image generation of Codex.
+### Knowledge base (`knowledge.png`)
+
+```
+Ground: violet, from #B18CFF at the top to #6A2FD1 at the bottom.
+Motif: an open book seen from the front, its two pages curving gently up from the spine in the middle.
+```
+
+### Files (`files.png`)
+
+```
+Ground: sunny yellow, from #FFD45C at the top to #E89B00 at the bottom.
+Motif: a closed folder seen from the front, with a small rounded tab on the upper left of its back.
+```
+
+### Vault (`vault.png`)
+
+```
+Ground: bronze, from #D9A86C at the top to #8A5626 at the bottom.
+Motif: the round door of a safe seen from the front, with a round dial in its centre and three short
+spokes of a handle, the dial and the gaps cut out so the bronze ground shows through.
+```
+
+### Users (`users.png`)
+
+```
+Ground: orange, from #FFAE52 at the top to #E8590C at the bottom.
+Motif: the head and shoulders of one person seen from the front, a round head above rounded shoulders,
+as one simple silhouette.
+```
+
+### Kanban (`icon.png`, in the kanban skill)
+
+```
+Ground: pink, from #FF7AB0 at the top to #C8236A at the bottom.
+Motif: three upright rounded columns side by side with even gaps, the left one tall, the middle one
+short and the right one of middle height, like cards stacked on a board.
+```
+
+### Communication (`icon.png`, in the kommunikation skill)
+
+```
+Ground: green, from #5EDB7A at the top to #1E9E46 at the bottom.
+Motif: two rounded speech bubbles overlapping, the larger one in front at the lower right with a small
+tail at its lower right, the smaller one behind at the upper left.
+```
+
+The first five pictures were made from these prompts on 2026-11-29 with the image generation of Codex, the
+other six on 2026-11-30.
 
 The icon of the workspace itself is drawn, not generated: `aios.svg` here, the grid of apps with a sparkle as
 its fourth tile on indigo. It is what a phone or a computer shows once the workspace is installed as an app.
@@ -76,7 +129,7 @@ After a change: `for s in 180 192 512; do rsvg-convert -w $s -h $s assets/app-ic
 
 ## After generating
 
-- Check all five side by side at 60 pixels: same motif size, same weight, same light. Regenerate the one
+- Check all icons side by side at 60 pixels: same motif size, same weight, same light. Regenerate the one
   that stands out rather than accepting it.
 - Scale each to 256 by 256 pixels before it goes into the skill (`sips -Z 256 file.png`): the tiles are at
   most 72 points wide, and the files stay small.

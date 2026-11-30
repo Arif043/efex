@@ -3,6 +3,7 @@
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { DAYS } from "./automation.js";
 import { calling } from "./calling.js";
+import { voicing } from "./voicing.js";
 import { display } from "./display.js";
 import { appIcon, icon } from "./icons.js";
 import { named } from "./inbox.js";
@@ -67,7 +68,7 @@ export class AiosSettings extends Page {
 
   render() {
     const { desk } = this;
-    return html`<h1>${t("Settings")}</h1>${this.workspace}${display(this)}${this.apps}${this.automations}${calling(this)}
+    return html`<h1>${t("Settings")}</h1>${this.workspace}${display(this)}${this.apps}${this.automations}${calling(this)}${voicing(this)}
       ${desk.runs.length ? group("Runs", desk.runs.map((entry) => ran(entry, desk))) : nothing}
       ${desk.events.length ? group("Events", desk.events.map((entry) => happened(entry, desk))) : nothing}${this.note}
       <aios-automation .desk=${desk} .run=${this.run} ?open=${this.adding} @close=${() => { this.adding = false; }}></aios-automation>`;

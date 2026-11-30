@@ -1,0 +1,2 @@
+# What aios needs beyond the standard library and its kits: the vault seals its entries with it (lib/vault.py).
+cryptography>=42

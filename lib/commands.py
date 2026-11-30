@@ -12,6 +12,7 @@ import helpers
 import inbox_commands
 import note_commands
 import shared
+import vault_commands
 import voice_commands
 from apps import contract, described, open_points
 from root import Mount, Root, RootError
@@ -123,4 +124,5 @@ def view(root: Root, args) -> None:
 VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folder), "title": root.title(), "apps": described(root)},
          "check": lambda root, args: {"apps": open_points(root), "knowledge": note_commands.open_point(root)["open"].splitlines()},
          "inbox": lambda root, args: inbox_commands.view_inbox(root),
+         "vault": lambda root, args: vault_commands.view(root),
          "voice": lambda root, args: voice_commands.session(root, int(args.id or 0)), **note_commands.VIEWS}

@@ -170,7 +170,8 @@ def service_of(root: Root, args, uv: str | None = None) -> Service:
     if not uv:
         raise RootError("The host is started with uv, which is not installed: https://docs.astral.sh/uv/")
     names = [part for name in args.public_name for part in ("--public-name", name)]
-    command = (uv, "run", "--python", PYTHON, "--with-requirements", str(HOME / "hostkit" / "requirements.txt"), "python",
+    command = (uv, "run", "--python", PYTHON, "--with-requirements", str(HOME / "hostkit" / "requirements.txt"),
+               "--with-requirements", str(HOME / "requirements.txt"), "python",
                str(HOME / "scripts" / "aios.py"), "--root", str(root.folder), "web", "--port", str(args.port), "--bind", args.bind, *names)
     return Service(root.folder, command, os.environ.get("PATH", ""))
 

@@ -18,9 +18,10 @@ export class Api {
     return this.call(path);
   }
 
-  // A command of the workspace's own command line. Its error text becomes the error.
-  async run(command, positional = [], options = {}) {
-    const done = await this.call("run", { command, positional, options });
+  // A command of the workspace's own command line. Its error text becomes the error. stdin: what the command
+  // reads instead of taking it as an argument, e.g. a value for the vault.
+  async run(command, positional = [], options = {}, stdin = undefined) {
+    const done = await this.call("run", { command, positional, options, stdin });
     if (!done.ok) throw new Error(done.error.replace(/^Error: /, ""));
   }
 }

@@ -15,9 +15,9 @@ export class Page extends LitElement {
   }
 
   // Runs a command of the workspace. Resolves to true if it ran; what went wrong is kept to be shown.
-  async act(command, positional = [], options = {}) {
+  async act(command, positional = [], options = {}, stdin = undefined) {
     this.problem = "";
-    return this.run(command, positional, options).then(() => true, (error) => { this.problem = error.message; return false; });
+    return this.run(command, positional, options, stdin).then(() => true, (error) => { this.problem = error.message; return false; });
   }
 
   // What went wrong last, as the page shows it.

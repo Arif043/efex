@@ -68,6 +68,13 @@
       ]
     },
     {
+      "get": "vault",
+      "run": [
+        "view",
+        "vault"
+      ]
+    },
+    {
       "get": "voice/{id}",
       "run": [
         "view",
@@ -95,7 +102,10 @@
     "describe",
     "remove",
     "call-answer",
-    "calls"
+    "calls",
+    "voice",
+    "vault-set",
+    "vault-remove"
   ],
   "check": {
     "run": [

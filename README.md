@@ -10,8 +10,7 @@ root. aios is a program, not a skill: it holds no state, everything of a root li
 | `AGENTS.md` | for every agent: the apps, the knowledge base and the rules of working here (three marked blocks aios writes), the business and the flows between apps (written by the user or with them) |
 | `CLAUDE.md` | points to `AGENTS.md` |
 | `.claude/agents/`, `.codex/agents/` | the subagents of the workspace's agent, copies aios writes |
-| `voice.key` | the key of the provider whose model talks in a call, readable by the owner only. Never in git |
-| `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived. Written only by aios |
+| `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by aios |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
 | `wissensbasis/` | the knowledge base: one Markdown file per note, in folders. Written through aios and by people |
 | `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `wissensbasis` to the knowledge base |
@@ -65,7 +64,8 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
 | Automations | `automations`, `automation-add`, `automation-remove <name>`, `runs` |
 | Calling the user | `call --reason … --text …` rings the dashboard like a phone, the agent speaks and the user answers by voice; `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]` says when |
-| The agent's voice in a call | `voice --provider gemini` asks for the provider's key and keeps it in `voice.key`; `voice --off` forgets it. Without one the browser reads aloud and this computer writes down what the user says |
+| The vault | `vault` lists the names of what is kept sealed, `vault-set <name>` asks for a value and seals it, `vault-remove <name>` removes an entry nothing uses. No command shows a value. The key of the vault lies in the keychain (macOS) or in `~/.config/aios/keys` (`AIOS_KEYS` names another folder); needs `requirements.txt` |
+| The agent's voice in a call | `voice --provider gemini --key <entry>` chooses the provider and the entry of the vault that holds its key; `voice --off` takes the voice away. Without one the browser reads aloud and this computer writes down what the user says |
 | The knowledge base | `note-search`, `note-list`, `note-show`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove` |
 
 ## Several apps of one skill
@@ -98,12 +98,12 @@ with an app's agent stays open only inside it.
 - It runs as the user who installed it, because the agents need that user's sign-in to Claude Code and Codex,
   and with the `PATH` of the shell that installed it. Install it again after one of them moved.
 - It is started with [uv](https://docs.astral.sh/uv/), which brings FastAPI and uvicorn
-  (`hostkit/requirements.txt`). What it prints goes to `aios.log` in the root.
+  (`hostkit/requirements.txt`) and what the vault seals with (`requirements.txt`). What it prints goes to `aios.log` in the root.
 - On Linux a service of the user ends when they sign out. `loginctl enable-linger <user>` keeps it.
 - After a new version of aios: `service install` again. At every start the host writes its blocks of `AGENTS.md`
   and the subagents again, so a root follows the version of aios that serves it.
 - Without the service, `web` serves until it is stopped:
-  `uv run --python 3.14 --with-requirements hostkit/requirements.txt python scripts/aios.py --root <root> web`.
+  `uv run --python 3.14 --with-requirements hostkit/requirements.txt --with-requirements requirements.txt python scripts/aios.py --root <root> web`.
   Without any host, `ask` still works from a terminal: it starts the app's agent itself, each `ask` on its own.
 
 **Several people, or a server:** one account each, and a reverse proxy or a VPN in front

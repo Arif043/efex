@@ -77,6 +77,13 @@ A call makes the dashboard ring like a phone, over whatever the user has open:
   what does not need the answer.
 - The user sets under Settings, or with `calls`, whether calls ring and when it stays quiet.
 
+## The vault
+
+Keys of providers and tokens lie sealed in the vault of the workspace. `vault` lists their names; no command shows
+a value, and you never need one: what uses an entry, like the voice in a call, takes it itself. If something
+needs a key that is not there, tell the user its name and that they put it in under Vault in the dashboard, or
+with `vault-set <name>` in a terminal. Never ask for a key in the chat, and never write one into a note.
+
 ## The levels
 
 | Level | Who | Knows |
