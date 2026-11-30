@@ -13,6 +13,7 @@ export class UiSheet extends LitElement {
       background: var(--ui-ground); box-shadow: 0 0 0 0.5px var(--ui-line), 0 24px 70px rgb(0 0 0 / 0.35); overflow: hidden; }
     :host([wide]) dialog { width: min(860px, calc(100vw - 32px)); }
     dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    dialog:focus-visible { outline: none; }  /* the sheet itself is no control: focus shows on what is in it */
     dialog::backdrop { background: rgb(0 0 0 / 0.3); }
     h2 { margin: 0; padding: 18px 20px 10px; font: 600 15px/1.3 var(--ui-font); }
     .body { overflow-y: auto; padding: 4px 20px 8px; display: grid; gap: 16px; align-content: start; }
