@@ -106,7 +106,7 @@ class TestRoot(AiosBase):
     def test_check_runs_the_check_of_every_app(self):
         self.run_cli("init")
         self.run_cli("add", str(self.skill), "a")
-        self.assertEqual(self.run_cli("check")[:2], (0, "notes: ok\n"))
+        self.assertEqual(self.run_cli("check")[:2], (0, "wissensbasis: ok\nnotes: ok\n"))
         (self.skill / "notes.py").write_text(SCRIPT.replace("#\n", "# --broken\n").replace("sys.exit(1)", "(print('line 3 is wrong'), sys.exit(1))"))
         code, out, _ = self.run_cli("check")
         self.assertEqual((code, "notes: open" in out, "line 3 is wrong" in out), (1, True, True))

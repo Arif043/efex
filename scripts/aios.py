@@ -18,6 +18,7 @@ sys.path.insert(0, str(SKILL))  # agentkit, hostkit
 import commands  # noqa: E402
 import delegate  # noqa: E402
 import inbox_commands  # noqa: E402
+import note_options  # noqa: E402
 import web  # noqa: E402
 from hostkit import HostError  # noqa: E402
 from hostkit.team import add_listen_options, add_user_options  # noqa: E402
@@ -28,6 +29,7 @@ GUIDE = {
     "init": ("create a root in the folder", 'init --title "Agency Winkler"', commands.init),
     "add": ("hook a skill in as an app", "add ~/.agents/skills/crm customers", commands.add),
     "remove": ("unhook an app; its folder and data stay", "remove crm", commands.remove),
+    "link": ("make the knowledge base and the link to it in every app's folder, where they are missing", "link", commands.link),
     "rename": ("give the workspace another name", 'rename --title "Agency Winkler"', commands.rename),
     "context": ("the apps of this root and how to hand them a task", "context", commands.context),
     "ask": ("hand a task to the main agent of an app, prints its answer",
@@ -44,6 +46,7 @@ GUIDE = {
                        inbox_commands.automation_add),
     "automation-remove": ("remove an automation", "automation-remove thanks", inbox_commands.automation_remove),
     "runs": ("what automations did", "runs --last 10", inbox_commands.runs),
+    **note_options.GUIDE,
 }
 
 
@@ -74,7 +77,10 @@ def _ask_options(p: argparse.ArgumentParser) -> None:
 
 
 def _view_options(p: argparse.ArgumentParser) -> None:
-    p.add_argument("what", choices=("apps", "check", "inbox"), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs")
+    p.add_argument("what", choices=sorted(commands.VIEWS), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs. "
+                                                               "notes, note <id>, graph, search --text: the knowledge base")
+    p.add_argument("id", nargs="?", help="note: its id")
+    p.add_argument("--text", help="search: the words")
 
 
 def _answer_options(p: argparse.ArgumentParser) -> None:
@@ -115,7 +121,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "automation-add": _automation_add_options, "automation-remove": _automation_remove_options, "runs": _runs_options, "web": _web_options, "users": _users_options}
+OPTIONS = {"init": _init_options, "add": _add_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "automation-add": _automation_add_options, "automation-remove": _automation_remove_options, "runs": _runs_options, "web": _web_options, "users": _users_options, **note_options.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:

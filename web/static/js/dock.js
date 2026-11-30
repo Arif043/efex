@@ -3,7 +3,7 @@
 // icon to icon while the screen slides. Before the dock lies the bottom edge of the screen: inside an app the
 // dock is out of sight until the pointer meets that edge.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { FILES, INBOX, SETTINGS, USERS } from "./home.js";
+import { FILES, INBOX, NOTES, SETTINGS, USERS } from "./home.js";
 import { appIcon, picture } from "./icons.js";
 import { t } from "./texts.js";
 
@@ -12,7 +12,7 @@ const OWN = [INBOX, FILES, USERS, SETTINGS];
 
 // What can be started from the app menu, by its name in the address.
 export function startable(shell) {
-  return [...(shell.data?.apps || []).map((app) => ({ ...app, target: `${app.name}/` })),
+  return [...(shell.data?.apps || []).map((app) => ({ ...app, target: `${app.name}/` })), { ...NOTES, title: t(NOTES.title), target: `${NOTES.name}/` },
     ...OWN.map((app) => ({ ...app, title: t(app.title), target: app.name }))];
 }
 

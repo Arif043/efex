@@ -14,7 +14,7 @@ import { AGENT, away, dock, dockMode, mark, startable } from "./dock.js";
 import { dress } from "./look.js";
 import { people } from "./accounts.js";
 import { browse, files, fileSheet } from "./files.js";
-import { FILES, home, INBOX, SETTINGS, USERS } from "./home.js";
+import { FILES, home, INBOX, NOTES, SETTINGS, USERS } from "./home.js";
 import { inbox } from "./inbox.js";
 import { settings } from "./settings.js";
 import { slide } from "./slide.js";
@@ -74,7 +74,7 @@ export class AiosApp extends LitElement {
     if (!this.data?.initialized) return;
     const [desk, check] = await Promise.all([this.api.get("inbox").catch(() => null), this.api.get("check").catch(() => ({ apps: [] }))]);
     if (desk) this.desk = desk;
-    this.open = Object.fromEntries(check.apps.map((app) => [app.name, app.open]));
+    this.open = { ...Object.fromEntries(check.apps.map((app) => [app.name, app.open])), [NOTES.name]: (check.knowledge || []).length };
   }
 
   // A command of the workspace. Resolves to true if it ran; what went wrong is shown.
@@ -101,7 +101,9 @@ export class AiosApp extends LitElement {
     return this.path.split("/")[0];
   }
 
+  // What fills the stage: an app of the workspace, or its knowledge base, which is mounted like one.
   get app() {
+    if (this.place === NOTES.name) return this.data?.initialized ? NOTES : undefined;
     return this.data?.apps.find((app) => app.name === this.place);
   }
 

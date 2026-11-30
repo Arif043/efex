@@ -14,7 +14,8 @@ to give the workspace's agent a task, and to approve what automations want to do
 
 ## Product Purpose
 
-aios composes skills into one workspace. Each skill is an app that works only in its own folder. The
+aios composes skills into one workspace. Each skill is an app that works only in its own folder. What the
+apps share is the knowledge base of the workspace: notes in Markdown, linked into every app's folder. The
 workspace shows the apps, lets its own agent hand tasks to the apps' agents, and reacts to the events the
 apps report. Success: the user reaches any app or the agent in one tap and never wonders what runs by itself.
 
@@ -32,6 +33,8 @@ The chat is the shared one of `agentkit/web`, styled through design tokens.
 
 - Two views: the app menu and the chat with the workspace's agent. A dock at the bottom switches between
   them and stays visible inside an open app.
+- The knowledge base has a tile of its own, "Wissensbasis": all notes at the side, one note read or written,
+  the graph of its links. It keeps its own accent (violet) and sets a note in a serif.
 - The app menu is a grid of tiles like a phone's home screen: one per app, plus "Inbox" (with a count of
   what waits) and "Settings" (workspace name, apps, automations, runs, events).
 - Automations: an event of an app, a prompt, a mode (confirm or auto), optional days and times.

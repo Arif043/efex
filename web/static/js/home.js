@@ -1,9 +1,12 @@
-// The app menu: one tile per app, as on a phone's home screen. Four tiles are the workspace's own:
-// the inbox, with the number of what waits, the files of the apps, the users and the settings.
+// The app menu: one tile per app, as on a phone's home screen. Five tiles are the workspace's own:
+// the knowledge base every app shares, the inbox, with the number of what waits, the files of the apps,
+// the users and the settings.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { appIcon, picture } from "./icons.js";
 import { t } from "./texts.js";
 
+// The knowledge base is drawn by a module of the workspace itself, mounted like the module of an app.
+export const NOTES = { name: "_notes", title: "Knowledge base", icon: "notes", colour: "#6b4ee6", base: "", module: "js/notes/app.js" };
 export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#ff453a", picture: picture("inbox") };
 export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#5e5ce6" };
 export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "#0a84ff" };
@@ -30,7 +33,7 @@ export function home(shell) {
   return html`<h1>${data.title || "aios"}</h1>
     <ul class="tiles">
       ${data.apps.map((app) => tile(app, `${app.name}/`, app.title, shell.open[app.name] ? "!" : "", shell))}
-      ${data.initialized ? [tile(INBOX, INBOX.name, t(INBOX.title), waiting, shell), tile(FILES, FILES.name, t(FILES.title), "", shell), tile(USERS, USERS.name, t(USERS.title), "", shell),
+      ${data.initialized ? [tile(NOTES, `${NOTES.name}/`, t(NOTES.title), "", shell), tile(INBOX, INBOX.name, t(INBOX.title), waiting, shell), tile(FILES, FILES.name, t(FILES.title), "", shell), tile(USERS, USERS.name, t(USERS.title), "", shell),
         tile(SETTINGS, SETTINGS.name, t(SETTINGS.title), "", shell)] : nothing}
     </ul>${empty(shell)}`;
 }

@@ -9,8 +9,8 @@ from hostkit import team
 
 from desk import Desk, StoredCursors
 from receiver import Receiver
-
 from root import Root
+import shared
 
 SKILL = Path(__file__).resolve().parent.parent
 ACCOUNTS = "accounts.sqlite"  # in the root's folder: hashes of passwords and of session keys, nothing readable
@@ -22,7 +22,7 @@ def serve_root(root: Root, args) -> None:
     title = f"aios for {root.folder}"
     if not root.exists():  # nothing to receive yet: the page only offers to create the root
         return serve(apps, listen, title, open_browser=args.open)
-    apps.update({f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount)) for mount in root.mounts()})
+    apps.update({f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount), shared.briefing(root, mount)) for mount in root.mounts()})
     desk = Desk(root.folder)
     serve(apps, listen, title, open_browser=args.open,
           subscriber=lambda host: Receiver(root, desk, host), cursors=StoredCursors(desk))
