@@ -10,7 +10,7 @@ export class UiToggles extends LitElement {
     div { display: flex; flex-wrap: wrap; gap: 4px; }
     button { font: inherit; color: var(--ui-muted); border: 0; background: var(--ui-control); cursor: pointer; min-height: var(--ui-height); min-width: calc(var(--ui-height) * 1.4);
       padding: 0 8px; border-radius: var(--ui-radius); }
-    button[aria-pressed="true"] { background: var(--ui-accent); color: var(--ui-on-accent); font-weight: 500; }
+    button[aria-pressed="true"] { background: var(--ui-fill); color: var(--ui-on-accent); font-weight: 500; }
     @media (prefers-reduced-motion: no-preference) { button { transition: background-color 160ms, color 160ms, transform 120ms; } button:active { transform: scale(0.94); } }`];
 
   constructor() {

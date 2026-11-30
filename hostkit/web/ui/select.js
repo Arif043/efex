@@ -11,7 +11,7 @@ export class UiSelect extends LitElement {
       min-height: var(--ui-height); padding: 0 calc(var(--ui-height) + 2px) 0 10px; border-radius: var(--ui-radius); background: var(--ui-raised); box-shadow: var(--ui-lift); text-overflow: ellipsis; }
     /* The two arrows of a pop-up button, on the accent. */
     i { position: absolute; right: 3px; top: 50%; translate: 0 -50%; width: calc(var(--ui-height) - 6px); aspect-ratio: 1; border-radius: calc(var(--ui-radius) - 2px);
-      background: var(--ui-accent); color: var(--ui-on-accent); display: grid; place-items: center; pointer-events: none; }
+      background: var(--ui-fill); color: var(--ui-on-accent); display: grid; place-items: center; pointer-events: none; }
     svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
     /* On a touch screen the button is a quiet field with one plain arrow. */
     @media (pointer: coarse) { select { background: var(--ui-control); box-shadow: none; } i { background: none; color: var(--ui-muted); } }

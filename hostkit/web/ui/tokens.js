@@ -1,6 +1,7 @@
 // The design system every app and the workspace share: its colours, sizes and type, as variables. An app
 // puts `tokens` into the styles of its root element; every widget inside reads them. An app's own is its
-// accent only: it sets --ui-accent.
+// accent only: it sets --ui-accent (links, marks, what is chosen) and --ui-fill (the same hue where white words
+// stand on it, dark enough for them to be read).
 //
 // One system, two densities: with a pointer the compact controls of a desk (macOS), on a touch screen the
 // larger ones of a phone (iOS). Colours are written with light-dark(), so they follow the scheme in force.
@@ -8,13 +9,13 @@ import { css } from "../kit/vendor/lit.js";
 
 export const tokens = css`
 :host {
-  --ui-accent: light-dark(#0a64d6, #3b8ef5); --ui-on-accent: #ffffff;
+  --ui-accent: light-dark(#0a64d6, #3b8ef5); --ui-fill: light-dark(#0a64d6, #1f6fe0); --ui-on-accent: #ffffff;
   --ui-ink: light-dark(#1d1d1f, #f5f5f7); --ui-muted: light-dark(rgb(60 60 67 / 0.7), rgb(235 235 245 / 0.64));
   --ui-ground: light-dark(#f2f2f7, #161618); --ui-group: light-dark(#ffffff, #242426);
   --ui-line: light-dark(rgb(60 60 67 / 0.14), rgb(255 255 255 / 0.11));
   --ui-control: light-dark(rgb(118 118 128 / 0.14), rgb(118 118 128 / 0.32));
   --ui-raised: light-dark(#ffffff, #5c5c63); --ui-knob: light-dark(#ffffff, #dcdce0);
-  --ui-bad: light-dark(#c9001a, #ff6b61);
+  --ui-bad: light-dark(#c9001a, #ff6b61); --ui-warn: light-dark(#a04a00, #ffb057);
   --ui-lift: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16);
   --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --ui-size: 13px; --ui-small: 11px; --ui-row: 40px; --ui-height: 26px; --ui-radius: 7px; --ui-box: 10px; --ui-pad: 12px;

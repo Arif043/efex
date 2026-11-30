@@ -92,12 +92,12 @@ app, beside the chat below `kit/`. Look at all of them on one page: `<base>ui/de
 
 ```js
 import { tokens } from "../ui/all.js";   // registers every widget
-static styles = [tokens, css`:host { --ui-accent: #6b4ee6; }`];   // an app's own is its accent, nothing else
+static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }`];   // an app's own is its accent, nothing else
 ```
 
 | Widget | What it is | Says |
 |---|---|---|
-| `<ui-group heading foot>` · `<ui-row label detail>` | rows that belong together in one box; a row has its label left and its control right (`wide`: the whole width; slot `lead`: an icon; `href`: it leads somewhere; `press`: it is pressed like a button; `current`: it is the one that is open; `drag`: it can be dragged) | |
+| `<ui-group heading foot>` · `<ui-row label detail>` | rows that belong together in one box (slot `tools`: what can be done with all of it, beside the heading); a row has its label left and its control right (`wide`: the whole width; slot `lead`: an icon; `href`: it leads somewhere; `press`: it is pressed like a button; `current`: it is the one that is open; `drag`: it can be dragged) | |
 | `<ui-button kind icon label pressed>` | a push button; `filled` the one thing to do, `quiet` stands back, `bad` removes; `icon`: an icon alone, round, named by `label`; `pressed`: it is on | `click` |
 | `<ui-select .options value label>` | one of many, as a pop-up button; options are `[[value, text]]` | `change` |
 | `<ui-segmented .options value label compact .off>` | one of a few, all in sight; an option may bring an icon (`[value, text, icon]`); `compact` shows the icons only; `.off` names what cannot be chosen now | `change` |
@@ -109,10 +109,15 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; }`];   // an app's ow
 | `<ui-fold label detail meta open>` | a row that opens to show what belongs to it, a step further in; the slot `actions` takes what can be done with it | `toggle` |
 | `<ui-sheet heading open wide>` | something to settle over the page; its buttons go into the slots `start` and `end` | `close` |
 | `<ui-card heading meta>` | one thing on its own, with what can be done about it in the slot `actions` | |
+| `<ui-tag kind>` | a word that marks something (`accent`, `warn`, `bad`) | |
 | `<ui-note kind>` · `<ui-empty heading text>` | a line that says what happened (`bad`: what went wrong) · what a place says while it is empty | |
 
 Read what was chosen from the element: `event.target.value` (`checked` for a switch, `values` for toggles). The
 widgets are no fields of a `<form>`: give each a `name` and read them where the button is pressed.
+
+`--ui-accent` colours links, marks and what is chosen; `--ui-fill` is the same hue where white words stand on it,
+dark enough in both schemes for them to be read. An app that is no LitElement adopts the tokens into the shadow
+root it draws in: `root.adoptedStyleSheets = [...root.adoptedStyleSheets, tokens.styleSheet]`.
 
 Rules: build from these widgets, not from native controls styled per app. One system, two densities: compact
 controls with a pointer (the look of a Mac), larger ones on a touch screen (the look of a phone); `tokens.js`

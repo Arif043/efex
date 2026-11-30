@@ -1,4 +1,4 @@
-// <ui-input value placeholder label type name autocomplete minlength required>: one line of text. The slot
+// <ui-input value placeholder label type name autocomplete minlength step required>: one line of text. The slot
 // "lead" takes an icon that stands before the words, as in a field to search with.
 // <ui-text value placeholder label rows name required>: several lines of text, growing with what is written.
 // Both fire "input" and "change"; Enter in a line fires "enter". check() says whether what stands in the
@@ -41,11 +41,11 @@ class Field extends LitElement {
 }
 
 export class UiInput extends Field {
-  static properties = { ...Field.properties, type: {}, autocomplete: {}, minlength: { type: Number } };
+  static properties = { ...Field.properties, type: {}, autocomplete: {}, minlength: { type: Number }, step: {} };
 
   render() {
     return html`<label class="box"><slot name="lead"></slot><input type=${this.type || "text"} aria-label=${this.label} placeholder=${this.placeholder} .value=${this.value} ?disabled=${this.disabled} ?required=${this.required}
-      autocomplete=${this.autocomplete || "off"} minlength=${this.minlength || nothing}
+      autocomplete=${this.autocomplete || "off"} minlength=${this.minlength || nothing} step=${this.step || nothing}
       @input=${this.typed} @change=${this.typed} @keydown=${(event) => { if (event.key === "Enter") told(this, "enter"); }}></label>`;
   }
 }

@@ -11,7 +11,7 @@ export class UiSwitch extends LitElement {
     /* The knob is held by its left edge when off and by its right edge when on, so stretching it never pushes it out. */
     i { position: absolute; top: 2px; left: 2px; width: var(--knob); height: var(--knob); border-radius: 999px; background: #ffffff;
       box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.3); }
-    button[aria-checked="true"] { background: var(--ui-accent); }
+    button[aria-checked="true"] { background: var(--ui-fill); }
     button[aria-checked="true"] i { left: calc(100% - var(--knob) - 2px); }
     button:active:not(:disabled) i { width: calc(var(--knob) * 1.28); }
     button[aria-checked="true"]:active:not(:disabled) i { left: calc(100% - var(--knob) * 1.28 - 2px); }

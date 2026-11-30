@@ -9,4 +9,5 @@ import "./select.js";
 import "./sheet.js";
 import "./slider.js";
 import "./switch.js";
+import "./tag.js";
 import "./toggles.js";

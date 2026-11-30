@@ -75,7 +75,7 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 
 /* Grouped lists, as in the settings of a phone. */
 /* The pages are built from the design system (ui/): its accent is the workspace's. */
-.aios { --ui-accent: var(--accent); }
+.aios { --ui-accent: var(--accent); --ui-fill: var(--fill); }
 .page.settings { gap: 24px; }
 ui-input.long { width: 240px; max-width: 100%; }
 ui-row span[slot="lead"], ui-fold span[slot="lead"] { display: flex; color: var(--accent); }
