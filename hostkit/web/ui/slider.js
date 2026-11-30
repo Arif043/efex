@@ -2,13 +2,11 @@
 // "input" while the knob moves and "change" when it is let go.
 import { LitElement, css, html } from "../kit/vendor/lit.js";
 import { control, told } from "./tokens.js";
-
-const KNOB = css`appearance: none; -webkit-appearance: none; width: var(--ui-knob-size); height: var(--ui-knob-size); border: 0; border-radius: 50%;
+const KNOB = css `appearance: none; -webkit-appearance: none; width: var(--ui-knob-size); height: var(--ui-knob-size); border: 0; border-radius: 50%;
   background: var(--ui-knob); box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.28);`;
-
 export class UiSlider extends LitElement {
-  static properties = { value: { type: Number }, min: { type: Number }, max: { type: Number }, step: { type: Number }, label: {}, disabled: { type: Boolean } };
-  static styles = [control, css`
+    static properties = { value: { type: Number }, min: { type: Number }, max: { type: Number }, step: { type: Number }, label: {}, disabled: { type: Boolean } };
+    static styles = [control, css `
     :host { display: block; min-width: 80px; }
     input { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: var(--ui-knob-size); margin: 0; background: none; cursor: pointer; }
     /* The track is filled up to where the knob stands (--at, set as the value changes). */
@@ -21,23 +19,20 @@ export class UiSlider extends LitElement {
     input:disabled { opacity: 0.45; cursor: default; }
     input:focus-visible { outline: none; }
     input:focus-visible::-webkit-slider-thumb { outline: 3px solid color-mix(in srgb, var(--ui-accent) 55%, transparent); outline-offset: 1px; }`];
-
-  constructor() {
-    super();
-    Object.assign(this, { min: 0, max: 100, step: 1, value: 0, label: "" });
-  }
-
-  moved(event) {
-    event.stopPropagation();  // the element itself says it, with its value already set
-    this.value = Number(event.target.value);
-    told(this, event.type);
-  }
-
-  render() {
-    const at = this.max > this.min ? ((this.value - this.min) / (this.max - this.min)) * 100 : 0;
-    return html`<input type="range" aria-label=${this.label} min=${this.min} max=${this.max} step=${this.step} .value=${String(this.value)}
+    constructor() {
+        super();
+        Object.assign(this, { min: 0, max: 100, step: 1, value: 0, label: "" });
+    }
+    moved(event) {
+        event.stopPropagation(); // the element itself says it, with its value already set
+        this.value = Number(event.target.value);
+        told(this, event.type);
+    }
+    render() {
+        const at = this.max > this.min ? ((this.value - this.min) / (this.max - this.min)) * 100 : 0;
+        return html `<input type="range" aria-label=${this.label} min=${this.min} max=${this.max} step=${this.step} .value=${String(this.value)}
       ?disabled=${this.disabled} style=${`--at: ${at}%`} @input=${this.moved} @change=${this.moved}>`;
-  }
+    }
 }
-
-if (!customElements.get("ui-slider")) customElements.define("ui-slider", UiSlider);
+if (!customElements.get("ui-slider"))
+    customElements.define("ui-slider", UiSlider);
