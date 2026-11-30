@@ -65,7 +65,7 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
   (the server needs FastAPI and uvicorn). People sign in with an account: add one first with `users add <name>`
   (the user types the password at the terminal: never ask for it in the chat and never pass it as an
   argument). The page has two views
-  and a dock to switch: the app menu, tiles like on a phone with every app, the inbox and the settings, and
+  and a dock to switch (inside an app it is out of sight and comes up when the pointer meets the bottom edge): the app menu, tiles like on a phone with every app, the inbox and the settings, and
   the chat with the agent of the root. An app opens in its own design.
 - **An app's agent asks back.** Inside a running host a conversation stays open after `ask`: the last line of
   the answer names it. If the answer is a question, get what it needs (from the user, or with `ask` from the app

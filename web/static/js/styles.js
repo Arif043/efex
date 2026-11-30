@@ -79,28 +79,6 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .badge { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--badge); color: #fff; font-style: normal; font-size: 0.8rem; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
 .hint { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--material); border-radius: var(--radius); color: var(--muted); }
 
-/* The dock, as on a phone: icons on a bar of glass that floats above a strip of its own. The strip glows
-   in the workspace's tint and is set off by a hairline, so the dock never reads as part of the app above it. */
-.dock { display: grid; place-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 2;
-  background: radial-gradient(90% 220% at 50% 135%, var(--glow) 0%, transparent 62%), var(--strip); box-shadow: inset 0 0.5px 0 var(--line); }
-.glass { position: relative; display: flex; gap: 14px; padding: 9px 12px; border-radius: 27px; border: 0.5px solid var(--glass-edge);
-  background: radial-gradient(130% 160% at 50% -20%, var(--glass-light) 0%, var(--glass) 62%);
-  backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1), inset 0 1px 0 var(--glass-edge); }
-.dock a { position: relative; display: block; border-radius: 15px; text-decoration: none; }
-.dock-icon, .dock .app-icon { display: grid; place-items: center; width: 52px; aspect-ratio: 1; border-radius: 22.5%; color: #fff; font-size: 1.5rem;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.18), inset 0 0.5px 0 rgb(255 255 255 / 0.4); }
-.dock-icon svg.icon { width: 54%; height: 54%; stroke-width: 1.7; }
-.dock a.apps .dock-icon { background: linear-gradient(180deg, #6e6e78, #3a3a42); }
-.dock a.agent .dock-icon { background: linear-gradient(180deg, #2f9bff, #005fcc); }
-.rule { width: 1px; align-self: stretch; margin: 6px 1px; background: var(--line); }
-/* The dot under an icon: absent, a point for an app that runs, a bar for the place you are in. */
-.dot { position: absolute; left: 50%; bottom: -7px; height: 4px; width: 4px; border-radius: 2px; background: var(--ink); opacity: 0; transform: translateX(-50%) scale(0.2); }
-.dot.on { opacity: 0.45; transform: translateX(-50%) scale(1); }
-/* The bar under the place you are in. It is one for the whole dock and glides to the next icon. */
-.here { position: absolute; left: 0; bottom: 2px; width: 16px; height: 4px; margin-left: -8px; border-radius: 2px; background: var(--ink);
-  opacity: 0.85; transform: translateX(var(--x, 0)); pointer-events: none; }
-
 /* Grouped lists, as in the settings of a phone. */
 .group { display: grid; gap: 7px; }
 .cells { background: var(--panel); border-radius: var(--radius); overflow: hidden; }

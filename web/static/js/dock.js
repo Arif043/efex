@@ -1,6 +1,7 @@
 // The dock, as on a phone or a tablet: the two views of the workspace, and beside them every app that
 // was started. A dot under an icon says the app runs. One bar marks the place you are in; it glides from
-// icon to icon while the screen slides.
+// icon to icon while the screen slides. Before the dock lies the bottom edge of the screen: inside an app the
+// dock is out of sight until the pointer meets that edge.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { FILES, INBOX, SETTINGS, USERS } from "./home.js";
 import { appIcon, picture } from "./icons.js";
@@ -34,7 +35,7 @@ export function dock(shell) {
   const running = shell.running.map((name) => known.find((app) => app.name === name)).filter(Boolean);
   const agent = shell.place === AGENT;
   const home = !agent && !running.some((app) => app.name === shell.place);
-  return html`<nav class="dock" aria-label=${t("Views")}><div class="glass">
+  return html`<i class="edge" aria-hidden="true"></i><nav class="dock" aria-label=${t("Views")}><div class="glass">
     ${view(shell, "", "Apps", "apps", home)}${view(shell, AGENT, "Agent", "agent", agent)}
     ${running.length ? html`<span class="rule" aria-hidden="true"></span>` : nothing}${running.map((app) => started(shell, app))}<i class="here" aria-hidden="true"></i></div></nav>`;
 }

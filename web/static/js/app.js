@@ -17,6 +17,7 @@ import { FILES, home, INBOX, SETTINGS, USERS } from "./home.js";
 import { inbox } from "./inbox.js";
 import { settings } from "./settings.js";
 import { slide } from "./slide.js";
+import { dockStyles } from "./styles-dock.js";
 import { styles } from "./styles.js";
 import { users } from "./users.js";
 import { language, t } from "./texts.js";
@@ -31,7 +32,7 @@ const HANDED = /\bask\s+([a-z][a-z0-9-]*)\s+["']?(.*?)["']?$/s;
 const worded = (step) => { const handed = step.match(HANDED); return handed ? `→ ${handed[1]}: ${handed[2]}` : step; };
 
 export class AiosApp extends LitElement {
-  static styles = styles;
+  static styles = [styles, dockStyles];
   static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,
     running: STATE, launched: STATE, people: STATE, notice: STATE, shelf: STATE, doc: STATE };
 
@@ -164,7 +165,8 @@ export class AiosApp extends LitElement {
   render() {
     const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : this.place === FILES.name && this.data ? "files" : "home";
     const note = this.problem && !this.sheet ? html`<p class="error">${this.problem}</p>` : nothing;
-    return html`<div class="aios" lang=${language}>
+    const away = at !== "home" && at !== "agent";  // inside an app the dock steps aside (styles-dock.js)
+    return html`<div class="aios ${away ? "away" : ""}" lang=${language}>
       <main class="screen">
         <section class="page home" ?hidden=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>
         <section class="page agent" ?hidden=${at !== "agent"}>
