@@ -1,5 +1,5 @@
 // The knowledge base of the workspace as a module: mount(target, host) draws it into one element and keeps
-// to it. It is one element, <wissen-app>, written with Lit: all notes at the side, one note in the middle
+// to it. It is one element, <notes-app>, written with Lit: all notes at the side, one note in the middle
 // (written or read) with the graph of its neighbourhood beside it, or the graph of everything. The workspace
 // mounts it like an app (home.js, NOTES); its calls go to the workspace's own server.
 import { watch } from "../../kit/changes.js";
@@ -20,7 +20,7 @@ const SAVE_MS = 900;      // typing rests this long before the note is saved
 const FRESH = { id: "", text: "", state: "saved" };
 const STATE = { state: true };
 
-export class WissenApp extends LitElement {
+export class NotesApp extends LitElement {
   static styles = [tokens, styles, reading, side];
   static properties = { host: { attribute: false }, ctx: STATE, notes: STATE, note: STATE, graph: STATE, path: STATE, problem: STATE,
     mode: STATE, query: STATE, found: STATE, adding: STATE, draft: STATE, offers: STATE, sought: STATE, alone: STATE, missing: STATE,
@@ -165,9 +165,9 @@ export class WissenApp extends LitElement {
   }
 }
 
-if (!customElements.get("wissen-app")) customElements.define("wissen-app", WissenApp);
+if (!customElements.get("notes-app")) customElements.define("notes-app", NotesApp);
 
 // target: an element or a shadow root. host: where the app is served and its part of the address.
 export function mount(target, host) {
-  target.replaceChildren(Object.assign(document.createElement("wissen-app"), { host }));
+  target.replaceChildren(Object.assign(document.createElement("notes-app"), { host }));
 }

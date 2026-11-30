@@ -9,6 +9,7 @@ import { watch } from "../kit/changes.js";
 import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
+import { TOKENS, worded } from "./chat-look.js";
 import { automationSheet } from "./automation.js";
 import { AGENT, away, dock, dockMode, mark, startable } from "./dock.js";
 import { dress } from "./look.js";
@@ -28,14 +29,6 @@ import { menuStyles } from "./styles-menu.js";
 import { language, t } from "./texts.js";
 
 const STATE = { state: true };
-// The chat takes its look from the variables of the workspace, so it follows light and dark with it.
-const TOKENS = { panel: "var(--panel)", sunk: "var(--sunk)", ink: "var(--ink)", muted: "var(--muted)", line: "var(--line)",
-  accent: "var(--accent)", accentSoft: "var(--accent-soft)", fill: "var(--fill)", fillInk: "var(--accent-ink)",
-  warnSoft: "var(--warn-soft)", bad: "var(--bad)", badSoft: "var(--bad-soft)", material: "var(--material)", shadow: "var(--shadow)", radius: "var(--radius)" };
-// "… aios.py --root … ask crm "task"" in a step of the agent: the app and the task it was handed.
-const HANDED = /\bask\s+([a-z][a-z0-9-]*)\s+["']?(.*?)["']?$/s;
-const worded = (step) => { const handed = step.match(HANDED); return handed ? `→ ${handed[1]}: ${handed[2]}` : step; };
-
 export class AiosApp extends LitElement {
   static styles = [tokens, styles, dockStyles, wallStyles, menuStyles];
   static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,

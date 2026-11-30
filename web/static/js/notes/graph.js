@@ -1,4 +1,4 @@
-// <wissen-graph>: the notes as a living picture. Points are dragged, the field is moved and zoomed, the
+// <notes-graph>: the notes as a living picture. Points are dragged, the field is moved and zoomed, the
 // note under the pointer lights what it is linked with, and what is typed lights the notes that fit.
 // Properties: graph { nodes, lines } · centre (id of the open note; not "focus", which every element has as a method) · near (only the focus and its
 // neighbours) · query · alone, missing (whether such notes are shown). Events: "open" { id }, "write" { title }.
@@ -11,7 +11,7 @@ import { t } from "./texts.js";
 
 const COLOURS = { accent: "--accent", link: "--link", node: "--node", line: "--line", ink: "--ink", muted: "--muted", ground: "--graph" };
 
-export class WissenGraph extends LitElement {
+export class NotesGraph extends LitElement {
   static properties = { graph: { attribute: false }, centre: {}, near: { type: Boolean }, query: {}, alone: { type: Boolean }, missing: { type: Boolean } };
   static styles = css`
     :host { display: block; position: relative; min-height: 0; background: var(--graph); touch-action: none; }
@@ -182,4 +182,4 @@ export class WissenGraph extends LitElement {
   }
 }
 
-if (!customElements.get("wissen-graph")) customElements.define("wissen-graph", WissenGraph);
+if (!customElements.get("notes-graph")) customElements.define("notes-graph", NotesGraph);

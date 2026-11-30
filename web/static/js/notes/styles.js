@@ -1,7 +1,7 @@
 // The app's own look: the knowledge graph people know from Obsidian, built from the materials of iOS.
 // Grouped lists, a segmented control, a large title; one violet for links, selection and the note in
 // focus. It follows the system's light and dark. Controls stand in the system sans, what is read in the
-// system serif. It lives in the shadow root of <wissen-app>, so it never meets the styles of a page that holds it.
+// system serif. It lives in the shadow root of <notes-app>, so it never meets the styles of a page that holds it.
 import { css } from "../../kit/vendor/lit.js";
 
 export const styles = css`
@@ -80,7 +80,7 @@ span[slot="lead"] { display: flex; color: var(--link); }
 
 /* Beside the note: its neighbourhood as a graph, then what is linked with it. */
 .beside { background: var(--side); box-shadow: inset 1px 0 0 var(--sep); overflow-y: auto; padding: 14px 14px 24px; display: grid; gap: 20px; align-content: start; }
-.around wissen-graph { height: 320px; }
+.around notes-graph { height: 320px; }
 .beside .away { justify-self: start; }
 
 /* The graph of everything. */

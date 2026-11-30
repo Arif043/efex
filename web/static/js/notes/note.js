@@ -78,8 +78,8 @@ function beside(shell, note) {
   const where = html`<ui-row label=${t("Folder")}><ui-select label=${t("Folder")} .options=${places(shell)} .value=${note.folder}
     @change=${(event) => shell.run("note-move", [note.id], { to: event.target.value })}></ui-select></ui-row>`;
   return html`<aside class="beside">
-    <ui-group class="around" heading=${t("Around this note")}><wissen-graph near .graph=${shell.graph} centre=${note.id}
-      @open=${(event) => shell.host.go(`n/${event.detail.id}`)} @write=${(event) => shell.create(event.detail.title)}></wissen-graph></ui-group>
+    <ui-group class="around" heading=${t("Around this note")}><notes-graph near .graph=${shell.graph} centre=${note.id}
+      @open=${(event) => shell.host.go(`n/${event.detail.id}`)} @write=${(event) => shell.create(event.detail.title)}></notes-graph></ui-group>
     ${group("Linked from", note.backlinks.length ? note.backlinks.map((entry) => to(shell, entry)) : html`<ui-row detail=${t("No note links here.")}></ui-row>`)}
     ${note.links.length ? group("Links to", note.links.map((entry) => to(shell, entry))) : nothing}
     ${unwritten.length ? group("Not written yet", unwritten) : nothing}
@@ -101,8 +101,8 @@ function everything(shell) {
         @input=${(event) => { shell.sought = event.target.value; }}><span slot="lead">${icon("search")}</span></ui-input>
       <ui-toggles label=${t("View")} .options=${KINDS.map(([name, text]) => [name, t(text)])} .values=${KINDS.map(([name]) => name).filter((name) => shell[name])} @change=${kinds}></ui-toggles>
       <small role="status">${said}</small></div>
-    <wissen-graph .graph=${shell.graph} centre=${shell.id} query=${shell.sought} ?alone=${shell.alone} ?missing=${shell.missing}
-      @open=${(event) => { shell.mode = "read"; shell.host.go(`n/${event.detail.id}`); }} @write=${(event) => shell.create(event.detail.title)}></wissen-graph>
+    <notes-graph .graph=${shell.graph} centre=${shell.id} query=${shell.sought} ?alone=${shell.alone} ?missing=${shell.missing}
+      @open=${(event) => { shell.mode = "read"; shell.host.go(`n/${event.detail.id}`); }} @write=${(event) => shell.create(event.detail.title)}></notes-graph>
     <p class="hint">${t("Drag a note, scroll to zoom, pull the ground to move.")}</p></div>`;
 }
 
