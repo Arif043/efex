@@ -127,7 +127,7 @@ Known limit: the app's media queries follow the window, not the element it stand
 
 The chat of `agentkit/web/` is served below every app at `kit/`, e.g. `kit/chat.js`.
 
-Every call under `api/` needs a session (below). Static files need none. After each answer of the agent the host runs `check`; open work goes back to the agent once.
+Every call under `api/` needs a session (below). Static files need none. The sign-in page shows `favicon.png` of the app at the root as its icon, if that app serves one. After each answer of the agent the host runs `check`; open work goes back to the agent once.
 
 ## Subagents: who an app's agent hands work to
 
