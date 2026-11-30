@@ -5,31 +5,29 @@ import { css, unsafeCSS } from "../kit/vendor/lit.js";
 const wall = (name) => unsafeCSS(JSON.stringify(new URL(`../img/wall-${name}.svg`, import.meta.url).href));
 
 export const styles = css`
+/* Light, dark, or as the system has it (look.js sets the attribute). Colours are written with light-dark(),
+   so they follow the scheme, and every app inside inherits it. The wallpaper is a picture and is chosen here. */
 :host { display: block; height: 100%; --picture: url(${wall("day")}); }
-@media (prefers-color-scheme: dark) { :host { --picture: url(${wall("night")}); } }
+:host([scheme="light"]) { color-scheme: light; }
+:host([scheme="dark"]) { color-scheme: dark; --picture: url(${wall("night")}); }
+@media (prefers-color-scheme: dark) { :host(:not([scheme="light"])) { --picture: url(${wall("night")}); } }
+/* A wallpaper of the user's own: the names of the tiles take the colour that reads on it. */
+:host([wall-ink]) .page.home { color: var(--ink); }
+:host([wall-ink="light"]) .page.home { --ink: #ffffff; text-shadow: 0 1px 4px rgb(0 0 0 / 0.55); }
+:host([wall-ink="dark"]) .page.home { --ink: #000000; text-shadow: 0 1px 4px rgb(255 255 255 / 0.5); }
 /* The workspace in the feel of iOS, phone first: a home screen of app tiles, a dock, grouped lists,
    sheets. Everything hangs on .aios. The apps inside bring their own design and stand in shadow roots.
    The tint is a step darker than the system blue, so text and filled buttons reach 4.5:1. */
 .aios {
-  --bg: #f2f2f7; --panel: #ffffff; --sunk: rgb(120 120 128 / 0.12); --ink: #000000; --muted: rgb(60 60 67 / 0.8);
-  --line: rgb(60 60 67 / 0.18); --accent: #005fcc; --fill: #005fcc; --accent-ink: #ffffff; --accent-soft: rgb(0 95 204 / 0.18);
-  --warn-soft: rgb(255 149 0 / 0.16); --bad: #c9001a; --bad-soft: rgb(255 59 48 / 0.14); --badge: #e5281c;
-  --material: rgb(249 249 249 / 0.8); --shadow: 0 12px 40px rgb(0 0 0 / 0.16); --radius: 14px;
-  --wall: linear-gradient(165deg, #dfe9fb 0%, #eef0f8 42%, #f2f2f7 100%);
-  --strip: #e3e8f2; --glow: rgb(60 140 255 / 0.5); --glass: rgb(255 255 255 / 0.34); --glass-light: rgb(255 255 255 / 0.78); --glass-edge: rgb(255 255 255 / 0.7);
+  --bg: light-dark(#f2f2f7, #000000); --panel: light-dark(#ffffff, #1c1c1e); --sunk: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.24)); --ink: light-dark(#000000, #ffffff); --muted: light-dark(rgb(60 60 67 / 0.8), rgb(235 235 245 / 0.7));
+  --line: light-dark(rgb(60 60 67 / 0.18), rgb(84 84 88 / 0.6)); --accent: light-dark(#005fcc, #4da3ff); --fill: light-dark(#005fcc, #0a6fdb); --accent-ink: #ffffff; --accent-soft: light-dark(rgb(0 95 204 / 0.18), rgb(10 132 255 / 0.3));
+  --warn-soft: light-dark(rgb(255 149 0 / 0.16), rgb(255 159 10 / 0.2)); --bad: light-dark(#c9001a, #ff6b61); --bad-soft: light-dark(rgb(255 59 48 / 0.14), rgb(255 69 58 / 0.2)); --badge: #e5281c;
+  --material: light-dark(rgb(249 249 249 / 0.8), rgb(30 30 30 / 0.76)); --shadow: 0 12px 40px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6)); --radius: 14px;
+  --wall: linear-gradient(165deg, light-dark(#dfe9fb, #10203c) 0%, light-dark(#eef0f8, #0b0f1a) 44%, light-dark(#f2f2f7, #000000) 100%);
+  --strip: light-dark(#e3e8f2, #0a0d14); --glow: light-dark(rgb(60 140 255 / 0.5), rgb(30 110 235 / 0.55)); --glass: light-dark(rgb(255 255 255 / 0.34), rgb(70 74 86 / 0.42)); --glass-light: light-dark(rgb(255 255 255 / 0.78), rgb(150 156 172 / 0.5)); --glass-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.2));
   height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--bg); color: var(--ink);
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased; color-scheme: light dark; accent-color: var(--accent); caret-color: var(--accent);
-}
-@media (prefers-color-scheme: dark) {
-  .aios {
-    --bg: #000000; --panel: #1c1c1e; --sunk: rgb(120 120 128 / 0.24); --ink: #ffffff; --muted: rgb(235 235 245 / 0.7);
-    --line: rgb(84 84 88 / 0.6); --accent: #4da3ff; --fill: #0a6fdb; --accent-soft: rgb(10 132 255 / 0.3);
-    --warn-soft: rgb(255 159 10 / 0.2); --bad: #ff6b61; --bad-soft: rgb(255 69 58 / 0.2); --badge: #e5281c;
-    --material: rgb(30 30 30 / 0.76); --shadow: 0 12px 40px rgb(0 0 0 / 0.6);
-    --wall: linear-gradient(165deg, #10203c 0%, #0b0f1a 45%, #000000 100%);
-    --strip: #0a0d14; --glow: rgb(30 110 235 / 0.55); --glass: rgb(70 74 86 / 0.42); --glass-light: rgb(150 156 172 / 0.5); --glass-edge: rgb(255 255 255 / 0.2);
-  }
+  -webkit-font-smoothing: antialiased; accent-color: var(--accent); caret-color: var(--accent);
 }
 .aios *, .aios *::before { box-sizing: border-box; }
 /* The surface of an app: a drag marks nothing and lifts no picture. What is worth copying stays text. */

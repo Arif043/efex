@@ -11,6 +11,7 @@ import { Api } from "./api.js";
 import { Slots } from "./apps.js";
 import { automationSheet } from "./automation.js";
 import { AGENT, away, dock, dockMode, mark, startable } from "./dock.js";
+import { dress } from "./look.js";
 import { people } from "./accounts.js";
 import { browse, files, fileSheet } from "./files.js";
 import { FILES, home, INBOX, SETTINGS, USERS } from "./home.js";
@@ -45,6 +46,7 @@ export class AiosApp extends LitElement {
     super.connectedCallback();
     this.api = new Api(this.host.base);
     this.slots = new Slots(this.host);
+    dress(this);
     this.path = this.host.path();
     this.host.onPath(() => { this.path = this.host.path(); });
     this.load().catch((error) => { this.problem = error.message; });

@@ -95,6 +95,9 @@ export async function mount(target, host) { … }
 
 - `target` is an element or a shadow root. The app draws only inside it and brings its own style sheets, so
   a page of another design can take it in; a shadow root keeps both styles apart.
+- Light and dark: an app writes its colours with `light-dark(…)` and sets no `color-scheme` of its own. It then
+  follows the scheme it inherits: the system's on a page of its own, or the one a host chose for everything
+  inside it. A host that changes the scheme fires `schemechange` on `window`, for an app that draws on a canvas.
 - `host` is what the page gives the app:
 
 | Field | Meaning |

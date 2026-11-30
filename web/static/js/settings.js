@@ -1,6 +1,6 @@
 // The settings of the workspace, as grouped lists: its name, its apps, the automations, and what ran.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { DOCK_MODES, setDock } from "./dock.js";
+import { display } from "./display.js";
 import { appIcon, icon } from "./icons.js";
 import { named } from "./inbox.js";
 import { t } from "./texts.js";
@@ -20,14 +20,6 @@ function workspace(shell) {
   const save = (event) => shell.run("rename", [], { title: event.currentTarget.previousElementSibling.value.trim() });
   const name = html`<span class="edit"><input aria-label=${t("Name")} .value=${shell.data.title}><button @click=${save}>${t("Save")}</button></span>`;
   return group("Workspace", [cell(nothing, t("Name"), "", name), cell(nothing, t("Folder"), shell.data.root, nothing)]);
-}
-
-// How the workspace looks and moves on this device. Kept by the browser, so each device has its own.
-function display(shell) {
-  const choice = html`<select class="pick" aria-label=${t("Dock")} @change=${(event) => setDock(shell, event.target.value)}>
-    ${DOCK_MODES.map(([mode, text]) => html`<option value=${mode} ?selected=${mode === shell.dockMode}>${t(text)}</option>`)}</select>`;
-  return group("Display", [cell(nothing, t("Dock"), "", choice)],
-    t("Hidden, the dock comes up when the pointer meets the bottom edge. On a device without a pointer it always stays. This choice applies to this browser."));
 }
 
 function automations(shell) {
