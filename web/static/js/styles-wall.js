@@ -1,0 +1,23 @@
+// The wallpaper: one picture behind the app menu and its dock, filling the window. The user sets how large
+// it is, which part of it shows, how dark and how soft it is (look.js puts these as variables on the
+// workspace's element). The same rules draw the small preview in the settings.
+import { css } from "../kit/vendor/lit.js";
+
+export const wallStyles = css`
+:host { --wall-zoom: 1; --wall-x: 50%; --wall-y: 100%; --wall-dark: 0; --wall-blur: 0px; }
+.wall { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--wall); }
+/* The picture: it covers the field, and grows from the point of it the user chose to keep in sight. */
+.wall i { position: absolute; inset: calc(var(--wall-blur) * -2); background: var(--picture) no-repeat var(--wall-x) var(--wall-y) / cover;
+  transform: scale(var(--wall-zoom)); transform-origin: var(--wall-x) var(--wall-y); filter: blur(var(--wall-blur)); }
+.wall::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / var(--wall-dark)); }
+.screen { z-index: 1; }
+/* On the app menu the wallpaper is the ground of everything, the strip of the dock included. */
+.aios.home .page.home { background: none; }
+.aios.home .dock { background: none; box-shadow: none; }
+.wall.preview { position: relative; inset: auto; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; }
+.sliders { display: grid; gap: 10px; flex: 1; }
+.sliders label { display: grid; grid-template-columns: minmax(96px, 30%) 1fr; align-items: center; gap: 12px; font-size: 0.92rem; color: var(--muted); }
+.aios input[type="range"] { padding: 0; min-height: 28px; background: none; accent-color: var(--accent); }
+.cell.tune { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 620px) { .cell.tune { grid-template-columns: minmax(0, 1fr); } }
+`;

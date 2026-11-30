@@ -1,5 +1,6 @@
 // The words of the workspace, in English and German. The language follows the browser.
 const GERMAN = {
+  "Size": "Größe", "Left to right": "Links – rechts", "Top to bottom": "Oben – unten", "Darken": "Abdunkeln", "Soften": "Weichzeichnen", "Reset": "Zurücksetzen",
   "Appearance": "Erscheinungsbild", "Automatic": "Automatisch", "Light": "Hell", "Dark": "Dunkel", "Wallpaper": "Hintergrund", "Landscape": "Landschaft",
   "Plain": "Schlicht", "Own picture": "Eigenes Bild", "Choose a picture": "Bild wählen", "This picture could not be used. Try a smaller one.": "Dieses Bild ließ sich nicht verwenden. Versuch ein kleineres.",
   "Hidden, the dock comes up when the pointer meets the bottom edge. On a device without a pointer it always stays.": "Ausgeblendet kommt der Dock hoch, wenn der Zeiger den unteren Rand trifft. Auf einem Gerät ohne Zeiger bleibt er immer sichtbar.",

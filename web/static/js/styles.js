@@ -67,9 +67,9 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .slot { position: absolute; inset: 0; }
 .page.agent { display: flex; flex-direction: column; background: var(--bg); }
 /* Home: tiles in four columns on a phone, more as the window grows. */
-/* The wallpaper: hills under a low sun, by day and by night. Its sky is the wall the tiles stand on, so their
-   names stay readable; the land lies low, where the tiles seldom reach. */
-.page.home { padding: 44px 18px 32px; background: var(--picture) no-repeat center bottom / cover, var(--wall); display: grid; gap: 30px; align-content: start; }
+/* The wallpaper lies behind this page (styles-wall.js): by default hills under a low sun, whose sky is the
+   wall the tiles stand on, so their names stay readable. */
+.page.home { padding: 44px 18px 32px; background: var(--wall); display: grid; gap: 30px; align-content: start; }
 .page.home > * { width: 100%; max-width: 760px; margin-inline: auto; }
 .tiles { list-style: none; padding: 0; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; }
 .tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; }

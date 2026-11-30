@@ -3,24 +3,51 @@
 // the workspace's element; the colours of the workspace and of every app inside follow it (styles.js).
 export const SCHEMES = [["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]];
 export const WALLS = [["land", "Landscape"], ["plain", "Plain"], ["own", "Own picture"]];
-const KEYS = { scheme: "aios.scheme", wall: "aios.wall", picture: "aios.wall.picture", ink: "aios.wall.ink" };
+const KEYS = { scheme: "aios.scheme", wall: "aios.wall", picture: "aios.wall.picture", ink: "aios.wall.ink", tune: "aios.wall.tune." };
+// How a wallpaper is shown: its size in percent, the point of it that stays in sight, how dark and how soft.
+// [name, words, least, most, as it comes]. The landscape stands on its lower edge, a picture in its middle.
+export const TUNES = [["zoom", "Size", 100, 300, 100], ["x", "Left to right", 0, 100, 50], ["y", "Top to bottom", 0, 100, 50], ["dark", "Darken", 0, 80, 0], ["blur", "Soften", 0, 30, 0]];
+const DARK_ENOUGH = 35;  // from here on the names of the tiles are written light, whatever the picture
 const LONGEST = 1920;  // a picture of the user's is kept no larger than this: it must fit into the browser's store
 
 const kept = (key, choices, first) => (choices.some(([name]) => name === localStorage.getItem(key)) ? localStorage.getItem(key) : first);
-export const look = () => ({ scheme: kept(KEYS.scheme, SCHEMES, "auto"), wall: kept(KEYS.wall, WALLS, "land"), own: Boolean(localStorage.getItem(KEYS.picture)) });
+// The tuning of one wallpaper, with what was never set as it comes.
+function tuned(wall) {
+  const set = JSON.parse(localStorage.getItem(KEYS.tune + wall) || "{}");
+  return Object.fromEntries(TUNES.map(([name, , least, most, first]) => [name, Math.min(most, Math.max(least, Number(set[name] ?? (wall === "land" && name === "y" ? 100 : first))))]));
+}
+export function look() {
+  const wall = kept(KEYS.wall, WALLS, "land");
+  return { scheme: kept(KEYS.scheme, SCHEMES, "auto"), wall, own: Boolean(localStorage.getItem(KEYS.picture)), tune: tuned(wall) };
+}
+
+// The tuning as the styles take it (styles-wall.js).
+function shown(shell, tune) {
+  const values = { zoom: tune.zoom / 100, x: `${tune.x}%`, y: `${tune.y}%`, dark: tune.dark / 100, blur: `${tune.blur}px` };
+  for (const [name, value] of Object.entries(values)) shell.style.setProperty(`--wall-${name}`, value);
+}
 
 // Puts the look that is kept onto the workspace's element. Called once at the start and after every change.
 export function dress(shell) {
-  const { scheme, wall } = (shell.worn = look());  // what the settings show as chosen
+  const { scheme, wall, tune } = (shell.worn = look());  // what the settings show as chosen
+  shown(shell, wall === "plain" ? { ...tune, dark: 0 } : tune);
   shell.toggleAttribute("scheme", scheme !== "auto");
   if (scheme !== "auto") shell.setAttribute("scheme", scheme);
   const picture = wall === "own" && localStorage.getItem(KEYS.picture);
   if (picture) shell.style.setProperty("--picture", `url(${JSON.stringify(picture)})`);
   else if (wall === "plain") shell.style.setProperty("--picture", "none");
   else shell.style.removeProperty("--picture");  // the landscape of the workspace, by day or by night
-  shell.toggleAttribute("wall-ink", Boolean(picture));
-  if (picture) shell.setAttribute("wall-ink", localStorage.getItem(KEYS.ink) || "light");
+  const ink = wall !== "plain" && tune.dark >= DARK_ENOUGH ? "light" : picture ? localStorage.getItem(KEYS.ink) || "light" : "";
+  shell.toggleAttribute("wall-ink", Boolean(ink));
+  if (ink) shell.setAttribute("wall-ink", ink);
   dispatchEvent(new Event("schemechange"));  // an app that draws on a canvas takes its colours again
+}
+
+// One part of the tuning of the wallpaper that is shown; no name: everything as it comes again.
+export function tune(shell, name, value) {
+  const { wall, tune: now } = look();
+  localStorage.setItem(KEYS.tune + wall, JSON.stringify(name ? { ...now, [name]: Number(value) } : {}));
+  dress(shell);
 }
 
 export function choose(shell, what, value) {
