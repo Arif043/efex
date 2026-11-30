@@ -169,7 +169,7 @@ export class AiosApp extends LitElement {
     const { at } = this;
     return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
       <div class="wall" aria-hidden="true"><i></i></div><main class="screen">${this.pages(at)}</main>${dock(this)}
-    </div><aios-call .call=${this.desk?.call || null} .run=${this.run} @reply=${() => this.host.go(AGENT)}></aios-call>`;
+    </div><aios-call .base=${this.host.base} voice=${this.desk?.voice || ""} .call=${this.desk?.call || null} .run=${this.run} @reply=${() => this.host.go(AGENT)}></aios-call>`;
   }
 }
 

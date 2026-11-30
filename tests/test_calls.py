@@ -58,13 +58,13 @@ class TestCalls(DeskBase):
             call_commands.call_answer(self.root, SimpleNamespace(number=1, decision="take"))
 
     def test_in_the_quiet_hours_nothing_rings(self):
-        self.root.keep_calls(Hours(True, Window((), "22:00", "07:00")).stored())
+        self.root.keep("calls", Hours(True, Window((), "22:00", "07:00")).stored())
         self.assertTrue(self.call(NIGHT).startswith("Not rung"))
         self.assertEqual((self.calls.recent(), self.inbox.open()[0]["title"]), ([], "Call in the quiet hours: Offer expires"))
         self.assertTrue(self.call(NOON).startswith("Nobody took"))  # by day it rings
 
     def test_calls_switched_off_never_ring(self):
-        self.root.keep_calls(Hours(False).stored())
+        self.root.keep("calls", Hours(False).stored())
         self.assertTrue(self.call().startswith("Not rung"))
 
     def test_a_call_needs_a_short_reason_and_words(self):
@@ -78,7 +78,7 @@ class TestCalls(DeskBase):
             call_commands.calls(self.root, SimpleNamespace(**{**options, "quiet_from": "22:00", "quiet_to": "07:00"}))
             call_commands.calls(self.root, SimpleNamespace(**{**options, "ring": "off"}))
         self.root.save("Agency renamed", [])  # what else is written to the root keeps it
-        self.assertEqual(hours_of(self.root.calls()), Hours(False, Window((), "22:00", "07:00")))
+        self.assertEqual(hours_of(self.root.setting("calls")), Hours(False, Window((), "22:00", "07:00")))
         self.assertIn("calls do not ring", out.getvalue())
         with self.assertRaises(RootError):
             call_commands.calls(self.root, SimpleNamespace(**{**options, "quiet_from": "22:00"}))

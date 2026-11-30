@@ -45,6 +45,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.subagents` | a folder of the skill, by convention `agents`, with subagents the agent may hand work to (below) |
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
+| `connect` | other servers the app's pages may talk to, e.g. `["wss://voice.example.com"]`: scheme `https` or `wss` and a host, no path, no wildcard. Without it a page reaches this host only |
 | `files` | `list`, `open`: commands through which a page shows the app's files (below) |
 | `description` | one sentence on what the app is for, read by a composing host and its agent |
 

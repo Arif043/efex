@@ -1,8 +1,8 @@
 """The working directory of the operating system: a folder that composes skills.
 
 <root>/aios.json lists the apps: which skill, working in which folder, and for an app that stands beside
-another of the same skill what it is called and what it is for. It also keeps the automations and when the
-agent may call. Nothing else of the root is
+another of the same skill what it is called and what it is for. It also keeps the automations, when the
+agent may call and which voice it has. Nothing else of the root is
 state of aios; AGENTS.md beside it is text for agents and people."""
 from __future__ import annotations
 
@@ -69,9 +69,9 @@ class Root:
         """As stored: name, on, prompt, mode, when. automations.py gives them meaning."""
         return list(self._data().get("automations", []))
 
-    def calls(self) -> dict:
-        """As stored: whether the agent may call and when it stays quiet. calls.py gives it meaning."""
-        return dict(self._data().get("calls", {}))
+    def setting(self, name: str) -> dict:
+        """One of the settings kept beside the apps, as stored: "calls" (calls.py), "voice" (voices.py)."""
+        return dict(self._data().get(name, {}))
 
     def _write(self, data: dict) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -83,8 +83,8 @@ class Root:
         kept = before.get("automations", []) if automations is None else automations
         self._write({**before, "title": title, "apps": [mount.stored() for mount in mounts], "automations": kept})
 
-    def keep_calls(self, calls: dict) -> None:
-        self._write({**self._data(), "calls": calls})
+    def keep(self, name: str, setting: dict) -> None:
+        self._write({**self._data(), name: setting})
 
     def skill_of(self, mount: Mount) -> Path:
         return Path(mount.skill).expanduser().resolve()

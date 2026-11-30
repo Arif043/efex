@@ -126,11 +126,18 @@ def _plain_errors(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, lambda *_: JSONResponse({"error": "Something is missing or has the wrong form."}, 400))
 
 
-def _guarded(app: FastAPI, secure: bool) -> None:
+def _policy(host: Host) -> str:
+    """A page talks to this host only, and to the servers the contracts of its apps name (connect)."""
+    others = sorted({origin for mount in list(host.mounts.values()) for origin in mount.app.connect})
+    return f"{POLICY}; connect-src 'self' {' '.join(others)}" if others else POLICY
+
+
+def _guarded(app: FastAPI, host: Host, secure: bool) -> None:
     """Every answer says what a browser may do with it."""
     @app.middleware("http")
     async def guarded(request: Request, proceed):
         response = await proceed(request)
+        response.headers.setdefault("Content-Security-Policy", _policy(host))
         for name, value in HEADERS.items():
             response.headers.setdefault(name, value)
         if secure:
@@ -141,7 +148,7 @@ def _guarded(app: FastAPI, secure: bool) -> None:
 def asgi_app(host: Host, accounts: Accounts, cookie: SessionCookie) -> FastAPI:
     app = FastAPI(title="host", docs_url=None, redoc_url=None, openapi_url=None)
     _plain_errors(app)
-    _guarded(app, cookie.secure)
+    _guarded(app, host, cookie.secure)
     throttle = Throttle()
     app.include_router(Auth(accounts, cookie, throttle).router())
     app.include_router(Users(accounts, cookie, throttle).router())

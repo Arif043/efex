@@ -9,11 +9,12 @@ from datetime import datetime
 from calls import RING_SECONDS, Calls, Hours, hours_of
 from desk import Desk, Inbox
 from root import Root, RootError
+from voice_commands import provider
 from window import Window
 
 REASON_LETTERS = 80
 # What the caller reads, and what is left in the inbox, by what became of the call.
-TAKEN = "Taken. The user reads what you said and may answer in the chat."
+TAKEN = "Taken. The user hears what you said and answers in the call, by voice, or in the chat."
 LEFT = {Calls.DECLINED: ("Declined call", "Declined. What you said waits in the inbox."),
         Calls.MISSED: ("Missed call", "Nobody took the call. What you said waits in the inbox."),
         "quiet": ("Call in the quiet hours", "Not rung: the user wants no calls now. What you said waits in the inbox.")}
@@ -43,7 +44,7 @@ def call(root: Root, args, moment=datetime.now) -> None:
     reason, text = _said(args)
     desk = Desk(root.folder)
     calls, state = Calls(desk), "quiet"
-    if hours_of(root.calls()).rings(moment()):
+    if hours_of(root.setting("calls")).rings(moment()):
         number = calls.ring(reason, text)
         _tell()
         state = calls.wait(number, args.wait)
@@ -71,18 +72,18 @@ def _changed(before: Hours, args) -> Hours:
 
 def calls(root: Root, args) -> None:
     """Shows when calls ring and the last calls; with an option, changes when they ring."""
-    before = hours_of(root.calls())
+    before = hours_of(root.setting("calls"))
     hours = _changed(before, args)
     if hours != before:
-        root.keep_calls(hours.stored())
+        root.keep("calls", hours.stored())
     print(f"The agent's {hours.words()}.")
     for entry in reversed(Calls(Desk(root.folder)).recent(args.last)):
         print(f"{entry['id']}. {entry['created']} [{entry['state']}] {entry['reason']}")
 
 
 def view(root: Root) -> dict:
-    """What the dashboard shows of the calls: the one that rings, and when calls may ring."""
-    return {"call": Calls(Desk(root.folder)).ringing(), "hours": hours_of(root.calls()).stored()}
+    """What the dashboard shows of the calls: the one that rings, when calls may ring, and whose voice talks."""
+    return {"call": Calls(Desk(root.folder)).ringing(), "hours": hours_of(root.setting("calls")).stored(), "voice": provider(root)}
 
 
 def _call_options(p) -> None:

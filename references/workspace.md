@@ -67,8 +67,12 @@ A call makes the dashboard ring like a phone, over whatever the user has open:
   automation's prompt may say when to call, e.g. "call me if the value is above 10,000".
 - **One call per matter.** The command waits while it rings and prints what became of it. Do not call again
   for the same matter.
-- **Taken:** the user reads `--text` on the screen and may answer in the chat. Write it so it stands alone:
-  who, what, until when, and the one question you need answered.
+- **Taken:** `--text` is read aloud to the user and stands on the screen. Write it so it stands alone and can
+  be spoken: who, what, until when, and the one question you need answered. No lists, no Markdown.
+- **The user answers in the call.** If the workspace has a voice of a provider, that voice talks with them and
+  hands you what needs the apps, as a message that begins with "[The user asks this on the phone". Without one
+  they answer you directly, and their first words come with a note that you are on the phone. Either way: do
+  the task as always, then answer in a few short spoken sentences. The conversation ends when they hang up.
 - **Declined, missed, or in the quiet hours:** nothing is lost, what you said waits in the inbox. Go on with
   what does not need the answer.
 - The user sets under Settings, or with `calls`, whether calls ring and when it stays quiet.
