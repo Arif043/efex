@@ -21,9 +21,10 @@ export function startable(shell) {
 export const DOCK_MODES = [["apps", "Hidden inside an app"], ["shown", "Always in sight"], ["hidden", "Always hidden"]];
 const KEY = "aios.dock";
 export const dockMode = () => (DOCK_MODES.some(([mode]) => mode === localStorage.getItem(KEY)) ? localStorage.getItem(KEY) : "apps");
-export function setDock(shell, mode) {
+// Keeps the mode in this browser and gives it back, for whoever shows the dock.
+export function keptDock(mode) {
   localStorage.setItem(KEY, mode);
-  shell.dockMode = mode;
+  return dockMode();
 }
 // Whether the dock is out of sight in the place that is shown. inApp: neither the app menu nor the chat.
 export const away = (shell, inApp) => shell.dockMode === "hidden" || (shell.dockMode === "apps" && inApp);

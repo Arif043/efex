@@ -1,53 +1,14 @@
 // What a tile of an app offers beyond opening it: a second app of the same kind beside it (clone), another
-// name and purpose, and taking it out. The menu comes with the right mouse button, the menu key, or a long
-// touch. Whoever has two apps of a kind says what each is for: the agent of the workspace chooses by that.
+// name and purpose, and taking it out. Whoever has two apps of a kind says what each is for: the agent of the
+// workspace chooses by that. It is the element <aios-app-actions>: the menu, and the sheet of what was chosen.
 import { html, nothing } from "../kit/vendor/lit.js";
+import { Page, say } from "./page.js";
+import { menuStyles } from "./styles-menu.js";
+import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
 
-const HOLD_MS = 520;
 const ACTS = [["clone", "Clone"], ["describe", "Name and purpose"], ["remove", "Remove"]];
-
-function opened(shell, app, tile, event) {
-  event?.preventDefault();
-  const box = tile.getBoundingClientRect();
-  const at = event?.clientX ? { x: event.clientX, y: event.clientY } : { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-  shell.menu = { app, x: Math.min(at.x, innerWidth - 230), y: Math.min(at.y, innerHeight - 160) };
-  shell.updateComplete.then(() => shell.renderRoot.querySelector(".menu button")?.focus());  // the keyboard is in the menu at once
-}
-
-// The handlers of an app's tile. A long touch opens the menu instead of the app.
-export function menuOf(shell, app) {
-  let timer = 0;
-  let held = false;
-  const stop = () => clearTimeout(timer);
-  return {
-    contextmenu: (event) => opened(shell, app, event.currentTarget, event),
-    pointerdown: (event) => {
-      held = false;
-      const tile = event.currentTarget;
-      if (event.pointerType !== "mouse") timer = setTimeout(() => { held = true; opened(shell, app, tile); }, HOLD_MS);
-    },
-    stop,
-    click: (event) => { if (held) { event.preventDefault(); held = false; } else shell.from(event.currentTarget); },
-  };
-}
-
-export function tileMenu(shell) {
-  const { menu } = shell;
-  if (!menu) return nothing;
-  const close = () => { shell.menu = null; };
-  const choose = (kind) => { Object.assign(shell, { menu: null, problem: "", edit: { kind, app: menu.app } }); };
-  const keyed = (event) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    const items = [...event.currentTarget.querySelectorAll("button")];
-    if (event.key === "Escape") close();
-    if (step) items[(items.indexOf(event.target) + step + items.length) % items.length].focus();
-  };
-  return html`<div class="menu-back" @click=${close} @contextmenu=${(event) => { event.preventDefault(); close(); }} @keydown=${keyed}>
-    <div class="menu" role="menu" aria-label=${menu.app.title} style="left:${menu.x}px;top:${menu.y}px" @click=${(event) => event.stopPropagation()}>
-      ${ACTS.map(([kind, label]) => html`<button role="menuitem" class=${kind === "remove" ? "bad" : ""} @click=${() => choose(kind)}>${t(label)}</button>`)}
-    </div></div>`;
-}
+const HEADS = Object.fromEntries(ACTS);
 
 const field = (sheet, name) => sheet.querySelector(`[name="${name}"]`);
 const asked = (question, name) => (typeof question.title === "object" ? question.title[language] || question.title.en : question.title) || name;
@@ -88,23 +49,63 @@ function given(sheet, kind, app) {
   return { ...said, "original-purpose": field(sheet, "original").value.trim(), setup: JSON.stringify(answers) };
 }
 
-const HEADS = { clone: "Clone", describe: "Name and purpose", remove: "Remove" };
+export class AiosAppActions extends Page {
+  static properties = { ...Page.properties, menu: { state: true }, edit: { state: true } };
+  static styles = [pageStyles, menuStyles];
 
-export function appSheet(shell) {
-  if (!shell.edit) return nothing;
-  const { kind, app } = shell.edit;
-  const close = () => { shell.edit = null; shell.problem = ""; };
-  const act = async (event) => {
-    const options = given(event.currentTarget.closest("ui-sheet"), kind, app);
-    if (!options || !await shell.run(kind, [app.name], options)) return;
-    if (kind === "remove") shell.running = shell.running.filter((name) => name !== app.name);
-    close();
-  };
-  const body = kind === "clone" ? cloneFields(app) : kind === "describe" ? describeFields(app)
-    : html`<p class="foot">${t("The app leaves the workspace. Its folder and its data stay where they are:")} <code>${app.workdir}</code></p>`;
-  return html`<ui-sheet open heading=${`${t(HEADS[kind])}: ${app.title}`} @close=${close}>
-    ${shell.problem ? html`<ui-note kind="bad">${shell.problem}</ui-note>` : nothing}${body}
-    <ui-button slot="start" @click=${close}>${t("Cancel")}</ui-button>
-    <ui-button slot="end" kind=${kind === "remove" ? "bad" : "filled"} @click=${act}>${t(HEADS[kind] === "Name and purpose" ? "Save" : HEADS[kind])}</ui-button>
-  </ui-sheet>`;
+  constructor() {
+    super();
+    Object.assign(this, { menu: null, edit: null });
+  }
+
+  // Opens the menu of an app at its tile, or where the pointer is. The keyboard is in the menu at once.
+  open(app, tile, event) {
+    event?.preventDefault();
+    const box = tile.getBoundingClientRect();
+    const at = event?.clientX ? { x: event.clientX, y: event.clientY } : { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    this.menu = { app, x: Math.min(at.x, innerWidth - 230), y: Math.min(at.y, innerHeight - 160) };
+    this.updateComplete.then(() => this.renderRoot.querySelector(".menu button")?.focus());
+  }
+
+  keyed(event) {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    const items = [...event.currentTarget.querySelectorAll("button")];
+    if (event.key === "Escape") this.menu = null;
+    if (step) items[(items.indexOf(event.target) + step + items.length) % items.length].focus();
+  }
+
+  get list() {
+    const { menu } = this;
+    const close = () => { this.menu = null; };
+    const choose = (kind) => { Object.assign(this, { menu: null, problem: "", edit: { kind, app: menu.app } }); };
+    return html`<div class="menu-back" @click=${close} @contextmenu=${(event) => { event.preventDefault(); close(); }} @keydown=${this.keyed}>
+      <div class="menu" role="menu" aria-label=${menu.app.title} style="left:${menu.x}px;top:${menu.y}px" @click=${(event) => event.stopPropagation()}>
+        ${ACTS.map(([kind, label]) => html`<button role="menuitem" class=${kind === "remove" ? "bad" : ""} @click=${() => choose(kind)}>${t(label)}</button>`)}
+      </div></div>`;
+  }
+
+  async done(sheet) {
+    const { kind, app } = this.edit;
+    const options = given(sheet, kind, app);
+    if (!options || !await this.act(kind, [app.name], options)) return;
+    if (kind === "remove") say(this, "removed", app.name);
+    this.edit = null;
+  }
+
+  get sheet() {
+    const { kind, app } = this.edit;
+    const close = () => { this.edit = null; this.problem = ""; };
+    const body = kind === "clone" ? cloneFields(app) : kind === "describe" ? describeFields(app)
+      : html`<p class="foot">${t("The app leaves the workspace. Its folder and its data stay where they are:")} <code>${app.workdir}</code></p>`;
+    return html`<ui-sheet open heading=${`${t(HEADS[kind])}: ${app.title}`} @close=${close}>${this.note}${body}
+      <ui-button slot="start" @click=${close}>${t("Cancel")}</ui-button>
+      <ui-button slot="end" kind=${kind === "remove" ? "bad" : "filled"} @click=${(event) => this.done(event.currentTarget.closest("ui-sheet"))}>${t(kind === "describe" ? "Save" : HEADS[kind])}</ui-button>
+    </ui-sheet>`;
+  }
+
+  render() {
+    return html`${this.menu ? this.list : nothing}${this.edit ? this.sheet : nothing}`;
+  }
 }
+
+if (!customElements.get("aios-app-actions")) customElements.define("aios-app-actions", AiosAppActions);

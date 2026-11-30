@@ -1,8 +1,9 @@
 // The workspace: two views, the app menu and the chat with the workspace's agent, and a dock that
 // switches between them. An app opened from the menu fills the screen above the dock.
 //
-// It is one element, <aios-app>, written with Lit; its pages are templates that draw what the element
-// holds. mount(target, host) is what a page calls: its own (standalone.js), or a larger workspace
+// It is one element, <aios-app>, written with Lit. It holds what every page needs: the root and its apps,
+// what waits, where the user is. Each page is an element of its own and keeps what only it needs
+// (page.js). mount(target, host) is what a page calls: its own (standalone.js), or a larger workspace
 // that takes this one in as an app.
 import "../kit/chat.js";
 import { watch } from "../kit/changes.js";
@@ -10,44 +11,48 @@ import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
 import { TOKENS, worded } from "./chat-look.js";
-import { automationSheet } from "./automation.js";
-import { AGENT, away, dock, dockMode, mark, startable } from "./dock.js";
-import { dress } from "./look.js";
-import { people } from "./accounts.js";
-import { browse, files, fileSheet } from "./files.js";
-import { FILES, home, INBOX, NOTES, SETTINGS, USERS } from "./home.js";
-import { inbox } from "./inbox.js";
-import { settings } from "./settings.js";
+import { AGENT, away, dock, dockMode, keptDock, mark, startable } from "./dock.js";
+import "./files.js";
+import { FILES, INBOX, NOTES, SETTINGS, USERS } from "./home.js";
+import "./inbox.js";
+import { Look } from "./look.js";
+import "./settings.js";
 import { slide } from "./slide.js";
 import { dockStyles } from "./styles-dock.js";
+import { iconStyles } from "./styles-page.js";
 import { tokens } from "../ui/all.js";
-import { wallStyles } from "./styles-wall.js";
+import { wallPicture, wallStyles } from "./styles-wall.js";
 import { styles } from "./styles.js";
-import { users } from "./users.js";
-import { appSheet, tileMenu } from "./tile-menu.js";
-import { menuStyles } from "./styles-menu.js";
+import "./users.js";
 import { language, t } from "./texts.js";
 
 const STATE = { state: true };
+// The pages of the workspace itself, by their place in the address: the class of the section that shows each.
+const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [USERS.name]: "users", [FILES.name]: "files", [SETTINGS.name]: "settings" };
+
 export class AiosApp extends LitElement {
-  static styles = [tokens, styles, dockStyles, wallStyles, menuStyles];
-  static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,
-    running: STATE, launched: STATE, people: STATE, notice: STATE, shelf: STATE, doc: STATE, dockMode: STATE, menu: STATE, edit: STATE };
+  static styles = [tokens, styles, iconStyles, dockStyles, wallPicture, wallStyles];
+  // data: the root and its apps. desk: what waits, automations, runs. open: name -> what an app's check reports.
+  // worn: the look as it is worn (look.js sets it). running, launched: the apps in the dock.
+  static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE,
+    running: STATE, launched: STATE, dockMode: STATE, worn: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "", people: null, notice: "", shelf: null, doc: null, dockMode: dockMode(), menu: null, edit: null });
+    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", origin: null, running: [], launched: "", dockMode: dockMode() });
+    // A command of the workspace, handed to every page. It fails with the command's words; then nothing is read again.
+    this.run = async (command, positional = [], options = {}) => { await this.api.run(command, positional, options); await this.load(); };
   }
 
   connectedCallback() {
     super.connectedCallback();
     this.api = new Api(this.host.base);
     this.slots = new Slots(this.host);
-    dress(this);
+    this.look = new Look(this);
     this.path = this.host.path();
     this.host.onPath(() => { this.path = this.host.path(); });
     this.load().catch((error) => { this.problem = error.message; });
-    this.unwatch = watch(null, () => this.look());  // the host says when an app or the inbox has something new
+    this.unwatch = watch(null, () => this.glance());  // the host says when an app or the inbox has something new
   }
 
   disconnectedCallback() {
@@ -60,36 +65,16 @@ export class AiosApp extends LitElement {
     // An app's picture lies with the app: its address is the app's own, below the workspace's.
     const pictured = (app) => ({ ...app, picture: app.image ? `${this.host.base}${app.base}${app.image}` : "" });
     this.data = { ...data, apps: data.apps.map(pictured) };
-    await this.look();
+    await this.glance();
   }
 
   // What waits, what ran and what every app's check reports. Asked when the host says something changed;
   // only what changed is drawn.
-  async look() {
+  async glance() {
     if (!this.data?.initialized) return;
     const [desk, check] = await Promise.all([this.api.get("inbox").catch(() => null), this.api.get("check").catch(() => ({ apps: [] }))]);
     if (desk) this.desk = desk;
     this.open = { ...Object.fromEntries(check.apps.map((app) => [app.name, app.open])), [NOTES.name]: (check.knowledge || []).length };
-  }
-
-  // A command of the workspace. Resolves to true if it ran; what went wrong is shown.
-  async run(command, positional = [], options = {}) {
-    this.problem = "";
-    return this.api.run(command, positional, options).then(() => this.load()).then(() => true, (error) => { this.problem = error.message; return false; });
-  }
-
-  // Who is signed in and, for an administrator, the accounts. Asked when the app Users is opened.
-  async meet() {
-    this.people = await people().catch((error) => { this.problem = error.message; return this.people; });
-  }
-
-  // A change to the accounts. Resolves to true if it was made; said: what to tell the user then.
-  async manage(work, said = "") {
-    Object.assign(this, { problem: "", notice: "" });
-    const done = await work.then(() => true, (error) => { this.problem = error.message; return false; });
-    await this.meet();
-    this.notice = done ? said : "";
-    return done;
   }
 
   get place() {
@@ -100,12 +85,6 @@ export class AiosApp extends LitElement {
   get app() {
     if (this.place === NOTES.name) return this.data?.initialized ? NOTES : undefined;
     return this.data?.apps.find((app) => app.name === this.place);
-  }
-
-  // Remembers the tile that was tapped: the page grows from there, as an app does on a phone.
-  from(tile) {
-    const box = tile.querySelector(".app-icon").getBoundingClientRect();
-    this.origin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   }
 
   grow() {
@@ -134,8 +113,7 @@ export class AiosApp extends LitElement {
   surface(place, inside = false) {
     const slot = this.slots.mounted.get(place)?.element;
     if (slot || inside) return inside ? slot : this.renderRoot.querySelector(".stage");
-    const own = { [AGENT]: ".agent", [INBOX.name]: ".inbox", [USERS.name]: ".users", [FILES.name]: ".files", [SETTINGS.name]: ".settings:not(.users):not(.files)" };
-    return this.renderRoot.querySelector(`.page${own[place] || ".home"}`);
+    return this.renderRoot.querySelector(`.page.${OWN[place] || "home"}`);
   }
 
   // An app that is opened joins the dock and stays there. The one that was just started is remembered
@@ -157,27 +135,37 @@ export class AiosApp extends LitElement {
     const stage = this.renderRoot.querySelector(".stage");
     if (changed.has("path")) this.arrived(stage, changed.get("path"));
     else if (this.app && stage && changed.has("data")) this.slots.show(stage, this.app);  // the first look: now the apps are known
-    if (changed.has("path") && this.place === USERS.name) this.meet();
-    if ((changed.has("path") || changed.has("data")) && this.place === FILES.name) browse(this);
+  }
+
+  // The place that is shown: an app on the stage, one of the workspace's own pages once what it shows is known, else the app menu.
+  get at() {
+    const page = OWN[this.place];
+    const needs = { inbox: this.desk, settings: this.desk, files: this.data };  // what a page shows must be read first
+    return this.app ? "stage" : page && (!(page in needs) || needs[page]) ? page : "home";
+  }
+
+  pages(at) {
+    const { host, run, data, desk } = this;
+    const left = (event) => { this.running = this.running.filter((name) => name !== event.detail); };
+    return html`<section class="page home" ?hidden=${at !== "home"}>${data ? html`<aios-home .host=${host} .run=${run} .data=${data} .open=${this.open} waiting=${desk?.items.length || 0}
+          @origin=${(event) => { this.origin = event.detail; }} @removed=${left}></aios-home>` : nothing}
+        ${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</section>
+      <section class="page agent" ?hidden=${at !== "agent"}>
+        <agent-chat wide .base=${host.base} .tokens=${TOKENS} .tool=${worded} @done=${() => this.glance()}
+          .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
+          .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
+      <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<aios-inbox .run=${run} .desk=${desk}></aios-inbox>` : nothing}</section>
+      <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<aios-settings .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
+        .dockMode=${this.dockMode} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></aios-settings>` : nothing}</section>
+      <section class="page users" ?hidden=${at !== "users"}><aios-users .host=${host} ?active=${at === "users"}></aios-users></section>
+      <section class="page files" ?hidden=${at !== "files"}>${data ? html`<aios-files .host=${host} .apps=${data.apps} .path=${this.path}></aios-files>` : nothing}</section>
+      <div class="page stage" ?hidden=${at !== "stage"}></div>`;
   }
 
   render() {
-    const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : this.place === FILES.name && this.data ? "files" : "home";
-    const note = this.problem && !this.sheet && !this.edit ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing;
+    const { at } = this;
     return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
-      <div class="wall" aria-hidden="true"><i></i></div><main class="screen">
-        <section class="page home" ?hidden=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>
-        <section class="page agent" ?hidden=${at !== "agent"}>
-          <agent-chat wide .base=${this.host.base} .tokens=${TOKENS} .tool=${worded} @done=${() => this.look()}
-            .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
-            .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
-        <section class="page inbox" ?hidden=${at !== "inbox"}>${at === "inbox" ? [inbox(this), note] : nothing}</section>
-        <section class="page settings" ?hidden=${at !== "settings"}>${at === "settings" ? [settings(this), note] : nothing}</section>
-        <section class="page settings users" ?hidden=${at !== "users"}>${at === "users" ? [users(this), note] : nothing}</section>
-        <section class="page settings files" ?hidden=${at !== "files"}>${at === "files" ? [files(this), note] : nothing}</section>
-        <div class="page stage" ?hidden=${at !== "stage"}></div>
-      </main>
-      ${dock(this)}${this.desk ? automationSheet(this) : nothing}${fileSheet(this)}${tileMenu(this)}${appSheet(this)}
+      <div class="wall" aria-hidden="true"><i></i></div><main class="screen">${this.pages(at)}</main>${dock(this)}
     </div>`;
   }
 }

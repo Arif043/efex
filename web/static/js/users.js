@@ -1,7 +1,10 @@
 // The app "Users": your own account, and for an administrator everyone who may sign in to this
-// workspace. A password is typed here and goes to the host; it is never shown again.
+// workspace. A password is typed here and goes to the host; it is never shown again. It is the element
+// <aios-users>, which asks the host itself: the accounts lie with the host, not with the workspace.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { addUser, changeOwnPassword, removeUser, setPassword, setRole } from "./accounts.js";
+import { addUser, changeOwnPassword, people, removeUser, setPassword, setRole } from "./accounts.js";
+import { Page } from "./page.js";
+import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
 
 const day = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
@@ -16,47 +19,77 @@ function given(box) {
   return { fields, values: Object.fromEntries(fields.map((entry) => [entry.getAttribute("name"), entry.localName === "ui-switch" ? entry.checked : entry.value])) };
 }
 
-// Hands the fields of a box to work. If that went well the fields are emptied.
-function sent(shell, work, said) {
-  return async (event) => {
-    const filled = given(event.currentTarget.closest("ui-fold, ui-group"));
-    if (!filled || !await shell.manage(work(filled.values), said)) return;
-    for (const entry of filled.fields) Object.assign(entry, entry.localName === "ui-switch" ? { checked: false } : { value: "" });
-  };
+export class AiosUsers extends Page {
+  // active: the page is shown. Who is signed in and the accounts are asked whenever it comes into sight.
+  static properties = { ...Page.properties, active: { type: Boolean }, people: { state: true }, notice: { state: true } };
+  static styles = [pageStyles];
+
+  constructor() {
+    super();
+    Object.assign(this, { people: null, notice: "" });
+  }
+
+  updated(changed) {
+    if (changed.has("active") && this.active) this.meet();
+  }
+
+  async meet() {
+    this.people = await people().catch((error) => { this.problem = error.message; return this.people; });
+  }
+
+  // A change to the accounts. Resolves to true if it was made; said: what to tell the user then.
+  async manage(work, said = "") {
+    Object.assign(this, { problem: "", notice: "" });
+    const done = await work.then(() => true, (error) => { this.problem = error.message; return false; });
+    await this.meet();
+    this.notice = done ? said : "";
+    return done;
+  }
+
+  // Hands the fields of a box to work. If that went well the fields are emptied.
+  sent(work, said) {
+    return async (event) => {
+      const filled = given(event.currentTarget.closest("ui-fold, ui-group"));
+      if (!filled || !await this.manage(work(filled.values), said)) return;
+      for (const entry of filled.fields) Object.assign(entry, entry.localName === "ui-switch" ? { checked: false } : { value: "" });
+    };
+  }
+
+  get mine() {
+    const { me } = this.people;
+    const change = this.sent((filled) => changeOwnPassword(filled.current, filled.password), "Password changed.");
+    return html`<ui-group heading=${t("My account")} foot=${t("A password has at least 12 characters. Changing it signs you out everywhere else.")} @enter=${change}>
+      <ui-row label=${me.name} detail=${t(me.admin ? "Administrator" : "User")}>${act("Sign out", this.host.signOut, "quiet")}</ui-row>
+      ${field("Current password", "current", "password", "current-password")}${field("New password", "password", "password", "new-password")}
+      <ui-row>${act("Change password", change, "filled")}</ui-row></ui-group>`;
+  }
+
+  person(user) {
+    const own = user.name === this.people.me.name;
+    const role = () => this.manage(setRole(user.name, !user.admin));
+    const remove = () => confirm(`${t("Remove this account?")} ${user.name}`) && this.manage(removeUser(user.name));
+    const renew = this.sent((filled) => setPassword(user.name, filled.password), "Password set.");
+    return html`<ui-fold label=${user.name} detail=${`${t(user.admin ? "Administrator" : "User")} · ${t("since")} ${day.format(new Date(user.created * 1000))}`} @enter=${renew}>
+      ${field("New password", "password", "password", "new-password")}
+      <ui-row>${act(user.admin ? "Take administrator away" : "Make administrator", role, "quiet")}${own ? nothing : act("Remove", remove, "bad")}${act("Set password", renew)}</ui-row></ui-fold>`;
+  }
+
+  get adding() {
+    const add = this.sent((filled) => addUser(filled.name, filled.password, filled.admin), "Account added.");
+    return html`<ui-group heading=${t("New account")} foot=${t("Give the password to the person yourself. They change it under My account.")} @enter=${add}>
+      ${field("Name", "name")}${field("Password", "password", "password", "new-password")}
+      <ui-row label=${t("Administrator")} detail=${t("May add and remove accounts.")}><ui-switch name="admin" label=${t("Administrator")}></ui-switch></ui-row>
+      <ui-row>${act("Add", add, "filled")}</ui-row></ui-group>`;
+  }
+
+  render() {
+    if (!this.people) return html`<h1>${t("Users")}</h1>${this.note}`;
+    const { me, users: all } = this.people;
+    const said = this.notice ? html`<ui-note role="status">${t(this.notice)}</ui-note>` : nothing;
+    const others = me.admin ? html`<ui-group heading=${t("Accounts")}>${all.map((user) => this.person(user))}</ui-group>${this.adding}`
+      : html`<ui-note>${t("An administrator adds and removes accounts.")}</ui-note>`;
+    return html`<h1>${t("Users")}</h1>${said}${this.mine}${others}${this.note}`;
+  }
 }
 
-function mine(shell) {
-  const { me } = shell.people;
-  const change = sent(shell, (filled) => changeOwnPassword(filled.current, filled.password), "Password changed.");
-  return html`<ui-group heading=${t("My account")} foot=${t("A password has at least 12 characters. Changing it signs you out everywhere else.")} @enter=${change}>
-    <ui-row label=${me.name} detail=${t(me.admin ? "Administrator" : "User")}>${act("Sign out", shell.host.signOut, "quiet")}</ui-row>
-    ${field("Current password", "current", "password", "current-password")}${field("New password", "password", "password", "new-password")}
-    <ui-row>${act("Change password", change, "filled")}</ui-row></ui-group>`;
-}
-
-function person(shell, user) {
-  const own = user.name === shell.people.me.name;
-  const role = () => shell.manage(setRole(user.name, !user.admin));
-  const remove = () => confirm(`${t("Remove this account?")} ${user.name}`) && shell.manage(removeUser(user.name));
-  const renew = sent(shell, (filled) => setPassword(user.name, filled.password), "Password set.");
-  return html`<ui-fold label=${user.name} detail=${`${t(user.admin ? "Administrator" : "User")} · ${t("since")} ${day.format(new Date(user.created * 1000))}`} @enter=${renew}>
-    ${field("New password", "password", "password", "new-password")}
-    <ui-row>${act(user.admin ? "Take administrator away" : "Make administrator", role, "quiet")}${own ? nothing : act("Remove", remove, "bad")}${act("Set password", renew)}</ui-row></ui-fold>`;
-}
-
-function adding(shell) {
-  const add = sent(shell, (filled) => addUser(filled.name, filled.password, filled.admin), "Account added.");
-  return html`<ui-group heading=${t("New account")} foot=${t("Give the password to the person yourself. They change it under My account.")} @enter=${add}>
-    ${field("Name", "name")}${field("Password", "password", "password", "new-password")}
-    <ui-row label=${t("Administrator")} detail=${t("May add and remove accounts.")}><ui-switch name="admin" label=${t("Administrator")}></ui-switch></ui-row>
-    <ui-row>${act("Add", add, "filled")}</ui-row></ui-group>`;
-}
-
-export function users(shell) {
-  if (!shell.people) return html`<h1>${t("Users")}</h1>`;
-  const { me, users: all } = shell.people;
-  const said = shell.notice ? html`<ui-note role="status">${t(shell.notice)}</ui-note>` : nothing;
-  const others = me.admin ? html`<ui-group heading=${t("Accounts")}>${all.map((user) => person(shell, user))}</ui-group>${adding(shell)}`
-    : html`<ui-note>${t("An administrator adds and removes accounts.")}</ui-note>`;
-  return html`<h1>${t("Users")}</h1>${said}${mine(shell)}${others}`;
-}
+if (!customElements.get("aios-users")) customElements.define("aios-users", AiosUsers);

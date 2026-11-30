@@ -55,6 +55,28 @@ export function choose(shell, what, value) {
   dress(shell);
 }
 
+// The look of one workspace, for whoever lets the user set it. target: the workspace's element, which wears it.
+export class Look {
+  constructor(target) {
+    this.target = target;
+    dress(target);
+  }
+
+  choose(what, value) {
+    choose(this.target, what, value);
+  }
+
+  // One part of the tuning of the wallpaper that is shown; no name: everything as it comes again.
+  tune(name, value) {
+    tune(this.target, name, value);
+  }
+
+  // A picture of the user's becomes the wallpaper. Fails if it cannot be read or kept.
+  own(file) {
+    return ownWall(this.target, file);
+  }
+}
+
 // Whether the upper part of the picture, where the tiles stand, is dark: then their names are written light.
 function inkFor(canvas) {
   const small = Object.assign(document.createElement("canvas"), { width: 32, height: 32 });

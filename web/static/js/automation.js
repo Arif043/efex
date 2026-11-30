@@ -1,9 +1,13 @@
 // The sheet for a new automation: the event, the prompt for the agent, the mode, and when it is active.
-// Built from what the apps declare: choose an event, its arguments are offered for the prompt.
-import { html, nothing } from "../kit/vendor/lit.js";
+// Built from what the apps declare: choose an event, its arguments are offered for the prompt. It is the element
+// <aios-automation>; whoever holds it opens it and hears "close" when it is left or the automation was made.
+import { css, html, nothing } from "../kit/vendor/lit.js";
 import { named } from "./inbox.js";
-import { DAYS } from "./settings.js";
+import { Page, say } from "./page.js";
+import { pageStyles } from "./styles-page.js";
 import { t } from "./texts.js";
+
+export const DAYS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
 
 const MODES = ["confirm", "auto"];
 
@@ -24,26 +28,44 @@ function when() {
     ${time("from")}${time("to")}</ui-group>`;
 }
 
-export function automationSheet(shell) {
-  if (!shell.sheet) return nothing;
-  const { desk } = shell;
-  const names = Object.keys(desk.types).sort();
-  const chosen = shell.sheetEvent || names[0];
-  const close = () => { shell.sheet = false; shell.problem = ""; };
-  const add = (event) => {
-    const filled = given(event.currentTarget.closest("ui-sheet"));
-    if (filled) shell.run("automation-add", [], filled).then((done) => { if (done) close(); });
-  };
-  const usable = `${t("You can use")}: ${Object.keys(desk.types[chosen]?.args || {}).map((arg) => `{${arg}}`).join(" ")}`;
-  return html`<ui-sheet open heading=${t("New automation")} @close=${close}>
-    ${shell.problem ? html`<ui-note kind="bad">${shell.problem}</ui-note>` : nothing}
-    <ui-group foot=${usable}>
-      <ui-row label=${t("Event")}><ui-select name="on" label=${t("Event")} .options=${names.map((name) => [name, named(name, desk)])} .value=${chosen}
-        @change=${(event) => { shell.sheetEvent = event.target.value; }}></ui-select></ui-row>
-      <ui-row wide label=${t("Prompt")}><ui-text name="prompt" rows="4" label=${t("Prompt")} placeholder=${t("Task for the agent of the workspace")} required></ui-text></ui-row>
-      <ui-row label=${t("Mode")}><ui-segmented name="mode" label=${t("Mode")} .options=${MODES.map((mode) => [mode, t(mode)])} value="confirm"></ui-segmented></ui-row>
-      <ui-row label=${t("Queue")} detail=${t("Events that come while the agent works wait and follow one by one.")}><ui-switch name="queue" label=${t("Queue")}></ui-switch></ui-row>
-    </ui-group>${when()}
-    <ui-button slot="start" @click=${close}>${t("Cancel")}</ui-button><ui-button slot="end" kind="filled" @click=${add}>${t("Add")}</ui-button>
-  </ui-sheet>`;
+export class AiosAutomation extends Page {
+  // desk: the events the apps declare. open: the sheet is shown. chosen: the event the sheet is about.
+  static properties = { ...Page.properties, desk: { attribute: false }, open: { type: Boolean }, chosen: { state: true } };
+  static styles = [pageStyles, css`:host { display: contents; }`];  // it lies over the page and takes no place in it
+
+  constructor() {
+    super();
+    this.chosen = "";
+  }
+
+  close() {
+    this.problem = "";
+    say(this, "close");
+  }
+
+  async add(sheet) {
+    const filled = given(sheet);
+    if (filled && await this.act("automation-add", [], filled)) this.close();
+  }
+
+  render() {
+    if (!this.open) return nothing;
+    const { desk } = this;
+    const names = Object.keys(desk.types).sort();
+    const chosen = this.chosen || names[0];
+    const usable = `${t("You can use")}: ${Object.keys(desk.types[chosen]?.args || {}).map((arg) => `{${arg}}`).join(" ")}`;
+    return html`<ui-sheet open heading=${t("New automation")} @close=${this.close}>${this.note}
+      <ui-group foot=${usable}>
+        <ui-row label=${t("Event")}><ui-select name="on" label=${t("Event")} .options=${names.map((name) => [name, named(name, desk)])} .value=${chosen}
+          @change=${(event) => { this.chosen = event.target.value; }}></ui-select></ui-row>
+        <ui-row wide label=${t("Prompt")}><ui-text name="prompt" rows="4" label=${t("Prompt")} placeholder=${t("Task for the agent of the workspace")} required></ui-text></ui-row>
+        <ui-row label=${t("Mode")}><ui-segmented name="mode" label=${t("Mode")} .options=${MODES.map((mode) => [mode, t(mode)])} value="confirm"></ui-segmented></ui-row>
+        <ui-row label=${t("Queue")} detail=${t("Events that come while the agent works wait and follow one by one.")}><ui-switch name="queue" label=${t("Queue")}></ui-switch></ui-row>
+      </ui-group>${when()}
+      <ui-button slot="start" @click=${this.close}>${t("Cancel")}</ui-button>
+      <ui-button slot="end" kind="filled" @click=${(event) => this.add(event.currentTarget.closest("ui-sheet"))}>${t("Add")}</ui-button>
+    </ui-sheet>`;
+  }
 }
+
+if (!customElements.get("aios-automation")) customElements.define("aios-automation", AiosAutomation);

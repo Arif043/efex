@@ -1,10 +1,13 @@
 // The app menu: one tile per app, as on a phone's home screen. Five tiles are the workspace's own:
 // the knowledge base every app shares, the inbox, with the number of what waits, the files of the apps,
-// the users and the settings.
+// the users and the settings. It is the element <aios-home>.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { appIcon, picture } from "./icons.js";
+import { Page, say } from "./page.js";
+import { homeStyles } from "./styles-home.js";
+import { iconStyles, pageStyles } from "./styles-page.js";
 import { t } from "./texts.js";
-import { menuOf } from "./tile-menu.js";
+import "./tile-menu.js";
 
 // The knowledge base is drawn by a module of the workspace itself, mounted like the module of an app.
 export const NOTES = { name: "_notes", title: "Knowledge base", icon: "notes", colour: "#6b4ee6", base: "", module: "js/notes/app.js" };
@@ -12,32 +15,61 @@ export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#
 export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#5e5ce6" };
 export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "#0a84ff" };
 export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
+const HOLD_MS = 520;
 
-// own: a tile of the workspace itself. An app's tile has a menu besides: clone, name and purpose, remove.
-function tile(app, target, title, badge, shell, own = true) {
-  const menu = own ? { click: (event) => shell.from(event.currentTarget) } : menuOf(shell, app);
-  return html`<li><a class="tile" draggable="false" href=${shell.host.link(target)} title=${app.purpose || nothing} aria-haspopup=${own ? nothing : "menu"} @click=${menu.click}
-    @contextmenu=${menu.contextmenu} @pointerdown=${menu.pointerdown} @pointerup=${menu.stop} @pointermove=${menu.stop} @pointercancel=${menu.stop}>
-    <span class="tile-icon">${appIcon(app)}${badge ? html`<i class="badge" aria-label=${`${badge} ${t("open")}`}>${badge}</i>` : nothing}</span>
-    <span class="tile-name">${title}</span></a></li>`;
+export class AiosHome extends Page {
+  // data: the root and its apps. open: name -> what an app's check reports. waiting: how much waits in the inbox.
+  static properties = { ...Page.properties, data: { attribute: false }, open: { attribute: false }, waiting: { type: Number } };
+  static styles = [pageStyles, iconStyles, homeStyles];
+
+  // The tile that was tapped: the page of the app grows from there, as an app does on a phone.
+  from(tile) {
+    const box = tile.querySelector(".app-icon").getBoundingClientRect();
+    say(this, "origin", { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+  }
+
+  // What an app's tile answers to besides a tap: the right mouse button, the menu key, a long touch.
+  menuOf(app) {
+    let timer = 0;
+    let held = false;
+    const open = (tile, event) => this.renderRoot.querySelector("aios-app-actions").open(app, tile, event);
+    return { stop: () => clearTimeout(timer), contextmenu: (event) => open(event.currentTarget, event),
+      pointerdown: (event) => {
+        held = false;
+        const tile = event.currentTarget;
+        if (event.pointerType !== "mouse") timer = setTimeout(() => { held = true; open(tile); }, HOLD_MS);
+      },
+      click: (event) => { if (held) { event.preventDefault(); held = false; } else this.from(event.currentTarget); } };
+  }
+
+  // own: a tile of the workspace itself. An app's tile has a menu besides: clone, name and purpose, remove.
+  tile(app, target, title, badge = "", own = true) {
+    const on = own ? { click: (event) => this.from(event.currentTarget) } : this.menuOf(app);
+    return html`<li><a class="tile" draggable="false" href=${this.host.link(target)} title=${app.purpose || nothing} aria-haspopup=${own ? nothing : "menu"} @click=${on.click}
+      @contextmenu=${on.contextmenu} @pointerdown=${on.pointerdown} @pointerup=${on.stop} @pointermove=${on.stop} @pointercancel=${on.stop}>
+      <span class="tile-icon">${appIcon(app)}${badge ? html`<i class="badge" aria-label=${`${badge} ${t("open")}`}>${badge}</i>` : nothing}</span>
+      <span class="tile-name">${title}</span></a></li>`;
+  }
+
+  get empty() {
+    const { data } = this;
+    if (data.initialized && data.apps.length) return nothing;
+    return data.initialized
+      ? html`<p class="hint">${t("No app yet. Add one in a terminal:")}<code>aios.py add &lt;skill&gt; &lt;folder&gt;</code></p>`
+      : html`<p class="hint">${t("This folder is no workspace yet.")}<code>${data.root}</code>
+          <ui-button kind="filled" @click=${() => this.act("init")}>${t("Create workspace")}</ui-button></p>`;
+  }
+
+  render() {
+    const { data } = this;
+    const own = [[NOTES, `${NOTES.name}/`, ""], [INBOX, INBOX.name, this.waiting || ""], [FILES, FILES.name, ""], [USERS, USERS.name, ""], [SETTINGS, SETTINGS.name, ""]];
+    return html`<h1>${data.title || "aios"}</h1>
+      <ul class="tiles">
+        ${data.apps.map((app) => this.tile(app, `${app.name}/`, app.title, this.open[app.name] ? "!" : "", false))}
+        ${data.initialized ? own.map(([app, target, badge]) => this.tile(app, target, t(app.title), badge)) : nothing}
+      </ul>${this.empty}${this.note}
+      <aios-app-actions .run=${this.run}></aios-app-actions>`;
+  }
 }
 
-function empty(shell) {
-  const { data } = shell;
-  if (data.initialized && data.apps.length) return nothing;
-  return data.initialized
-    ? html`<p class="hint">${t("No app yet. Add one in a terminal:")}<code>aios.py add &lt;skill&gt; &lt;folder&gt;</code></p>`
-    : html`<p class="hint">${t("This folder is no workspace yet.")}<code>${data.root}</code>
-        <ui-button kind="filled" @click=${() => shell.run("init")}>${t("Create workspace")}</ui-button></p>`;
-}
-
-export function home(shell) {
-  const { data } = shell;
-  const waiting = shell.desk?.items.length || "";
-  return html`<h1>${data.title || "aios"}</h1>
-    <ul class="tiles">
-      ${data.apps.map((app) => tile(app, `${app.name}/`, app.title, shell.open[app.name] ? "!" : "", shell, false))}
-      ${data.initialized ? [tile(NOTES, `${NOTES.name}/`, t(NOTES.title), "", shell), tile(INBOX, INBOX.name, t(INBOX.title), waiting, shell), tile(FILES, FILES.name, t(FILES.title), "", shell), tile(USERS, USERS.name, t(USERS.title), "", shell),
-        tile(SETTINGS, SETTINGS.name, t(SETTINGS.title), "", shell)] : nothing}
-    </ul>${empty(shell)}`;
-}
+if (!customElements.get("aios-home")) customElements.define("aios-home", AiosHome);
