@@ -1,10 +1,11 @@
 // <ui-button kind="filled|quiet|bad">: a push button. Without a kind it is the raised button of a desk; "filled"
-// is the one thing to do here, "quiet" stands back, "bad" removes something.
-import { LitElement, css, html } from "../kit/vendor/lit.js";
+// is the one thing to do here, "quiet" stands back, "bad" removes something. "icon": it holds an icon alone and
+// is round; then "label" says what it does. "pressed": it is on, as a button that shows or hides something.
+import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { control } from "./tokens.js";
 
 export class UiButton extends LitElement {
-  static properties = { kind: { reflect: true }, disabled: { type: Boolean, reflect: true }, type: {} };
+  static properties = { kind: { reflect: true }, disabled: { type: Boolean, reflect: true }, type: {}, label: {}, icon: { type: Boolean, reflect: true }, pressed: { type: Boolean, reflect: true } };
   static styles = [control, css`
     :host { display: inline-flex; }
     button { font: inherit; font-weight: 500; color: inherit; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -12,6 +13,9 @@ export class UiButton extends LitElement {
     :host([kind="filled"]) button { background: var(--ui-accent); color: var(--ui-on-accent); box-shadow: none; }
     :host([kind="quiet"]) button { background: transparent; color: var(--ui-accent); box-shadow: none; }
     :host([kind="bad"]) button { background: transparent; color: var(--ui-bad); box-shadow: none; }
+    :host([icon]) button { width: var(--ui-height); padding: 0; border-radius: 50%; }
+    :host([icon]:not([kind])) button { background: var(--ui-control); box-shadow: none; color: var(--ui-accent); }
+    :host([pressed]) button { background: var(--ui-accent); color: var(--ui-on-accent); box-shadow: none; }
     button:disabled { opacity: 0.45; cursor: default; }
     @media (hover: hover) { button:hover:not(:disabled) { filter: brightness(0.96); } :host(:is([kind="quiet"], [kind="bad"])) button:hover:not(:disabled) { background: var(--ui-control); } }
     @media (prefers-reduced-motion: no-preference) { button { transition: transform 120ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 120ms; } button:active:not(:disabled) { transform: scale(0.97); } }`];
@@ -23,7 +27,8 @@ export class UiButton extends LitElement {
   }
 
   render() {
-    return html`<button ?disabled=${this.disabled} type=${this.type || "button"}><slot></slot></button>`;
+    const pressed = this.pressed === undefined ? nothing : String(this.pressed);  // only a button that can stay pressed says whether it is
+    return html`<button ?disabled=${this.disabled} type=${this.type || "button"} aria-label=${this.label || nothing} title=${this.label || nothing} aria-pressed=${pressed}><slot></slot></button>`;
   }
 }
 

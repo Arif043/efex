@@ -34,5 +34,10 @@ export const control = css`
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--ui-accent) 55%, transparent); outline-offset: 1px; }
 `;
 
+// An icon inside a widget: drawn as a line in the colour of the words around it.
+export const lineIcon = css`
+svg { width: 1.15em; height: 1.15em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+`;
+
 // Tells whoever holds the widget what was chosen, as a native control would.
 export const told = (element, name) => element.dispatchEvent(new Event(name, { bubbles: true, composed: true }));

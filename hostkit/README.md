@@ -97,16 +97,16 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; }`];   // an app's ow
 
 | Widget | What it is | Says |
 |---|---|---|
-| `<ui-group heading foot>` · `<ui-row label detail>` | rows that belong together in one box; a row has its label left and its control right (`wide`: the whole width; slot `lead`: an icon; `href`: it leads somewhere; `press`: it is pressed like a button) | |
-| `<ui-button kind>` | a push button; `filled` the one thing to do, `quiet` stands back, `bad` removes | `click` |
+| `<ui-group heading foot>` · `<ui-row label detail>` | rows that belong together in one box; a row has its label left and its control right (`wide`: the whole width; slot `lead`: an icon; `href`: it leads somewhere; `press`: it is pressed like a button; `current`: it is the one that is open; `drag`: it can be dragged) | |
+| `<ui-button kind icon label pressed>` | a push button; `filled` the one thing to do, `quiet` stands back, `bad` removes; `icon`: an icon alone, round, named by `label`; `pressed`: it is on | `click` |
 | `<ui-select .options value label>` | one of many, as a pop-up button; options are `[[value, text]]` | `change` |
-| `<ui-segmented .options value label>` | one of a few, all in sight | `change` |
+| `<ui-segmented .options value label compact .off>` | one of a few, all in sight; an option may bring an icon (`[value, text, icon]`); `compact` shows the icons only; `.off` names what cannot be chosen now | `change` |
 | `<ui-switch checked label>` | on or off, at once | `change` |
 | `<ui-slider min max step value label>` | a value on a line | `input`, `change` |
-| `<ui-input value placeholder label type name required minlength autocomplete>` | one line of text; `check()` says whether it is filled as it must be | `input`, `change`, `enter` |
+| `<ui-input value placeholder label type name required minlength autocomplete>` | one line of text; the slot `lead` takes an icon before the words; `check()` says whether it is filled as it must be | `input`, `change`, `enter` |
 | `<ui-text value placeholder label rows name required>` | several lines of text, growing with what is written | `input`, `change` |
 | `<ui-toggles .options .values label>` | any number of a few, each pressed on or off (the days of a week) | `change` |
-| `<ui-fold label detail open>` | a row that opens to show what belongs to it | |
+| `<ui-fold label detail meta open>` | a row that opens to show what belongs to it, a step further in; the slot `actions` takes what can be done with it | `toggle` |
 | `<ui-sheet heading open wide>` | something to settle over the page; its buttons go into the slots `start` and `end` | `close` |
 | `<ui-card heading meta>` | one thing on its own, with what can be done about it in the slot `actions` | |
 | `<ui-note kind>` · `<ui-empty heading text>` | a line that says what happened (`bad`: what went wrong) · what a place says while it is empty | |
