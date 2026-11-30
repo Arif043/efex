@@ -1,8 +1,11 @@
 // The workspace's own styles, in the feel of iOS. They live in the shadow root of <aios-app>.
-import { css } from "../kit/vendor/lit.js";
+import { css, unsafeCSS } from "../kit/vendor/lit.js";
+
+// The mark of the workspace, from where this file is served, also below a prefix.
+const MARK = unsafeCSS(JSON.stringify(new URL("../img/mark.png", import.meta.url).href));
 
 export const styles = css`
-:host { display: block; height: 100%; }
+:host { display: block; height: 100%; --mark: url(${MARK}); }
 /* The workspace in the feel of iOS, phone first: a home screen of app tiles, a dock, grouped lists,
    sheets. Everything hangs on .aios. The apps inside bring their own design and stand in shadow roots.
    The tint is a step darker than the system blue, so text and filled buttons reach 4.5:1. */
@@ -65,7 +68,8 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .slot { position: absolute; inset: 0; }
 .page.agent { display: flex; flex-direction: column; background: var(--bg); }
 /* Home: tiles in four columns on a phone, more as the window grows. */
-.page.home { padding: 44px 18px 32px; background: var(--wall); display: grid; gap: 30px; align-content: start; }
+/* The wallpaper: the mark of the workspace, large and low on the wall, where the tiles seldom reach. */
+.page.home { padding: 44px 18px 32px; background: var(--mark) no-repeat center 94% / min(78vw, 60vh, 520px) auto, var(--wall); display: grid; gap: 30px; align-content: start; }
 .page.home > * { width: 100%; max-width: 760px; margin-inline: auto; }
 .tiles { list-style: none; padding: 0; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; }
 .tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; }
