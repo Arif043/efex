@@ -162,13 +162,11 @@ export class AiosApp extends LitElement {
     else if (this.app && stage && changed.has("data")) this.slots.show(stage, this.app);  // the first look: now the apps are known
     if (changed.has("path") && this.place === USERS.name) this.meet();
     if ((changed.has("path") || changed.has("data")) && this.place === FILES.name) browse(this);
-    const sheet = this.renderRoot.querySelector("dialog.sheet");
-    if (sheet && !sheet.open) sheet.showModal();
   }
 
   render() {
     const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : this.place === FILES.name && this.data ? "files" : "home";
-    const note = this.problem && !this.sheet ? html`<p class="error">${this.problem}</p>` : nothing;
+    const note = this.problem && !this.sheet ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing;
     return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} ${at}" lang=${language}>
       <div class="wall" aria-hidden="true"><i></i></div><main class="screen">
         <section class="page home" ?hidden=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>

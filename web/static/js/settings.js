@@ -32,8 +32,8 @@ function automations(shell) {
   return group("Automations", [rows, add], t(known ? "On an event of an app the agent of the workspace gets a task." : "No app declares events."));
 }
 
-const ran = (entry, desk) => html`<ui-row wide><details class="fold"><summary><div class="what">${named(entry.event, desk)}
-  <small>${entry.started.replace("T", " ").slice(5, 16)} · ${t(entry.state)}</small></div></summary><p>${entry.answer || entry.prompt}</p></details></ui-row>`;
+const ran = (entry, desk) => html`<ui-fold label=${named(entry.event, desk)} detail=${`${entry.started.replace("T", " ").slice(5, 16)} · ${t(entry.state)}`}>
+  <ui-row wide><p class="ran">${entry.answer || entry.prompt}</p></ui-row></ui-fold>`;
 const happened = (entry, desk) => cell(nothing, named(`${entry.app}:${entry.type}`, desk),
   [...Object.values(JSON.parse(entry.args)).slice(1), entry.quiet === 1 ? t("during a run, started nothing") : entry.quiet === 2 ? t("waits for the agent") : ""].filter((part) => part !== "").join(" · "), nothing);
 

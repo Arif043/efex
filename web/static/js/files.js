@@ -45,7 +45,7 @@ async function open(shell, file) {
 function body(doc) {
   if (doc.picture) return html`<img src=${doc.picture} alt=${doc.title}>`;
   if (doc.pdf) return html`<iframe src=${doc.pdf} title=${doc.title}></iframe>`;
-  if (doc.none) return html`<p class="empty">${t("This file cannot be shown here.")}</p>`;
+  if (doc.none) return html`<ui-empty heading=${t("This file cannot be shown here.")}></ui-empty>`;
   return html`<pre>${doc.text}</pre>${doc.cut ? html`<p class="foot">${t("Only the beginning is shown.")}</p>` : nothing}`;
 }
 
@@ -53,31 +53,28 @@ export function fileSheet(shell) {
   const { doc } = shell;
   if (!doc) return nothing;
   const close = () => { shell.doc = null; };
-  return html`<dialog class="sheet doc" @close=${close}><form method="dialog">
-    <header><button type="button" class="quiet" @click=${close}>${t("Close")}</button><b>${doc.title}</b><span></span></header>
-    ${body(doc)}</form></dialog>`;
+  return html`<ui-sheet class="doc" wide open heading=${doc.title} @close=${close}>${body(doc)}
+    <ui-button slot="end" @click=${close}>${t("Close")}</ui-button></ui-sheet>`;
 }
 
-const row = (lead, title, detail, more) => html`${lead}<div class="what">${title}${detail ? html`<small>${detail}</small>` : nothing}</div>${more}`;
+const lead = (drawing) => html`<span slot="lead">${drawing}</span>`;
 
 function places(shell) {
   const apps = there(shell);
-  const rows = apps.map((app) => html`<a class="cell" href=${shell.host.link(`_files/${app.name}`)}>${row(appIcon(app, "small"), app.title, "", icon("chevron"))}</a>`);
-  return html`<h1>${t("Files")}</h1>${apps.length ? html`<section class="group"><div class="cells">${rows}</div></section>`
-    : html`<div class="empty"><b>${t("No app keeps files.")}</b></div>`}`;
+  const rows = apps.map((app) => html`<ui-row label=${app.title} href=${shell.host.link(`_files/${app.name}`)}>${lead(appIcon(app, "small"))}</ui-row>`);
+  return html`<h1>${t("Files")}</h1>${apps.length ? html`<ui-group>${rows}</ui-group>` : html`<ui-empty heading=${t("No app keeps files.")}></ui-empty>`}`;
 }
 
 function inside(shell) {
   const { app, folder, folders, files } = shell.shelf;
   const up = folder ? `_files/${app.name}` : "_files";
-  const into = (entry) => html`<a class="cell" href=${shell.host.link(`_files/${app.name}/${encodeURIComponent(entry.name)}`)}>
-    ${row(icon("folder"), spoken(entry.title), "", icon("chevron"))}</a>`;
-  const file = (entry) => html`<button class="cell file" @click=${() => open(shell, entry)}>
-    ${row(icon("file"), spoken(entry.title), [sized(entry.size), entry.modified].filter(Boolean).join(" · "), nothing)}</button>`;
+  const into = (entry) => html`<ui-row label=${spoken(entry.title)} href=${shell.host.link(`_files/${app.name}/${encodeURIComponent(entry.name)}`)}>${lead(icon("folder"))}</ui-row>`;
+  const file = (entry) => html`<ui-row press label=${spoken(entry.title)} detail=${[sized(entry.size), entry.modified].filter(Boolean).join(" · ")}
+    @click=${() => open(shell, entry)}>${lead(icon("file"))}</ui-row>`;
   const empty = !folders.length && !files.length;
   return html`<a class="up" href=${shell.host.link(up)}>${icon("back")}${folder ? app.title : t("Files")}</a>
     <h1>${folder ? titles.get(`${app.name}/${folder}`) || folder : app.title}</h1>
-    ${empty ? html`<div class="empty"><b>${t("Nothing here.")}</b></div>` : html`<section class="group"><div class="cells">${folders.map(into)}${files.map(file)}</div></section>`}`;
+    ${empty ? html`<ui-empty heading=${t("Nothing here.")}></ui-empty>` : html`<ui-group>${folders.map(into)}${files.map(file)}</ui-group>`}`;
 }
 
 export function files(shell) {

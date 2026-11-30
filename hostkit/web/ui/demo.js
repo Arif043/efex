@@ -3,9 +3,10 @@ import { LitElement, css, html } from "../kit/vendor/lit.js";
 import { tokens } from "./all.js";
 
 const WAYS = [["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]];
+const DAYS = [["mo", "Mo"], ["tu", "Tu"], ["we", "We"], ["th", "Th"], ["fr", "Fr"]];
 
 class UiDemo extends LitElement {
-  static properties = { way: { state: true }, size: { state: true }, on: { state: true }, name: { state: true } };
+  static properties = { way: { state: true }, size: { state: true }, on: { state: true }, name: { state: true }, days: { state: true }, asking: { state: true } };
   static styles = [tokens, css`
     :host { display: block; min-height: 100vh; padding: 32px 16px; background: var(--ui-ground); font: var(--ui-size)/1.3 var(--ui-font); color: var(--ui-ink); }
     main { max-width: 620px; margin: 0 auto; display: grid; gap: 24px; }
@@ -13,7 +14,7 @@ class UiDemo extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { way: "auto", size: 40, on: true, name: "Workspace" });
+    Object.assign(this, { way: "auto", size: 40, on: true, name: "Workspace", days: ["mo", "tu"], asking: false });
   }
 
   updated() {
@@ -34,7 +35,20 @@ class UiDemo extends LitElement {
       <ui-group heading="Buttons">
         <ui-row label="What a button is for"><ui-button>Choose</ui-button><ui-button kind="filled">Save</ui-button><ui-button kind="quiet">Reset</ui-button><ui-button kind="bad">Remove</ui-button></ui-row>
         <ui-row label="Not now"><ui-button disabled>Choose</ui-button><ui-button kind="filled" disabled>Save</ui-button></ui-row>
-      </ui-group></main>`;
+      </ui-group>
+      <ui-group heading="Rows that lead on">
+        <ui-row label="Leads somewhere" detail="A row with an address" href="#there"></ui-row>
+        <ui-row label="Is pressed" detail="Opens a sheet" press @click=${() => { this.asking = true; }}></ui-row>
+        <ui-fold label="Opens" detail="What belongs to it lies inside"><ui-row label="Days"><ui-toggles label="Days" .options=${DAYS} .values=${this.days}
+          @change=${(event) => { this.days = event.target.values; }}></ui-toggles></ui-row></ui-fold>
+      </ui-group>
+      <ui-card heading="A card" meta="10:42">What stands on its own, with what can be done about it.<ui-button slot="actions">No</ui-button><ui-button slot="actions" kind="filled">Allow</ui-button></ui-card>
+      <ui-note>Kept.</ui-note><ui-note kind="bad">That did not work.</ui-note>
+      <ui-empty heading="Nothing waits." text="What a place says while nothing is in it."></ui-empty>
+      <ui-sheet heading="A sheet" ?open=${this.asking} @close=${() => { this.asking = false; }}>
+        <ui-group><ui-row wide><ui-text label="Text" placeholder="Several lines" style="display: flex"></ui-text></ui-row></ui-group>
+        <ui-button slot="start" @click=${() => { this.asking = false; }}>Cancel</ui-button><ui-button slot="end" kind="filled" @click=${() => { this.asking = false; }}>Add</ui-button>
+      </ui-sheet></main>`;
   }
 }
 

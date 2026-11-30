@@ -21,6 +21,11 @@ export class UiSwitch extends LitElement {
       i { transition: left 320ms cubic-bezier(0.3, 1.35, 0.5, 1), width 180ms ease; }
     }`];
 
+  constructor() {
+    super();
+    this.checked = false;  // off until someone says otherwise, so whoever reads it gets a yes or a no
+  }
+
   flip() {
     this.checked = !this.checked;
     told(this, "change");

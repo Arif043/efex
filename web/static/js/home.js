@@ -21,7 +21,7 @@ function empty(shell) {
   return data.initialized
     ? html`<p class="hint">${t("No app yet. Add one in a terminal:")}<code>aios.py add &lt;skill&gt; &lt;folder&gt;</code></p>`
     : html`<p class="hint">${t("This folder is no workspace yet.")}<code>${data.root}</code>
-        <button class="primary" @click=${() => shell.run("init")}>${t("Create workspace")}</button></p>`;
+        <ui-button kind="filled" @click=${() => shell.run("init")}>${t("Create workspace")}</ui-button></p>`;
 }
 
 export function home(shell) {
