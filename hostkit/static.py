@@ -9,6 +9,16 @@ TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".s
          ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
          ".webmanifest": "application/manifest+json"}  # what lets a browser install the page as an app
 KIT = Path(agentkit.__file__).resolve().parent / "web"  # the chat every app may take in, served below kit/
+UI = Path(__file__).resolve().parent / "web" / "ui"      # the design system every app builds from, served below ui/
+SHARED = {"kit/": KIT, "ui/": UI}
+
+
+def shared_file(path: str) -> tuple[bool, Path | None]:
+    """Whether the path names a file of the kits, and that file (or None)."""
+    for prefix, folder in SHARED.items():
+        if path.startswith(prefix):
+            return True, static_file(folder, path[len(prefix):])
+    return False, None
 
 
 def static_file(folder: Path, path: str) -> Path | None:

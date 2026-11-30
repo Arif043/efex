@@ -19,6 +19,7 @@ import { inbox } from "./inbox.js";
 import { settings } from "./settings.js";
 import { slide } from "./slide.js";
 import { dockStyles } from "./styles-dock.js";
+import { tokens } from "../ui/all.js";
 import { wallStyles } from "./styles-wall.js";
 import { styles } from "./styles.js";
 import { users } from "./users.js";
@@ -34,7 +35,7 @@ const HANDED = /\bask\s+([a-z][a-z0-9-]*)\s+["']?(.*?)["']?$/s;
 const worded = (step) => { const handed = step.match(HANDED); return handed ? `→ ${handed[1]}: ${handed[2]}` : step; };
 
 export class AiosApp extends LitElement {
-  static styles = [styles, dockStyles, wallStyles];
+  static styles = [tokens, styles, dockStyles, wallStyles];
   static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,
     running: STATE, launched: STATE, people: STATE, notice: STATE, shelf: STATE, doc: STATE, dockMode: STATE };
 

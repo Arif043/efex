@@ -85,6 +85,34 @@ A host has one subscriber or none: `serve(apps, …, subscriber=lambda host: MyS
 every few seconds and after each delivery. `cursors` (`get(app)`, `set(app, n)`) remembers how far each app was
 read; the default forgets it when the host stops.
 
+## The design system: one look for the workspace and every app
+
+`web/ui/` holds the widgets every app and the workspace build from. A host serves them below `ui/` of every
+app, beside the chat below `kit/`. Look at all of them on one page: `<base>ui/demo.html`.
+
+```js
+import { tokens } from "../ui/all.js";   // registers every widget
+static styles = [tokens, css`:host { --ui-accent: #6b4ee6; }`];   // an app's own is its accent, nothing else
+```
+
+| Widget | What it is | Says |
+|---|---|---|
+| `<ui-group heading foot>` · `<ui-row label detail>` | rows that belong together in one box; a row has its label left and its control right (`wide`: the whole width; slot `lead`: an icon) | |
+| `<ui-button kind>` | a push button; `filled` the one thing to do, `quiet` stands back, `bad` removes | `click` |
+| `<ui-select .options value label>` | one of many, as a pop-up button; options are `[[value, text]]` | `change` |
+| `<ui-segmented .options value label>` | one of a few, all in sight | `change` |
+| `<ui-switch checked label>` | on or off, at once | `change` |
+| `<ui-slider min max step value label>` | a value on a line | `input`, `change` |
+| `<ui-input value placeholder label type>` | one line of text | `input`, `change`, `enter` |
+
+Read what was chosen from the element: `event.target.value` (`checked` for a switch).
+
+Rules: build from these widgets, not from native controls styled per app. One system, two densities: compact
+controls with a pointer (the look of a Mac), larger ones on a touch screen (the look of a phone); `tokens.js`
+holds both. Colours follow the scheme in force (`light-dark()`). An app uses a face or a surface of its own
+only where its owner asked for it. A widget that is missing is added here, not in an app.
+
+
 ## The frontend of an app: a module that is mounted
 
 `frontend.module` in `app.json` names an ES module below `static`. It exports one function:

@@ -91,6 +91,14 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .cell .what { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; }
 .cell .edit { display: flex; gap: 8px; flex: 1 1 60%; }
 .aios button.cell.add { width: 100%; border-radius: 0; background: transparent; justify-content: flex-start; }
+/* The settings are built from the design system (ui/): its accent is the workspace's. */
+.aios { --ui-accent: var(--accent); }
+.page.settings { gap: 24px; }
+ui-input.long { width: 240px; max-width: 100%; }
+ui-row .fold { width: 100%; } ui-row .fold summary { cursor: pointer; list-style: none; display: flex; }
+ui-row .fold .what { display: grid; gap: 1px; } ui-row .fold small, ui-row .fold p { color: var(--ui-muted); font-size: var(--ui-small); }
+ui-row .fold p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+ui-row span[slot="lead"] { display: flex; }
 .cell.fold { display: block; }
 .cell.fold summary { cursor: pointer; list-style: none; display: flex; }
 .cell.fold p { margin-top: 8px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; }

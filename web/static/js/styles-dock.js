@@ -24,10 +24,6 @@ export const dockStyles = css`
 .here { position: absolute; left: 0; bottom: 2px; width: 16px; height: 4px; margin-left: -8px; border-radius: 2px; background: var(--ink);
   opacity: 0.85; transform: translateX(var(--x, 0)); pointer-events: none; }
 
-.aios select.pick { width: auto; max-width: 60%; }
-/* A label that is pressed like a button: it holds the field that takes a file. */
-.aios label.button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--sunk); color: var(--accent); cursor: pointer; white-space: nowrap; }
-.aios label.button:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Inside an app the screen is the app's: with a pointer the dock lies below the bottom edge and comes up
    when the pointer meets that edge, or when the keyboard reaches one of its icons. It leaves a moment after

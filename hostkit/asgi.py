@@ -18,7 +18,7 @@ from .asgi_users import Users
 from .contract import HostError
 from .host import Host
 from .core import ERRORS, event_line
-from .static import KIT, TYPES, content_type, first_bytes, static_file
+from .static import TYPES, content_type, first_bytes, shared_file, static_file
 
 PAGES = Path(__file__).resolve().parent / "web"
 IN_MEMORY = 1_000_000
@@ -115,7 +115,8 @@ async def _routed(host: Host, path: str, request: Request):
         return await _api(host, mount, rest[4:], request)
     if request.method != "GET":
         return JSONResponse({"error": "Unknown path"}, 404)
-    return _file(static_file(KIT, rest[4:]) if rest.startswith("kit/") else static_file(mount.app.static, rest))
+    shared, file = shared_file(rest)
+    return _file(file if shared else static_file(mount.app.static, rest))
 
 
 def _plain_errors(app: FastAPI) -> None:

@@ -6,9 +6,10 @@ import { named } from "./inbox.js";
 import { t } from "./texts.js";
 
 export const DAYS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
-const group = (title, cells, foot) => html`<section class="group"><h2>${t(title)}</h2><div class="cells">${cells}</div>
-  ${foot ? html`<p class="foot">${foot}</p>` : nothing}</section>`;
-const cell = (lead, title, detail, trail) => html`<div class="cell">${lead}<div class="what">${title}${detail ? html`<small>${detail}</small>` : nothing}</div>${trail}</div>`;
+// A group of rows and a row, from the design system (ui/group.js). foot: a text, or a template for a longer one.
+const group = (title, rows, foot) => html`<ui-group heading=${t(title)} foot=${typeof foot === "string" ? foot : nothing}>${rows}
+  ${foot && typeof foot !== "string" ? html`<p slot="foot" class="foot">${foot}</p>` : nothing}</ui-group>`;
+const cell = (lead, title, detail, trail) => html`<ui-row label=${title} detail=${detail || nothing}>${lead === nothing ? nothing : html`<span slot="lead">${lead}</span>`}${trail}</ui-row>`;
 
 // "Mo, Di · 08:00–18:00", nothing for an automation that is always active.
 function active(window) {
@@ -17,22 +18,22 @@ function active(window) {
 }
 
 function workspace(shell) {
-  const save = (event) => shell.run("rename", [], { title: event.currentTarget.previousElementSibling.value.trim() });
-  const name = html`<span class="edit"><input aria-label=${t("Name")} .value=${shell.data.title}><button @click=${save}>${t("Save")}</button></span>`;
+  const save = (event) => shell.run("rename", [], { title: event.currentTarget.closest("ui-row").querySelector("ui-input").value.trim() });
+  const name = html`<ui-input class="long" label=${t("Name")} .value=${shell.data.title} @enter=${save}></ui-input><ui-button @click=${save}>${t("Save")}</ui-button>`;
   return group("Workspace", [cell(nothing, t("Name"), "", name), cell(nothing, t("Folder"), shell.data.root, nothing)]);
 }
 
 function automations(shell) {
   const { desk } = shell;
   const rows = desk.automations.map((entry) => cell(nothing, named(entry.on, desk), [t(entry.mode), entry.queue ? t("Queue") : "", active(entry.active)].filter(Boolean).join(" · "),
-    html`<button class="quiet bad" @click=${() => shell.run("automation-remove", [entry.name])}>${t("Remove")}</button>`));
+    html`<ui-button kind="bad" @click=${() => shell.run("automation-remove", [entry.name])}>${t("Remove")}</ui-button>`));
   const known = Object.keys(desk.types).length > 0;
-  const add = known ? html`<button class="cell add" @click=${() => { shell.sheet = true; }}>${icon("plus")}${t("New automation")}</button>` : nothing;
+  const add = known ? html`<ui-row><ui-button kind="quiet" @click=${() => { shell.sheet = true; }}>${icon("plus")}${t("New automation")}</ui-button></ui-row>` : nothing;
   return group("Automations", [rows, add], t(known ? "On an event of an app the agent of the workspace gets a task." : "No app declares events."));
 }
 
-const ran = (entry, desk) => html`<details class="cell fold"><summary><div class="what">${named(entry.event, desk)}
-  <small>${entry.started.replace("T", " ").slice(5, 16)} · ${t(entry.state)}</small></div></summary><p>${entry.answer || entry.prompt}</p></details>`;
+const ran = (entry, desk) => html`<ui-row wide><details class="fold"><summary><div class="what">${named(entry.event, desk)}
+  <small>${entry.started.replace("T", " ").slice(5, 16)} · ${t(entry.state)}</small></div></summary><p>${entry.answer || entry.prompt}</p></details></ui-row>`;
 const happened = (entry, desk) => cell(nothing, named(`${entry.app}:${entry.type}`, desk),
   [...Object.values(JSON.parse(entry.args)).slice(1), entry.quiet === 1 ? t("during a run, started nothing") : entry.quiet === 2 ? t("waits for the agent") : ""].filter((part) => part !== "").join(" · "), nothing);
 
