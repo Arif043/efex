@@ -8,12 +8,12 @@ Wants=network-online.target
 [Service]
 # 1: the user the agents run as. Its home holds the sign-in of Claude Code and Codex. Never root.
 User=aios
-# 2: the folder of the skill
-WorkingDirectory=/home/aios/.agents/skills/aios
+# 2: the folder of aios
+WorkingDirectory=/home/aios/aios
 # 3: the keys of the agents, one per line (ANTHROPIC_API_KEY=..., OPENAI_API_KEY=...), readable by that user only
 EnvironmentFile=/home/aios/agents.env
 # 4: the root folder and the public name
-ExecStart=/home/aios/.agents/skills/aios/.venv/bin/python scripts/aios.py --root /home/aios/workspace web --public-name os.example.com
+ExecStart=/home/aios/aios/.venv/bin/python scripts/aios.py --root /home/aios/workspace web --public-name os.example.com
 Restart=on-failure
 RestartSec=3
 # A stop lets running agents end and tells the apps that the host is gone.
