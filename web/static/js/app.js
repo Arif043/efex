@@ -10,6 +10,7 @@ import { watch } from "../kit/changes.js";
 import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
+import "./call.js";
 import { TOKENS, worded } from "./chat-look.js";
 import { AGENT, away, dock, dockMode, keptDock, mark, startable } from "./dock.js";
 import "./files.js";
@@ -168,7 +169,7 @@ export class AiosApp extends LitElement {
     const { at } = this;
     return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
       <div class="wall" aria-hidden="true"><i></i></div><main class="screen">${this.pages(at)}</main>${dock(this)}
-    </div>`;
+    </div><aios-call .call=${this.desk?.call || null} .run=${this.run} @reply=${() => this.host.go(AGENT)}></aios-call>`;
   }
 }
 

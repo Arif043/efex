@@ -1,7 +1,8 @@
 """The working directory of the operating system: a folder that composes skills.
 
 <root>/aios.json lists the apps: which skill, working in which folder, and for an app that stands beside
-another of the same skill what it is called and what it is for. Nothing else of the root is
+another of the same skill what it is called and what it is for. It also keeps the automations and when the
+agent may call. Nothing else of the root is
 state of aios; AGENTS.md beside it is text for agents and people."""
 from __future__ import annotations
 
@@ -68,12 +69,22 @@ class Root:
         """As stored: name, on, prompt, mode, when. automations.py gives them meaning."""
         return list(self._data().get("automations", []))
 
+    def calls(self) -> dict:
+        """As stored: whether the agent may call and when it stays quiet. calls.py gives it meaning."""
+        return dict(self._data().get("calls", {}))
+
+    def _write(self, data: dict) -> None:
+        self.folder.mkdir(parents=True, exist_ok=True)
+        (self.folder / FILE).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     def save(self, title: str, mounts: list[Mount], automations: list[dict] | None = None) -> None:
         """automations: None keeps what is there."""
-        self.folder.mkdir(parents=True, exist_ok=True)
-        kept = self.automations() if automations is None and self.exists() else automations or []
-        data = {"title": title, "apps": [mount.stored() for mount in mounts], "automations": kept}
-        (self.folder / FILE).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        before = self._data() if self.exists() else {}
+        kept = before.get("automations", []) if automations is None else automations
+        self._write({**before, "title": title, "apps": [mount.stored() for mount in mounts], "automations": kept})
+
+    def keep_calls(self, calls: dict) -> None:
+        self._write({**self._data(), "calls": calls})
 
     def skill_of(self, mount: Mount) -> Path:
         return Path(mount.skill).expanduser().resolve()

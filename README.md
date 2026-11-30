@@ -10,7 +10,7 @@ root. aios is a program, not a skill: it holds no state, everything of a root li
 | `AGENTS.md` | for every agent: the apps, the knowledge base and the rules of working here (three marked blocks aios writes), the business and the flows between apps (written by the user or with them) |
 | `CLAUDE.md` | points to `AGENTS.md` |
 | `.claude/agents/`, `.codex/agents/` | the subagents of the workspace's agent, copies aios writes |
-| `aios.sqlite` | the inbox, the runs of automations, the events that arrived. Written only by aios |
+| `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived. Written only by aios |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
 | `wissensbasis/` | the knowledge base: one Markdown file per note, in folders. Written through aios and by people |
 | `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `wissensbasis` to the knowledge base |
@@ -63,6 +63,7 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | What is open in every app | `check` |
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
 | Automations | `automations`, `automation-add`, `automation-remove <name>`, `runs` |
+| Calling the user | `call --reason … --text …` rings the dashboard like a phone; `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]` says when |
 | The knowledge base | `note-search`, `note-list`, `note-show`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove` |
 
 ## Several apps of one skill

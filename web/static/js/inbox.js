@@ -34,7 +34,8 @@ export class AiosInbox extends Page {
       this.act("answer", [String(entry.id), decision], task && decision === "yes" ? { prompt: task.value } : {});
     };
     const state = entry.payload.state ? ` · ${t(entry.payload.state)}` : "";
-    const title = entry.payload.on ? `${named(entry.payload.on, this.desk)}${state}` : entry.title;
+    const called = entry.payload.reason && `${t(entry.payload.call)}: ${entry.payload.reason}`;  // a call nobody took
+    const title = entry.payload.on ? `${named(entry.payload.on, this.desk)}${state}` : called || entry.title;
     const buttons = entry.kind === "notice" ? html`<ui-button slot="actions" @click=${say("yes")}>${t("Seen")}</ui-button>`
       : html`<ui-button slot="actions" @click=${say("no")}>${t("No")}</ui-button><ui-button slot="actions" kind="filled" @click=${say("yes")}>${t(approval ? "Run it" : "Allow")}</ui-button>`;
     return html`<ui-card heading=${title} meta=${entry.created.slice(11, 16)}>

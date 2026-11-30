@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+import call_commands
 from apps import described, event_types, spoken
 from automations import checked, from_stored
 from desk import Desk, Inbox, Runs
@@ -69,11 +70,11 @@ def runs(root: Root, args) -> None:
 
 
 def view_inbox(root: Root) -> dict:
-    """What the dashboard shows of the inbox, the automations and their runs."""
+    """What the dashboard shows of the inbox, the automations, their runs and the calls."""
     desk = Desk(root.folder)
     return {"items": Inbox(desk).open(), "automations": root.automations(), "runs": Runs(desk).recent(15),
             "types": event_types(root), "apps": {app["name"]: app["title"] for app in described(root)},
-            "events": desk.rows("select app, id, type, time, args, quiet from events order by rowid desc limit 20")}
+            "events": desk.rows("select app, id, type, time, args, quiet from events order by rowid desc limit 20"), **call_commands.view(root)}
 
 
 def print_view(root: Root) -> None:

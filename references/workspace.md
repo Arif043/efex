@@ -56,6 +56,23 @@ workspace's agent, and the mode.
 The inbox is where a person stays in the loop: approvals of automations, questions of an app's agent during
 `ask` (it waits there about 90 seconds, then the answer is no), and notices of what ran.
 
+## Calling the user
+
+A call makes the dashboard ring like a phone, over whatever the user has open:
+
+    call --reason "<one line: what it is about>" --text "<what happened and what you need, in a few sentences>"
+
+- **Call only for what cannot wait:** something that costs money, a customer or a deadline within hours unless
+  the user acts. Everything else is a notice in the inbox, which an automation's run leaves by itself. An
+  automation's prompt may say when to call, e.g. "call me if the value is above 10,000".
+- **One call per matter.** The command waits while it rings and prints what became of it. Do not call again
+  for the same matter.
+- **Taken:** the user reads `--text` on the screen and may answer in the chat. Write it so it stands alone:
+  who, what, until when, and the one question you need answered.
+- **Declined, missed, or in the quiet hours:** nothing is lost, what you said waits in the inbox. Go on with
+  what does not need the answer.
+- The user sets under Settings, or with `calls`, whether calls ring and when it stays quiet.
+
 ## The levels
 
 | Level | Who | Knows |

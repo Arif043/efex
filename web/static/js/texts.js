@@ -36,6 +36,11 @@ const GERMAN = {
   "The agent decides by this sentence which of the apps it takes.": "Der Agent entscheidet nach diesem Satz, welche der Apps er nimmt.",
   "And what is “{app}” for from now on?": "Und wofür ist „{app}“ ab jetzt?",
   "The app leaves the workspace. Its folder and its data stay where they are:": "Die App verlässt den Arbeitsbereich. Ihr Ordner und ihre Daten bleiben, wo sie sind:",
+  "Incoming call": "Eingehender Anruf", "Accept": "Annehmen", "Decline": "Ablehnen", "Hang up": "Auflegen", "Reply in chat": "Im Chat antworten",
+  "Calls": "Anrufe", "The agent may call": "Der Agent darf anrufen", "The workspace rings like a phone.": "Der Arbeitsbereich klingelt wie ein Telefon.",
+  "Declined call": "Abgelehnter Anruf", "Missed call": "Verpasster Anruf", "Call in the quiet hours": "Anruf in der Ruhezeit",
+  "Quiet from": "Ruhe von", "Quiet until": "Ruhe bis",
+  "The agent calls for what cannot wait. Outside these times, and switched off, what it says goes to the inbox.": "Der Agent ruft an, wenn etwas nicht warten kann. In der Ruhezeit und ausgeschaltet landet, was er sagt, im Eingang.",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

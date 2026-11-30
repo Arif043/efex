@@ -85,7 +85,9 @@
     "folder-remove",
     "clone",
     "describe",
-    "remove"
+    "remove",
+    "call-answer",
+    "calls"
   ],
   "check": {
     "run": [

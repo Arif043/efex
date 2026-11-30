@@ -36,7 +36,9 @@ reports. The knowledge base is its own work.
   The name stands under its answer. It still knows what was said; a new `ask` without `--talk` knows nothing.
 - **A task across apps:** split it, hand each part to its app, connect the answers here.
 - **What is there:** `{call} context`. **Is anything open:** `{call} check`.
-- **Automations, the inbox, and when a task is done:** `{home}/references/workspace.md`. Read it before the
+- **Something cannot wait for the inbox:** ring the user, `{call} call --reason "<one line>" --text "<what
+  happened and what you need>"`. Only for what costs money, a customer or a deadline within hours.
+- **Automations, the inbox, calls, and when a task is done:** `{home}/references/workspace.md`. Read it before the
   first task of a run.
 - In this folder itself only what aios keeps lives: this file, `aios.json`, the knowledge base. No app writes here."""
 TEMPLATE = """# {title}
