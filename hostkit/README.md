@@ -113,22 +113,6 @@ holds both. Colours follow the scheme in force (`light-dark()`). An app uses a f
 only where its owner asked for it. A widget that is missing is added here, not in an app.
 
 
-### Written in TypeScript
-
-The widgets are TypeScript (`web/ui/*.ts`, `strict`). A browser runs none of it, so the JavaScript each file
-builds to lies beside it, is checked in and is what a host serves. No host and no server needs Node: the
-compiler runs only where the kit is changed.
-
-```
-npm install        # once, in the folder of the kit: brings the compiler
-npm run build      # after every change: writes the .js beside each .ts
-npm run check      # types only, writes nothing
-```
-
-A test compares the checked-in JavaScript with what the sources build to, and fails when one is out of date.
-`lit.d.ts` names what the widgets use of Lit, which comes as one file without types. A reactive property is
-declared with `declare`, never as a class field with a value: a field would hide the accessor Lit puts there.
-
 ## The frontend of an app: a module that is mounted
 
 `frontend.module` in `app.json` names an ES module below `static`. It exports one function:

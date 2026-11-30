@@ -2,9 +2,10 @@
 // is the one thing to do here, "quiet" stands back, "bad" removes something.
 import { LitElement, css, html } from "../kit/vendor/lit.js";
 import { control } from "./tokens.js";
+
 export class UiButton extends LitElement {
-    static properties = { kind: { reflect: true }, disabled: { type: Boolean, reflect: true }, type: {} };
-    static styles = [control, css `
+  static properties = { kind: { reflect: true }, disabled: { type: Boolean, reflect: true }, type: {} };
+  static styles = [control, css`
     :host { display: inline-flex; }
     button { font: inherit; font-weight: 500; color: inherit; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       min-height: var(--ui-height); padding: 0 calc(var(--ui-pad) * 0.9); border-radius: var(--ui-radius); background: var(--ui-raised); box-shadow: var(--ui-lift); white-space: nowrap; width: 100%; }
@@ -14,15 +15,16 @@ export class UiButton extends LitElement {
     button:disabled { opacity: 0.45; cursor: default; }
     @media (hover: hover) { button:hover:not(:disabled) { filter: brightness(0.96); } :host(:is([kind="quiet"], [kind="bad"])) button:hover:not(:disabled) { background: var(--ui-control); } }
     @media (prefers-reduced-motion: no-preference) { button { transition: transform 120ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 120ms; } button:active:not(:disabled) { transform: scale(0.97); } }`];
-    // A click on a button that is disabled says nothing to whoever listens on the element.
-    constructor() {
-        super();
-        this.addEventListener("click", (event) => { if (this.disabled)
-            event.stopImmediatePropagation(); }, true);
-    }
-    render() {
-        return html `<button ?disabled=${this.disabled} type=${this.type || "button"}><slot></slot></button>`;
-    }
+
+  // A click on a button that is disabled says nothing to whoever listens on the element.
+  constructor() {
+    super();
+    this.addEventListener("click", (event) => { if (this.disabled) event.stopImmediatePropagation(); }, true);
+  }
+
+  render() {
+    return html`<button ?disabled=${this.disabled} type=${this.type || "button"}><slot></slot></button>`;
+  }
 }
-if (!customElements.get("ui-button"))
-    customElements.define("ui-button", UiButton);
+
+if (!customElements.get("ui-button")) customElements.define("ui-button", UiButton);

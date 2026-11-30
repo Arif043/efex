@@ -5,7 +5,8 @@
 // One system, two densities: with a pointer the compact controls of a desk (macOS), on a touch screen the
 // larger ones of a phone (iOS). Colours are written with light-dark(), so they follow the scheme in force.
 import { css } from "../kit/vendor/lit.js";
-export const tokens = css `
+
+export const tokens = css`
 :host {
   --ui-accent: light-dark(#0a64d6, #3b8ef5); --ui-on-accent: #ffffff;
   --ui-ink: light-dark(#1d1d1f, #f5f5f7); --ui-muted: light-dark(rgb(60 60 67 / 0.7), rgb(235 235 245 / 0.64));
@@ -24,12 +25,14 @@ export const tokens = css `
     --ui-knob-size: 28px; --ui-track: 5px; --ui-switch: 51px; }
 }
 `;
+
 // What every widget starts from: the type of the system, and a ring that shows where the keyboard is.
-export const control = css `
+export const control = css`
 :host { font: var(--ui-size)/1.3 var(--ui-font); color: var(--ui-ink); -webkit-font-smoothing: antialiased; }
 :host([hidden]) { display: none; }
 *, *::before { box-sizing: border-box; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--ui-accent) 55%, transparent); outline-offset: 1px; }
 `;
+
 // Tells whoever holds the widget what was chosen, as a native control would.
 export const told = (element, name) => element.dispatchEvent(new Event(name, { bubbles: true, composed: true }));

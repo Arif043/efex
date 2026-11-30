@@ -2,9 +2,10 @@
 // system's own, so it behaves as people know it; the button around it is drawn here. Fires "change".
 import { LitElement, css, html } from "../kit/vendor/lit.js";
 import { control, told } from "./tokens.js";
+
 export class UiSelect extends LitElement {
-    static properties = { value: {}, options: { attribute: false }, label: {}, disabled: { type: Boolean } };
-    static styles = [control, css `
+  static properties = { value: {}, options: { attribute: false }, label: {}, disabled: { type: Boolean } };
+  static styles = [control, css`
     :host { display: inline-flex; position: relative; min-width: 0; }
     select { font: inherit; color: inherit; appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; min-width: 0; max-width: 100%;
       min-height: var(--ui-height); padding: 0 calc(var(--ui-height) + 2px) 0 10px; border-radius: var(--ui-radius); background: var(--ui-raised); box-shadow: var(--ui-lift); text-overflow: ellipsis; }
@@ -15,20 +16,23 @@ export class UiSelect extends LitElement {
     /* On a touch screen the button is a quiet field with one plain arrow. */
     @media (pointer: coarse) { select { background: var(--ui-control); box-shadow: none; } i { background: none; color: var(--ui-muted); } }
     select:disabled { opacity: 0.45; cursor: default; }`];
-    constructor() {
-        super();
-        Object.assign(this, { options: [], value: "", label: "" });
-    }
-    chosen(event) {
-        event.stopPropagation(); // the element itself says it, with its value already set
-        this.value = event.target.value;
-        told(this, "change");
-    }
-    render() {
-        return html `<select aria-label=${this.label} ?disabled=${this.disabled} @change=${this.chosen}>
-      ${this.options.map(([value, text]) => html `<option value=${value} ?selected=${value === this.value}>${text}</option>`)}</select>
+
+  constructor() {
+    super();
+    Object.assign(this, { options: [], value: "", label: "" });
+  }
+
+  chosen(event) {
+    event.stopPropagation();  // the element itself says it, with its value already set
+    this.value = event.target.value;
+    told(this, "change");
+  }
+
+  render() {
+    return html`<select aria-label=${this.label} ?disabled=${this.disabled} @change=${this.chosen}>
+      ${this.options.map(([value, text]) => html`<option value=${value} ?selected=${value === this.value}>${text}</option>`)}</select>
       <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4"/></svg></i>`;
-    }
+  }
 }
-if (!customElements.get("ui-select"))
-    customElements.define("ui-select", UiSelect);
+
+if (!customElements.get("ui-select")) customElements.define("ui-select", UiSelect);
