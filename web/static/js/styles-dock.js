@@ -24,6 +24,8 @@ export const dockStyles = css`
 .here { position: absolute; left: 0; bottom: 2px; width: 16px; height: 4px; margin-left: -8px; border-radius: 2px; background: var(--ink);
   opacity: 0.85; transform: translateX(var(--x, 0)); pointer-events: none; }
 
+.aios select.pick { width: auto; max-width: 60%; }
+
 /* Inside an app the screen is the app's: with a pointer the dock lies below the bottom edge and comes up
    when the pointer meets that edge, or when the keyboard reaches one of its icons. It leaves a moment after
    the pointer has left it. Where there is no pointer to meet an edge (a phone), the dock stays. */

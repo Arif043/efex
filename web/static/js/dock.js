@@ -16,6 +16,18 @@ export function startable(shell) {
     ...OWN.map((app) => ({ ...app, title: t(app.title), target: app.name }))];
 }
 
+// How the dock behaves, chosen in the settings and kept by this browser: it steps aside inside an app (as
+// set out in styles-dock.js), it always stays, or it is out of sight everywhere.
+export const DOCK_MODES = [["apps", "Hidden inside an app"], ["shown", "Always in sight"], ["hidden", "Always hidden"]];
+const KEY = "aios.dock";
+export const dockMode = () => (DOCK_MODES.some(([mode]) => mode === localStorage.getItem(KEY)) ? localStorage.getItem(KEY) : "apps");
+export function setDock(shell, mode) {
+  localStorage.setItem(KEY, mode);
+  shell.dockMode = mode;
+}
+// Whether the dock is out of sight in the place that is shown. inApp: neither the app menu nor the chat.
+export const away = (shell, inApp) => shell.dockMode === "hidden" || (shell.dockMode === "apps" && inApp);
+
 const dot = (state) => html`<i class="dot ${state}"></i>`;
 
 function view(shell, name, text, mark, current) {

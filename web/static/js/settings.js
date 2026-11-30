@@ -1,5 +1,6 @@
 // The settings of the workspace, as grouped lists: its name, its apps, the automations, and what ran.
 import { html, nothing } from "../kit/vendor/lit.js";
+import { DOCK_MODES, setDock } from "./dock.js";
 import { appIcon, icon } from "./icons.js";
 import { named } from "./inbox.js";
 import { t } from "./texts.js";
@@ -21,6 +22,14 @@ function workspace(shell) {
   return group("Workspace", [cell(nothing, t("Name"), "", name), cell(nothing, t("Folder"), shell.data.root, nothing)]);
 }
 
+// How the workspace looks and moves on this device. Kept by the browser, so each device has its own.
+function display(shell) {
+  const choice = html`<select class="pick" aria-label=${t("Dock")} @change=${(event) => setDock(shell, event.target.value)}>
+    ${DOCK_MODES.map(([mode, text]) => html`<option value=${mode} ?selected=${mode === shell.dockMode}>${t(text)}</option>`)}</select>`;
+  return group("Display", [cell(nothing, t("Dock"), "", choice)],
+    t("Hidden, the dock comes up when the pointer meets the bottom edge. On a device without a pointer it always stays. This choice applies to this browser."));
+}
+
 function automations(shell) {
   const { desk } = shell;
   const rows = desk.automations.map((entry) => cell(nothing, named(entry.on, desk), [t(entry.mode), entry.queue ? t("Queue") : "", active(entry.active)].filter(Boolean).join(" · "),
@@ -38,7 +47,7 @@ const happened = (entry, desk) => cell(nothing, named(`${entry.app}:${entry.type
 export function settings(shell) {
   const { data, desk } = shell;
   const apps = data.apps.length ? data.apps.map((app) => cell(appIcon(app, "small"), app.title, app.folder, nothing)) : cell(nothing, t("No app yet."), "", nothing);
-  return html`<h1>${t("Settings")}</h1>${workspace(shell)}
+  return html`<h1>${t("Settings")}</h1>${workspace(shell)}${display(shell)}
     ${group("Apps", apps, html`${t("Add one in a terminal:")} <code>aios.py add &lt;skill&gt; &lt;folder&gt;</code>`)}
     ${automations(shell)}
     ${desk.runs.length ? group("Runs", desk.runs.map((entry) => ran(entry, desk))) : nothing}

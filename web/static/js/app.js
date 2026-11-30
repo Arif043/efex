@@ -10,7 +10,7 @@ import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
 import { automationSheet } from "./automation.js";
-import { AGENT, dock, mark, startable } from "./dock.js";
+import { AGENT, away, dock, dockMode, mark, startable } from "./dock.js";
 import { people } from "./accounts.js";
 import { browse, files, fileSheet } from "./files.js";
 import { FILES, home, INBOX, SETTINGS, USERS } from "./home.js";
@@ -34,11 +34,11 @@ const worded = (step) => { const handed = step.match(HANDED); return handed ? `â
 export class AiosApp extends LitElement {
   static styles = [styles, dockStyles];
   static properties = { host: { attribute: false }, data: STATE, desk: STATE, open: STATE, path: STATE, problem: STATE, sheet: STATE, sheetEvent: STATE,
-    running: STATE, launched: STATE, people: STATE, notice: STATE, shelf: STATE, doc: STATE };
+    running: STATE, launched: STATE, people: STATE, notice: STATE, shelf: STATE, doc: STATE, dockMode: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "", people: null, notice: "", shelf: null, doc: null });
+    Object.assign(this, { data: null, desk: null, open: {}, path: "", problem: "", sheet: false, sheetEvent: "", origin: null, running: [], launched: "", people: null, notice: "", shelf: null, doc: null, dockMode: dockMode() });
   }
 
   connectedCallback() {
@@ -165,8 +165,7 @@ export class AiosApp extends LitElement {
   render() {
     const at = this.app ? "stage" : this.place === AGENT ? "agent" : this.place === INBOX.name && this.desk ? "inbox" : this.place === SETTINGS.name && this.desk ? "settings" : this.place === USERS.name ? "users" : this.place === FILES.name && this.data ? "files" : "home";
     const note = this.problem && !this.sheet ? html`<p class="error">${this.problem}</p>` : nothing;
-    const away = at !== "home" && at !== "agent";  // inside an app the dock steps aside (styles-dock.js)
-    return html`<div class="aios ${away ? "away" : ""}" lang=${language}>
+    return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""}" lang=${language}>
       <main class="screen">
         <section class="page home" ?hidden=${at !== "home"}>${this.data ? home(this) : nothing}${at === "home" ? note : nothing}</section>
         <section class="page agent" ?hidden=${at !== "agent"}>

@@ -1,5 +1,7 @@
 // The words of the workspace, in English and German. The language follows the browser.
 const GERMAN = {
+  "Display": "Darstellung", "Dock": "Dock", "Hidden inside an app": "In Apps ausblenden", "Always in sight": "Immer sichtbar", "Always hidden": "Immer ausblenden",
+  "Hidden, the dock comes up when the pointer meets the bottom edge. On a device without a pointer it always stays. This choice applies to this browser.": "Ausgeblendet kommt der Dock hoch, wenn der Zeiger den unteren Rand trifft. Auf einem Gerät ohne Zeiger bleibt er immer sichtbar. Die Wahl gilt für diesen Browser.",
   "Apps": "Apps", "Agent": "Agent", "Views": "Ansichten", "Inbox": "Eingang", "Settings": "Einstellungen", "open": "offen",
   "No app yet. Add one in a terminal:": "Noch keine App. Im Terminal einhängen:", "No app yet.": "Noch keine App.", "Add one in a terminal:": "Im Terminal einhängen:",
   "This folder is no workspace yet.": "Dieser Ordner ist noch kein Arbeitsbereich.", "Create workspace": "Arbeitsbereich anlegen",
