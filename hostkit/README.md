@@ -13,10 +13,16 @@ listen = Listen(8377, Path.home() / "crm" / "accounts.sqlite")              # th
 serve({"": (Path("skills/crm"), Path.home() / "crm")}, listen, "CRM")      # one skill, at /
 serve({"apps/crm": (crm, store), "apps/notes": (notes, folder)}, listen, "OS")  # several
 serve({"apps/crm": (crm, store, "Shared notes lie in ./shared.\n\n")}, listen, "OS")  # with a briefing
+serve(lambda: apps_of(folder), listen, "OS")  # apps that may change while the host runs
 ```
 
 A third value is a briefing: told to the app's agent before the app's own preamble. It is for what only
 whoever composes the apps knows, like a folder every app shares. The app's contract stays as it is.
+
+Given a function instead of a dict, the host asks it again after every page command, on `POST <app>/api/changed`
+and every few seconds: an app that is named now is mounted, one that is named no more or works elsewhere is
+taken out, its agents and its worker ended. An app that cannot be mounted while the host runs is left out and
+tried again; at the start it is an error.
 
 The host never imports code of a skill. It reads `app.json` and calls the skill's command line, one process
 per request. So two skills cannot disturb each other, and a skill may be written in any language.
@@ -308,6 +314,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `changes.py` | `Changes`: tells open pages where something changed |
 | `attachments.py`, `speech.py` | files of a chat, speech to text |
 | `run.py` | `mounted`, `host_of`, `serve(apps, Listen(…), title)` |
+| `mounting.py` | the apps of a running host follow what its starter names |
 
 Tests lie in the kit's own repository (`tests/`); those that serve a host are skipped without FastAPI and
 uvicorn. A project that builds on the kit tests its own pages with `hostkit.testing`.

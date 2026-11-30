@@ -32,6 +32,12 @@ class Host:
     changes: object = None  # changes.Changes: tells open pages that an app has something new
     workers: object = None  # workers.Workers: the commands apps keep running beside the host
     wake_key: str = ""  # what an app's wake call carries, if the host is reachable by others
+    mounting: object = None  # mounting.Mounting, if the apps may change while the host runs
+
+    def settled(self) -> None:
+        """The apps are again the ones the host's starter names. Asked after whatever may have changed them."""
+        if self.mounting:
+            self.mounting.settle(self.mounts)
 
     def who(self, headers, method: str) -> str | None:
         """Who calls the API, or None if the call is not allowed."""
@@ -53,12 +59,12 @@ class Host:
     def changed(self, mount: Mounted) -> None:
         """Open pages are told to look at this app again."""
         if self.changes:
-            self.changes.publish(next((prefix for prefix, held in self.mounts.items() if held is mount), ""))
+            self.changes.publish(next((prefix for prefix, held in list(self.mounts.items()) if held is mount), ""))
 
     def find(self, path: str) -> tuple[Mounted, str] | None:
         """The app the path belongs to and the rest of the path. The longest prefix wins."""
         path = path.lstrip("/")
-        for prefix in sorted(self.mounts, key=len, reverse=True):
+        for prefix, mount in sorted(list(self.mounts.items()), key=lambda held: len(held[0]), reverse=True):
             if not prefix or path == prefix or path.startswith(prefix + "/"):
-                return self.mounts[prefix], path[len(prefix):].lstrip("/")
+                return mount, path[len(prefix):].lstrip("/")
         return None

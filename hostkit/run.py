@@ -21,6 +21,7 @@ from .contract import load
 from .events import Pump
 from .host import Host, Mounted
 from .listen import Listen, Server
+from .mounting import Mounting
 from .routes import fill
 from .speech import local_transcriber
 from .workers import Workers
@@ -54,50 +55,64 @@ def _sweep_forever(host: Host) -> None:
     """Closes agents nobody wrote to for a while."""
     while True:
         time.sleep(SWEEP_SECONDS)
-        for mount in host.mounts.values():
+        for mount in list(host.mounts.values()):
             mount.chat.sweep()
 
 
-def _subscribed(host: Host, address: str, on: bool) -> None:
-    """Tells every app where to call when it has something new, or to forget it. The call reaches the
+def _subscribed(host: Host, address: str, prefix: str, mount: Mounted, on: bool) -> None:
+    """Tells an app where to call when it has something new, or to forget it. The call reaches the
     subscriber, if the host has one, and the pages that are open."""
-    for prefix, mount in host.mounts.items():
-        command = mount.app.events_subscribe if on else mount.app.events_unsubscribe
-        if command:
-            url = "/".join(part for part in (address, prefix, "api/events/wake") if part)
-            mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}"}))
+    command = mount.app.events_subscribe if on else mount.app.events_unsubscribe
+    if command:
+        url = "/".join(part for part in (address, prefix, "api/events/wake") if part)
+        mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}"}))
 
 
 def _events_forever(host: Host) -> None:
-    """The subscriber gets its turn every few seconds. Now and then every app is looked at without being
-    woken, and its pages with it: for what no command raises, like a day that has come."""
+    """The subscriber gets its turn every few seconds, and the apps are brought to what is named now. Now and
+    then every app is looked at without being woken, and its pages with it: for what no command raises, like a
+    day that has come."""
     for count in range(10**9):
+        host.settled()
         if count % (LOOK_SECONDS // IDLE_SECONDS) == 0:
-            for mount in host.mounts.values():
+            for mount in list(host.mounts.values()):
                 host.wake(mount)
         if host.pump:
             host.pump.idle()
         time.sleep(IDLE_SECONDS)
 
 
-def _started(host: Host, address: str, subscriber, cursors) -> Host:
-    """The host with its helpers running: events to the subscriber, idle agents closed."""
-    if subscriber:
-        host = replace(host, pump=Pump(subscriber(host), cursors))
-    _subscribed(host, address, True)
+def _left(host: Host, address: str, files: Path, prefix: str, mount: Mounted) -> None:
+    """An app goes: its worker and its agents end, it is told to forget the host, its attached files are removed."""
+    host.workers.end(prefix)
+    _subscribed(host, address, prefix, mount, False)
+    mount.chat.close()
+    mount.attachments.clear_all()
+
+
+def _mounting(host: Host, apps, address: str, files: Path, idle_seconds: float) -> Mounting:
+    """Who keeps the apps of this host as 'apps' names them: a dict, or a function that gives one."""
+    reach = {"HOST_URL": address, "HOST_TOKEN": host.token}
+    make = lambda prefix, entry: mounted(entry[0], entry[1], files, idle_seconds, reach, prefix.rsplit("/", 1)[-1], *entry[2:])  # noqa: E731
+    joined = lambda prefix, mount: (_subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount))  # noqa: E731
+    return Mounting(apps if callable(apps) else lambda: apps, make, joined, lambda prefix, mount: _left(host, address, files, prefix, mount))
+
+
+def _started(host: Host, apps, address: str, files: Path, idle_seconds: float, subscriber, cursors) -> Host:
+    """The host with its apps mounted and its helpers running: events to the subscriber, idle agents closed."""
+    host = replace(host, workers=Workers(host.mounts))
+    host = replace(host, pump=Pump(subscriber(host), cursors) if subscriber else None)
+    host = replace(host, mounting=_mounting(host, apps, address, files, idle_seconds))
+    host.mounting.settle(host.mounts, strict=True)
     threading.Thread(target=_events_forever, args=(host,), daemon=True).start()
     threading.Thread(target=_sweep_forever, args=(host,), daemon=True).start()
-    return replace(host, workers=Workers(host.mounts).started())
+    return host
 
 
 def _ended(host: Host, address: str, files: Path) -> None:
     """Agents and workers end with the host, attached files are removed."""
-    if host.workers:
-        host.workers.stop()
-    _subscribed(host, address, False)
-    for mount in host.mounts.values():
-        mount.chat.close()
-        mount.attachments.clear_all()
+    for prefix, mount in list(host.mounts.items()):
+        _left(host, address, files, prefix, mount)
     Attachments(files).clear_all()
 
 
@@ -110,15 +125,16 @@ def _announced(title: str, address: str, listen: Listen, people: list, open_brow
         webbrowser.open(f"{address}/")
 
 
-def serve(apps: dict, listen: Listen, title: str, idle_seconds: float = 900, open_browser: bool = False,
+def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_browser: bool = False,
           subscriber=None, cursors=None) -> int:
-    """Serves until Ctrl+C or a kill. listen: where, and the accounts of who may sign in. subscriber: a
-    function host -> events.Subscriber; with one, the apps' events are fetched and delivered."""
+    """Serves until Ctrl+C or a kill. apps: as host_of takes them, or a function that gives them: it is asked
+    again while the host runs, and the apps follow what it names. listen: where, and the accounts of who may
+    sign in. subscriber: a function host -> events.Subscriber; with one, the apps' events are fetched and delivered."""
     server = Server(listen.checked())
     address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
-    host = host_of(apps, files, idle_seconds, address)
-    host = _started(replace(host, access=server.access(host.token)), address, subscriber, cursors)
+    host = host_of({}, files, idle_seconds, address)
+    host = _started(replace(host, access=server.access(host.token)), apps, address, files, idle_seconds, subscriber, cursors)
     _announced(title, address, listen, server.accounts.names(), open_browser)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told
     try:

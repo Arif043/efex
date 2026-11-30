@@ -35,12 +35,14 @@ def _chat(host, mount, request: Request) -> Events:
 
 def _run(host, mount, request: Request) -> Json:
     done = Json(mount.cli.page_command(request.json()))
+    host.settled()  # the command may have added an app or taken one out
     host.wake(mount)
     return done
 
 
 def _changed(host, mount, request: Request) -> Json:
     """Something of the app changed outside the host, e.g. through its command line: its pages are told."""
+    host.settled()
     host.changed(mount)
     return Json({"told": True})
 
