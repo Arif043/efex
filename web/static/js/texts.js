@@ -57,6 +57,7 @@ const GERMAN = {
   "Record": "Protokoll", "All apps": "Alle Apps", "App": "App", "Level": "Stufe", "All": "Alle", "Warnings": "Warnungen", "Errors": "Fehler",
   "info": "Hinweis", "warning": "Warnung", "error": "Fehler",
   "What the host saw of the apps: commands that broke, events it did not take, what a worker printed, runs. The newest 300.": "Was der Host von den Apps gesehen hat: gescheiterte Befehle, nicht angenommene Ereignisse, Ausgaben der Dauerprozesse, Läufe. Die neuesten 300.",
+  "Folder": "Ordner", "Name of the folder": "Name des Ordners",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

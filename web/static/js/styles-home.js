@@ -8,14 +8,42 @@ export const homeStyles = css`
 .tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; cursor: pointer;
   -webkit-touch-callout: none; }  /* a long touch opens the menu of the workspace, not the browser's */
 .tile-icon { position: relative; }
+/* Dragging (drag.js): the tile that is lifted fades where it stood and follows the pointer as a picture of itself.
+   The tile it would join grows, the place it would take is marked by a bar at that side. */
+.tiles li { position: relative; }
+.lifted { opacity: 0.25; }
+.ghost { filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.35)); }
+.ghost .tile-name, .ghost .badge { visibility: hidden; }
+.aim-into .tile-icon { transform: scale(1.16); }
+.aim-into .app-icon, .aim-into .stack { outline: 3px solid var(--accent-soft); outline-offset: 4px; }
+.aim-before::before, .aim-after::after { content: ""; position: absolute; top: 6px; width: 4px; height: 62px; border-radius: 2px; background: var(--accent); }
+.aim-before::before { left: -5px; }
+.aim-after::after { right: -5px; }
+/* A folder (folders.js): on its tile small pictures of what it holds, on a pane of glass. Opened it lies over the menu. */
+.stack { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 9%; padding: 14%; width: 62px; aspect-ratio: 1; border-radius: 22.5%; }
+/* Glass, as the dock is (styles-dock.js): what lies behind stays in sight, softened; light catches the upper rim. */
+.stack, .panel { background: radial-gradient(120% 95% at 22% -35%, var(--glass-light) 0%, transparent 62%), linear-gradient(180deg, var(--glass) 0%, var(--glass) 55%, var(--glass-shade) 100%); }
+.stack { backdrop-filter: blur(14px) saturate(1.9) brightness(1.06); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.06);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.16), inset 0 0 0 0.5px var(--glass-edge), inset 0 0 10px var(--glass-glow), inset 0 1.5px 1px -0.5px var(--glass-shine); }
+.stack .app-icon.small { width: 100%; border-radius: 26%; font-size: 0.55rem; }
+.opened { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-shadow: none; }
+.panel { width: min(560px, 100%); display: grid; gap: 20px; padding: 26px 20px 30px; border-radius: 30px; color: var(--ink); transform-origin: center;
+  backdrop-filter: blur(26px) saturate(1.8) brightness(1.04); -webkit-backdrop-filter: blur(26px) saturate(1.8) brightness(1.04);
+  box-shadow: 0 26px 70px rgb(0 0 0 / 0.38), inset 0 0 0 0.5px var(--glass-edge), inset 0 0 22px var(--glass-glow), inset 0 1.5px 1px -0.5px var(--glass-shine); }
+.panel .tile { color: inherit; }
+.name { font: inherit; font-size: 1.45rem; font-weight: 700; text-align: center; color: inherit; background: none; border: 0; border-radius: 10px; padding: 4px 8px; min-width: 0; user-select: text; -webkit-user-select: text; }
+.name:focus-visible { outline: 3px solid var(--accent-soft); }
 .tile-name { font-size: 0.75rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .badge { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--badge); color: #fff; font-style: normal; font-size: 0.8rem; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
 .hint { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--material); border-radius: var(--radius); color: var(--muted); text-shadow: none; }
 @media (min-width: 720px) {
   :host { gap: 40px; }
+  .stack { width: 72px; }
+  .aim-before::before, .aim-after::after { height: 72px; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 34px 12px; }
   .tile-name { font-size: 0.82rem; }
 }
 @media (hover: hover) { .tile:hover .app-icon { filter: brightness(1.06); } }
-@media (prefers-reduced-motion: no-preference) { .tile:active .app-icon { transform: scale(0.94); } }
+@media (prefers-reduced-motion: no-preference) { .tile:active .app-icon { transform: scale(0.94); } .tile-icon { transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1); } }
 `;

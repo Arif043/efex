@@ -1,0 +1,94 @@
+// Dragging a tile of the app menu, as on a phone's home screen. A tile that is moved a little way is lifted: a
+// picture of it follows the pointer. Over the middle of another tile it will go into a folder with it, over
+// its side it will stand before or after it, and anywhere else it goes to the end of the menu, which also
+// takes it out of an open folder.
+//
+// It is done with pointer events, so mouse, pen and finger work alike. A finger must rest a moment first:
+// a quick stroke is the page being scrolled. Every element with `data-id` is a tile.
+const LIFT = 8;        // pixels a pointer moves before a tile is lifted
+const REST_MS = 220;   // how long a finger rests on a tile before it lifts it
+const MIDDLE = [0.3, 0.7];  // the part of a tile's width that means "into"
+
+export class Drag {
+  // root: () => the shadow root the tiles lie in. dropped: (id, aim, where), where: the place on the screen the
+  // tile was let go at. aim: { into: id }, or { beside: id, after } for a
+  // place before or after that tile, or { beside: null } for the end of the menu.
+  constructor(root, dropped) {
+    Object.assign(this, { root, dropped, from: null, ghost: null, aim: null, done: false });
+  }
+
+  down(event) {
+    const tile = event.target.closest?.("[data-id]");
+    if (!tile || event.button > 0) return;
+    this.from = { tile, id: tile.dataset.id, x: event.clientX, y: event.clientY, at: performance.now(), finger: event.pointerType === "touch" };
+  }
+
+  move(event) {
+    const { from } = this;
+    if (!from) return;
+    if (!this.ghost) {
+      if (Math.hypot(event.clientX - from.x, event.clientY - from.y) < LIFT) return;
+      if (from.finger && performance.now() - from.at < REST_MS) return this.end();  // a stroke, not a drag
+      this.lift(event);
+    }
+    this.follow(event);
+  }
+
+  lift(event) {
+    const { tile } = this.from;
+    const box = tile.getBoundingClientRect();
+    this.ghost = tile.cloneNode(true);
+    Object.assign(this.ghost.style, { position: "fixed", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, margin: 0, zIndex: 50, pointerEvents: "none", listStyle: "none" });
+    this.ghost.classList.add("ghost");
+    this.root().append(this.ghost);
+    tile.classList.add("lifted");
+    tile.setPointerCapture?.(event.pointerId);
+  }
+
+  // Where the tile would go if it were let go here.
+  aimAt(x, y) {
+    const hit = this.root().elementsFromPoint(x, y).map((element) => element.closest?.("[data-id]")).find((tile) => tile && tile !== this.ghost);
+    if (!hit) return this.within(x, y) ? this.aim : { beside: null };  // between two tiles nothing changes; outside, it goes to the end
+    if (hit === this.from.tile) return null;
+    const box = hit.getBoundingClientRect();
+    const across = (x - box.left) / box.width;
+    const folder = this.from.tile.classList.contains("is-folder") || hit.closest(".opened");  // neither goes into a folder
+    if (!folder && across > MIDDLE[0] && across < MIDDLE[1]) return { into: hit.dataset.id, tile: hit };
+    return { beside: hit.dataset.id, after: across >= 0.5, tile: hit };
+  }
+
+  // Whether the point lies in the list the tile was taken from: the menu, or the panel of an open folder.
+  within(x, y) {
+    const box = this.from.tile.closest(".panel, .tiles").getBoundingClientRect();
+    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  }
+
+  follow(event) {
+    this.ghost.style.transform = `translate(${event.clientX - this.from.x}px, ${event.clientY - this.from.y}px) scale(1.08)`;
+    this.mark(null);
+    this.aim = this.aimAt(event.clientX, event.clientY);
+    this.mark(this.aim);
+  }
+
+  mark(aim) {
+    for (const tile of this.root().querySelectorAll(".aim-into, .aim-before, .aim-after")) tile.classList.remove("aim-into", "aim-before", "aim-after");
+    if (aim?.tile) aim.tile.classList.add("into" in aim ? "aim-into" : aim.after ? "aim-after" : "aim-before");
+  }
+
+  up() {
+    const { from, aim, ghost } = this;
+    const where = ghost?.getBoundingClientRect();
+    this.end();
+    if (!ghost) return;
+    this.done = true;  // the click that follows a drag opens nothing
+    setTimeout(() => { this.done = false; });
+    if (aim) this.dropped(from.id, "into" in aim ? { into: aim.into } : { beside: aim.beside, after: Boolean(aim.after) }, where);
+  }
+
+  end() {
+    this.mark(null);
+    this.ghost?.remove();
+    this.from?.tile.classList.remove("lifted");
+    Object.assign(this, { from: null, ghost: null, aim: null });
+  }
+}
