@@ -2,15 +2,15 @@
 import { css } from "../kit/vendor/lit.js";
 
 export const dockStyles = css`
-/* The dock, as on a phone: icons on a bar of glass that floats above a strip of its own. The strip glows
-   in the workspace's tint and is set off by a hairline, so the dock never reads as part of the app above it. */
-.dock { display: grid; place-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 2;
-  background: radial-gradient(90% 220% at 50% 135%, var(--glow) 0%, transparent 62%), var(--strip); box-shadow: inset 0 0.5px 0 var(--line); }
-.glass { position: relative; display: flex; gap: 14px; padding: 9px 12px; border-radius: 27px; border: 0.5px solid var(--glass-edge);
+/* The dock, as on a tablet: icons on a bar of glass that floats over whatever is shown, with no ground of its
+   own. Only the glass takes the pointer: beside it a click reaches the app below. A page keeps its last lines
+   clear of it with --dock-room (styles.js); an app that fills the screen lies under it. */
+.dock { position: absolute; inset: auto 0 0; display: grid; place-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 2; pointer-events: none; }
+.glass { pointer-events: auto; position: relative; display: flex; gap: 14px; padding: 9px 12px; border-radius: 27px; border: 0.5px solid var(--glass-edge);
   background: radial-gradient(130% 160% at 50% -20%, var(--glass-light) 0%, var(--glass) 62%);
   backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1), inset 0 1px 0 var(--glass-edge); }
-/* While the screen slides the glass does not blur (slide.js): it lies on the dock's own strip, which stands still. */
+/* While the screen slides the glass does not blur (slide.js): what moves behind it is not read in that half second. */
 .sliding .glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .dock a { position: relative; display: block; border-radius: 15px; text-decoration: none; cursor: pointer; }
 .dock-icon, .dock .app-icon { display: grid; place-items: center; width: 52px; aspect-ratio: 1; border-radius: 22.5%; color: #fff; font-size: 1.5rem;
@@ -32,9 +32,9 @@ export const dockStyles = css`
    the pointer has left it. Where there is no pointer to meet an edge (a phone), the dock stays. */
 .edge { display: none; }
 @media (hover: hover) {
-  .aios.away { grid-template-rows: minmax(0, 1fr); position: relative; overflow: hidden; }
+  .aios.away { --dock-room: 0px; }
   .away .edge { display: block; position: absolute; inset: auto 0 0; height: 5px; z-index: 3; }
-  .away .dock { position: absolute; inset: auto 0 0; transform: translateY(100%); }
+  .away .dock { transform: translateY(100%); }
   .away .edge:hover + .dock, .away .dock:hover, .away .dock:focus-within { transform: none; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

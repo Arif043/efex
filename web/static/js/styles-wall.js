@@ -1,4 +1,4 @@
-// The wallpaper: one picture behind the app menu and its dock, filling the window. The user sets how large
+// The wallpaper: one picture behind the app menu, filling the window. The user sets how large
 // it is, which part of it shows, how dark and how soft it is (look.js puts these as variables on the
 // workspace's element). The same rules draw the small preview in the settings.
 import { css } from "../kit/vendor/lit.js";
@@ -18,11 +18,10 @@ export const wallPicture = css`
 @media (max-width: 620px) { .tune { grid-template-columns: minmax(0, 1fr); } }
 `;
 
-// Where the workspace puts it: behind the app menu and its dock. Here the tuning has its values as it comes.
+// Where the workspace puts it: behind the app menu. Here the tuning has its values as it comes.
 export const wallStyles = css`
 :host { --wall-zoom: 1; --wall-x: 50%; --wall-y: 100%; --wall-dark: 0; --wall-blur: 0px; }
 .screen { z-index: 1; }
-/* On the app menu the wallpaper is the ground of everything, the strip of the dock included. */
+/* On the app menu the wallpaper is the ground of everything. */
 .aios.at-home .page.home { background: none; }
-.aios.at-home .dock { background: none; box-shadow: none; }
 `;

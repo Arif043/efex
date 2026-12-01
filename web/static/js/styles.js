@@ -24,8 +24,10 @@ export const styles = css`
   --warn-soft: light-dark(rgb(255 149 0 / 0.16), rgb(255 159 10 / 0.2)); --bad: light-dark(#c9001a, #ff6b61); --bad-soft: light-dark(rgb(255 59 48 / 0.14), rgb(255 69 58 / 0.2)); --badge: #e5281c;
   --material: light-dark(rgb(249 249 249 / 0.8), rgb(30 30 30 / 0.76)); --shadow: 0 12px 40px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6)); --radius: 14px;
   --wall: linear-gradient(165deg, light-dark(#dfe9fb, #10203c) 0%, light-dark(#eef0f8, #0b0f1a) 44%, light-dark(#f2f2f7, #000000) 100%);
-  --strip: light-dark(#e3e8f2, #0a0d14); --glow: light-dark(rgb(60 140 255 / 0.5), rgb(30 110 235 / 0.55)); --glass: light-dark(rgb(255 255 255 / 0.34), rgb(70 74 86 / 0.42)); --glass-light: light-dark(rgb(255 255 255 / 0.78), rgb(150 156 172 / 0.5)); --glass-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.2));
-  height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--bg); color: var(--ink);
+  --glass: light-dark(rgb(255 255 255 / 0.34), rgb(70 74 86 / 0.42)); --glass-light: light-dark(rgb(255 255 255 / 0.78), rgb(150 156 172 / 0.5)); --glass-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.2));
+  /* The dock lies over the screen (styles-dock.js). --dock-room is the room a page leaves free for it at its bottom. */
+  --dock-room: calc(92px + env(safe-area-inset-bottom));
+  height: 100%; position: relative; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr); background: var(--bg); color: var(--ink);
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased; accent-color: var(--accent); caret-color: var(--accent);
 }
@@ -45,14 +47,14 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
    in the dock slides (slide.js). */
 .screen { position: relative; min-height: 0; overflow: hidden; }
 .page { position: absolute; inset: 0; overflow-y: auto; }
-.page:is(.inbox, .settings, .users, .files, .vault) { padding: 28px 16px 48px; display: grid; gap: 18px; align-content: start; background: var(--bg); }
+.page:is(.inbox, .settings, .users, .files, .vault) { padding: 28px 16px calc(48px + var(--dock-room)); display: grid; gap: 18px; align-content: start; background: var(--bg); }
 .page.stage { overflow: hidden; background: var(--bg); }
 /* Every app fills the stage, one over the other: while one slides out and the next slides in, both are in sight. */
 .slot { position: absolute; inset: 0; }
-.page.agent { display: flex; flex-direction: column; background: var(--bg); }
+.page.agent { display: flex; flex-direction: column; background: var(--bg); padding-bottom: var(--dock-room); }
 /* The wallpaper lies behind this page (styles-wall.js): by default hills under a low sun, whose sky is the
    wall the tiles stand on, so their names stay readable. */
-.page.home { padding: 44px 18px 32px; background: var(--wall); display: grid; gap: 30px; align-content: start; }
+.page.home { padding: 44px 18px calc(32px + var(--dock-room)); background: var(--wall); display: grid; gap: 30px; align-content: start; }
 .page.home > ui-note { width: 100%; max-width: 760px; margin-inline: auto; }
 
 /* The pages are built from the design system (ui/): its accent is the workspace's. Each page is an element
