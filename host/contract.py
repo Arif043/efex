@@ -48,8 +48,8 @@ class App:
     subagents: str = ""          # a folder of the skill with subagents its agent may hand work to (subagents.py)
     delegates: bool = False      # its agent hands work to other apps: it is told the host's address and key
     events_read: tuple = ()      # prints {"events": [...], "cursor": n} for what came after {cursor}
-    events_subscribe: tuple = () # takes {url}: the address the app calls when it has something new
-    events_unsubscribe: tuple = ()
+    on_mounted: tuple = ()       # called when the app comes into a host; takes {url}: the address the app calls when it has something new
+    on_unmounted: tuple = ()     # called when it leaves: nobody is to be called any more
     files_list: tuple = ()       # prints what lies in {folder}: folders and files, for a page that shows files
     files_open: tuple = ()       # prints {"path": …} of the file {name}
     worker: tuple = ()           # a command the host keeps running beside itself, e.g. one that listens
@@ -59,8 +59,8 @@ class App:
     connect: tuple = ()          # other servers its pages may talk to, e.g. wss://voice.example.com
     instructions: str = ""       # what its agent is to know, written into the folder it starts in (instructions.py)
     agent_folder: str = ""       # a folder below the working directory the agent starts in; empty: the working directory
-    tick: tuple = ()             # called every minute and when the app has something new: prints the runs it orders (orders.py)
-    result: tuple = ()           # called with {id} when an ordered run ended; what came of it is on standard input
+    on_tick: tuple = ()          # called every minute and when the app has something new: prints the runs it orders (orders.py)
+    on_result: tuple = ()        # called with {id} when an ordered run ended; what came of it is on standard input
 
 
 def _route(entry: dict) -> Route:
@@ -84,7 +84,10 @@ def _folder(path: Path, given) -> str:
     return str(given or "")
 
 
-def _current(path: Path, chat: dict) -> None:
+def _current(path: Path, chat: dict, events: dict) -> None:
+    if "subscribe" in events or "unsubscribe" in events:
+        raise HostError(f"{path}: 'events.subscribe' and 'events.unsubscribe' are gone. Name the commands under "
+                        "'lifecycle', as 'onMounted' and 'onUnmounted'.")
     if "preamble" in chat:
         raise HostError(f"{path}: 'chat.preamble' is gone. Name the text 'chat.instructions': the host writes it into "
                         "AGENTS.md of the folder the agent starts in.")
@@ -106,18 +109,18 @@ def load(folder: Path) -> App:
         raise HostError(f"{path}: 'name' (lower case), 'cli' and 'static' are needed, missing or wrong: {missing or ['name']}")
     check, chat = data.get("check") or {}, data.get("chat") or {}
     events, files, lifecycle = data.get("events") or {}, data.get("files") or {}, data.get("lifecycle") or {}
-    _current(path, chat)
+    _current(path, chat, events)
     return App(folder, data["name"], data.get("title") or data["name"], tuple(data["cli"]),
                (data.get("workdir") or {}).get("option", ""), folder / data["static"],
                tuple(_route(entry) for entry in data.get("routes") or []), frozenset(data.get("commands") or []),
                tuple(check.get("run") or []), check.get("advice", ""), check.get("lines", ""),
                chat.get("attached", ""), (data.get("workdir") or {}).get("env", ""),
                tuple(str(tool) for tool in chat.get("tools") or []), str(chat.get("subagents") or ""),
-               chat.get("delegates") is True, tuple(events.get("read") or []), tuple(events.get("subscribe") or []),
-               tuple(events.get("unsubscribe") or []), *(tuple(files.get(name) or []) for name in ("list", "open")),
+               chat.get("delegates") is True, tuple(events.get("read") or []), tuple(lifecycle.get("onMounted") or []),
+               tuple(lifecycle.get("onUnmounted") or []), *(tuple(files.get(name) or []) for name in ("list", "open")),
                tuple(str(part) for part in data.get("worker") or []),
                events.get("types") or {},
                check.get("fresh") is True,
                {key: value for key, value in data.items() if key not in KNOWN},
                _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")),
-               tuple(str(part) for part in lifecycle.get("tick") or []), tuple(str(part) for part in lifecycle.get("result") or []))
+               tuple(str(part) for part in lifecycle.get("onTick") or []), tuple(str(part) for part in lifecycle.get("onResult") or []))

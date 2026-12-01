@@ -54,7 +54,7 @@ class OrdersBase(unittest.TestCase):
     def app(self, wanted, chat=None, helpers=None, tick=("tick",)):
         self.chat, self.helpers = chat or FakeChat(), helpers or {}
         self.cli, self.told, self.now = FakeCli(wanted), [], [1000.0]
-        self.mount = SimpleNamespace(app=SimpleNamespace(tick=tick, result=("result", "{id}")), cli=self.cli, chat=self.chat,
+        self.mount = SimpleNamespace(app=SimpleNamespace(on_tick=tick, on_result=("result", "{id}")), cli=self.cli, chat=self.chat,
                                      name="board", helper=lambda name: self.helpers.setdefault(name, FakeChat(f"{name} did it")))
         self.orders = Orders(lambda *told: self.told.append(told), clock=lambda: self.now[0], start=lambda work: work())
         self.host = SimpleNamespace(wake=lambda mount: self.orders.look(self.host, "apps/board", mount))
@@ -114,8 +114,8 @@ class TestContract(unittest.TestCase):
 
     def test_the_contract_names_the_commands_of_the_lifecycle(self):
         with tempfile.TemporaryDirectory() as folder:
-            app = load(self.skill(folder, {"lifecycle": {"tick": ["tick"], "result": ["result", "{id}"]}}))
-            self.assertEqual((app.tick, app.result, app.extra), (("tick",), ("result", "{id}"), {}))
+            app = load(self.skill(folder, {"lifecycle": {"onTick": ["tick"], "onResult": ["result", "{id}"]}}))
+            self.assertEqual((app.on_tick, app.on_result, app.extra), (("tick",), ("result", "{id}"), {}))
 
     def test_a_helper_is_a_subagent_of_the_app_with_what_it_is_told_before_its_task(self):
         with tempfile.TemporaryDirectory() as folder:

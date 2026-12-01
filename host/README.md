@@ -43,8 +43,10 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `connect` | other servers the app's pages may talk to, e.g. `["wss://voice.example.com"]`: scheme `https` or `wss` and a host, no path, no wildcard. Without it a page reaches this host only |
-| `lifecycle.tick` | a command the host calls every minute and at once when the app has something new. It prints the runs the app orders for its own agents: `{"runs": [{"id", "agent", "prompt"}]}`. `agent` is empty for the app's main agent, else the name of one of its subagents, which then works on its own (below) |
-| `lifecycle.result` | a command the host calls when an ordered run ended, `{id}` filled in, with `{"id", "state": "done"\|"failed", "answer"}` on its input |
+| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look" |
+| `lifecycle.onUnmounted` | a command the host calls when the app leaves it: nobody is to be called any more |
+| `lifecycle.onTick` | a command the host calls every minute and at once when the app has something new. It prints the runs the app orders for its own agents: `{"runs": [{"id", "agent", "prompt"}]}`. `agent` is empty for the app's main agent, else the name of one of its subagents, which then works on its own (below) |
+| `lifecycle.onResult` | a command the host calls when an ordered run ended, `{id}` filled in, with `{"id", "state": "done"\|"failed", "answer"}` on its input |
 | `files` | `list`, `open`: commands through which a page shows the app's files (below) |
 | `description` | one sentence on what the app is for, read by a composing host and its agent |
 
@@ -73,10 +75,10 @@ Two kinds of automation meet in a host. What whoever composes the apps sets up s
 an app (in aios: the app "Automations"). What an app does by itself, on a schedule or on something that happened in
 it, is done by the app's *own* agents, and the app orders it through its lifecycle:
 
-- The app keeps what it wants done. It never calls the host to start anything: the host asks `lifecycle.tick`,
+- The app keeps what it wants done. It never calls the host to start anything: the host asks `lifecycle.onTick`,
   every minute and whenever the app wakes it, and begins each run it has not begun yet.
 - One run of an app works at a time, at most 20 an hour. A permission a run asks for is refused: nobody watches.
-- The app lists a run until `lifecycle.result` told it what came of it. After a host that fell it is done again.
+- The app lists a run until `lifecycle.onResult` told it what came of it. After a host that fell it is done again.
 - A subagent named in an order works without the app's main agent in between. It may read, and use what the
   contract (`chat.tools`) and its own head name, but never the app's command line: the app puts its report where
   it belongs.
@@ -88,10 +90,12 @@ it, is done by the app's *own* agents, and the app orders it through its lifecyc
 An app may declare events with typed arguments. It keeps them itself; the host asks for those after a cursor.
 
 ```json
+"lifecycle": {
+  "onMounted": ["subscribe", "--url={url}"],
+  "onUnmounted": ["unsubscribe"]
+},
 "events": {
   "read": ["events", "--since={cursor=0}"],
-  "subscribe": ["subscribe", "--url={url}"],
-  "unsubscribe": ["unsubscribe"],
   "types": { "deal.won": { "title": { "en": "Deal won", "de": "Deal gewonnen" }, "args": { "customer": "text", "value": "number" } } }
 }
 ```
@@ -100,7 +104,7 @@ An app may declare events with typed arguments. It keeps them itself; the host a
 - `read` prints `{"events": [{"id", "type", "time", "args"}], "cursor": n}`.
 - Argument types: `text`, `id`, `date`, `number`, `bool`. An event of an undeclared type or with a wrong
   argument is a defect of the app: it is not delivered and noted in `Pump.rejected`.
-- `subscribe` hands the app an address on this computer, `<app>/api/events/wake`. The app calls it, without
+- `lifecycle.onMounted` hands the app an address on this computer, `<app>/api/events/wake`. The app calls it, without
   data and without a key, when a command raised something. The call only wakes the host; the events stay with
   the app until they are fetched. So nothing is lost while no host runs, and an app alone calls nobody.
 - The host also looks after every page command and every answer of an agent, and every minute for
@@ -242,7 +246,7 @@ a session), and the host says on it where something changed: `data: {"place": "a
 the root. The page then fetches what it shows of that app. In a page: `watch(base, changed)` of `kit/changes.js`.
 
 The host says so
-- when an app wakes it (its `subscribe` address is given to every app, with or without a subscriber),
+- when an app wakes it (the address of `onMounted` is given to every app, with or without a subscriber),
 - after every page command and every answer of an agent,
 - when `POST <app>/api/changed` is called, for something that changed outside the host (an app's own command
   line run by hand or by an agent, with the key),

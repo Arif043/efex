@@ -2,12 +2,12 @@
 does it and tells the app what came of it.
 
 An app never calls the host to start anything. It keeps what it wants done, and the host asks for it: every
-minute, and at once whenever the app has something new (lifecycle.tick of the contract). The command prints
+minute, and at once whenever the app has something new (lifecycle.onTick of the contract). The command prints
 
     {"runs": [{"id": "card-3", "agent": "", "prompt": "…"}]}
 
 agent: "" is the app's main agent, else the name of one of its subagents, which then works on its own. The
-host takes each id once, lets one run of an app work at a time, and calls lifecycle.result with
+host takes each id once, lets one run of an app work at a time, and calls lifecycle.onResult with
 
     {"id": "card-3", "state": "done" | "failed", "answer": "…"}
 
@@ -49,10 +49,10 @@ class Orders:
 
     def look(self, host, prefix: str, mount) -> None:
         """Asks the app what it wants done, and begins the next run if none of its runs is at work."""
-        if not mount.app.tick:
+        if not mount.app.on_tick:
             return
         try:
-            wanted = mount.cli.json(list(mount.app.tick)).get("runs") or []
+            wanted = mount.cli.json(list(mount.app.on_tick)).get("runs") or []
         except BROKEN:
             return
         with self._lock:
@@ -97,8 +97,8 @@ class Orders:
     def _run(self, host, prefix: str, mount, order: dict) -> None:
         state, answer = self._worked(prefix, mount, order)
         try:
-            if mount.app.result:
-                mount.cli.call(fill(mount.app.result, {"id": order["id"]}), json.dumps({"id": order["id"], "state": state, "answer": answer}))
+            if mount.app.on_result:
+                mount.cli.call(fill(mount.app.on_result, {"id": order["id"]}), json.dumps({"id": order["id"], "state": state, "answer": answer}))
         except BROKEN:
             pass
         with self._lock:

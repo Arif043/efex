@@ -186,6 +186,14 @@ class TestContract(SkillBase):
             self.assertEqual((claude.read_text(), codex.read_text()), ("mine", "name = 'mine'\n"))
             self.assertEqual(installed(self.skill, "", home), [])
 
+    def test_coming_into_a_host_and_leaving_it_are_callbacks_of_the_lifecycle(self):
+        self.write({**CONTRACT, "lifecycle": {"onMounted": ["subscribe", "--url={url}"], "onUnmounted": ["unsubscribe"]}})
+        app = load(self.skill)
+        self.assertEqual((app.on_mounted, app.on_unmounted), (("subscribe", "--url={url}"), ("unsubscribe",)))
+        self.write({**CONTRACT, "events": {"subscribe": ["subscribe", "--url={url}"]}})
+        with self.assertRaisesRegex(HostError, "onMounted"):
+            load(self.skill)
+
     def test_a_contract_that_still_names_a_preamble_is_told_what_took_its_place(self):
         self.write({**CONTRACT, "chat": {"preamble": "You keep the notes in {workdir}.\n"}})
         with self.assertRaisesRegex(HostError, "chat.instructions"):

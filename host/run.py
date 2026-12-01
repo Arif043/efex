@@ -65,7 +65,7 @@ def _sweep_forever(host: Host) -> None:
 def _subscribed(host: Host, address: str, prefix: str, mount: Mounted, on: bool) -> None:
     """Tells an app where to call when it has something new, or to forget it. The call reaches the
     subscriber, if the host has one, and the pages that are open."""
-    command = mount.app.events_subscribe if on else mount.app.events_unsubscribe
+    command = mount.app.on_mounted if on else mount.app.on_unmounted
     if command:
         url = "/".join(part for part in (address, prefix, "api/events/wake") if part)
         mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}"}))

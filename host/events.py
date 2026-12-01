@@ -2,7 +2,7 @@
 handed to the one subscriber of the host.
 
 An app never calls anyone with data. It keeps its events; the host asks for those after a cursor. The
-address an app is given ('subscribe') only wakes the host, so nothing is lost while no host runs."""
+address an app is given (lifecycle.onMounted) only wakes the host, so nothing is lost while no host runs."""
 from __future__ import annotations
 
 import threading
