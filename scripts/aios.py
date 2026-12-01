@@ -13,7 +13,7 @@ from pathlib import Path
 
 HOME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOME / "lib"))
-sys.path.insert(0, str(HOME))  # agentkit, hostkit
+sys.path.insert(0, str(HOME))  # host
 
 import call_commands  # noqa: E402
 import clones  # noqa: E402
@@ -25,8 +25,8 @@ import service  # noqa: E402
 import vault_commands  # noqa: E402
 import voice_commands  # noqa: E402
 import web  # noqa: E402
-from hostkit import HostError  # noqa: E402
-from hostkit.team import add_listen_options, add_user_options  # noqa: E402
+from host import HostError  # noqa: E402
+from host.team import add_listen_options, add_user_options  # noqa: E402
 from root import Root, RootError  # noqa: E402
 
 # command: (summary, example, function)

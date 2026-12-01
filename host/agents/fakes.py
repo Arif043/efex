@@ -1,4 +1,4 @@
-"""Stand-ins for an agent and its process, for the tests of whatever builds on agentkit."""
+"""Stand-ins for an agent and its process, for the tests of whatever builds on these agents."""
 from . import ASK, DONE, LIMIT, SESSION, TEXT, Agent, Event, Model
 
 

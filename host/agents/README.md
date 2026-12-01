@@ -1,4 +1,4 @@
-# agentkit
+# The agents of the host
 
 Talk to coding agents from a program: start Claude Code or Codex without a terminal, pass messages, read
 what they do as a stream of events, answer their questions, choose the model. Python 3.9+, standard library
@@ -6,7 +6,7 @@ only. The folder depends on nothing around it: copy it into another project.
 
 ```python
 from pathlib import Path
-from agentkit import AgentChat, ClaudeCode, Codex, Pool
+from host.agents import AgentChat, ClaudeCode, Codex, Pool
 
 chat = AgentChat([ClaudeCode(allowed_tools=("Read", "Glob")), Codex()], Pool(), cwd=Path.cwd(),
                  preamble=lambda: "You help with this repository.\n\n")
@@ -31,7 +31,7 @@ for event in chat.stream("claude", "What is in this folder?", chat="c1", model="
 The same chat for every skill: agent and model menus, the conversation with folded steps, questions for
 permission, attached files with previews, voice memos. It is one custom element, `<agent-chat>`, written
 with [Lit](https://lit.dev) (`web/vendor/lit.js`, the official single file, BSD-3-Clause; no build, no npm).
-`hostkit` serves the folder below every app at `kit/`.
+The host serves the folder below every app at `kit/`.
 
 ```js
 import "../kit/chat.js";
@@ -139,4 +139,4 @@ Subclass `Agent`, pass the program's name to `super().__init__`, and implement `
 and `events`. Set `keeps_running` if one
 process serves several turns, and `asks` with `reply` if it can ask for permission. Nothing else changes.
 
-Tests: `tests/test_agentkit.py`, `tests/test_agentkit_chat.py`, `tests/test_agentkit_router.py`, with the stand-ins in `tests/agent_fakes.py`.
+Tests: `tests/test_agents.py`, `tests/test_agents_chat.py`, `tests/test_agents_router.py`, with the stand-ins in `tests/agent_fakes.py`.

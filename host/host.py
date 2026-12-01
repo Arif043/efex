@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from agentkit import AgentChat
+from .agents import AgentChat
 
 from .access import Access
 from .attachments import Attachments

@@ -5,7 +5,7 @@ from test_desk import WON, DeskBase, FakeChat, FakeMount
 
 from automations import Automation  # noqa: E402
 from desk import Inbox  # noqa: E402
-from hostkit import Event  # noqa: E402
+from host import Event  # noqa: E402
 from receiver import Receiver  # noqa: E402
 
 

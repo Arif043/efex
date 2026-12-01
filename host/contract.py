@@ -42,7 +42,6 @@ class App:
     check: tuple = ()            # exit code 0: nothing open. Otherwise its output is open work for the agent
     advice: str = ""
     check_lines: str = ""        # a pattern: only matching lines of the output count as open work
-    preamble: str = ""           # told to the agent before the first message: {skill}, {workdir}, {call}
     attached: str = ""           # told to the agent with attached files, e.g. how to keep one
     env: str = ""                # a variable that names the working directory to the agent's commands
     tools: tuple = ()            # what its agent may use without a question, beyond its command line and reading
@@ -83,6 +82,12 @@ def _folder(path: Path, given) -> str:
     return str(given or "")
 
 
+def _current(path: Path, chat: dict) -> None:
+    if "preamble" in chat:
+        raise HostError(f"{path}: 'chat.preamble' is gone. Name the text 'chat.instructions': the host writes it into "
+                        "AGENTS.md of the folder the agent starts in.")
+
+
 def _read(path: Path) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -99,11 +104,12 @@ def load(folder: Path) -> App:
         raise HostError(f"{path}: 'name' (lower case), 'cli' and 'static' are needed, missing or wrong: {missing or ['name']}")
     check, chat = data.get("check") or {}, data.get("chat") or {}
     events, files = data.get("events") or {}, data.get("files") or {}
+    _current(path, chat)
     return App(folder, data["name"], data.get("title") or data["name"], tuple(data["cli"]),
                (data.get("workdir") or {}).get("option", ""), folder / data["static"],
                tuple(_route(entry) for entry in data.get("routes") or []), frozenset(data.get("commands") or []),
                tuple(check.get("run") or []), check.get("advice", ""), check.get("lines", ""),
-               chat.get("preamble", ""), chat.get("attached", ""), (data.get("workdir") or {}).get("env", ""),
+               chat.get("attached", ""), (data.get("workdir") or {}).get("env", ""),
                tuple(str(tool) for tool in chat.get("tools") or []), str(chat.get("subagents") or ""),
                chat.get("delegates") is True, tuple(events.get("read") or []), tuple(events.get("subscribe") or []),
                tuple(events.get("unsubscribe") or []), *(tuple(files.get(name) or []) for name in ("list", "open")),

@@ -1,3 +1,0 @@
-# Only for a host a team signs in to (--team). One person on one computer needs nothing but Python.
-fastapi>=0.115
-uvicorn>=0.30

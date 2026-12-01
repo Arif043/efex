@@ -1,0 +1,130 @@
+"""The agents: how the adapters start Claude Code and Codex, read their lines and name their models."""
+import sys
+from pathlib import Path as _Path
+
+sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of aios: host
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from host.agents import ASK, DONE, ERROR, SESSION, TEXT, TOOL, Agent, AgentError, ClaudeCode, Codex, Event, Model  # noqa: E402
+
+ALLOWED = ("Bash(python3 tool.py *)", "Read")
+
+
+class TestAdapters(unittest.TestCase):
+    def test_claude_code_events(self):
+        agent = ClaudeCode(ALLOWED)
+        lines = [{"type": "system", "subtype": "init", "session_id": "s1"},
+                 {"type": "stream_event", "event": {"type": "content_block_delta",
+                                                    "delta": {"type": "text_delta", "text": "Hi"}}},
+                 {"type": "assistant", "message": {"content": [
+                     {"type": "text", "text": "Hi"}, {"type": "tool_use", "name": "Bash", "input": {"command": "ls"}}]}},
+                 {"type": "result", "is_error": False, "result": "Hi"}]
+        events = [e for line in lines for e in agent.events(json.dumps(line))]
+        self.assertEqual(events, [Event(SESSION, "s1"), Event(TEXT, "Hi"), Event(TOOL, "Bash: ls"), Event(DONE)])
+
+    def test_claude_code_asks_and_takes_the_answer(self):
+        agent = ClaudeCode(ALLOWED)
+        asked = agent.events(json.dumps({"type": "control_request", "request_id": "r1", "request": {
+            "subtype": "can_use_tool", "tool_name": "Bash", "input": {"command": "rm x"}}}))[0]
+        self.assertEqual((asked.kind, asked.text, asked.id), (ASK, "Bash: rm x", "r1"))
+        yes = json.loads(agent.reply(asked, True))["response"]
+        self.assertEqual((yes["request_id"], yes["response"]),
+                         ("r1", {"behavior": "allow", "updatedInput": {"command": "rm x"}}))
+        self.assertEqual(json.loads(agent.reply(asked, False))["response"]["response"]["behavior"], "deny")
+
+    def test_codex_events(self):
+        agent = Codex()
+        lines = [{"type": "thread.started", "thread_id": "t1"},
+                 {"type": "item.started", "item": {"type": "command_execution", "command": "ls"}},
+                 {"type": "item.completed", "item": {"type": "agent_message", "text": "Two."}},
+                 {"type": "turn.failed", "error": {"message": "limit"}}, {"type": "turn.completed"}]
+        events = [e for line in lines for e in agent.events(json.dumps(line))]
+        self.assertEqual(events, [Event(SESSION, "t1"), Event(TOOL, "Shell: ls"), Event(TEXT, "Two.\n\n"),
+                                  Event(ERROR, "limit"), Event(DONE)])
+
+    def test_commands_continue_a_session(self):
+        self.assertEqual(ClaudeCode(ALLOWED).command("s1", "")[-5:-3], ["--resume", "s1"])
+        self.assertNotIn("--resume", ClaudeCode(ALLOWED).command("", ""))
+        self.assertEqual(ClaudeCode(ALLOWED).command("", "")[-3:], ["--allowedTools", *ALLOWED])
+        self.assertNotIn("--allowedTools", ClaudeCode().command("", ""))
+
+    def test_codex_is_told_its_subagents_for_this_start_only(self):
+        roles = {"note_worker": {"description": 'Writes "one" note.', "file": "/skill/agents/note_worker.toml"}}
+        command = Codex(models=(Model("", "Default"),), subagents=roles).command("", "")
+        self.assertIn('agents.note_worker.config_file="/skill/agents/note_worker.toml"', command)
+        self.assertIn('agents.note_worker.description="Writes \\"one\\" note."', command)
+        self.assertNotIn("agents.", " ".join(Codex(models=(Model("", "Default"),)).command("", "")))
+
+    def test_codex_is_told_where_its_instructions_begin_and_where_else_it_may_write(self):
+        plain = " ".join(Codex(models=(Model("", "Default"),)).command("", ""))
+        self.assertNotIn("project_root_markers", plain + "writable_roots")
+        command = Codex(models=(Model("", "Default"),), root_markers=("aios.json",), writable=("/work space",)).command("", "")
+        self.assertIn('project_root_markers=["aios.json"]', command)
+        self.assertIn('sandbox_workspace_write.writable_roots=["/work space"]', command)
+
+    def test_claude_code_is_told_the_subagents_it_may_hand_work_to(self):
+        helper = {"worker": {"description": "Does one task.", "prompt": "Do it."}}
+        command = ClaudeCode(subagents=helper).command("", "")
+        self.assertEqual(json.loads(command[command.index("--agents") + 1]), helper)
+        self.assertNotIn("--agents", ClaudeCode().command("", ""))
+        codex = Codex(models=(Model("", "Default"),)).command("t1", "")
+        self.assertEqual(codex[1:3] + codex[-2:], ["exec", "resume", "t1", "-"])
+        self.assertEqual(ClaudeCode(ALLOWED).events("not json"), [])
+
+
+class TestContract(unittest.TestCase):
+    def test_both_adapters_fulfil_the_same_contract(self):
+        for agent in (ClaudeCode(ALLOWED), Codex(models=(Model("", "Default"),))):
+            self.assertIsInstance(agent, Agent)
+            self.assertEqual(set(agent.describe()), {"name", "label", "logo", "available", "keeps_running", "asks", "models"})
+            self.assertEqual(agent.describe()["models"][0], {"id": "", "label": "Default"})
+
+    def test_an_agent_without_the_whole_contract_cannot_exist(self):
+        class Half(Agent):
+            name, label = "half", "Half"
+
+            def models(self):
+                return ()
+
+        with self.assertRaises(TypeError):
+            Half("half")
+
+    def test_an_agent_is_available_when_its_program_is_on_the_path(self):
+        self.assertTrue(Codex(binary=Path(sys.executable).name, models=()).available())
+        self.assertFalse(ClaudeCode(binary="no-such-program-here").available())
+
+    def test_an_agent_that_does_not_ask_refuses_an_answer(self):
+        with self.assertRaises(AgentError):
+            Codex(models=()).reply(Event(ASK, "x", "r1", "{}"), True)
+
+
+class TestModels(unittest.TestCase):
+    def test_chosen_model_reaches_the_command_line(self):
+        self.assertEqual(ClaudeCode().command("", "sonnet")[-2:], ["--model", "sonnet"])
+        self.assertNotIn("--model", ClaudeCode().command("", ""))
+        codex = Codex(models=(Model("", "Default"), Model("gpt-x", "GPT X")))
+        self.assertEqual(codex.command("", "gpt-x")[-3:], ["-m", "gpt-x", "-"])
+        self.assertEqual(codex.command("t1", "gpt-x")[-4:], ["-m", "gpt-x", "t1", "-"])
+
+    def test_unknown_model_never_reaches_the_command_line(self):
+        for agent in (ClaudeCode(), Codex(models=(Model("", "Default"),))):
+            with self.assertRaises(AgentError):
+                agent.command("", "--dangerously-skip-permissions")
+
+    def test_codex_reads_its_own_catalog_once(self):
+        catalog = json.dumps({"models": [{"slug": "gpt-a", "display_name": "GPT A", "visibility": "list"},
+                                         {"slug": "hidden", "display_name": "Hidden", "visibility": "hide"}]})
+        done = mock.Mock(stdout=catalog)
+        with mock.patch("host.agents.codex.subprocess.run", return_value=done) as run:
+            agent = Codex()
+            self.assertEqual([m.id for m in agent.models()], ["", "gpt-a"])
+            agent.models()
+        self.assertEqual(run.call_count, 1)
+
+    def test_codex_without_a_catalog_still_offers_its_default(self):
+        with mock.patch("host.agents.codex.subprocess.run", side_effect=OSError):
+            self.assertEqual([m.id for m in Codex().models()], [""])

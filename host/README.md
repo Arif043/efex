@@ -1,23 +1,19 @@
-# hostkit
+# The host
 
 Shows a skill in a browser. A skill describes itself in one file, `app.json`; a host serves it. The same
 host serves one skill on its own or many side by side, each below its own address. People sign in with an
-account. Python 3.9+ with FastAPI and uvicorn (`requirements.txt`), beside `agentkit`, which it uses for the
-chat. It depends on nothing of any skill: copy both folders into another project.
+account. Python 3.9+ with FastAPI and uvicorn (`requirements.txt`), with `agents/`, which it uses for the
+chat. It is part of aios and depends on nothing of any skill.
 
 ```python
 from pathlib import Path
-from hostkit import Listen, serve
+from host import Listen, serve
 
 listen = Listen(8377, Path.home() / "crm" / "accounts.sqlite")              # the port, and who may sign in
 serve({"": (Path("skills/crm"), Path.home() / "crm")}, listen, "CRM")      # one skill, at /
 serve({"apps/crm": (crm, store), "apps/notes": (notes, folder)}, listen, "OS")  # several
-serve({"apps/crm": (crm, store, "Shared notes lie in ./shared.\n\n")}, listen, "OS")  # with a briefing
 serve(lambda: apps_of(folder), listen, "OS")  # apps that may change while the host runs
 ```
-
-A third value is a briefing: told to the app's agent before the app's own preamble. It is for what only
-whoever composes the apps knows, like a folder every app shares. The app's contract stays as it is.
 
 Given a function instead of a dict, the host asks it again after every page command, on `POST <app>/api/changed`
 and every few seconds: an app that is named now is mounted, one that is named no more or works elsewhere is
@@ -39,8 +35,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `routes` | addresses under `api/`, each mapped to a command (below) |
 | `commands` | what a page may run through `POST api/run` |
 | `check` | `run`: a command, exit code 0 means nothing is open. `lines`: a pattern, only matching lines count. `advice`: added for the agent. `fresh: true`: the agent is told only what was not open when the user's message came, for an app where open points are normal |
-| `chat.preamble` | told to the agent before the first message. `{skill}`, `{workdir}`, `{call}` are filled in |
-| `chat.instructions` | what the agent is to know, with the same three names filled in. The host writes it into `AGENTS.md` of the folder the agent starts in, between two marks, at every start; `CLAUDE.md` there is a link to it. Both agents read it by themselves, also after a long conversation was shortened, and so does an agent a person starts in that folder. Prefer it to `chat.preamble` |
+| `chat.instructions` | what the agent is to know, with the same three names filled in. The host writes it into `AGENTS.md` of the folder the agent starts in, between two marks, at every start; `CLAUDE.md` there is a link to it. Both agents read it by themselves, also after a long conversation was shortened, and so does an agent a person starts in that folder. |
 | `chat.folder` | a folder below the working directory the agent starts in, e.g. `_agent`. For an app whose working directory lies above other apps: agents read the instructions of every folder above them, so what is meant for this agent alone must not stand above the others |
 | `chat.attached` | told to the agent with attached files, e.g. how the skill keeps one |
 | `chat.tools` | what the agent may use without a question beyond its command line and reading, e.g. `["WebSearch", "Bash(agent-browser *)"]` |
@@ -176,12 +171,12 @@ Known limit: the app's media queries follow the window, not the element it stand
 |---|---|
 | `GET chat/info` | the agents, whether speech recognition is there, the app's own fields |
 | `POST run` | a command of `commands`: `{command, positional, options, stdin}` |
-| `POST chat` | a message to the agent, answered as a stream of events (see `agentkit`) |
+| `POST chat` | a message to the agent, answered as a stream of events (see `agents/README.md`) |
 | `POST chat/answer`, `chat/stop`, `chat/end` | a permission question, stop the answer, end the conversation |
 | `POST chat/attach`, `chat/file` | a file for the chat (the body), and that file again for a preview |
 | `POST chat/memo` | a recording, answered with its text (`speech.py`: whisper.cpp and ffmpeg on this computer) |
 
-The chat of `agentkit/web/` is served below every app at `kit/`, e.g. `kit/chat.js`.
+The chat of `agents/web/` is served below every app at `kit/`, e.g. `kit/chat.js`.
 
 Every call under `api/` needs a session (below). Static files need none. The sign-in page shows `favicon.png` of the app at the root as its icon, if that app serves one. After each answer of the agent the host runs `check`; open work goes back to the agent once.
 
@@ -197,7 +192,7 @@ Codex with every start, as settings of that start. They are written from the Mar
 never changed by hand:
 
 ```bash
-python3 -m hostkit.codex_forms agents
+python3 -m host.codex_forms agents
 ```
 
 A skill's text should not rely on a subagent being there: it says what to do where none can be started.
@@ -237,12 +232,12 @@ A host is served by uvicorn with FastAPI, and whoever uses it signs in with an a
 without one, also not on your own computer.
 
 ```bash
-uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r hostkit/requirements.txt   # once
+uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt   # once
 .venv/bin/python scripts/aios.py --root ~/workspace users add anna      # asks for the password
 .venv/bin/python scripts/aios.py --root ~/workspace web                 # on this computer only
 ```
 
-Without the environment: `uv run --python 3.14 --with-requirements hostkit/requirements.txt python scripts/…`.
+Without the environment: `uv run --python 3.14 --with-requirements requirements.txt python scripts/…`.
 A host started while nobody could sign in says so and how an account is made.
 
 | Where | Start | What is in front |
@@ -319,5 +314,4 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `run.py` | `mounted`, `host_of`, `serve(apps, Listen(…), title)` |
 | `mounting.py` | the apps of a running host follow what its starter names |
 
-Tests lie in the kit's own repository (`tests/`); those that serve a host are skipped without FastAPI and
-uvicorn. A project that builds on the kit tests its own pages with `hostkit.testing`.
+Tests lie in `tests/` of aios; those that serve a host are skipped without FastAPI and uvicorn.

@@ -43,7 +43,7 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 1. Ask where the workspace lies and for what business. Then `aios.py --root <folder> init --title "<name>"`.
 2. Per skill: `aios.py --root <folder> add <skill folder> <working directory>`. A skill is an app only with a
    contract: `add` refuses a folder without `app.json`. Do not write one for a foreign skill without the user:
-   it decides what that skill shows and what its pages may run ([hostkit/README.md](hostkit/README.md)).
+   it decides what that skill shows and what its pages may run ([host/README.md](host/README.md)).
 3. Write the section "The business" in `AGENTS.md` with the user. That text and the flows are theirs: change
    them only with them. The three marked blocks are written by aios, never by hand.
 4. An account per person: `aios.py --root <folder> users add <name>` (the first one is an administrator). The
@@ -103,19 +103,19 @@ with an app's agent stays open only inside it.
   (`~/.config/systemd/user/aios-….service`). One service per root.
 - It runs as the user who installed it, because the agents need that user's sign-in to Claude Code and Codex,
   and with the `PATH` of the shell that installed it. Install it again after one of them moved.
-- It is started with [uv](https://docs.astral.sh/uv/), which brings FastAPI and uvicorn
-  (`hostkit/requirements.txt`) and what the vault seals with (`requirements.txt`). What it prints goes to `aios.log` in the root.
+- It is started with [uv](https://docs.astral.sh/uv/), which brings FastAPI, uvicorn and what
+  the vault seals with (`requirements.txt`). What it prints goes to `aios.log` in the root.
 - On Linux a service of the user ends when they sign out. `loginctl enable-linger <user>` keeps it.
 - After a new version of aios: `service install` again. At every start the host writes its blocks of `AGENTS.md`
   and the subagents again, so a root follows the version of aios that serves it.
 - Without the service, `web` serves until it is stopped:
-  `uv run --python 3.14 --with-requirements hostkit/requirements.txt --with-requirements requirements.txt python scripts/aios.py --root <root> web`.
+  `uv run --python 3.14 --with-requirements requirements.txt python scripts/aios.py --root <root> web`.
   Without any host, `ask` still works from a terminal: it starts the app's agent itself, each `ask` on its own.
 
 **Several people, or a server:** one account each, and a reverse proxy or a VPN in front
 (`--public-name <name>` or `--bind <address>`, for `web` and for `service install`). Read
-[hostkit/README.md](hostkit/README.md), "Signing in, and where a host may stand", before setting it up, and
-tell the user that everyone who signs in shares the same data and the same agents. `hostkit/deploy/` holds a
+[host/README.md](host/README.md), "Signing in, and where a host may stand", before setting it up, and
+tell the user that everyone who signs in shares the same data and the same agents. `host/deploy/` holds a
 unit for systemd of the system and a Caddyfile.
 
 **As an app on a phone:** the dashboard is a web app. Chrome or Edge: the install button in the address bar.
@@ -132,7 +132,7 @@ or over HTTPS, and the app works only while the host runs and can be reached: no
 | `web/static/` | the dashboard: HTML, CSS and ES modules with Lit, no build |
 | `agents/` | the subagents of the workspace's agent, as Claude Code and as Codex read them |
 | `references/`, `examples/` | what the workspace's agent reads: how the workspace is run, the rules of the Zettelkasten, the review |
-| `hostkit/`, `agentkit/` | copies of the kits of the same name (repositories `Arif043/hostkit` and `Arif043/agentkit`). Never change them here: a new version comes in with the kit's `install.py` |
+| `host/` | the host: serves the dashboard and every app through its contract (`app.json`), keeps the accounts, runs the agents (`host/agents/`). It is part of aios; a skill carries none of it |
 
 Tests: `python3 -m unittest discover -s tests` and `node --test tests/js/`.
 

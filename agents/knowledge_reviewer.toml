@@ -1,4 +1,4 @@
-# Written from knowledge-reviewer.md by hostkit.codex_forms. Change that file, then write this one again.
+# Written from knowledge-reviewer.md by host.codex_forms. Change that file, then write this one again.
 name = "knowledge_reviewer"
 description = "Independent reviewer for notes written into the knowledge base of an aios workspace. Starts without the conversation, reads what the user said, the review package (notes, check, rules, examples) and judges approve, correct or ask-user with a numbered list of defects. Use after new notes were written from the user's words or a source, or after a note was rewritten, split or merged, before the run is reported as done. Changes nothing. Needs the review package from `aios.py note-review <notes>`, the user's words verbatim and the list of what was written."
 model_reasoning_effort = "medium"

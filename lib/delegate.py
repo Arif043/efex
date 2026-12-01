@@ -20,7 +20,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Iterator
 
-from hostkit import mounted
+from host import mounted
 
 
 from apps import contract

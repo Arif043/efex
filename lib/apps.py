@@ -1,8 +1,8 @@
 """The apps of a root as their contracts describe them. A contract is read as data; no skill is imported."""
 from __future__ import annotations
 
-from hostkit import App, Cli, HostError, load
-from hostkit.chat import open_work
+from host import App, Cli, HostError, load
+from host.chat import open_work
 
 from root import Mount, Root, RootError
 

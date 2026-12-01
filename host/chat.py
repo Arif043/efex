@@ -1,10 +1,10 @@
-"""The chat of an app: agentkit, told by the contract what the app is and how its command line is called."""
+"""The chat of an app: the agents (agents/), told by the contract what the app is and how its command line is called."""
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-from agentkit import TOOL, AgentChat, ClaudeCode, Codex, Event, Pool
+from .agents import TOOL, AgentChat, ClaudeCode, Codex, Event, Pool
 
 from .cli import Cli
 from .contract import App
@@ -65,14 +65,11 @@ def _home(app: App, workdir: Path, told: dict) -> Path:
     return home
 
 
-def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None, briefing: str = "",
-               markers: tuple = ()) -> AgentChat:
+def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None, markers: tuple = ()) -> AgentChat:
     """Claude Code may call the app's command line and read without a question, and use what the contract adds:
     further tools, and subagents it may hand work to. Codex writes only inside the working directory. Neither agent's own stop hook is relied on: the service runs the check itself.
     address: HOST_URL and HOST_TOKEN of the host. Only an app that delegates gets them, and with them
     the network for Codex: its command line reaches the other apps through the host.
-    briefing: what whoever composes this app with others tells its agent, said before the app's own preamble:
-    something the app cannot know itself, like a folder it shares with the others.
     markers: names of files that mark the folder the apps are composed in. Codex reads the AGENTS.md from there
     down, as Claude Code does by itself: what stands above an app reaches its agent."""
     call, helpers = cli.quoted(), subagents(app.folder, app.subagents)
@@ -86,8 +83,7 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
 
     gate, told = Gate(app, cli), {"skill": app.folder, "workdir": workdir, "call": call}
     home = _home(app, workdir, told)
-    preamble = briefing + app.preamble.format(**told)
     codex = Codex(network=app.delegates, subagents=codex_roles(app.folder, app.subagents), root_markers=tuple(markers),
                   writable=() if home == workdir else (workdir,))
     return AgentChat([ClaudeCode(allowed, subagents=helpers), codex], pool, home, tidy=tidy,
-                     preamble=lambda: preamble, env=env, gate=gate, before=gate.look)
+                     env=env, gate=gate, before=gate.look)

@@ -9,8 +9,8 @@ import re
 from dataclasses import replace
 from pathlib import Path
 
-from hostkit import Cli
-from hostkit.routes import fill
+from host import Cli
+from host.routes import fill
 
 import commands
 from apps import contract

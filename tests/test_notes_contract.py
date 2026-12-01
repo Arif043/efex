@@ -6,7 +6,7 @@ from test_aios import HOME
 from test_notes import NotesBase
 
 import aios  # noqa: E402
-from hostkit import load  # noqa: E402
+from host import load  # noqa: E402
 
 
 class TestContract(NotesBase):
@@ -26,13 +26,13 @@ class TestContract(NotesBase):
         self.assertEqual(self.run_cli("note-review", "Nothing")[0], 2)
 
     def test_the_form_for_codex_is_what_the_markdown_says(self):
-        from hostkit.subagents import codex_form, codex_name, subagents
+        from host.subagents import codex_form, codex_name, subagents
         app = load(HOME)
         found = subagents(app.folder, app.subagents)
         self.assertEqual(list(found), ["knowledge-reviewer"])
         for name, definition in found.items():
             written = (app.folder / app.subagents / f"{codex_name(name)}.toml").read_text(encoding="utf-8")
-            self.assertEqual(written, codex_form(name, definition), f"write it again: python3 -m hostkit.codex_forms {app.subagents}")
+            self.assertEqual(written, codex_form(name, definition), f"write it again: python3 -m host.codex_forms {app.subagents}")
 
 
 if __name__ == "__main__":

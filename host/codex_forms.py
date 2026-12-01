@@ -1,4 +1,4 @@
-"""Writes the form Codex reads beside every subagent of a folder:  python3 -m hostkit.codex_forms agents"""
+"""Writes the form Codex reads beside every subagent of a folder:  python3 -m host.codex_forms agents"""
 import sys
 from pathlib import Path
 

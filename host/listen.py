@@ -12,7 +12,7 @@ from .host import Host
 
 EVERYWHERE = ("0.0.0.0", "::", "")
 NEEDED = ("A host needs FastAPI and uvicorn. Start it in an environment that has them, e.g.\n"
-          "  uv run --python 3.14 --with-requirements hostkit/requirements.txt <the same command>")
+          "  uv run --python 3.14 --with-requirements requirements.txt <the same command>")
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import BinaryIO, Callable, Iterator, Mapping
 
-from agentkit import AgentError
+from .agents import AgentError
 
 from .contract import HostError
 

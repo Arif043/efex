@@ -10,7 +10,7 @@
     What the subagent is told.
 
 The app's agent may hand work to them and to nobody else. Codex reads another form, a `.toml` beside each
-file. It is written from the Markdown, never by hand:  python3 -m hostkit.codex_forms <skill>/agents"""
+file. It is written from the Markdown, never by hand:  python3 -m host.codex_forms <skill>/agents"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -52,7 +52,7 @@ def codex_form(name: str, definition: dict) -> str:
         raise HostError(f"{name}: what a subagent is told must not contain three single quotes in a row")
     effort = definition.get("effort") if definition.get("effort") in EFFORTS else "medium"
     described = definition["description"].replace("\\", "\\\\").replace('"', '\\"')
-    return (f'# Written from {name}.md by hostkit.codex_forms. Change that file, then write this one again.\n'
+    return (f'# Written from {name}.md by host.codex_forms. Change that file, then write this one again.\n'
             f'name = "{codex_name(name)}"\ndescription = "{described}"\nmodel_reasoning_effort = "{effort}"\n'
             f"developer_instructions = '''\n{definition['prompt']}\n'''\n")
 

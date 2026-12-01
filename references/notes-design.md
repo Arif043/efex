@@ -1,7 +1,7 @@
 # Design
 
 The knowledge base looks and behaves like the workspace and every other app: it is built from the design
-system of hostkit (`hostkit/web/ui/`, documented in `hostkit/README.md`). This file names only what is the
+system of the host (`host/web/ui/`, documented in `host/README.md`). This file names only what is the
 knowledge base's own. Rewritten on 2026-11-30, when the app moved onto the design system; the look before
 that (its own lists, buttons and colours) is gone.
 

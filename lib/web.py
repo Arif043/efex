@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hostkit import serve
-from hostkit import team
+from host import serve
+from host import team
 
 import commands
 from desk import Desk, StoredCursors
@@ -24,7 +24,7 @@ def _named(root: Root, own: dict) -> dict:
         mounts = root.mounts()
     except RootError:  # the file is being written, or broken: the root's own pages still answer
         mounts = []
-    return {**own, **{f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount), "", MARKERS) for mount in mounts}}
+    return {**own, **{f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount), MARKERS) for mount in mounts}}
 
 
 def _received(root: Root, desk: Desk, host) -> Receiver:
@@ -34,7 +34,7 @@ def _received(root: Root, desk: Desk, host) -> Receiver:
 
 
 def serve_root(root: Root, args) -> None:
-    apps = {"": (HOME, root.folder, "", MARKERS)}
+    apps = {"": (HOME, root.folder, MARKERS)}
     listen = team.listen_of(args, root.folder / ACCOUNTS)
     title = f"aios for {root.folder}"
     if not root.exists():  # nothing to receive yet: the page only offers to create the root

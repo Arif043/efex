@@ -1,6 +1,7 @@
-"""hostkit: show a skill in a browser through its contract, app.json. One host serves one app or many.
+"""The host of aios: shows skills in a browser through their contracts, app.json, and runs their agents.
 
-The host knows a skill only by that file and by its command line. See README.md."""
+It knows a skill only by that file and by its command line. agents/ talks to the coding agents and knows
+nothing of contracts or of HTTP. See README.md."""
 from .attachments import Attachments
 from .cli import Cli
 from .contract import App, HostError, Route, load
@@ -10,8 +11,6 @@ from .host import Host, Mounted
 from .listen import Listen
 from .run import host_of, mounted, serve
 from .speech import Transcriber, local_transcriber
-
-__version__ = "1.7.0"
 
 __all__ = ["Accounts", "App", "Attachments", "Cli", "Cursors", "Event", "Host", "Pump", "Subscriber", "HostError", "Listen", "Mounted", "Route", "Transcriber", "host_of", "load",
            "local_transcriber", "mounted", "serve"]

@@ -10,7 +10,7 @@ import json
 import threading
 from datetime import datetime, timedelta
 
-from hostkit import Event, Subscriber
+from host import Event, Subscriber
 
 from apps import spoken
 from automations import from_stored

@@ -14,7 +14,7 @@ sys.path.insert(0, str(HOME / "scripts"))
 import aios  # noqa: E402
 import delegate  # noqa: E402
 from delegate import report  # noqa: E402
-from hostkit import load  # noqa: E402
+from host import load  # noqa: E402
 from root import RootError  # noqa: E402
 
 SCRIPT = '''import sys

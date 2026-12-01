@@ -15,7 +15,7 @@ import aios  # noqa: E402,F401  (puts lib and the kits on the path)
 from automations import Automation, checked, from_stored  # noqa: E402
 from delegate import permitted  # noqa: E402
 from desk import Desk, Inbox, Runs, StoredCursors  # noqa: E402
-from hostkit import Event  # noqa: E402
+from host import Event  # noqa: E402
 from root import Root, RootError  # noqa: E402
 from window import Window, days  # noqa: E402
 
