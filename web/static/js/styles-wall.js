@@ -22,6 +22,11 @@ export const wallPicture = css`
 export const wallStyles = css`
 :host { --wall-zoom: 1; --wall-x: 50%; --wall-y: 100%; --wall-dark: 0; --wall-blur: 0px; }
 .screen { z-index: 1; }
-/* On the app menu the wallpaper is the ground of everything. */
-.aios.at-home .page.home { background: none; }
+/* The wallpaper is the ground of the app menu, also while the menu slides away or comes back: a ground of its
+   own would cover the picture for the length of the slide. */
+.aios .page.home { background: none; }
+/* Where no menu is in sight the wallpaper is not drawn at all: a page that slides in is sometimes shown before
+   the browser has painted it, and for that moment the picture would flash through it. Then only the ground of
+   the workspace lies behind, in the colour of the pages. data-wall: the menu still slides away (slide.js). */
+.aios:not(.at-home):not([data-wall]) .wall { visibility: hidden; }
 `;

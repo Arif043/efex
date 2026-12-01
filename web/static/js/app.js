@@ -22,7 +22,7 @@ import { lens } from "./lens.js";
 import { Look } from "./look.js";
 import "./record.js";
 import "./settings.js";
-import { slide } from "./slide.js";
+import { grown, slide, under } from "./slide.js";
 import { dockStyles } from "./styles-dock.js";
 import { iconStyles } from "./styles-page.js";
 import { tokens } from "../ui/all.js";
@@ -107,7 +107,10 @@ export class AiosApp extends LitElement {
 
   // The address changed. A place opened from its tile grows from there; every other switch slides.
   async arrived(stage, before) {
-    if (this.app && stage) await this.slots.show(stage, this.app);
+    const page = this.origin && this.renderRoot.querySelector(".page:not([hidden]):not(.home):not(.agent)");
+    if (page) under(this.renderRoot.querySelector(".page.home"), page, () => this.at === "home");
+    if (this.app && stage) await this.slots.show(stage, this.app).finally(() => page && grown(page));
+    if (page) grown(page);
     if (this.origin || before === undefined) return this.grow();
     const [was, now] = [before.split("/")[0], this.place];
     const order = ["", AGENT, ...this.running];

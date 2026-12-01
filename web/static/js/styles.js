@@ -81,6 +81,8 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
   @keyframes bounce { 0%, 100% { transform: translateY(0); } 22% { transform: translateY(-16px); } 44% { transform: translateY(0); } 62% { transform: translateY(-7px); } 80% { transform: translateY(0); } }
   .dock a:active .dock-icon, .dock a:active .app-icon { transform: scale(0.94); }
   .page.opening { animation: open 340ms cubic-bezier(0.16, 1, 0.3, 1); }
-  @keyframes open { from { transform: scale(0.12); opacity: 0; border-radius: 80px; filter: blur(6px); } }
+  /* The page is see-through only while it is still small: grown half way it would let the wallpaper and the
+     tiles shine through everything it shows. */
+  @keyframes open { from { transform: scale(0.12); opacity: 0; border-radius: 80px; filter: blur(6px); } 12% { opacity: 1; filter: none; } }
 }
 `;
