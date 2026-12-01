@@ -55,6 +55,7 @@ export class Drag {
     Object.assign(this.ghost.style, { position: "fixed", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, margin: 0, zIndex: 50, pointerEvents: "none", listStyle: "none" });
     this.ghost.classList.add("ghost");
     this.root().append(this.ghost);
+    this.root().querySelector(".menu")?.classList.add("arranging");  // the other tiles jiggle while one is carried (styles-home.js)
     tile.classList.add("lifted");
     try {
       tile.setPointerCapture(event.pointerId);  // its moves come here even when the pointer leaves the tile
@@ -106,6 +107,7 @@ export class Drag {
   end() {
     this.mark(null);
     this.ghost?.remove();
+    this.root().querySelector(".menu")?.classList.remove("arranging");
     clearTimeout(this.from?.rested);
     this.from?.tile.classList.remove("lifted", "held");
     Object.assign(this, { from: null, ghost: null, aim: null });

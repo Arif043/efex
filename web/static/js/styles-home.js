@@ -49,6 +49,16 @@ export const homeStyles = css`
   .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 34px 12px; }
   .tile-name { font-size: 0.82rem; }
 }
+/* While a tile is carried every tile jiggles, as on a phone: they are loose now and can take another place. Each
+   second one is half a beat behind and a little slower, so they do not sway as one. The picture itself jiggles,
+   not the tile around it, which may be growing because it is aimed at. */
+@media (prefers-reduced-motion: no-preference) {
+  .arranging .tiles > li:not(.lifted) :is(.app-icon, .stack) { animation: jiggle 130ms ease-in-out infinite alternate; }
+  .arranging .tiles > li:nth-child(2n):not(.lifted) :is(.app-icon, .stack) { animation-duration: 150ms; animation-delay: -75ms; }
+  .ghost :is(.app-icon, .stack) { animation: jiggle 140ms ease-in-out infinite alternate; }  /* the one that is carried jiggles too */
+  .arranging .stack .app-icon, .ghost .stack .app-icon { animation: none; }
+  @keyframes jiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+}
 @media (hover: hover) { .tile:hover .app-icon { filter: brightness(1.06); } }
 @media (prefers-reduced-motion: no-preference) { .tile:active .app-icon { transform: scale(0.94); } .tile-icon { transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1); } }
 `;
