@@ -11,7 +11,7 @@ from .listen import Listen
 from .run import host_of, mounted, serve
 from .speech import Transcriber, local_transcriber
 
-__version__ = "1.6.0"
+__version__ = "1.7.0"
 
 __all__ = ["Accounts", "App", "Attachments", "Cli", "Cursors", "Event", "Host", "Pump", "Subscriber", "HostError", "Listen", "Mounted", "Route", "Transcriber", "host_of", "load",
            "local_transcriber", "mounted", "serve"]

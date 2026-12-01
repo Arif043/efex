@@ -10,8 +10,7 @@ from hostkit import team
 import commands
 from desk import Desk, StoredCursors
 from receiver import Receiver
-from root import Root, RootError
-import shared
+from root import MARKERS, Root, RootError
 from watch import Watch, seen
 
 HOME = Path(__file__).resolve().parent.parent  # the folder of aios: its own pages and contract
@@ -25,7 +24,7 @@ def _named(root: Root, own: dict) -> dict:
         mounts = root.mounts()
     except RootError:  # the file is being written, or broken: the root's own pages still answer
         mounts = []
-    return {**own, **{f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount), shared.briefing(root, mount)) for mount in mounts}}
+    return {**own, **{f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount), "", MARKERS) for mount in mounts}}
 
 
 def _received(root: Root, desk: Desk, host) -> Receiver:
@@ -35,7 +34,7 @@ def _received(root: Root, desk: Desk, host) -> Receiver:
 
 
 def serve_root(root: Root, args) -> None:
-    apps = {"": (HOME, root.folder)}
+    apps = {"": (HOME, root.folder, "", MARKERS)}
     listen = team.listen_of(args, root.folder / ACCOUNTS)
     title = f"aios for {root.folder}"
     if not root.exists():  # nothing to receive yet: the page only offers to create the root

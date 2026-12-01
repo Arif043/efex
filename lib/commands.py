@@ -31,7 +31,8 @@ def written(root: Root, title: str, mounts: list[Mount]) -> None:
     knowledge base and the link to it in every app's folder."""
     root.save(title, mounts)
     agents_file.write(root.folder, title, described(root), {"call": call(root), "home": str(HOME), "folder": shared.FOLDER})
-    helpers.placed(HOME / "agents", root.folder)
+    helpers.placed(HOME / "agents", root.folder / agents_file.OWN)
+    helpers.cleared(HOME / "agents", root.folder)  # where they lay while the agent started in the root itself
     for problem in shared.linked(root):
         print(f"Not linked to the knowledge base: {problem}")
 
@@ -52,6 +53,9 @@ def _stored(root: Root, folder: Path) -> str:
 def add(root: Root, args) -> None:
     skill = Path(args.skill).expanduser().resolve()
     workdir = (root.folder / Path(args.workdir).expanduser()).resolve()
+    if not workdir.is_relative_to(root.folder.resolve()) or workdir == root.folder.resolve():
+        raise RootError(f"An app works in a folder of its own inside the workspace, not in {workdir}: "
+                        "its agent reads what the workspace tells every agent only there.")
     # a skill without a readable contract is refused here, before anything is written
     name = args.name or contract(root, Mount("skill", str(skill), ".")).name
     mount, mounts = Mount(name, str(skill), _stored(root, workdir), args.title.strip(), args.purpose.strip()), root.mounts()
@@ -101,7 +105,7 @@ def context(root: Root, args) -> None:
     held = len(note_commands.files_of(root).paths())
     print(f"\nKnowledge base: {shared.folder(root)} ({held} notes), linked as '{shared.FOLDER}' in the folder of every app."
           f"\nIt is yours to keep: {call(root)} note-search --text \"<words>\", note-show, note-add, note-write (rules: {HOME / 'references' / 'zettelkasten.md'})")
-    print(f"\nHand a task to an app: {call(root)} ask <app> \"<task>\"\nRules and flows: {root.folder / 'AGENTS.md'}")
+    print(f"\nHand a task to an app: {call(root)} ask <app> \"<task>\"\nRules and flows: {root.folder / agents_file.OWN / 'AGENTS.md'}")
 
 
 def check(root: Root, args) -> None:

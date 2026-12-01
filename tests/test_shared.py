@@ -1,13 +1,12 @@
 """What every app of a root shares: the knowledge base, linked into each app's folder, and what an app's
 agent is told about it."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from test_aios import HOME, AiosBase
 
-import shared  # noqa: E402
-from root import Root  # noqa: E402
 
 
 class TestShared(AiosBase):
@@ -30,11 +29,6 @@ class TestShared(AiosBase):
         moved = self.root.parent / "moved"
         self.root.rename(moved)
         self.assertEqual((moved / "my-notes" / "wissensbasis" / "A.md").read_text(), "known\n")
-
-    def test_an_app_outside_the_root_is_linked_too(self):
-        with tempfile.TemporaryDirectory() as outside:
-            self.run_cli("add", str(self.skill), outside)
-            self.assertEqual((Path(outside) / "wissensbasis").resolve(), self.base.resolve())
 
     def test_removing_an_app_takes_only_the_link_away(self):
         self.run_cli("add", str(self.skill), "a")
@@ -68,18 +62,37 @@ class TestShared(AiosBase):
         self.assertIn("is the knowledge base", self.run_cli("add", str(self.skill), "wissensbasis/inner")[2])
         self.assertFalse((self.base / "inner").exists())
 
-    def test_the_agent_of_an_app_is_told_where_the_knowledge_base_is_only_if_it_reaches_it(self):
+    def test_every_agent_of_the_root_reads_how_the_knowledge_base_is_used(self):
         self.run_cli("add", str(self.skill), "a")
-        root = Root(self.root)
-        told = shared.briefing(root, root.mount("notes"))
+        told = (self.root / "AGENTS.md").read_text()
         self.assertIn("./wissensbasis", told)
-        self.assertIn(str(self.base), told)
         self.assertIn("Never write", told)
-        (self.root / "a" / "wissensbasis").unlink()
-        self.assertEqual(shared.briefing(root, root.mount("notes")), "")
+        self.assertNotIn("aios.py", told)  # nothing here is a command of the workspace's agent
+
+    def test_an_app_works_inside_the_root_and_one_that_does_not_is_named(self):
+        with tempfile.TemporaryDirectory() as elsewhere:
+            code, _, err = self.run_cli("add", str(self.skill), elsewhere)
+            self.assertEqual((code, "inside the workspace" in err), (2, True))
+            self.assertIn("inside the workspace", self.run_cli("add", str(self.skill), ".")[2])
+            stored = json.loads((self.root / "aios.json").read_text())
+            stored["apps"] = [{"name": "notes", "skill": str(self.skill), "workdir": elsewhere}]
+            (self.root / "aios.json").write_text(json.dumps(stored))
+            code, out, _ = self.run_cli("check")
+            self.assertEqual((code, "  The app 'notes' works outside the workspace" in out), (1, True))
+
+    def test_a_root_of_an_older_aios_gives_the_agents_own_part_to_its_folder(self):
+        path = self.root / "AGENTS.md"
+        path.write_text(path.read_text() + "\n<!-- aios:apps: written by 'aios add' and 'aios remove', do not edit -->\nold table\n<!-- /aios:apps -->\n\n"
+                        "<!-- aios:work: written by aios, do not edit -->\nold rules\n<!-- /aios:work -->\n\nWe sell bread.\n")
+        (self.root / "CLAUDE.md").unlink()
+        (self.root / "CLAUDE.md").write_text("@AGENTS.md\n")
+        self.run_cli("link")
+        text = path.read_text()
+        self.assertEqual(("old table" in text, "old rules" in text, "aios:work" in text, "We sell bread." in text), (False, False, False, True))
+        self.assertTrue((self.root / "CLAUDE.md").is_symlink())
 
     def test_the_rules_of_working_here_follow_aios_and_leave_the_users_text(self):
-        path = self.root / "AGENTS.md"
+        path = self.root / "_agent" / "AGENTS.md"
         path.write_text(path.read_text().replace("## Working here", "## Working here, as an older aios wrote it") + "\nWe sell bread.\n")
         self.run_cli("link")
         text = path.read_text()
@@ -88,7 +101,12 @@ class TestShared(AiosBase):
         self.assertTrue((HOME / "references" / "workspace.md").is_file())
 
     def test_a_coding_agent_opened_in_the_root_finds_the_reviewer(self):
-        claude, codex = self.root / ".claude/agents/knowledge-reviewer.md", self.root / ".codex/agents/knowledge_reviewer.toml"
+        (self.root / ".claude/agents").mkdir(parents=True)
+        (self.root / ".claude/agents/knowledge-reviewer.md").write_text("where an older aios put it")
+        self.run_cli("link")
+        self.assertFalse((self.root / ".claude/agents/knowledge-reviewer.md").exists())
+        home = self.root / "_agent"
+        claude, codex = home / ".claude/agents/knowledge-reviewer.md", home / ".codex/agents/knowledge_reviewer.toml"
         self.assertEqual(claude.read_text(), (HOME / "agents" / claude.name).read_text())
         self.assertEqual(codex.read_text(), (HOME / "agents" / codex.name).read_text())
 

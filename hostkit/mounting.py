@@ -12,7 +12,7 @@ BROKEN = (HostError, OSError, ValueError)  # an app that cannot be mounted: its 
 
 class Mounting:
     def __init__(self, apps: Callable[[], dict], make: Callable, joined: Callable, left: Callable) -> None:
-        """apps: () -> {prefix: (skill folder, working directory[, briefing])}, asked again at every settle.
+        """apps: () -> {prefix: (skill folder, working directory[, briefing[, markers]])}, asked again at every settle.
         make: (prefix, entry) -> Mounted. joined, left: (prefix, mount), after an app came and when one goes."""
         self._apps, self._make, self._joined, self._left = apps, make, joined, left
         self._held, self._lock = {}, threading.Lock()

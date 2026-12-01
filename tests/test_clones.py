@@ -40,7 +40,7 @@ class TestClones(AiosBase):
         self.assertIn("--purpose", self.run_cli("clone", "notes", "--title", "Zwei", "--purpose", " ")[2])
         self.assertEqual(len(self.apps()), 1)
         self.clone("--original-purpose", "Die Firma.")
-        text = (self.root / "AGENTS.md").read_text()
+        text = (self.root / "_agent" / "AGENTS.md").read_text()
         self.assertIn("| `notes` | Notes | **Die Firma.** Keeps notes. | `a` |", text)
         self.assertIn("- notizen-privat: Notizen Privat. **Private Dinge.** Keeps notes.", self.run_cli("context")[1])
 

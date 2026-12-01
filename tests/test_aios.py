@@ -50,7 +50,11 @@ class TestRoot(AiosBase):
         self.assertEqual(self.run_cli("init", "--title", "Agency")[0], 0)
         self.assertEqual(json.loads((self.root / "aios.json").read_text()), {"title": "Agency", "apps": [], "automations": []})
         self.assertIn("# Agency", (self.root / "AGENTS.md").read_text())
-        self.assertEqual((self.root / "CLAUDE.md").read_text(), "@AGENTS.md\n")
+        for folder in (self.root, self.root / "_agent"):
+            self.assertEqual(((folder / "CLAUDE.md").is_symlink(), (folder / "CLAUDE.md").read_text()), (True, (folder / "AGENTS.md").read_text()))
+        shared, own = (self.root / "AGENTS.md").read_text(), (self.root / "_agent" / "AGENTS.md").read_text()
+        self.assertEqual(("## Knowledge base" in shared, "## Working here" in shared, "aios:apps" in shared), (True, False, False))
+        self.assertEqual(("## Working here" in own, "aios:apps" in own, "## Flows between apps" in own), (True, True, True))
         self.assertEqual(self.run_cli("init")[0], 2)
 
     def test_add_takes_the_name_from_the_contract_and_keeps_the_folder_relative(self):
@@ -59,11 +63,12 @@ class TestRoot(AiosBase):
         self.assertEqual(json.loads((self.root / "aios.json").read_text())["apps"],
                          [{"name": "notes", "skill": str(self.skill), "workdir": "my-notes"}])
         self.assertTrue((self.root / "my-notes").is_dir())
-        self.assertIn("| `notes` | Notes | Keeps notes. | `my-notes` |", (self.root / "AGENTS.md").read_text())
+        self.assertIn("| `notes` | Notes | Keeps notes. | `my-notes` |", (self.root / "_agent" / "AGENTS.md").read_text())
+        self.assertNotIn("`notes`", (self.root / "AGENTS.md").read_text())
 
     def test_what_the_user_wrote_in_agents_md_stays(self):
         self.run_cli("init")
-        path = self.root / "AGENTS.md"
+        path = self.root / "_agent" / "AGENTS.md"
         path.write_text(path.read_text().replace("_None yet.", "1. Notes first, then the letter. _None yet."))
         self.run_cli("add", str(self.skill), "a")
         self.run_cli("add", str(self.skill), "b", "--name", "second")

@@ -22,11 +22,10 @@ from typing import Iterator
 
 from hostkit import mounted
 
-import shared
 
 from apps import contract
 from desk import Desk, Inbox
-from root import Root, RootError
+from root import MARKERS, Root, RootError
 
 TIMEOUT_SECONDS = 900
 TALK = re.compile(r"[a-z0-9]{6,24}")  # the name of a conversation, as 'ask' prints it
@@ -66,7 +65,7 @@ def _through_host(inbox: Inbox, url: str, token: str, name: str, task: str, agen
 def _here(inbox: Inbox, root: Root, name: str, task: str, agent: str) -> Iterator[dict]:
     mount = root.mount(name)
     with tempfile.TemporaryDirectory(prefix="aios-ask-") as files:
-        app = mounted(root.skill_of(mount), root.workdir_of(mount), Path(files), briefing=shared.briefing(root, mount))
+        app = mounted(root.skill_of(mount), root.workdir_of(mount), Path(files), markers=MARKERS)
         try:
             for event in app.chat.stream(agent, task):
                 allowed = event.kind == "ask" and permitted(inbox, name, event.text)

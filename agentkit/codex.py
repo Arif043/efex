@@ -16,14 +16,25 @@ class Codex(Agent):
     name, label, logo, keeps_running, asks = "codex", "Codex", "openai", False, False
 
     def __init__(self, binary: str = "codex", sandbox: str = "workspace-write",
-                 models: tuple[Model, ...] | None = None, network: bool = False, subagents: dict | None = None) -> None:
+                 models: tuple[Model, ...] | None = None, network: bool = False, subagents: dict | None = None,
+                 root_markers: tuple[str, ...] = (), writable: tuple[str, ...] = ()) -> None:
         """sandbox: read-only, workspace-write (writes only below the working directory) or
         danger-full-access. models: a fixed list instead of the catalog Codex reports itself.
         network: its commands may reach the network although they write only below the working directory.
         subagents: who it may hand work to, name -> {"description", "file"}: the file is the role as Codex
-        reads it (a .toml with developer_instructions)."""
+        reads it (a .toml with developer_instructions).
+        root_markers: names of files that mark the folder its instructions begin in: it reads every AGENTS.md
+        from there down to the working directory. Without one, that folder is the next one above with a .git,
+        else the working directory alone.
+        writable: folders it may write to besides the working directory."""
         super().__init__(binary)
         self._sandbox, self._models, self._network, self._subagents = sandbox, models, network, subagents or {}
+        self._markers, self._writable = tuple(root_markers), tuple(str(folder) for folder in writable)
+
+    def _reach(self) -> list[str]:
+        """Where its instructions begin and where else it may write, as settings of this one start."""
+        settings = ["-c", f"project_root_markers={json.dumps(list(self._markers))}"] if self._markers else []
+        return settings + (["-c", f"sandbox_workspace_write.writable_roots={json.dumps(list(self._writable))}"] if self._writable else [])
 
     def _roles(self) -> list[str]:
         """The subagents as settings of this one start: nothing is written into the user's own configuration."""
@@ -53,7 +64,7 @@ class Codex(Agent):
         head = [self._binary, "exec", "resume"] if session else [self._binary, "exec"]
         flags = ["--json", "--skip-git-repo-check", "-c", f'sandbox_mode="{self._sandbox}"']
         flags += ["-c", "sandbox_workspace_write.network_access=true"] if self._network else []
-        flags += self._roles()
+        flags += self._roles() + self._reach()
         if self.checked(model):
             flags += ["-m", model]
         return [*head, *flags, session, "-"] if session else [*head, *flags, "-"]

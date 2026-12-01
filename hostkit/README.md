@@ -40,6 +40,8 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `commands` | what a page may run through `POST api/run` |
 | `check` | `run`: a command, exit code 0 means nothing is open. `lines`: a pattern, only matching lines count. `advice`: added for the agent. `fresh: true`: the agent is told only what was not open when the user's message came, for an app where open points are normal |
 | `chat.preamble` | told to the agent before the first message. `{skill}`, `{workdir}`, `{call}` are filled in |
+| `chat.instructions` | what the agent is to know, with the same three names filled in. The host writes it into `AGENTS.md` of the folder the agent starts in, between two marks, at every start; `CLAUDE.md` there is a link to it. Both agents read it by themselves, also after a long conversation was shortened, and so does an agent a person starts in that folder. Prefer it to `chat.preamble` |
+| `chat.folder` | a folder below the working directory the agent starts in, e.g. `_agent`. For an app whose working directory lies above other apps: agents read the instructions of every folder above them, so what is meant for this agent alone must not stand above the others |
 | `chat.attached` | told to the agent with attached files, e.g. how the skill keeps one |
 | `chat.tools` | what the agent may use without a question beyond its command line and reading, e.g. `["WebSearch", "Bash(agent-browser *)"]` |
 | `chat.subagents` | a folder of the skill, by convention `agents`, with subagents the agent may hand work to (below) |

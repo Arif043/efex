@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 FILE = "aios.json"
+MARKERS = (FILE,)  # what marks a root for an agent that looks for the folder its instructions begin in
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
 
 

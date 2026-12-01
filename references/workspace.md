@@ -1,6 +1,6 @@
 # Running the workspace
 
-For the agent of the workspace, one level above the apps. `AGENTS.md` of the root holds the rules that always
+For the agent of the workspace, one level above the apps. `AGENTS.md` of the folder you start in holds the rules that always
 apply and the exact command line for this root; here is the rest. Every command explains itself:
 `<command> --help`.
 

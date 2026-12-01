@@ -7,8 +7,8 @@ root. aios is a program, not a skill: it holds no state, everything of a root li
 | In the root | What |
 |---|---|
 | `aios.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by aios |
-| `AGENTS.md` | for every agent: the apps, the knowledge base and the rules of working here (three marked blocks aios writes), the business and the flows between apps (written by the user or with them) |
-| `CLAUDE.md` | points to `AGENTS.md` |
+| `AGENTS.md` | for every agent that works in the root, the apps' agents too: the knowledge base (a marked block aios writes) and the business (written by the user or with them). `CLAUDE.md` is a link to it |
+| `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks aios writes), the flows between apps (written by the user or with them) |
 | `.claude/agents/`, `.codex/agents/` | the subagents of the workspace's agent, copies aios writes |
 | `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by aios |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
@@ -21,13 +21,19 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 
 | Who | How | Reads |
 |---|---|---|
-| The agent of the workspace, in the dashboard | the chat of the dashboard | the preamble in `app.json`, then `AGENTS.md` of the root |
-| The agent of the workspace, in a terminal | Claude Code or Codex opened in the root folder | `AGENTS.md` of the root |
-| The main agent of an app | started by `ask` or by the app's own chat | what aios tells it about the knowledge base, then the app's own preamble and skill |
+| The agent of the workspace, in the dashboard | the chat of the dashboard, started in `_agent/` | `AGENTS.md` of the root and of `_agent/` |
+| The agent of the workspace, in a terminal | Claude Code or Codex opened in `_agent/` of the root | the same two files |
+| The main agent of an app | started by `ask` or by the app's own chat, in the app's folder | `AGENTS.md` of the root, then the one of its own folder, which the host writes from the app's contract, and its skill |
 | A person | the dashboard, or an editor in `wissensbasis/` | |
 
+An agent reads the `AGENTS.md` (Claude Code: `CLAUDE.md`, a link to it) of the folder it starts in and of every
+folder above. That is why every app works in a folder inside the root, why the workspace's agent has a folder of
+its own beside the apps, and why nothing that is meant for one agent stands in the root's file. Codex finds the
+root by `aios.json`.
+
+
 Both agents of the workspace are the same role with the same rules. Those rules are not in this file: they
-stand in `AGENTS.md` of the root and in [references/workspace.md](references/workspace.md),
+stand in `_agent/AGENTS.md` of the root and in [references/workspace.md](references/workspace.md),
 [references/zettelkasten.md](references/zettelkasten.md) and [references/review.md](references/review.md).
 
 ## Setting a workspace up
@@ -122,7 +128,7 @@ or over HTTPS, and the app works only while the host runs and can be reached: no
 |---|---|
 | `scripts/aios.py` | the command line. Python standard library only |
 | `lib/` | the root, its apps, `AGENTS.md`, the knowledge base (`note_*.py`, `notebook.py`), handing over (`delegate.py`), inbox and automations, the service |
-| `app.json` | the contract of the dashboard itself: its routes, the commands its pages may run, the preamble of the workspace's agent there |
+| `app.json` | the contract of the dashboard itself: its routes, the commands its pages may run, the instructions of the workspace's agent and the folder it starts in |
 | `web/static/` | the dashboard: HTML, CSS and ES modules with Lit, no build |
 | `agents/` | the subagents of the workspace's agent, as Claude Code and as Codex read them |
 | `references/`, `examples/` | what the workspace's agent reads: how the workspace is run, the rules of the Zettelkasten, the review |

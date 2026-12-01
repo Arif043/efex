@@ -12,6 +12,7 @@ from pathlib import Path
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
 KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect")
+FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}")  # one folder below the working directory
 ORIGIN = re.compile(r"(https|wss)://[a-z0-9.-]+(:\d+)?")  # another server a page may talk to: no path, no wildcard
 KINDS = ("run", "file")  # run: the command prints JSON. file: it prints {"path": …}, the file is handed back
 
@@ -57,6 +58,8 @@ class App:
     check_fresh: bool = False    # the agent is told only what its answer opened, not what was open before
     extra: dict = field(default_factory=dict)  # everything else, e.g. icon and pages, for a dashboard
     connect: tuple = ()          # other servers its pages may talk to, e.g. wss://voice.example.com
+    instructions: str = ""       # what its agent is to know, written into the folder it starts in (instructions.py)
+    agent_folder: str = ""       # a folder below the working directory the agent starts in; empty: the working directory
 
 
 def _route(entry: dict) -> Route:
@@ -72,6 +75,12 @@ def _origins(path: Path, given) -> tuple:
     if wrong:
         raise HostError(f"{path}: 'connect' takes addresses like https://example.com or wss://example.com, not {wrong}")
     return tuple(given or [])
+
+
+def _folder(path: Path, given) -> str:
+    if given and not FOLDER.fullmatch(str(given)):
+        raise HostError(f"{path}: 'chat.folder' is the name of one folder below the working directory, not {given!r}")
+    return str(given or "")
 
 
 def _read(path: Path) -> dict:
@@ -102,4 +111,4 @@ def load(folder: Path) -> App:
                events.get("types") or {},
                check.get("fresh") is True,
                {key: value for key, value in data.items() if key not in KNOWN},
-               _origins(path, data.get("connect")))
+               _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")))
