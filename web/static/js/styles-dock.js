@@ -10,6 +10,8 @@ export const dockStyles = css`
   background: radial-gradient(130% 160% at 50% -20%, var(--glass-light) 0%, var(--glass) 62%);
   backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1), inset 0 1px 0 var(--glass-edge); }
+/* While the screen slides the glass does not blur (slide.js): it lies on the dock's own strip, which stands still. */
+.sliding .glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .dock a { position: relative; display: block; border-radius: 15px; text-decoration: none; cursor: pointer; }
 .dock-icon, .dock .app-icon { display: grid; place-items: center; width: 52px; aspect-ratio: 1; border-radius: 22.5%; color: #fff; font-size: 1.5rem;
   box-shadow: 0 4px 10px rgb(0 0 0 / 0.18), inset 0 0.5px 0 rgb(255 255 255 / 0.4); }
