@@ -6,7 +6,7 @@
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
-import { fold, glide, places, unfold } from "./home-motion.js";
+import { fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
 import { appIcon, picture } from "./icons.js";
 import { arranged, idOf, isFolder, joined, keep, kept, moved, renamed } from "./layout.js";
 import { entered } from "./lead.js";
@@ -60,7 +60,10 @@ export class AiosHome extends Page {
   kept(layout) {
     this.layout = layout;
     keep(layout);
-    if (!layout.some((entry) => idOf(entry) === this.opened)) this.opened = "";  // the open folder is gone
+    if (this.opened && !layout.some((entry) => idOf(entry) === this.opened)) {  // the open folder is given up
+      vanish(this.renderRoot.querySelector(".opened"));
+      this.opened = "";
+    }
   }
 
   name(folder, name) {
@@ -80,7 +83,10 @@ export class AiosHome extends Page {
   }
 
   updated(changed) {
-    if (changed.has("layout") && this.stood) glide(this.renderRoot, this.stood);
+    if (changed.has("layout") && this.stood) {
+      glide(this.renderRoot, this.stood);
+      gather(this.renderRoot, this.stood);
+    }
     this.stood = null;
     if (changed.has("opened") && this.opened) unfold(this.renderRoot.querySelector(".panel"), this.tileOf(this.opened));
   }

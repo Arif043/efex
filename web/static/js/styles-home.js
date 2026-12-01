@@ -25,7 +25,11 @@ export const homeStyles = css`
 .stack, .panel { background: radial-gradient(120% 95% at 22% -35%, var(--glass-light) 0%, transparent 62%), linear-gradient(180deg, var(--glass) 0%, var(--glass) 55%, var(--glass-shade) 100%); }
 .stack { backdrop-filter: blur(14px) saturate(1.9) brightness(1.06); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.06);
   box-shadow: 0 6px 14px rgb(0 0 0 / 0.16), inset 0 0 0 0.5px var(--glass-edge), inset 0 0 10px var(--glass-glow), inset 0 1.5px 1px -0.5px var(--glass-shine); }
+.stack .held { display: block; min-width: 0; }
 .stack .app-icon.small { width: 100%; border-radius: 26%; font-size: 0.55rem; }
+/* The picture of a panel that fades (home-motion.js): its tiles are not shown twice, they fly back to the menu. */
+.leaving { pointer-events: none; }
+.leaving li { visibility: hidden; }
 .opened { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.3);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-shadow: none; }
 .panel { width: min(560px, 100%); display: grid; gap: 20px; padding: 26px 20px 30px; border-radius: 30px; color: var(--ink); transform-origin: center;

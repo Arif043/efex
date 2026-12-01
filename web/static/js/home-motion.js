@@ -1,25 +1,57 @@
-// How the app menu moves: tiles glide to their new places when their order changes, and a folder opens out of
-// its tile and closes back into it. Whoever asked the system for less motion gets none: everything is at once
-// where it belongs.
+// How the app menu moves: tiles glide to their new places when their order changes, a tile that goes into a
+// folder shrinks into its small picture there while a new folder forms around it, a folder that is given up
+// fades while its tiles fly back, and a folder opens out of its tile and closes back into it. Whoever asked the
+// system for less motion gets none: everything is at once where it belongs.
 const EASE = "cubic-bezier(0.2, 0.9, 0.3, 1)";
 const GLIDE_MS = 340;
 const OPEN_MS = 360;
 const CLOSE_MS = 230;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const tilesOf = (root) => [...root.querySelectorAll(".tiles > [data-id]")];
+const tilesOf = (root) => [...root.querySelectorAll(".tiles > [data-id]")].filter((tile) => !tile.closest(".leaving"));
 const middle = (box) => [box.left + box.width / 2, box.top + box.height / 2];
+// The picture of a tile: what is compared, so a tile and its small picture in a folder can be told apart by size.
+export const pictureOf = (tile) => tile.querySelector(".tile-icon").getBoundingClientRect();
 
-// Where every tile stands now, by its name. Taken before the order changes.
-export const places = (root) => new Map(tilesOf(root).map((tile) => [tile.dataset.id, tile.getBoundingClientRect()]));
+// Where the picture of every tile stands now, by its name. Taken before the order changes.
+export const places = (root) => new Map(tilesOf(root).map((tile) => [tile.dataset.id, pictureOf(tile)]));
+
+// The way from where a picture stood to where it stands now, with how much larger it was.
+function from(was, now) {
+  const [[x, y], [wx, wy]] = [middle(now), middle(was)];
+  return { transform: `translate(${wx - x}px, ${wy - y}px) scale(${was.width / now.width})` };
+}
 
 // After the order changed: every tile that stands elsewhere now glides there from where it stood before.
 export function glide(root, before) {
   if (calm()) return;
   for (const tile of tilesOf(root)) {
-    const [was, now] = [before.get(tile.dataset.id), tile.getBoundingClientRect()];
+    const [was, now] = [before.get(tile.dataset.id), pictureOf(tile)];
     const [dx, dy] = was ? [was.left - now.left, was.top - now.top] : [0, 0];
     if (dx || dy) tile.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: GLIDE_MS, easing: EASE });
   }
+}
+
+// After the order changed: a tile that went into a folder shrinks from where it stood into its small picture on
+// the folder's tile, and a folder that is new forms around what it holds.
+export function gather(root, before) {
+  if (calm()) return;
+  for (const folder of root.querySelectorAll(".menu > .tiles > .is-folder")) {
+    if (!before.has(folder.dataset.id)) folder.querySelector(".stack").animate([{ transform: "scale(0.82)" }, { transform: "none" }], { duration: GLIDE_MS, easing: EASE });
+    for (const small of folder.querySelectorAll("[data-held]")) {
+      const was = before.get(small.dataset.held);
+      if (was) small.animate([from(was, small.getBoundingClientRect()), { transform: "none" }], { duration: GLIDE_MS, easing: EASE });
+    }
+  }
+}
+
+// A folder that is given up while it is open: a picture of its panel stays for a moment and fades, so its tiles
+// are seen flying back to the menu instead of the panel being gone at once.
+export function vanish(overlay) {
+  if (calm() || !overlay) return;
+  const leaving = overlay.cloneNode(true);
+  leaving.classList.add("leaving");
+  overlay.getRootNode().append(leaving);  // beside what the page draws, so drawing it anew leaves the picture alone
+  leaving.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLOSE_MS, easing: "ease-out" }).finished.then(() => leaving.remove(), () => leaving.remove());
 }
 
 // The panel as small as the tile and lying on it: where an opening begins and a closing ends.

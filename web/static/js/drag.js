@@ -77,7 +77,7 @@ export class Drag {
 
   up() {
     const { from, aim, ghost } = this;
-    const where = ghost?.getBoundingClientRect();
+    const where = ghost?.querySelector(".tile-icon").getBoundingClientRect();  // where its picture was let go
     this.end();
     if (!ghost) return;
     this.done = true;  // the click that follows a drag opens nothing

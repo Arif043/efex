@@ -10,11 +10,11 @@ const SHOWN = 4;  // small pictures on a folder's tile
 const waiting = (held) => held.reduce((sum, entry) => sum + (Number(entry.badge) || 0), 0);
 
 export function folderTile(page, folder, tiles) {
-  const held = folder.items.map((id) => tiles.get(id)).filter(Boolean);
-  const badge = waiting(held);
+  const held = folder.items.filter((id) => tiles.has(id));
+  const badge = waiting(held.map((id) => tiles.get(id)));
   return html`<li data-id=${folder.id} class="is-folder"><a class="tile" draggable="false" role="button" tabindex="0" aria-haspopup="dialog"
     @click=${() => page.unfold(folder.id)} @keydown=${entered}>
-    <span class="tile-icon"><span class="stack">${held.slice(0, SHOWN).map((entry) => appIcon(entry.app, "small"))}</span>
+    <span class="tile-icon"><span class="stack">${held.slice(0, SHOWN).map((id) => html`<span class="held" data-held=${id}>${appIcon(tiles.get(id).app, "small")}</span>`)}</span>
       ${badge ? html`<i class="badge" aria-label=${`${badge} ${t("open")}`}>${badge}</i>` : nothing}</span>
     <span class="tile-name">${folder.name || t("Folder")}</span></a></li>`;
 }
