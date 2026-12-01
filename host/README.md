@@ -43,6 +43,8 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `connect` | other servers the app's pages may talk to, e.g. `["wss://voice.example.com"]`: scheme `https` or `wss` and a host, no path, no wildcard. Without it a page reaches this host only |
+| `lifecycle.tick` | a command the host calls every minute and at once when the app has something new. It prints the runs the app orders for its own agents: `{"runs": [{"id", "agent", "prompt"}]}`. `agent` is empty for the app's main agent, else the name of one of its subagents, which then works on its own (below) |
+| `lifecycle.result` | a command the host calls when an ordered run ended, `{id}` filled in, with `{"id", "state": "done"\|"failed", "answer"}` on its input |
 | `files` | `list`, `open`: commands through which a page shows the app's files (below) |
 | `description` | one sentence on what the app is for, read by a composing host and its agent |
 
@@ -64,6 +66,22 @@ dashboard.
 - `{id}` takes its value from the address, the query or the JSON body. `{journal=50}` has a default.
 - An argument that is only a placeholder must be a plain word. Free text goes inside an option,
   `--text={text}`: there it can never become an option of its own.
+
+## Work an app orders for its own agents
+
+Two kinds of automation meet in a host. What whoever composes the apps sets up starts *their* agent on an event of
+an app (in aios: the app "Automations"). What an app does by itself, on a schedule or on something that happened in
+it, is done by the app's *own* agents, and the app orders it through its lifecycle:
+
+- The app keeps what it wants done. It never calls the host to start anything: the host asks `lifecycle.tick`,
+  every minute and whenever the app wakes it, and begins each run it has not begun yet.
+- One run of an app works at a time, at most 20 an hour. A permission a run asks for is refused: nobody watches.
+- The app lists a run until `lifecycle.result` told it what came of it. After a host that fell it is done again.
+- A subagent named in an order works without the app's main agent in between. It may read, and use what the
+  contract (`chat.tools`) and its own head name, but never the app's command line: the app puts its report where
+  it belongs.
+- What an app orders reaches its own agents only. An app's agent never starts another app's agent or the agent of
+  who composes them; it can only raise an event, like any change of its app does.
 
 ## Events: what an app reports, for one subscriber
 

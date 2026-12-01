@@ -15,7 +15,8 @@ from .agents import Pool
 
 from .attachments import Attachments
 from .changes import Changes
-from .chat import agent_chat
+from .chat import agent_chat, helper_chat
+from .orders import Orders
 from .cli import Cli
 from .contract import load
 from .events import Pump
@@ -39,7 +40,8 @@ def mounted(skill: Path, workdir: Path, files: Path, idle_seconds: float = 900, 
     app = load(skill)
     cli = Cli(app, workdir)
     chat = agent_chat(app, cli, workdir, Pool(idle_seconds), address, markers)
-    return Mounted(app, cli, chat, Attachments(files / (name or app.name), app.attached), name or app.name)
+    helper = lambda subagent: helper_chat(app, workdir, Pool(idle_seconds), subagent, markers)  # noqa: E731
+    return Mounted(app, cli, chat, Attachments(files / (name or app.name), app.attached), name or app.name, helper)
 
 
 def host_of(apps: dict, files: Path, idle_seconds: float = 900, url: str = "", pump: Pump | None = None) -> Host:
@@ -86,6 +88,7 @@ def _events_forever(host: Host) -> None:
 def _left(host: Host, address: str, files: Path, prefix: str, mount: Mounted) -> None:
     """An app goes: its worker and its agents end, it is told to forget the host, its attached files are removed."""
     host.workers.end(prefix)
+    host.orders.forget(prefix)
     _subscribed(host, address, prefix, mount, False)
     mount.chat.close()
     mount.attachments.clear_all()
@@ -104,6 +107,7 @@ def _started(host: Host, apps, address: str, files: Path, idle_seconds: float, s
     """The host with its apps mounted and its helpers running: events to the subscriber, idle agents closed."""
     host = replace(host, workers=Workers(host.mounts))
     host = replace(host, pump=Pump(subscriber(host), cursors) if subscriber else None)
+    host = replace(host, orders=Orders(host.pump.ran if host.pump else lambda *told: None))
     host = replace(host, mounting=_mounting(host, apps, address, files, idle_seconds))
     host.mounting.settle(host.mounts, strict=True)
     threading.Thread(target=_events_forever, args=(host,), daemon=True).start()

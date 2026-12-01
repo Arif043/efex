@@ -33,6 +33,9 @@ class Subscriber:
     def idle(self) -> None:
         """Called every few seconds and after each delivery: time for work that waits."""
 
+    def ran(self, app: str, order: dict, state: str, answer: str) -> None:
+        """A run an app ordered for one of its own agents ended (orders.py)."""
+
 
 class Cursors:
     """Up to which event each app was read. In memory; a subscriber that must not see an event twice
@@ -97,3 +100,6 @@ class Pump:
 
     def idle(self) -> None:
         self._subscriber.idle()
+
+    def ran(self, *told) -> None:
+        self._subscriber.ran(*told)

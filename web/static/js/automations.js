@@ -19,7 +19,9 @@ function active(window) {
   return [days, window?.from ? `${window.from}–${window.to}` : ""].filter(Boolean).join(" · ");
 }
 
-const ran = (entry, desk) => html`<ui-fold label=${named(entry.event, desk)} detail=${`${entry.started.replace("T", " ").slice(5, 16)} · ${t(entry.state)}`}>
+// What a run was for: the event that started the workspace's agent, or the app that had its own agent do something.
+const cause = (entry, desk) => entry.automation.includes(":") ? `${desk.apps[entry.automation.split(":")[0]] || entry.automation} · ${entry.event}` : named(entry.event, desk);
+const ran = (entry, desk) => html`<ui-fold label=${cause(entry, desk)} detail=${`${entry.started.replace("T", " ").slice(5, 16)} · ${t(entry.state)}`}>
   <ui-row wide><p class="ran">${entry.answer || entry.prompt}</p></ui-row></ui-fold>`;
 // What an event carried, and whether it started nothing because the agent was at work.
 const carried = (entry) => [...Object.values(JSON.parse(entry.args)).slice(1),

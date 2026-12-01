@@ -31,6 +31,13 @@ class TestReceiver(DeskBase):
         self.assertEqual((run["state"], run["answer"], run["event"]), ("done", "Done: Only say thanks", "crm:deal.won #7"))
         self.assertEqual(self.inbox.open()[0]["kind"], "notice")
 
+    def test_what_an_app_had_its_own_agent_do_is_kept_with_the_runs_and_counts_for_nothing(self):
+        receiver = self.receiver("auto")
+        receiver.ran("kanban", {"id": "card-3", "agent": "kanban-worker", "prompt": "Write the offer."}, "done", "Written.")
+        kept = self.runs.recent(1)[0]
+        self.assertEqual((kept["automation"], kept["event"], kept["state"], kept["answer"]), ("kanban:kanban-worker", "card-3", "done", "Written."))
+        self.assertEqual((self.runs.since("2000-01-01"), self.runs.running()), (0, 0))
+
     def test_a_no_starts_nothing(self):
         receiver = self.receiver("confirm")
         receiver.receive(WON)

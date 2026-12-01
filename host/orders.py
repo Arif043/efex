@@ -1,0 +1,117 @@
+"""Work an app orders for its own agents: the app knows when something is to be done and by whom, the host
+does it and tells the app what came of it.
+
+An app never calls the host to start anything. It keeps what it wants done, and the host asks for it: every
+minute, and at once whenever the app has something new (lifecycle.tick of the contract). The command prints
+
+    {"runs": [{"id": "card-3", "agent": "", "prompt": "…"}]}
+
+agent: "" is the app's main agent, else the name of one of its subagents, which then works on its own. The
+host takes each id once, lets one run of an app work at a time, and calls lifecycle.result with
+
+    {"id": "card-3", "state": "done" | "failed", "answer": "…"}
+
+on standard input. The app lists a run until it has its result: after a host that fell, it is done again.
+What an app orders reaches its own agents only, never another app's and never the agent of who composes them."""
+from __future__ import annotations
+
+import json
+import threading
+import time
+
+from .agents import ASK, ERROR, TEXT
+from .contract import HostError
+from .routes import fill
+
+MAX_AN_HOUR = 20
+HOUR = 3600
+BROKEN = (HostError, ValueError, OSError, TypeError, KeyError)  # an app whose command breaks or prints something else
+
+
+def _order(raw) -> dict | None:
+    """What the host needs of an order, or None for one it cannot do."""
+    if not isinstance(raw, dict) or not str(raw.get("id") or "").strip() or not str(raw.get("prompt") or "").strip():
+        return None
+    return {"id": str(raw["id"]).strip(), "agent": str(raw.get("agent") or "").strip(), "prompt": str(raw["prompt"])}
+
+
+class Orders:
+    def __init__(self, ran=lambda *told: None, clock=time.time, start=None) -> None:
+        """ran: (app, order, state, answer), told after every run, e.g. to whoever shows what ran.
+        start: how a run is set to work beside the host; a test lets it work at once."""
+        self._ran, self._clock, self._lock = ran, clock, threading.Lock()
+        self._start = start or (lambda work: threading.Thread(target=work, daemon=True).start())
+        self._waiting: dict[str, list] = {}   # prefix -> orders not begun
+        self._known: set = set()              # (prefix, id) taken and not yet answered
+        self._busy: set = set()               # prefixes with a run at work
+        self._begun: dict[str, list] = {}     # prefix -> when its runs of the last hour began
+        self._helpers: dict = {}              # (prefix, subagent) -> its chat
+
+    def look(self, host, prefix: str, mount) -> None:
+        """Asks the app what it wants done, and begins the next run if none of its runs is at work."""
+        if not mount.app.tick:
+            return
+        try:
+            wanted = mount.cli.json(list(mount.app.tick)).get("runs") or []
+        except BROKEN:
+            return
+        with self._lock:
+            for order in filter(None, map(_order, wanted)):
+                if (prefix, order["id"]) not in self._known:
+                    self._known.add((prefix, order["id"]))
+                    self._waiting.setdefault(prefix, []).append(order)
+            order = self._next(prefix)
+        if order:
+            self._start(lambda: self._run(host, prefix, mount, order))
+
+    def _next(self, prefix: str) -> dict | None:
+        """The order that begins now. None while one works, nothing waits, or the app had its runs of this hour."""
+        begun = [at for at in self._begun.get(prefix, []) if at > self._clock() - HOUR]
+        if prefix in self._busy or not self._waiting.get(prefix) or len(begun) >= MAX_AN_HOUR:
+            return None
+        self._busy.add(prefix)
+        self._begun[prefix] = [*begun, self._clock()]
+        return self._waiting[prefix].pop(0)
+
+    def _chat(self, prefix: str, mount, agent: str):
+        if not agent:
+            return mount.chat
+        if (prefix, agent) not in self._helpers:
+            self._helpers[(prefix, agent)] = mount.helper(agent)
+        return self._helpers[(prefix, agent)]
+
+    def _worked(self, prefix: str, mount, order: dict) -> tuple[str, str]:
+        """One turn of the agent. A permission it asks for is refused: nobody watches this turn."""
+        name, said = f"order-{order['id']}"[:64], []
+        try:
+            chat = self._chat(prefix, mount, order["agent"])
+            for event in chat.stream("auto", order["prompt"], name):
+                if event.kind == ASK:
+                    chat.answer(name, event.id, False)
+                said += [event.text] if event.kind == TEXT else [f"\n[{event.text}]\n"] if event.kind == ERROR else []
+            chat.end(name)
+        except Exception as error:  # noqa: BLE001  a run that breaks is reported to the app, never raised into the host
+            return "failed", "".join([*said, f"\n[{error}]"]).strip()
+        return "done", "".join(said).strip() or "(no answer)"
+
+    def _run(self, host, prefix: str, mount, order: dict) -> None:
+        state, answer = self._worked(prefix, mount, order)
+        try:
+            if mount.app.result:
+                mount.cli.call(fill(mount.app.result, {"id": order["id"]}), json.dumps({"id": order["id"], "state": state, "answer": answer}))
+        except BROKEN:
+            pass
+        with self._lock:
+            self._busy.discard(prefix)
+            self._known.discard((prefix, order["id"]))
+        self._ran(mount.name, order, state, answer)
+        host.wake(mount)  # what the run changed is told, and the app is asked for its next order
+
+    def forget(self, prefix: str) -> None:
+        """An app leaves the host: what waited is dropped, its helpers end."""
+        with self._lock:
+            self._waiting.pop(prefix, None)
+            self._known = {known for known in self._known if known[0] != prefix}
+            gone = [self._helpers.pop(key) for key in [key for key in self._helpers if key[0] == prefix]]
+        for chat in gone:
+            chat.close()

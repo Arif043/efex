@@ -119,7 +119,8 @@ class Inbox:
 
 
 class Runs:
-    """The turns of the root's agent that automations started."""
+    """The turns of the root's agent that automations started, and for the record what the apps had their own
+    agents do: such a run is named "<app>:<agent>" and counts for nothing here."""
 
     def __init__(self, desk: Desk) -> None:
         self._desk = desk
@@ -134,7 +135,13 @@ class Runs:
         return self._desk.rows("select count(*) as n from runs where state = 'running'")[0]["n"]
 
     def since(self, moment: str) -> int:
-        return self._desk.rows("select count(*) as n from runs where started >= ?", moment)[0]["n"]
+        """How many turns of the root's agent began since then."""
+        return self._desk.rows("select count(*) as n from runs where started >= ? and automation not like '%:%'", moment)[0]["n"]
+
+    def noted(self, app: str, agent: str, order: str, prompt: str, state: str, answer: str) -> None:
+        """A run an app ordered for one of its own agents, kept so the user sees what ran."""
+        self._desk.run("insert into runs (automation, event, prompt, state, answer, started, ended) values (?, ?, ?, ?, ?, ?, ?)",
+                       f"{app}:{agent or 'agent'}", order, prompt, state, answer, now(), now())
 
     def recent(self, limit: int = 30) -> list[dict]:
         return self._desk.rows("select * from runs order by id desc limit ?", limit)

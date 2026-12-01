@@ -58,6 +58,11 @@ class Receiver(Subscriber):
                         {"event": source, "on": automation.on, "prompt": task})
         self._told()
 
+    def ran(self, app: str, order: dict, state: str, answer: str) -> None:
+        """An app had one of its own agents do something: it is kept with the runs, and the pages are told."""
+        self._runs.noted(app, order["agent"], order["id"], order["prompt"], state, answer)
+        self._told()
+
     def idle(self) -> None:
         """While the agent is free: carries out one thing the user approved, else lets one event that waited
         have its turn. One at a time, so the agent finishes a task before it gets the next."""

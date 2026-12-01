@@ -7,7 +7,7 @@ from pathlib import Path
 from .agents import TOOL, AgentChat, ClaudeCode, Codex, Event, Pool
 
 from .cli import Cli
-from .contract import App
+from .contract import App, HostError
 from .instructions import placed
 from .subagents import codex_roles, subagents
 
@@ -63,6 +63,27 @@ def _home(app: App, workdir: Path, told: dict) -> Path:
     if app.instructions:
         placed(home, app.instructions.format(**told))
     return home
+
+
+ASIDE = """You are '{name}', a helper of the app {title}. This message is what you follow. What the files of this folder
+say is addressed to the app's main agent, not to you.
+
+{prompt}
+
+Your task:
+"""
+
+
+def helper_chat(app: App, workdir: Path, pool: Pool, name: str, markers: tuple = ()) -> AgentChat:
+    """One subagent of the app as an agent of its own, for work the app orders for it directly (orders.py). It may
+    read and use what the contract and its own head name, and never calls the app's command line: what it reports
+    is put where it belongs by the app."""
+    definition = subagents(app.folder, app.subagents).get(name)
+    if definition is None:
+        raise HostError(f"The app {app.name} has no subagent '{name}'")
+    allowed = dict.fromkeys(("Read", "Glob", "Grep", *app.tools, *(tool for tool in definition.get("tools", []) if tool != "Bash")))
+    told = ASIDE.format(name=name, title=app.title, prompt=definition["prompt"])
+    return AgentChat([ClaudeCode(tuple(allowed)), Codex(network=True, root_markers=tuple(markers))], pool, workdir, preamble=lambda: told)
 
 
 def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None, markers: tuple = ()) -> AgentChat:

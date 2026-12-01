@@ -11,7 +11,7 @@ from pathlib import Path
 
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
-KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect")
+KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle")
 FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}")  # one folder below the working directory
 ORIGIN = re.compile(r"(https|wss)://[a-z0-9.-]+(:\d+)?")  # another server a page may talk to: no path, no wildcard
 KINDS = ("run", "file")  # run: the command prints JSON. file: it prints {"path": …}, the file is handed back
@@ -59,6 +59,8 @@ class App:
     connect: tuple = ()          # other servers its pages may talk to, e.g. wss://voice.example.com
     instructions: str = ""       # what its agent is to know, written into the folder it starts in (instructions.py)
     agent_folder: str = ""       # a folder below the working directory the agent starts in; empty: the working directory
+    tick: tuple = ()             # called every minute and when the app has something new: prints the runs it orders (orders.py)
+    result: tuple = ()           # called with {id} when an ordered run ended; what came of it is on standard input
 
 
 def _route(entry: dict) -> Route:
@@ -103,7 +105,7 @@ def load(folder: Path) -> App:
     if missing or not NAME.fullmatch(str(data.get("name", ""))):
         raise HostError(f"{path}: 'name' (lower case), 'cli' and 'static' are needed, missing or wrong: {missing or ['name']}")
     check, chat = data.get("check") or {}, data.get("chat") or {}
-    events, files = data.get("events") or {}, data.get("files") or {}
+    events, files, lifecycle = data.get("events") or {}, data.get("files") or {}, data.get("lifecycle") or {}
     _current(path, chat)
     return App(folder, data["name"], data.get("title") or data["name"], tuple(data["cli"]),
                (data.get("workdir") or {}).get("option", ""), folder / data["static"],
@@ -117,4 +119,5 @@ def load(folder: Path) -> App:
                events.get("types") or {},
                check.get("fresh") is True,
                {key: value for key, value in data.items() if key not in KNOWN},
-               _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")))
+               _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")),
+               tuple(str(part) for part in lifecycle.get("tick") or []), tuple(str(part) for part in lifecycle.get("result") or []))

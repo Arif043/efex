@@ -20,6 +20,7 @@ class Mounted:
     chat: AgentChat
     attachments: Attachments
     name: str = ""      # the name it is mounted under, for its events
+    helper: object = None  # name -> AgentChat: one of its subagents as an agent of its own (chat.py)
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,7 @@ class Host:
     workers: object = None  # workers.Workers: the commands apps keep running beside the host
     wake_key: str = ""  # what an app's wake call carries, if the host is reachable by others
     mounting: object = None  # mounting.Mounting, if the apps may change while the host runs
+    orders: object = None  # orders.Orders: the runs apps order for their own agents
 
     def settled(self) -> None:
         """The apps are again the ones the host's starter names. Asked after whatever may have changed them."""
@@ -55,11 +57,16 @@ class Host:
             return 0
         finally:
             self.changed(mount)
+            if self.orders:  # what is new may be work the app wants done
+                self.orders.look(self, self._prefix(mount), mount)
+
+    def _prefix(self, mount: Mounted) -> str:
+        return next((prefix for prefix, held in list(self.mounts.items()) if held is mount), "")
 
     def changed(self, mount: Mounted) -> None:
         """Open pages are told to look at this app again."""
         if self.changes:
-            self.changes.publish(next((prefix for prefix, held in list(self.mounts.items()) if held is mount), ""))
+            self.changes.publish(self._prefix(mount))
 
     def find(self, path: str) -> tuple[Mounted, str] | None:
         """The app the path belongs to and the rest of the path. The longest prefix wins."""
