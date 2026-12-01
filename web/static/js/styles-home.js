@@ -6,12 +6,13 @@ export const homeStyles = css`
 :host { max-width: 760px; gap: 30px; }
 .tiles { list-style: none; padding: 0; margin: 0 auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; }
 .tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; cursor: pointer;
-  -webkit-touch-callout: none; }  /* a long touch opens the menu of the workspace, not the browser's */
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }  /* a touch marks nothing, and a long one opens the menu of the workspace, not the browser's */
 .tile-icon { position: relative; }
 /* Dragging (drag.js): the tile that is lifted fades where it stood and follows the pointer as a picture of itself.
    The tile it would join grows, the place it would take is marked by a bar at that side. */
 .tiles li { position: relative; }
 .lifted { opacity: 0.25; }
+.held .tile-icon { transform: scale(1.12); }  /* a finger has rested on it: it can be dragged now */
 .ghost { filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.35)); }
 .ghost .tile-name, .ghost .badge { visibility: hidden; }
 .aim-into .tile-icon { transform: scale(1.16); }

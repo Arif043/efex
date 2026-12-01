@@ -4,7 +4,9 @@
 // takes it out of an open folder.
 //
 // It is done with pointer events, so mouse, pen and finger work alike. A finger must rest a moment first:
-// a quick stroke is the page being scrolled. Every element with `data-id` is a tile.
+// a quick stroke is the page being scrolled. Once it has rested, the tile grows a little to say it is held,
+// and the browser is kept from scrolling the page under it (hold): a browser decides at a finger's first
+// move whose gesture it is. Every element with `data-id` is a tile.
 const LIFT = 8;        // pixels a pointer moves before a tile is lifted
 const REST_MS = 220;   // how long a finger rests on a tile before it lifts it
 const MIDDLE = [0.3, 0.7];  // the part of a tile's width that means "into"
@@ -20,7 +22,19 @@ export class Drag {
   down(event) {
     const tile = event.target.closest?.("[data-id]");
     if (!tile || event.button > 0) return;
-    this.from = { tile, id: tile.dataset.id, x: event.clientX, y: event.clientY, at: performance.now(), finger: event.pointerType === "touch" };
+    const finger = event.pointerType === "touch";
+    this.from = { tile, id: tile.dataset.id, x: event.clientX, y: event.clientY, at: performance.now(), finger,
+      rested: finger ? setTimeout(() => tile.classList.add("held"), REST_MS) : 0 };
+  }
+
+  // Whether the finger has rested long enough for the tile to be its to drag.
+  get held() {
+    return Boolean(this.ghost) || Boolean(this.from?.finger && performance.now() - this.from.at >= REST_MS);
+  }
+
+  // A finger moves: the page stays where it is while a tile is held. Listened to as a touchmove that may say no.
+  hold(event) {
+    if (this.held && event.cancelable) event.preventDefault();
   }
 
   move(event) {
@@ -42,7 +56,11 @@ export class Drag {
     this.ghost.classList.add("ghost");
     this.root().append(this.ghost);
     tile.classList.add("lifted");
-    tile.setPointerCapture?.(event.pointerId);
+    try {
+      tile.setPointerCapture(event.pointerId);  // its moves come here even when the pointer leaves the tile
+    } catch {
+      // a pointer that is gone already: the drag goes on with what still arrives
+    }
   }
 
   // Where the tile would go if it were let go here.
@@ -88,7 +106,8 @@ export class Drag {
   end() {
     this.mark(null);
     this.ghost?.remove();
-    this.from?.tile.classList.remove("lifted");
+    clearTimeout(this.from?.rested);
+    this.from?.tile.classList.remove("lifted", "held");
     Object.assign(this, { from: null, ghost: null, aim: null });
   }
 }

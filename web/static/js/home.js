@@ -39,6 +39,7 @@ export class AiosHome extends Page {
   constructor() {
     super();
     Object.assign(this, { layout: kept(), opened: "", stood: null, drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where)) });
+    this.staying = { handleEvent: (event) => this.drag.hold(event), passive: false };  // may keep the page from scrolling
   }
 
   // Every tile there is, by its name: the apps, then the workspace's own.
@@ -136,7 +137,8 @@ export class AiosHome extends Page {
     const layout = arranged(this.layout, [...tiles.keys()]);
     const opened = layout.find((entry) => isFolder(entry) && entry.id === this.opened);
     return html`<h1>${data.title || "aios"}</h1>
-      <div class="menu" @pointerdown=${(event) => drag.down(event)} @pointermove=${(event) => drag.move(event)} @pointerup=${() => drag.up()} @pointercancel=${() => drag.end()}>
+      <div class="menu" @pointerdown=${(event) => drag.down(event)} @pointermove=${(event) => drag.move(event)} @pointerup=${() => drag.up()} @pointercancel=${() => drag.end()}
+        @touchmove=${this.staying}>
         <ul class="tiles">${layout.map((entry) => (isFolder(entry) ? folderTile(this, entry, tiles) : this.tile(entry, tiles.get(entry))))}</ul>
         ${opened ? folderOpened(this, opened, tiles) : nothing}
       </div>${this.empty}${this.note}
