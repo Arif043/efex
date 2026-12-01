@@ -14,7 +14,7 @@ const GERMAN = {
   "Nothing waits.": "Nichts wartet.", "An automation that asks first, or an agent that needs a yes, shows up here.": "Eine Automatisierung, die erst fragt, oder ein Agent, der ein Ja braucht, erscheint hier.",
   "Task for the agent": "Aufgabe für den Agenten", "Run it": "Ausführen", "Allow": "Erlauben", "No": "Nein", "Seen": "Gesehen",
   "done": "erledigt", "running": "läuft", "failed": "fehlgeschlagen", "stopped": "abgebrochen",
-  "Workspace": "Arbeitsbereich", "Name": "Name", "Folder": "Ordner", "Save": "Sichern", "Automations": "Automatisierungen", "Runs": "Läufe", "Events": "Ereignisse",
+  "Workspace": "Arbeitsbereich", "Name": "Name", "Folder": "Ordner", "Save": "Sichern", "Automation": "Automatisierung", "Automations": "Automatisierungen", "Runs": "Läufe", "Events": "Ereignisse",
   "Remove": "Entfernen", "New automation": "Neue Automatisierung", "confirm": "mit Freigabe", "auto": "automatisch",
   "On an event of an app the agent of the workspace gets a task.": "Bei einem Ereignis einer App bekommt der Agent des Arbeitsbereichs eine Aufgabe.",
   "No app declares events.": "Keine App gibt Ereignisse an.", "during a run, started nothing": "während eines Laufs, hat nichts ausgelöst",
@@ -53,6 +53,7 @@ const GERMAN = {
   "Voice in calls": "Stimme im Anruf", "Provider": "Anbieter", "Key": "Schlüssel", "An entry of the vault": "Ein Eintrag im Tresor", "None, the browser reads aloud": "Keiner, der Browser liest vor",
   "A provider needs a key. Put it into the vault first:": "Ein Anbieter braucht einen Schlüssel. Leg ihn zuerst in den Tresor:",
   "With a provider the agent hears and speaks at once, and you can cut in. Its key is an entry of the vault:": "Mit einem Anbieter hört und spricht der Agent zugleich, und du kannst ihm ins Wort fallen. Sein Schlüssel ist ein Eintrag im Tresor:",
+  "No automation yet.": "Noch keine Automatisierung.",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

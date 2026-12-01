@@ -10,11 +10,12 @@ import { watch } from "../kit/changes.js";
 import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
+import "./automations.js";
 import "./call.js";
 import { TOKENS, worded } from "./chat-look.js";
 import { AGENT, away, dock, dockMode, keptDock, mark, startable } from "./dock.js";
 import "./files.js";
-import { FILES, INBOX, NOTES, SETTINGS, USERS, VAULT } from "./home.js";
+import { AUTOMATIONS, FILES, INBOX, NOTES, SETTINGS, USERS, VAULT } from "./home.js";
 import "./inbox.js";
 import { ownMenu } from "./lead.js";
 import { lens } from "./lens.js";
@@ -32,7 +33,7 @@ import { language, t } from "./texts.js";
 
 const STATE = { state: true };
 // The pages of the workspace itself, by their place in the address: the class of the section that shows each.
-const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [USERS.name]: "users", [FILES.name]: "files", [VAULT.name]: "vault", [SETTINGS.name]: "settings" };
+const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [AUTOMATIONS.name]: "automations", [USERS.name]: "users", [FILES.name]: "files", [VAULT.name]: "vault", [SETTINGS.name]: "settings" };
 
 export class AiosApp extends LitElement {
   static styles = [tokens, styles, iconStyles, dockStyles, wallPicture, wallStyles];
@@ -146,7 +147,7 @@ export class AiosApp extends LitElement {
   // The place that is shown: an app on the stage, one of the workspace's own pages once what it shows is known, else the app menu.
   get at() {
     const page = OWN[this.place];
-    const needs = { inbox: this.desk, settings: this.desk, files: this.data };  // what a page shows must be read first
+    const needs = { inbox: this.desk, automations: this.desk, settings: this.desk, files: this.data };  // what a page shows must be read first
     return this.app ? "stage" : page && (!(page in needs) || needs[page]) ? page : "home";
   }
 
@@ -161,6 +162,7 @@ export class AiosApp extends LitElement {
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
       <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<aios-inbox .run=${run} .desk=${desk}></aios-inbox>` : nothing}</section>
+      <section class="page automations" ?hidden=${at !== "automations"}>${desk ? html`<aios-automations .run=${run} .desk=${desk}></aios-automations>` : nothing}</section>
       <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<aios-settings .host=${host} .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
         .dockMode=${this.dockMode} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></aios-settings>` : nothing}</section>
       <section class="page users" ?hidden=${at !== "users"}><aios-users .host=${host} ?active=${at === "users"}></aios-users></section>
