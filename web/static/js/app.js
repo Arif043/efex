@@ -81,7 +81,7 @@ export class AiosApp extends LitElement {
     if (!this.data?.initialized) return;
     const [desk, check] = await Promise.all([this.api.get("inbox").catch(() => null), this.api.get("check").catch(() => ({ apps: [] }))]);
     if (desk) this.desk = desk;
-    this.open = { ...Object.fromEntries(check.apps.map((app) => [app.name, app.open])), [NOTES.name]: (check.knowledge || []).length };
+    this.open = { ...Object.fromEntries(check.apps.map((app) => [app.name, app.count])), [NOTES.name]: (check.knowledge || []).length };
   }
 
   get place() {

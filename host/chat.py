@@ -12,7 +12,7 @@ from .instructions import placed
 from .subagents import codex_roles, subagents
 
 
-def _open_lines(app: App, cli: Cli) -> list[str]:
+def open_lines(app: App, cli: Cli) -> list[str]:
     """The lines of the app's check that count as open work. None if the check passes, is not named or breaks:
     a check that breaks never traps anyone."""
     if not app.check:
@@ -27,7 +27,7 @@ def _open_lines(app: App, cli: Cli) -> list[str]:
 def open_work(app: App, cli: Cli, before: frozenset = frozenset()) -> str:
     """The check of the contract, as a message for the agent. Empty if nothing is open. before: lines that were
     open already and are left out."""
-    lines = [line for line in _open_lines(app, cli) if line not in before]
+    lines = [line for line in open_lines(app, cli) if line not in before]
     return f"{app.title} check reports {len(lines)} open point(s):\n" + "\n".join(lines) + f"\n{app.advice}" if lines else ""
 
 
@@ -41,7 +41,7 @@ class Gate:
 
     def look(self) -> None:
         """Called when a message of the user comes: notes what is open now."""
-        self._before = frozenset(_open_lines(self._app, self._cli)) if self._app.check_fresh else frozenset()
+        self._before = frozenset(open_lines(self._app, self._cli)) if self._app.check_fresh else frozenset()
 
     def __call__(self) -> str:
         return open_work(self._app, self._cli, self._before)

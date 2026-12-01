@@ -22,7 +22,7 @@ export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings"
 const HOLD_MS = 520;
 
 export class AiosHome extends Page {
-  // data: the root and its apps. open: name -> what an app's check reports. waiting: how much waits in the inbox.
+  // data: the root and its apps. open: name -> how many points an app's check reports, the number on its tile. waiting: how much waits in the inbox.
   static properties = { ...Page.properties, data: { attribute: false }, open: { attribute: false }, waiting: { type: Number } };
   static styles = [pageStyles, iconStyles, homeStyles];
 
@@ -70,7 +70,7 @@ export class AiosHome extends Page {
     const own = [[NOTES, `${NOTES.name}/`, ""], [INBOX, INBOX.name, this.waiting || ""], [AUTOMATIONS, AUTOMATIONS.name, ""], [FILES, FILES.name, ""], [VAULT, VAULT.name, ""], [RECORD, RECORD.name, ""], [USERS, USERS.name, ""], [SETTINGS, SETTINGS.name, ""]];
     return html`<h1>${data.title || "aios"}</h1>
       <ul class="tiles">
-        ${data.apps.map((app) => this.tile(app, `${app.name}/`, app.title, this.open[app.name] ? "!" : "", false))}
+        ${data.apps.map((app) => this.tile(app, `${app.name}/`, app.title, this.open[app.name] || "", false))}
         ${data.initialized ? own.map(([app, target, badge]) => this.tile(app, target, t(app.title), badge)) : nothing}
       </ul>${this.empty}${this.note}
       <aios-app-actions .run=${this.run}></aios-app-actions>`;
