@@ -17,6 +17,7 @@ import "./files.js";
 import { FILES, INBOX, NOTES, SETTINGS, USERS, VAULT } from "./home.js";
 import "./inbox.js";
 import { ownMenu } from "./lead.js";
+import { lens } from "./lens.js";
 import { Look } from "./look.js";
 import "./settings.js";
 import { slide } from "./slide.js";
@@ -131,7 +132,8 @@ export class AiosApp extends LitElement {
   }
 
   firstUpdated() {
-    new ResizeObserver(() => mark(this.renderRoot)).observe(this.renderRoot.querySelector(".glass"));  // ends with the element
+    const glass = this.renderRoot.querySelector(".glass");
+    new ResizeObserver(() => { mark(this.renderRoot); lens(this.renderRoot, glass); }).observe(glass);  // ends with the element
   }
 
   updated(changed) {

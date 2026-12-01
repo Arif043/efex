@@ -24,7 +24,8 @@ export const styles = css`
   --warn-soft: light-dark(rgb(255 149 0 / 0.16), rgb(255 159 10 / 0.2)); --bad: light-dark(#c9001a, #ff6b61); --bad-soft: light-dark(rgb(255 59 48 / 0.14), rgb(255 69 58 / 0.2)); --badge: #e5281c;
   --material: light-dark(rgb(249 249 249 / 0.8), rgb(30 30 30 / 0.76)); --shadow: 0 12px 40px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6)); --radius: 14px;
   --wall: linear-gradient(165deg, light-dark(#dfe9fb, #10203c) 0%, light-dark(#eef0f8, #0b0f1a) 44%, light-dark(#f2f2f7, #000000) 100%);
-  --glass: light-dark(rgb(255 255 255 / 0.34), rgb(70 74 86 / 0.42)); --glass-light: light-dark(rgb(255 255 255 / 0.78), rgb(150 156 172 / 0.5)); --glass-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.2));
+  --glass: light-dark(rgb(255 255 255 / 0.2), rgb(62 66 80 / 0.28)); --glass-light: light-dark(rgb(255 255 255 / 0.5), rgb(168 174 194 / 0.3));
+  --glass-shine: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.55)); --glass-glow: light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.09)); --glass-shade: light-dark(rgb(40 50 80 / 0.1), rgb(0 0 0 / 0.28)); --glass-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.2));
   /* The dock lies over the screen (styles-dock.js). --dock-room is the room a page leaves free for it at its bottom. */
   --dock-room: calc(92px + env(safe-area-inset-bottom));
   height: 100%; position: relative; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr); background: var(--bg); color: var(--ink);

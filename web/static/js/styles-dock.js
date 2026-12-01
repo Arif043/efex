@@ -6,10 +6,20 @@ export const dockStyles = css`
    own. Only the glass takes the pointer: beside it a click reaches the app below. A page keeps its last lines
    clear of it with --dock-room (styles.js); an app that fills the screen lies under it. */
 .dock { position: absolute; inset: auto 0 0; display: grid; place-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 2; pointer-events: none; }
-.glass { pointer-events: auto; position: relative; display: flex; gap: 14px; padding: 9px 12px; border-radius: 27px; border: 0.5px solid var(--glass-edge);
-  background: radial-gradient(130% 160% at 50% -20%, var(--glass-light) 0%, var(--glass) 62%);
-  backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1), inset 0 1px 0 var(--glass-edge); }
+/* The glass is a thick, clear pane: what lies behind it stays in sight, softened and richer in colour. Light
+   catches its edge, bright where it falls in at the top left and again where it leaves at the bottom right,
+   and gathers just inside the rim, as in a lens; the lower half lies in the pane's own shade. */
+.glass { pointer-events: auto; position: relative; display: flex; gap: 14px; padding: 9px 12px; border-radius: 27px;
+  background: radial-gradient(120% 95% at 22% -35%, var(--glass-light) 0%, transparent 62%), linear-gradient(180deg, var(--glass) 0%, var(--glass) 55%, var(--glass-shade) 100%);
+  /* --lens: where the browser can, the glass also bends what lies behind it (lens.js), and softens it less. */
+  backdrop-filter: var(--lens,) blur(var(--glass-blur, 16px)) saturate(2) brightness(1.08); -webkit-backdrop-filter: blur(16px) saturate(2) brightness(1.08);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.12),
+    inset 0 0 0 0.5px var(--glass-edge), inset 0 0 14px var(--glass-glow), inset 0 1.5px 1px -0.5px var(--glass-shine), inset 0 -1px 1px -0.5px var(--glass-edge); }
+/* The rim: a hairline that is bright only where the light meets it. */
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(125deg, var(--glass-shine) 0%, transparent 26%, transparent 70%, var(--glass-shine) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0.85; }
 .dock a { position: relative; display: block; border-radius: 15px; text-decoration: none; cursor: pointer; }
 .dock-icon, .dock .app-icon { display: grid; place-items: center; width: 52px; aspect-ratio: 1; border-radius: 22.5%; color: #fff; font-size: 1.5rem;
   box-shadow: 0 4px 10px rgb(0 0 0 / 0.18), inset 0 0.5px 0 rgb(255 255 255 / 0.4); }
