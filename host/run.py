@@ -24,6 +24,7 @@ from .listen import Listen, Server
 from .mounting import Mounting
 from .routes import fill
 from .speech import local_transcriber
+from .subagents import installed
 from .workers import Workers
 
 SWEEP_SECONDS = 60
@@ -94,7 +95,8 @@ def _mounting(host: Host, apps, address: str, files: Path, idle_seconds: float) 
     """Who keeps the apps of this host as 'apps' names them: a dict, or a function that gives one."""
     reach = {"HOST_URL": address, "HOST_TOKEN": host.token}
     make = lambda prefix, entry: mounted(entry[0], entry[1], files, idle_seconds, reach, prefix.rsplit("/", 1)[-1], *entry[2:])  # noqa: E731
-    joined = lambda prefix, mount: (_subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount))  # noqa: E731
+    joined = lambda prefix, mount: (_subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount),  # noqa: E731
+                                    installed(mount.app.folder, mount.app.subagents))
     return Mounting(apps if callable(apps) else lambda: apps, make, joined, lambda prefix, mount: _left(host, address, files, prefix, mount))
 
 

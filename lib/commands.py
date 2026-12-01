@@ -31,8 +31,8 @@ def written(root: Root, title: str, mounts: list[Mount]) -> None:
     knowledge base and the link to it in every app's folder."""
     root.save(title, mounts)
     agents_file.write(root.folder, title, described(root), {"call": call(root), "home": str(HOME), "folder": shared.FOLDER})
-    helpers.placed(HOME / "agents", root.folder / agents_file.OWN)
-    helpers.cleared(HOME / "agents", root.folder)  # where they lay while the agent started in the root itself
+    for folder in (root.folder, root.folder / agents_file.OWN):  # where older versions of aios put the subagents
+        helpers.cleared(HOME / "agents", folder)
     for problem in shared.linked(root):
         print(f"Not linked to the knowledge base: {problem}")
 

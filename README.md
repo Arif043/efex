@@ -9,7 +9,6 @@ root. aios is a program, not a skill: it holds no state, everything of a root li
 | `aios.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by aios |
 | `AGENTS.md` | for every agent that works in the root, the apps' agents too: the knowledge base (a marked block aios writes) and the business (written by the user or with them). `CLAUDE.md` is a link to it |
 | `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks aios writes), the flows between apps (written by the user or with them) |
-| `.claude/agents/`, `.codex/agents/` | the subagents of the workspace's agent, copies aios writes |
 | `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by aios |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
 | `wissensbasis/` | the knowledge base: one Markdown file per note, in folders. Written through aios and by people |
@@ -59,7 +58,7 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | A second app of the same skill, with an empty folder of its own | `clone <name> --title … --purpose … [--original-purpose …] [--setup '{…}']` |
 | What an app is called and what it is for | `describe <name> [--title …] [--purpose …]` |
 | Unhook an app (its data stays) | `remove <name>` |
-| Write again what aios keeps in a root: its blocks of `AGENTS.md`, the subagents, the links to the knowledge base | `link` |
+| Write again what aios keeps in a root: its blocks of `AGENTS.md`, the links to the knowledge base | `link` |
 | Name the workspace | `rename --title …` |
 | Keep the dashboard running | `service install [--port 8400]`, `service status`, `service remove` |
 | Serve the dashboard until the command ends | `web [--port 8400] [--open]` |

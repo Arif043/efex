@@ -169,6 +169,23 @@ class TestContract(SkillBase):
             "model": "inherit", "effort": "high"}})
         self.assertEqual(subagents(app.folder, ""), {})
 
+    def test_a_served_host_puts_the_subagents_into_the_users_own_folders(self):
+        from host.subagents import installed
+        self.worker()
+        write_codex_forms(self.skill / "agents")
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            claude, codex = home / ".claude/agents/note-worker.md", home / ".codex/agents/note_worker.toml"
+            self.assertEqual(installed(self.skill, "agents", home), [claude, codex])
+            self.assertEqual((claude.resolve(), codex.is_symlink()), ((self.skill / "agents/note-worker.md").resolve(), False))
+            self.assertEqual(codex.read_text(), (self.skill / "agents/note_worker.toml").read_text())
+            claude.unlink()
+            claude.write_text("mine")
+            codex.write_text("name = 'mine'\n")
+            self.assertEqual(installed(self.skill, "agents", home), [])
+            self.assertEqual((claude.read_text(), codex.read_text()), ("mine", "name = 'mine'\n"))
+            self.assertEqual(installed(self.skill, "", home), [])
+
     def test_a_contract_that_still_names_a_preamble_is_told_what_took_its_place(self):
         self.write({**CONTRACT, "chat": {"preamble": "You keep the notes in {workdir}.\n"}})
         with self.assertRaisesRegex(HostError, "chat.instructions"):

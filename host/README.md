@@ -195,6 +195,10 @@ never changed by hand:
 python3 -m host.codex_forms agents
 ```
 
+A served host also puts every subagent of its apps into the user's own folders, `~/.claude/agents/<name>.md` (a link
+to the skill's file) and `~/.codex/agents/<name>.toml` (a copy), whenever an app is mounted. So an agent a person
+starts by hand in any folder has the same helpers. A file somebody else wrote under such a name is left.
+
 A skill's text should not rely on a subagent being there: it says what to do where none can be started.
 
 ## Files: what an app keeps, shown in one place

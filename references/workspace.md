@@ -109,5 +109,5 @@ app's check after the answer and give the agent one round to fix what is open.
 - An app's agent that needs a permission nobody can give in `ask` is told no; its answer says so. Do that
   step in the app's own chat.
 - A long task can outlast the time an agent's shell allows for one command. Then ask for less at once.
-- `aios.json`, the marked blocks of `AGENTS.md` and the subagents in `.claude/agents/` and `.codex/agents/`
-  are written by aios only. Never change them by hand.
+- `aios.json` and the marked blocks of `AGENTS.md` are written by aios only. Never change them by hand.
+  The subagents lie in the user's own folders (`~/.claude/agents`, `~/.codex/agents`): the host puts them there.

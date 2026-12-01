@@ -100,15 +100,13 @@ class TestShared(AiosBase):
         self.assertIn(str(HOME / "references" / "workspace.md"), text)
         self.assertTrue((HOME / "references" / "workspace.md").is_file())
 
-    def test_a_coding_agent_opened_in_the_root_finds_the_reviewer(self):
-        (self.root / ".claude/agents").mkdir(parents=True)
-        (self.root / ".claude/agents/knowledge-reviewer.md").write_text("where an older aios put it")
+    def test_the_copies_of_the_reviewer_an_older_aios_put_into_the_root_are_taken_out(self):
+        for folder in (self.root, self.root / "_agent"):
+            (folder / ".claude/agents").mkdir(parents=True, exist_ok=True)
+            (folder / ".claude/agents/knowledge-reviewer.md").write_text("where an older aios put it")
         self.run_cli("link")
-        self.assertFalse((self.root / ".claude/agents/knowledge-reviewer.md").exists())
-        home = self.root / "_agent"
-        claude, codex = home / ".claude/agents/knowledge-reviewer.md", home / ".codex/agents/knowledge_reviewer.toml"
-        self.assertEqual(claude.read_text(), (HOME / "agents" / claude.name).read_text())
-        self.assertEqual(codex.read_text(), (HOME / "agents" / codex.name).read_text())
+        for folder in (self.root, self.root / "_agent"):
+            self.assertFalse((folder / ".claude/agents/knowledge-reviewer.md").exists())
 
     def test_aios_is_a_program_and_no_skill(self):
         self.assertEqual(((HOME / "HOME.md").exists(), (HOME / "README.md").is_file()), (False, True))
