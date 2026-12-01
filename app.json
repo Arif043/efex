@@ -68,6 +68,14 @@
       ]
     },
     {
+      "get": "log",
+      "run": [
+        "view",
+        "log"
+      ],
+      "admin": true
+    },
+    {
       "get": "vault",
       "run": [
         "view",

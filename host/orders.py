@@ -11,7 +11,8 @@ host takes each id once, lets one run of an app work at a time, and calls lifecy
 
     {"id": "card-3", "state": "done" | "failed", "answer": "…"}
 
-on standard input. The app lists a run until it has its result: after a host that fell, it is done again.
+on standard input. The app lists a run until it has its result: after a host that fell, it is done again. A
+result the app does not take is noted, and its order is not begun anew while this host runs.
 What an app orders reaches its own agents only, never another app's and never the agent of who composes them."""
 from __future__ import annotations
 
@@ -53,8 +54,8 @@ class Orders:
             return
         try:
             wanted = mount.cli.json(list(mount.app.on_tick)).get("runs") or []
-        except BROKEN:
-            return
+        except BROKEN as error:
+            return host.note(mount.name, "error", "onTick", f"The app could not say what it wants done: {error}")
         with self._lock:
             for order in filter(None, map(_order, wanted)):
                 if (prefix, order["id"]) not in self._known:
@@ -94,16 +95,27 @@ class Orders:
             return "failed", "".join([*said, f"\n[{error}]"]).strip()
         return "done", "".join(said).strip() or "(no answer)"
 
-    def _run(self, host, prefix: str, mount, order: dict) -> None:
-        state, answer = self._worked(prefix, mount, order)
+    def _told(self, host, mount, order: dict, state: str, answer: str) -> bool:
+        """Tells the app what came of its order, and returns whether it took it."""
         try:
-            if mount.app.on_result:
-                mount.cli.call(fill(mount.app.on_result, {"id": order["id"]}), json.dumps({"id": order["id"], "state": state, "answer": answer}))
-        except BROKEN:
-            pass
+            done = mount.cli.call(fill(mount.app.on_result, {"id": order["id"]}), json.dumps({"id": order["id"], "state": state, "answer": answer}))
+        except BROKEN as error:
+            host.note(mount.name, "error", "onResult", f"The app could not be told the result of {order['id']}: {error}")
+            return False
+        if done.returncode != 0:
+            host.note(mount.name, "error", "onResult", f"The app did not take the result of {order['id']}: {done.stderr.strip() or done.stdout.strip()}")
+        return done.returncode == 0
+
+    def _run(self, host, prefix: str, mount, order: dict) -> None:
+        who = order["agent"] or "its agent"
+        host.note(mount.name, "info", "run", f"{order['id']}: {who} begins")
+        state, answer = self._worked(prefix, mount, order)
+        host.note(mount.name, "info" if state == "done" else "error", "run", f"{order['id']}: {who} {state}" + ("" if state == "done" else f": {answer}"))
+        taken = not mount.app.on_result or self._told(host, mount, order, state, answer)
         with self._lock:
             self._busy.discard(prefix)
-            self._known.discard((prefix, order["id"]))
+            if taken:  # an app that did not take the result still lists the order: it is not done again and again
+                self._known.discard((prefix, order["id"]))
         self._ran(mount.name, order, state, answer)
         host.wake(mount)  # what the run changed is told, and the app is asked for its next order
 

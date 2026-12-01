@@ -10,11 +10,13 @@ from .core import NOT_FOUND, Events, Json, Request
 from .routes import filled, find
 
 
-def _contract(mount, method: str, path: str, values: dict):
+def _contract(mount, method: str, path: str, values: dict, admin: bool = False):
     found = find(mount.app, method, path)
     if found is None:
         return NOT_FOUND
     route, from_path = found
+    if route.admin and not admin:
+        raise HostError("Only an administrator may see this.")
     data = mount.cli.json(filled(route, {**values, **from_path}))
     return files.hand_back(Path(str(data.get("path", "")))) if route.kind == "file" else Json(data)
 
@@ -71,10 +73,10 @@ def handle(host, mount, request: Request):
     """The reply to a request under an app's api/."""
     if request.method == "GET":
         own = {"chat/info": _info, "files": shelf.listed}.get(request.path)
-        return own(host, mount, request) if own else _contract(mount, "get", request.path, request.query)
+        return own(host, mount, request) if own else _contract(mount, "get", request.path, request.query, request.admin)
     if request.path in FIXED:
         return FIXED[request.path](host, mount, request)
     body = request.json()
     if not all(isinstance(value, (str, int, float)) for value in body.values()):
         raise HostError("Values of a request must be plain")
-    return _contract(mount, "post", request.path, body)
+    return _contract(mount, "post", request.path, body, request.admin)

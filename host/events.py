@@ -12,6 +12,7 @@ from datetime import date
 from .contract import App, HostError
 from .routes import fill
 
+INFO, WARNING, ERROR = "info", "warning", "error"  # how much a note of the host weighs
 KINDS = {"text": str, "id": str, "date": str, "number": (int, float), "bool": bool}
 
 
@@ -35,6 +36,9 @@ class Subscriber:
 
     def ran(self, app: str, order: dict, state: str, answer: str) -> None:
         """A run an app ordered for one of its own agents ended (orders.py)."""
+
+    def noted(self, app: str, level: str, source: str, text: str) -> None:
+        """Something the host saw of an app that nobody would see otherwise (host.py: note)."""
 
 
 class Cursors:
@@ -96,6 +100,7 @@ class Pump:
             return True
         except HostError as error:
             self.rejected = [*self.rejected[-49:], str(error)]
+            self._subscriber.noted(mount.name, WARNING, "events", f"An event was not taken: {error}")
             return False
 
     def idle(self) -> None:
@@ -103,3 +108,6 @@ class Pump:
 
     def ran(self, *told) -> None:
         self._subscriber.ran(*told)
+
+    def noted(self, *told) -> None:
+        self._subscriber.noted(*told)

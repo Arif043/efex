@@ -65,10 +65,13 @@ def _sweep_forever(host: Host) -> None:
 def _subscribed(host: Host, address: str, prefix: str, mount: Mounted, on: bool) -> None:
     """Tells an app where to call when it has something new, or to forget it. The call reaches the
     subscriber, if the host has one, and the pages that are open."""
-    command = mount.app.on_mounted if on else mount.app.on_unmounted
+    command, name = (mount.app.on_mounted, "onMounted") if on else (mount.app.on_unmounted, "onUnmounted")
+    host.note(mount.name, "info", name, "The app came into the host." if on else "The app left the host.")
     if command:
         url = "/".join(part for part in (address, prefix, "api/events/wake") if part)
-        mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}"}))
+        done = mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}"}))
+        if done.returncode != 0:
+            host.note(mount.name, "error", name, done.stderr.strip() or done.stdout.strip() or "The command failed.")
 
 
 def _events_forever(host: Host) -> None:
@@ -100,12 +103,13 @@ def _mounting(host: Host, apps, address: str, files: Path, idle_seconds: float) 
     make = lambda prefix, entry: mounted(entry[0], entry[1], files, idle_seconds, reach, prefix.rsplit("/", 1)[-1], *entry[2:])  # noqa: E731
     joined = lambda prefix, mount: (_subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount),  # noqa: E731
                                     installed(mount.app.folder, mount.app.subagents))
-    return Mounting(apps if callable(apps) else lambda: apps, make, joined, lambda prefix, mount: _left(host, address, files, prefix, mount))
+    broken = lambda prefix, error: host.note(prefix.rsplit("/", 1)[-1], "error", "mount", f"The app could not be mounted: {error}")  # noqa: E731
+    return Mounting(apps if callable(apps) else lambda: apps, make, joined, lambda prefix, mount: _left(host, address, files, prefix, mount), broken)
 
 
 def _started(host: Host, apps, address: str, files: Path, idle_seconds: float, subscriber, cursors) -> Host:
     """The host with its apps mounted and its helpers running: events to the subscriber, idle agents closed."""
-    host = replace(host, workers=Workers(host.mounts))
+    host = replace(host, workers=Workers(host.mounts, note=lambda *told: host.note(*told)))
     host = replace(host, pump=Pump(subscriber(host), cursors) if subscriber else None)
     host = replace(host, orders=Orders(host.pump.ran if host.pump else lambda *told: None))
     host = replace(host, mounting=_mounting(host, apps, address, files, idle_seconds))

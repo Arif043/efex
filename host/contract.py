@@ -27,6 +27,7 @@ class Route:
     pattern: str       # e.g. customers/{id}
     args: tuple        # command and arguments, with {placeholders}
     kind: str          # one of KINDS
+    admin: bool = False  # only an administrator may ask it, e.g. for what may hold other people's data
 
 
 @dataclass(frozen=True)
@@ -68,7 +69,7 @@ def _route(entry: dict) -> Route:
     kind = next((k for k in KINDS if k in entry), None)
     if not method or not kind or not isinstance(entry[kind], list):
         raise HostError(f"Route {entry!r} needs 'get' or 'post' and a list under 'run' or 'file'")
-    return Route(method, str(entry[method]).strip("/"), tuple(str(part) for part in entry[kind]), kind)
+    return Route(method, str(entry[method]).strip("/"), tuple(str(part) for part in entry[kind]), kind, entry.get("admin") is True)
 
 
 def _origins(path: Path, given) -> tuple:

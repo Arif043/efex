@@ -69,6 +69,7 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
 | Automations | `automations`, `automation-add`, `automation-remove <name>`, `runs` |
 | Calling the user | `call --reason … --text …` rings the dashboard like a phone, the agent speaks and the user answers by voice; `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]` says when |
+| The record | `log [--last N] [--app <name>] [--level warning\|error]` shows what the host saw of the apps that nobody would see otherwise: a command that broke, an event that was not taken, what a worker printed, a run that began and how it ended. In the dashboard it is the tile "Record", for administrators only |
 | The vault | `vault` lists the names of what is kept sealed, `vault-set <name>` asks for a value and seals it, `vault-remove <name>` removes an entry nothing uses. No command shows a value. The key of the vault lies in the keychain (macOS) or in `~/.config/aios/keys` (`AIOS_KEYS` names another folder); needs `requirements.txt` |
 | The agent's voice in a call | `voice --provider gemini --key <entry>` chooses the provider and the entry of the vault that holds its key; `voice --off` takes the voice away. Without one the browser reads aloud and this computer writes down what the user says |
 | The knowledge base | `note-search`, `note-list`, `note-show`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove` |

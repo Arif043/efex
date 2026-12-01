@@ -30,7 +30,7 @@ class TestWorkers(unittest.TestCase):
         (folder / "app.json").write_text(json.dumps({"name": "post", "cli": ["post"], "static": "pages",
                                                      "workdir": {"option": "--dir"}, **more}))
         app = load(folder)
-        return SimpleNamespace(app=app, cli=Cli(app, folder / "work"))
+        return SimpleNamespace(app=app, cli=Cli(app, folder / "work"), name="notes")
 
     def test_an_app_names_its_worker_in_the_contract(self):
         self.assertEqual(self.mount(worker=["listen", "--quiet"]).app.worker, ("listen", "--quiet"))
@@ -61,3 +61,13 @@ class TestWorkers(unittest.TestCase):
         def broken(command, **given):
             raise OSError("no such program")
         Workers({"a": self.mount(worker=["listen"])}, broken).started().stop()
+
+class TestHeard(unittest.TestCase):
+    def test_what_a_worker_prints_and_that_it_ended_are_noted(self):
+        class Printing:
+            stdout = ["listening\n", "\n", "Telegram: no token\n"]
+            def wait(self, seconds): return 2
+        notes = []
+        Workers({}, note=lambda *told: notes.append(told))._heard("post", Printing())
+        self.assertEqual(notes, [("post", "info", "worker", "listening\n"), ("post", "info", "worker", "Telegram: no token\n"),
+                                 ("post", "error", "worker", "It ended (exit code 2).")])

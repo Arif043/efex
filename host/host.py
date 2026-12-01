@@ -49,11 +49,21 @@ class Host:
         """An app says it has something new. None: the call did not come from an app of this host."""
         return self.wake(mount) if not self.wake_key or key == self.wake_key else None
 
+    def note(self, app: str, level: str, source: str, text: str) -> None:
+        """Keeps what the host saw of an app: a command that broke, a worker that ended, a run that began. Whoever
+        listens to this host keeps it (events.py: Subscriber.noted); a note never breaks what it is about."""
+        try:
+            if self.pump:
+                self.pump.noted(app, level, source, text.strip()[:4000])
+        except Exception:  # noqa: BLE001
+            pass
+
     def wake(self, mount: Mounted) -> int:
         """Looks for new events of the app and tells its open pages. Never fails the request that caused the look."""
         try:
             return self.pump.wake(mount) if self.pump else 0
-        except (HostError, ValueError, OSError):
+        except (HostError, ValueError, OSError) as error:
+            self.note(mount.name, "error", "events", f"Its events could not be read: {error}")
             return 0
         finally:
             self.changed(mount)

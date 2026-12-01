@@ -54,6 +54,9 @@ const GERMAN = {
   "A provider needs a key. Put it into the vault first:": "Ein Anbieter braucht einen Schlüssel. Leg ihn zuerst in den Tresor:",
   "With a provider the agent hears and speaks at once, and you can cut in. Its key is an entry of the vault:": "Mit einem Anbieter hört und spricht der Agent zugleich, und du kannst ihm ins Wort fallen. Sein Schlüssel ist ein Eintrag im Tresor:",
   "No automation yet.": "Noch keine Automatisierung.",
+  "Record": "Protokoll", "All apps": "Alle Apps", "App": "App", "Level": "Stufe", "All": "Alle", "Warnings": "Warnungen", "Errors": "Fehler",
+  "info": "Hinweis", "warning": "Warnung", "error": "Fehler",
+  "What the host saw of the apps: commands that broke, events it did not take, what a worker printed, runs. The newest 300.": "Was der Host von den Apps gesehen hat: gescheiterte Befehle, nicht angenommene Ereignisse, Ausgaben der Dauerprozesse, Läufe. Die neuesten 300.",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

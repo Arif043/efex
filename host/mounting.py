@@ -11,10 +11,11 @@ BROKEN = (HostError, OSError, ValueError)  # an app that cannot be mounted: its 
 
 
 class Mounting:
-    def __init__(self, apps: Callable[[], dict], make: Callable, joined: Callable, left: Callable) -> None:
+    def __init__(self, apps: Callable[[], dict], make: Callable, joined: Callable, left: Callable,
+                 broken: Callable = lambda prefix, error: None) -> None:
         """apps: () -> {prefix: (skill folder, working directory[, markers])}, asked again at every settle.
         make: (prefix, entry) -> Mounted. joined, left: (prefix, mount), after an app came and when one goes."""
-        self._apps, self._make, self._joined, self._left = apps, make, joined, left
+        self._apps, self._make, self._joined, self._left, self._broken = apps, make, joined, left, broken
         self._held, self._lock = {}, threading.Lock()
 
     def _taken_out(self, mounts: dict, wanted: dict) -> None:
@@ -26,9 +27,10 @@ class Mounting:
         for prefix in [prefix for prefix in wanted if prefix not in mounts]:
             try:
                 mount = self._make(prefix, wanted[prefix])
-            except BROKEN:
+            except BROKEN as error:
                 if strict:
                     raise
+                self._broken(prefix, error)
                 continue  # the others are served; this one is tried again at the next settle
             mounts[prefix], self._held[prefix] = mount, wanted[prefix]
             self._joined(prefix, mount)

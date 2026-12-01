@@ -88,13 +88,14 @@ async def _answer(reply):
     return StreamingResponse(_lines(first, reply), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
 
 
-async def _api(host: Host, mount, path: str, request: Request):
+async def _api(host: Host, accounts: Accounts, mount, path: str, request: Request):
     headers = {name.lower(): value for name, value in request.headers.items()}
-    if host.who(headers, request.method) is None:
+    who = host.who(headers, request.method)
+    if who is None:
         return JSONResponse({"error": "Sign in first."}, 401)
     held, length = await _body(request)
     asked = core.Request(request.method, path, dict(request.query_params), headers, held, length,
-                         lambda: json.loads(held.read() or b"{}"))
+                         lambda: json.loads(held.read() or b"{}"), accounts.is_admin(who))
     try:
         return await _answer(await run_in_threadpool(api.handle, host, mount, asked))
     except ERRORS as error:
@@ -103,7 +104,7 @@ async def _api(host: Host, mount, path: str, request: Request):
         held.close()
 
 
-async def _routed(host: Host, path: str, request: Request):
+async def _routed(host: Host, accounts: Accounts, path: str, request: Request):
     found = host.find(path)
     if found is None:
         return _file(None)
@@ -112,7 +113,7 @@ async def _routed(host: Host, path: str, request: Request):
         woken = await run_in_threadpool(host.woken, mount, request.query_params.get("key", ""))
         return JSONResponse({"woken": woken or 0}, 200 if woken is not None else 403)
     if rest.startswith("api/"):
-        return await _api(host, mount, rest[4:], request)
+        return await _api(host, accounts, mount, rest[4:], request)
     if request.method != "GET":
         return JSONResponse({"error": "Unknown path"}, 404)
     shared, file = shared_file(rest)
@@ -162,6 +163,6 @@ def asgi_app(host: Host, accounts: Accounts, cookie: SessionCookie) -> FastAPI:
 
     @app.api_route("/{path:path}", methods=["GET", "POST"])
     async def routed(path: str, request: Request):
-        return await _routed(host, path, request)
+        return await _routed(host, accounts, path, request)
 
     return app

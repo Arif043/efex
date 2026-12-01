@@ -4,23 +4,35 @@ into a running host or leaves it."""
 from __future__ import annotations
 
 import subprocess
+import threading
 
 PATIENCE_SECONDS = 5
 
 
 class Workers:
-    def __init__(self, mounts: dict, start=subprocess.Popen) -> None:
-        self._mounts, self._start, self._running = mounts, start, {}  # prefix -> process
+    def __init__(self, mounts: dict, start=subprocess.Popen, note=lambda *told: None) -> None:
+        """note: (app, level, source, text), told what a worker prints and that it ended (host.py: note)."""
+        self._mounts, self._start, self._running, self._note = mounts, start, {}, note  # prefix -> process
 
     def start(self, prefix: str, mount) -> None:
         """A worker that cannot start, or ends by itself, stops nothing: its app says what it misses."""
         if not mount.app.worker:
             return
-        quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+        heard = {"stdin": subprocess.DEVNULL, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "text": True}
         try:
-            self._running[prefix] = self._start(mount.cli.command(list(mount.app.worker)), **quiet)
-        except OSError:
-            pass
+            self._running[prefix] = self._start(mount.cli.command(list(mount.app.worker)), **heard)
+        except OSError as error:
+            return self._note(mount.name, "error", "worker", f"It could not be started: {error}")
+        if getattr(self._running[prefix], "stdout", None):  # a process that prints: it is listened to until it ends
+            threading.Thread(target=self._heard, args=(mount.name, self._running[prefix]), daemon=True).start()
+
+    def _heard(self, name: str, process) -> None:
+        """What the worker prints is kept line by line, and that it ended: by itself is worth a look."""
+        for line in process.stdout:
+            if line.strip():
+                self._note(name, "info", "worker", line)
+        code = process.wait(None)
+        self._note(name, "info" if code in (0, -15) else "error", "worker", f"It ended (exit code {code}).")
 
     def started(self) -> "Workers":
         for prefix, mount in list(self._mounts.items()):

@@ -1,6 +1,6 @@
-// The app menu: one tile per app, as on a phone's home screen. Seven tiles are the workspace's own:
+// The app menu: one tile per app, as on a phone's home screen. Eight tiles are the workspace's own:
 // the knowledge base every app shares, the inbox, with the number of what waits, the automations, the files
-// of the apps, the vault, the users and the settings. It is the element <aios-home>.
+// of the apps, the vault, the record, the users and the settings. It is the element <aios-home>.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { appIcon, picture } from "./icons.js";
 import { entered } from "./lead.js";
@@ -16,6 +16,7 @@ export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#
 export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#f76707", picture: picture("users") };
 export const VAULT = { name: "_vault", title: "Vault", icon: "lock", colour: "#b07a45", picture: picture("vault") };
 export const AUTOMATIONS = { name: "_automations", title: "Automation", icon: "bolt", colour: "#0ea5a4" };
+export const RECORD = { name: "_record", title: "Record", icon: "list", colour: "#64748b" };
 export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "#f5b014", picture: picture("files") };
 export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
 const HOLD_MS = 520;
@@ -66,7 +67,7 @@ export class AiosHome extends Page {
 
   render() {
     const { data } = this;
-    const own = [[NOTES, `${NOTES.name}/`, ""], [INBOX, INBOX.name, this.waiting || ""], [AUTOMATIONS, AUTOMATIONS.name, ""], [FILES, FILES.name, ""], [VAULT, VAULT.name, ""], [USERS, USERS.name, ""], [SETTINGS, SETTINGS.name, ""]];
+    const own = [[NOTES, `${NOTES.name}/`, ""], [INBOX, INBOX.name, this.waiting || ""], [AUTOMATIONS, AUTOMATIONS.name, ""], [FILES, FILES.name, ""], [VAULT, VAULT.name, ""], [RECORD, RECORD.name, ""], [USERS, USERS.name, ""], [SETTINGS, SETTINGS.name, ""]];
     return html`<h1>${data.title || "aios"}</h1>
       <ul class="tiles">
         ${data.apps.map((app) => this.tile(app, `${app.name}/`, app.title, this.open[app.name] ? "!" : "", false))}

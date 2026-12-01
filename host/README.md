@@ -69,6 +69,17 @@ dashboard.
 - An argument that is only a placeholder must be a plain word. Free text goes inside an option,
   `--text={text}`: there it can never become an option of its own.
 
+## What the host notes
+
+A host calls every command of an app and sees what nobody else does: that a callback of the lifecycle broke, that
+an event did not fit the contract, what a worker printed and that it ended, that an app could not be mounted, that
+a run began and how it ended. It hands each of these to its subscriber (`Subscriber.noted(app, level, source,
+text)`, level `info`, `warning` or `error`), which keeps them; aios shows them as the record. Without a subscriber
+nothing is kept. A note never breaks what it is about.
+
+A route of the contract with `"admin": true` is answered to administrators only, for what may hold other people's
+data.
+
 ## Work an app orders for its own agents
 
 Two kinds of automation meet in a host. What whoever composes the apps sets up starts *their* agent on an event of

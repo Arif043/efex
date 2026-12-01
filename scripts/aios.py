@@ -21,6 +21,7 @@ import commands  # noqa: E402
 import delegate  # noqa: E402
 import inbox_commands  # noqa: E402
 import note_options  # noqa: E402
+import record_commands  # noqa: E402
 import service  # noqa: E402
 import vault_commands  # noqa: E402
 import voice_commands  # noqa: E402
@@ -58,6 +59,7 @@ GUIDE = {
     **call_commands.GUIDE,
     **voice_commands.GUIDE,
     **vault_commands.GUIDE,
+    **record_commands.GUIDE,
     **note_options.GUIDE,
 }
 
@@ -106,7 +108,7 @@ def _ask_options(p: argparse.ArgumentParser) -> None:
 
 def _view_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("what", choices=sorted(commands.VIEWS), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs. "
-                                                               "notes, note <id>, graph, search --text: the knowledge base. voice <call>: a session for a call. vault: its names")
+                                                               "notes, note <id>, graph, search --text: the knowledge base. voice <call>: a session for a call. vault: its names. log: the record")
     p.add_argument("id", nargs="?", help="note: its id. voice: the number of the call")
     p.add_argument("--text", help="search: the words")
 
@@ -156,7 +158,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "automation-add": _automation_add_options, "automation-remove": _automation_remove_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **call_commands.OPTIONS, **voice_commands.OPTIONS, **vault_commands.OPTIONS, **note_options.OPTIONS}
+OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "automation-add": _automation_add_options, "automation-remove": _automation_remove_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **call_commands.OPTIONS, **voice_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:

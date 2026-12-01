@@ -15,6 +15,7 @@ from host import Event, Subscriber
 from apps import spoken
 from automations import from_stored
 from desk import Desk, Inbox, Runs
+from record import Record
 from root import Root
 
 MAX_RUNS_AN_HOUR = 20
@@ -27,7 +28,7 @@ HEARD, QUIET, WAITS, WAITED = 0, 1, 2, 3
 class Receiver(Subscriber):
     def __init__(self, root: Root, desk: Desk, host) -> None:
         self._root, self._desk, self._host = root, desk, host
-        self._inbox, self._runs = Inbox(desk), Runs(desk)
+        self._inbox, self._runs, self._record = Inbox(desk), Runs(desk), Record(desk)
         self._runs.abandon()
 
     def _matching(self, event: Event, waited: bool = False) -> list:
@@ -62,6 +63,12 @@ class Receiver(Subscriber):
         """An app had one of its own agents do something: it is kept with the runs, and the pages are told."""
         self._runs.noted(app, order["agent"], order["id"], order["prompt"], state, answer)
         self._told()
+
+    def noted(self, app: str, level: str, source: str, text: str) -> None:
+        """The host saw something of an app: it goes into the record. The pages are told of what needs a look."""
+        self._record.add(app, level, source, text)
+        if level != "info":
+            self._told()
 
     def idle(self) -> None:
         """While the agent is free: carries out one thing the user approved, else lets one event that waited
@@ -100,5 +107,6 @@ class Receiver(Subscriber):
             chat.end(f"run-{number}")
         answer = "".join(said).strip() or "(no answer)"
         self._runs.finish(number, state, answer)
+        self._record.add("aios", "info" if state == "done" else "error", "automation", f"{name}: the workspace's agent {state}")
         self._inbox.add("notice", name, f"{name}: {state}", answer, {"run": number, "on": on, "state": state})
         self._told()

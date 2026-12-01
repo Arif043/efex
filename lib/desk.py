@@ -1,7 +1,7 @@
 """What a root keeps while it runs: <root>/aios.sqlite.
 
 The inbox (what waits for the user), the runs of automations, the calls of the agent (calls.py), the events
-that arrived, how far each app was read, and the sealed entries of the vault (vault.py). Several processes use it at once: the server, and command lines that ask or answer."""
+that arrived, how far each app was read, the record (record.py) and the sealed entries of the vault (vault.py). Several processes use it at once: the server, and command lines that ask or answer."""
 from __future__ import annotations
 
 import json
@@ -24,6 +24,8 @@ create table if not exists runs (id integer primary key autoincrement, automatio
     started text not null, ended text not null default '');
 create table if not exists calls (id integer primary key autoincrement, reason text not null, text text not null,
     state text not null default 'ringing', created text not null, ended text not null default '');
+create table if not exists log (id integer primary key autoincrement, time text not null, app text not null,
+    level text not null, source text not null, text text not null);
 create table if not exists vault (name text primary key, sealed text not null, changed text not null);
 create table if not exists vault_ring (id text not null);
 """

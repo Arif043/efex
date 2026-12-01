@@ -48,6 +48,7 @@ class FakeCli:
     def call(self, args, stdin=""):
         self.results.append((args, json.loads(stdin)))
         self.wanted = [order for order in self.wanted if order["id"] != args[-1]]
+        return SimpleNamespace(returncode=0, stderr="", stdout="")
 
 
 class OrdersBase(unittest.TestCase):
@@ -57,7 +58,8 @@ class OrdersBase(unittest.TestCase):
         self.mount = SimpleNamespace(app=SimpleNamespace(on_tick=tick, on_result=("result", "{id}")), cli=self.cli, chat=self.chat,
                                      name="board", helper=lambda name: self.helpers.setdefault(name, FakeChat(f"{name} did it")))
         self.orders = Orders(lambda *told: self.told.append(told), clock=lambda: self.now[0], start=lambda work: work())
-        self.host = SimpleNamespace(wake=lambda mount: self.orders.look(self.host, "apps/board", mount))
+        self.notes = []
+        self.host = SimpleNamespace(wake=lambda mount: self.orders.look(self.host, "apps/board", mount), note=lambda *told: self.notes.append(told))
         return self.orders
 
 
@@ -98,6 +100,16 @@ class TestOrders(OrdersBase):
         self.now[0] += 3601
         self.orders.look(self.host, "apps/board", self.mount)
         self.assertEqual(len(self.chat.tasks), MAX_AN_HOUR + 2)
+
+    def test_what_would_fail_silently_is_noted(self):
+        self.app([{"id": "a", "prompt": "x"}], FakeChat(breaks=True))
+        self.cli.call = lambda args, stdin="": SimpleNamespace(returncode=2, stderr="Error: no such card", stdout="")
+        self.orders.look(self.host, "apps/board", self.mount)
+        self.assertEqual([(note[1], note[2]) for note in self.notes], [("info", "run"), ("error", "run"), ("error", "onResult")])
+        self.assertIn("no such card", self.notes[-1][3])
+        self.cli.json = lambda args: (_ for _ in ()).throw(ValueError("not JSON"))
+        self.orders.look(self.host, "apps/board", self.mount)
+        self.assertEqual((self.notes[-1][1], self.notes[-1][2]), ("error", "onTick"))
 
     def test_what_is_no_order_and_an_app_that_orders_nothing_start_nothing(self):
         self.app([{"id": "", "prompt": "x"}, {"id": "a"}, "nonsense"]).look(self.host, "apps/board", self.mount)
