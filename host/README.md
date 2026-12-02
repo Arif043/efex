@@ -43,7 +43,8 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `connect` | other servers the app's pages may talk to, e.g. `["wss://voice.example.com"]`: scheme `https` or `wss` and a host, no path, no wildcard. Without it a page reaches this host only |
-| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look" |
+| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look". `{hooks}` is the address its webhooks stand under, as a service outside reaches it |
+| `webhooks` | addresses anybody outside may call, each with the command that answers: `{"telegram/{account}": ["webhook", "telegram", "{account}"]}`, see "Webhooks" |
 | `lifecycle.onUnmounted` | a command the host calls when the app leaves it: nobody is to be called any more |
 | `lifecycle.onTick` | a command the host calls every minute and at once when the app has something new. It prints the runs the app orders for its own agents: `{"runs": [{"id", "agent", "prompt"}]}`. `agent` is empty for the app's main agent, else the name of one of its subagents, which then works on its own (below) |
 | `lifecycle.onResult` | a command the host calls when an ordered run ended, `{id}` filled in, with `{"id", "state": "done"\|"failed", "answer"}` on its input |
@@ -68,6 +69,26 @@ dashboard.
 - `{id}` takes its value from the address, the query or the JSON body. `{journal=50}` has a default.
 - An argument that is only a placeholder must be a plain word. Free text goes inside an option,
   `--text={text}`: there it can never become an option of its own.
+
+## Webhooks
+
+An app that is told things by a service outside, a messenger that hands over a new message, names an address
+for it in its contract. The host serves `<app>/hooks/<address>` without a sign-in, for GET and POST, and calls the
+command with the call on standard input:
+
+    {"method": "POST", "path": "telegram/main", "values": {"account": "main"}, "headers": {…}, "query": {…}, "body": "…"}
+
+What the command prints goes back: `{"status": 200, "body": …}`, a text or anything JSON holds; nothing printed is
+a plain 200. A script reads the one and prints the other with `aioskit.webhook` (`request()`, `respond(status,
+body)`). The app tells the service its address in `onMounted`, which takes it as `{hooks}`: the name the host is
+reached by from outside, or its address on this computer if it has none.
+
+- Whether a call is genuine only the app can tell: every service signs in its own way. Headers (names in lower
+  case) and the body reach it unchanged; it checks before it keeps anything.
+- The host sets the limits: a call holds at most 1 MB of text, and one webhook takes 120 calls in a minute. A call
+  that is refused for that, and a command that breaks, are noted.
+- After a call that was answered the app is looked at, as when it wakes the host: its events are fetched and it
+  is asked what it wants done, so nothing waits for the minute.
 
 ## What the host notes
 
@@ -356,6 +377,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `listen.py` | `Listen`: where, and the accounts; `Server`: uvicorn on that address |
 | `team.py` | the options `--bind`, `--public-name` and the command `users` for a skill's command line |
 | `workers.py` | the commands apps keep running beside the host |
+| `hooks.py` | the webhooks of the apps: the call to the command, its answer back, the limits |
 | `logs.py` | what the scripts of an app log (`sdk/aioskit/log.py`), collected for the record |
 | `testing.py` | a host on a free port and a caller that signs in, for tests |
 | `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |

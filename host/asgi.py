@@ -7,10 +7,11 @@ from pathlib import Path
 import anyio
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from starlette.background import BackgroundTask
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
-from . import api, core
+from . import api, core, hooks
 from .access import SessionCookie
 from .accounts import Accounts, Throttle
 from .asgi_auth import Auth
@@ -104,6 +105,21 @@ async def _api(host: Host, accounts: Accounts, mount, path: str, request: Reques
         held.close()
 
 
+async def _hook(host: Host, mount, path: str, request: Request):
+    """A webhook of an app: anybody may call it, so no more of the call is read than a webhook may hold."""
+    body = b""
+    async for piece in request.stream():
+        body += piece
+        if len(body) > hooks.MAX_BODY:
+            break
+    call = {"method": request.method, "path": path, "headers": {name.lower(): value for name, value in request.headers.items()},
+            "query": dict(request.query_params)}
+    reply = await run_in_threadpool(host.hooks.answer, host, mount, call, body)
+    look = BackgroundTask(host.wake, mount) if reply.status < 400 else None  # what the call brought goes on at once
+    kind = PlainTextResponse if isinstance(reply.body, str) else JSONResponse
+    return kind(reply.body, reply.status, background=look)
+
+
 async def _routed(host: Host, accounts: Accounts, path: str, request: Request):
     found = host.find(path)
     if found is None:
@@ -112,6 +128,8 @@ async def _routed(host: Host, accounts: Accounts, path: str, request: Request):
     if rest == "api/events/wake" and request.method == "POST":
         woken = await run_in_threadpool(host.woken, mount, request.query_params.get("key", ""))
         return JSONResponse({"woken": woken or 0}, 200 if woken is not None else 403)
+    if rest.startswith("hooks/") and host.hooks:
+        return await _hook(host, mount, rest[6:], request)
     if rest.startswith("api/"):
         return await _api(host, accounts, mount, rest[4:], request)
     if request.method != "GET":

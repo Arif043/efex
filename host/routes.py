@@ -24,7 +24,11 @@ def _matched(route: Route, method: str, path: str) -> dict | None:
 
 
 def find(app: App, method: str, path: str) -> tuple[Route, dict] | None:
-    for route in app.routes:
+    return among(app.routes, method, path)
+
+
+def among(routes: tuple, method: str, path: str) -> tuple[Route, dict] | None:
+    for route in routes:
         values = _matched(route, method, path.strip("/"))
         if values is not None:
             return route, values

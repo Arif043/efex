@@ -36,6 +36,8 @@ class Host:
     wake_key: str = ""  # what an app's wake call carries, if the host is reachable by others
     mounting: object = None  # mounting.Mounting, if the apps may change while the host runs
     orders: object = None  # orders.Orders: the runs apps order for their own agents
+    hooks: object = None  # hooks.Hooks: answers the webhooks of the apps
+    public: str = ""  # the address others reach this host by, for what an app tells a service outside
 
     def settled(self) -> None:
         """The apps are again the ones the host's starter names. Asked after whatever may have changed them."""

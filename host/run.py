@@ -25,6 +25,7 @@ from .listen import Listen, Server
 from .mounting import Mounting
 from .routes import fill
 from .speech import local_transcriber
+from .hooks import Hooks
 from .logs import Spool
 from .subagents import installed
 from .workers import Workers
@@ -71,7 +72,8 @@ def _subscribed(host: Host, address: str, prefix: str, mount: Mounted, on: bool)
     host.note(mount.name, "info", name, "The app came into the host." if on else "The app left the host.")
     if command:
         url = "/".join(part for part in (address, prefix, "api/events/wake") if part)
-        done = mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}"}))
+        hooks = "/".join(part for part in (host.public or address, prefix, "hooks") if part)
+        done = mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}", "hooks": hooks}))
         if done.returncode != 0:
             host.note(mount.name, "error", name, done.stderr.strip() or done.stdout.strip() or "The command failed.")
 
@@ -118,7 +120,7 @@ def _started(host: Host, apps, address: str, files: Path, idle_seconds: float, s
     """The host with its apps mounted and its helpers running: events to the subscriber, idle agents closed."""
     host = replace(host, workers=Workers(host.mounts, note=lambda *told: host.note(*told)))
     host = replace(host, pump=Pump(subscriber(host), cursors) if subscriber else None)
-    host = replace(host, orders=Orders(host.pump.ran if host.pump else lambda *told: None))
+    host = replace(host, orders=Orders(host.pump.ran if host.pump else lambda *told: None), hooks=Hooks())
     host = replace(host, mounting=_mounting(host, apps, address, files, idle_seconds))
     host.mounting.settle(host.mounts, strict=True)
     threading.Thread(target=_events_forever, args=(host,), daemon=True).start()
@@ -150,7 +152,7 @@ def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_brow
     server = Server(listen.checked())
     address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
-    host = host_of({}, files, idle_seconds, address)
+    host = replace(host_of({}, files, idle_seconds, address), public=f"https://{listen.names[0]}" if listen.names else address)
     host = _started(replace(host, access=server.access(host.token)), apps, address, files, idle_seconds, subscriber, cursors)
     _announced(title, address, listen, server.accounts.names(), open_browser)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told

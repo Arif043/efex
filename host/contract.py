@@ -11,7 +11,7 @@ from pathlib import Path
 
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
-KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle")
+KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle", "webhooks")
 FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}")  # one folder below the working directory
 ORIGIN = re.compile(r"(https|wss)://[a-z0-9.-]+(:\d+)?")  # another server a page may talk to: no path, no wildcard
 KINDS = ("run", "file")  # run: the command prints JSON. file: it prints {"path": …}, the file is handed back
@@ -23,7 +23,7 @@ class HostError(Exception):
 
 @dataclass(frozen=True)
 class Route:
-    method: str        # "get" or "post"
+    method: str        # "get" or "post"; "hook" for a webhook, which takes both
     pattern: str       # e.g. customers/{id}
     args: tuple        # command and arguments, with {placeholders}
     kind: str          # one of KINDS
@@ -62,6 +62,7 @@ class App:
     agent_folder: str = ""       # a folder below the working directory the agent starts in; empty: the working directory
     on_tick: tuple = ()          # called every minute and when the app has something new: prints the runs it orders (orders.py)
     on_result: tuple = ()        # called with {id} when an ordered run ended; what came of it is on standard input
+    webhooks: tuple = ()         # addresses anybody outside may call, each with the command that answers (hooks.py)
 
 
 def _route(entry: dict) -> Route:
@@ -70,6 +71,12 @@ def _route(entry: dict) -> Route:
     if not method or not kind or not isinstance(entry[kind], list):
         raise HostError(f"Route {entry!r} needs 'get' or 'post' and a list under 'run' or 'file'")
     return Route(method, str(entry[method]).strip("/"), tuple(str(part) for part in entry[kind]), kind, entry.get("admin") is True)
+
+
+def _webhooks(path: Path, given) -> tuple:
+    if not isinstance(given or {}, dict) or not all(isinstance(args, list) and args for args in (given or {}).values()):
+        raise HostError(f"{path}: 'webhooks' maps an address like 'telegram/{{account}}' to the command that answers it")
+    return tuple(Route("hook", str(pattern).strip("/"), tuple(str(part) for part in args), "run") for pattern, args in (given or {}).items())
 
 
 def _origins(path: Path, given) -> tuple:
@@ -124,4 +131,5 @@ def load(folder: Path) -> App:
                check.get("fresh") is True,
                {key: value for key, value in data.items() if key not in KNOWN},
                _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")),
-               tuple(str(part) for part in lifecycle.get("onTick") or []), tuple(str(part) for part in lifecycle.get("onResult") or []))
+               tuple(str(part) for part in lifecycle.get("onTick") or []), tuple(str(part) for part in lifecycle.get("onResult") or []),
+               _webhooks(path, data.get("webhooks")))
