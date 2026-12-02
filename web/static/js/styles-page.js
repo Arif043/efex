@@ -4,6 +4,9 @@ import { css } from "../kit/vendor/lit.js";
 
 // A page: a column on the measure of the settings of a phone, with the type of the workspace.
 export const pageStyles = css`
+/* Nothing shows a bar to scroll by: what scrolls is moved by the wheel, the finger or the keys. */
+:host, * { scrollbar-width: none; }
+:host::-webkit-scrollbar, ::-webkit-scrollbar { display: none; }
 :host { display: grid; gap: 18px; align-content: start; width: 100%; max-width: 680px; margin-inline: auto; }
 *, *::before { box-sizing: border-box; }
 [hidden] { display: none !important; }

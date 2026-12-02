@@ -6,6 +6,9 @@ const image = (name) => unsafeCSS(`url("${new URL(`./img/${name}.svg`, import.me
 const IMAGE = { claude: image("claude"), openai: image("openai"), auto: image("auto") };
 
 export const styles = css`
+/* Nothing shows a bar to scroll by: what scrolls is moved by the wheel, the finger or the keys. */
+:host, * { scrollbar-width: none; }
+:host::-webkit-scrollbar, ::-webkit-scrollbar { display: none; }
 :host { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
 /* The chat's own styles. They live in its shadow root and reach nothing outside.
 

@@ -25,6 +25,9 @@ export const tokens = css`
   :host { --ui-size: 17px; --ui-small: 13px; --ui-row: 50px; --ui-height: 38px; --ui-radius: 11px; --ui-box: 13px; --ui-pad: 16px;
     --ui-knob-size: 28px; --ui-track: 5px; --ui-switch: 51px; }
 }
+/* Nothing shows a bar to scroll by: what scrolls is moved by the wheel, the finger or the keys. */
+:host, * { scrollbar-width: none; }
+:host::-webkit-scrollbar, ::-webkit-scrollbar { display: none; }
 `;
 
 // What every widget starts from: the type of the system, and a ring that shows where the keyboard is.
@@ -33,6 +36,9 @@ export const control = css`
 :host([hidden]) { display: none; }
 *, *::before { box-sizing: border-box; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--ui-accent) 55%, transparent); outline-offset: 1px; }
+/* Nothing shows a bar to scroll by: what scrolls is moved by the wheel, the finger or the keys. */
+:host, * { scrollbar-width: none; }
+:host::-webkit-scrollbar, ::-webkit-scrollbar { display: none; }
 `;
 
 // An icon inside a widget: drawn as a line in the colour of the words around it.

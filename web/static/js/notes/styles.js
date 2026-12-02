@@ -17,7 +17,7 @@ export const styles = css`
   --sans: var(--ui-font); --serif: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   height: 100%; display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(300px, 380px); position: relative; overflow: hidden;
   background: var(--bg); color: var(--ink); caret-color: var(--accent);
-  font: var(--ui-size)/1.4 var(--sans); -webkit-font-smoothing: antialiased; scrollbar-color: var(--line) transparent;
+  font: var(--ui-size)/1.4 var(--sans); -webkit-font-smoothing: antialiased;
 }
 .wissen *, .wissen *::before { box-sizing: border-box; }
 /* The surface of an app: a drag marks nothing. What a note says stays text. */
