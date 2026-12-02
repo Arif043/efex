@@ -136,7 +136,7 @@ class TestContract(unittest.TestCase):
             (skill / "agents" / "note-worker.md").write_text("---\nname: note-worker\ndescription: Writes.\ntools: Bash, WebFetch\n---\nWrite the note.\n")
             chat = helper_chat(load(skill), skill, Pool(), "note-worker")
             self.assertIn("Write the note.", chat._preamble())
-            self.assertIn("not to you", chat._preamble())
+            self.assertEqual(chat._preamble(), "Write the note.\n\n")  # its role is what the skill defines, nothing around it
             command = " ".join(chat._agents["claude"].command("", ""))
             self.assertIn("Read Glob Grep WebSearch WebFetch", command)
             self.assertNotIn("Bash", command)

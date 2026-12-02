@@ -65,15 +65,6 @@ def _home(app: App, workdir: Path, told: dict) -> Path:
     return home
 
 
-ASIDE = """You are '{name}', a helper of the app {title}. This message is what you follow. What the files of this folder
-say is addressed to the app's main agent, not to you.
-
-{prompt}
-
-Your task:
-"""
-
-
 def helper_chat(app: App, workdir: Path, pool: Pool, name: str, markers: tuple = ()) -> AgentChat:
     """One subagent of the app as an agent of its own, for work the app orders for it directly (orders.py). It may
     read and use what the contract and its own head name, and never calls the app's command line: what it reports
@@ -82,7 +73,7 @@ def helper_chat(app: App, workdir: Path, pool: Pool, name: str, markers: tuple =
     if definition is None:
         raise HostError(f"The app {app.name} has no subagent '{name}'")
     allowed = dict.fromkeys(("Read", "Glob", "Grep", *app.tools, *(tool for tool in definition.get("tools", []) if tool != "Bash")))
-    told = ASIDE.format(name=name, title=app.title, prompt=definition["prompt"])
+    told = definition["prompt"].rstrip() + "\n\n"  # its role, as the skill defines it, stands before the task
     return AgentChat([ClaudeCode(tuple(allowed)), Codex(network=True, root_markers=tuple(markers))], pool, workdir, preamble=lambda: told)
 
 
