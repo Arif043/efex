@@ -38,10 +38,11 @@ def event_types(root: Root) -> dict:
             for mount in root.mounts() for kind, entry in contract(root, mount).event_types.items()}
 
 
-def open_points(root: Root) -> list[dict]:
-    """The check of every app, as its own contract defines it. Empty text: nothing is open."""
+def open_points(root: Root, only: str = "") -> list[dict]:
+    """The check of every app, as its own contract defines it; only: of the app of this name alone.
+    Empty text: nothing is open."""
     points = []
-    for mount in root.mounts():
+    for mount in (mount for mount in root.mounts() if not only or mount.name == only):
         app = contract(root, mount)
         missing = "" if root.workdir_of(mount).is_dir() else f"Working directory {root.workdir_of(mount)} is missing"
         cli = Cli(app, root.workdir_of(mount))

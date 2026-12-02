@@ -119,6 +119,20 @@ class TestRoot(AiosBase):
     def test_view_answers_for_a_folder_that_is_no_root_yet(self):
         self.assertEqual(json.loads(self.run_cli("view", "apps")[1])["initialized"], False)
 
+    def test_whoever_used_one_app_looks_at_that_one_alone(self):
+        self.run_cli("init")
+        self.run_cli("add", str(self.skill), "a")
+        self.assertEqual(self.run_cli("check", "notes")[:2], (0, "notes: ok\n"))
+        self.assertEqual(self.run_cli("check", "wissensbasis")[:2], (0, "wissensbasis: ok\n"))
+        self.assertEqual(self.run_cli("note-check")[:2], (0, "wissensbasis: ok\n"))  # the knowledge base, and no app
+        for title in ("Alone", "Other"):
+            self.run_cli("note-add", "--title", title, "--text", "x")
+        code, out, _ = self.run_cli("note-check")
+        self.assertEqual((code, "notes:" in out, "NOTE Alone" in out), (1, False, True))
+        self.assertEqual(self.run_cli("check", "wissensbasis")[1], out)
+        code, _, err = self.run_cli("check", "nothing")
+        self.assertEqual((code, "No app 'nothing'. Known: wissensbasis, notes" in err), (2, True))
+
     def test_check_runs_the_check_of_every_app(self):
         self.run_cli("init")
         self.run_cli("add", str(self.skill), "a")

@@ -117,11 +117,26 @@ def review(root: Root, args) -> None:
     print("Review package for the reviewer (references/review.md):")
     for note in [files.get(reference) for reference in args.notes]:
         print(f"  Note:     {_call(root, 'note-show', note.title)}")
-    print(f"  Check:    {_call(root, 'check')}")
+    print(f"  Check:    {_call(root, 'note-check')}")
     print(f"  Search:   {_call(root, 'note-search', '--text')} \"<words>\"")
     print(f"  Rules:    {SKILL / 'references' / 'zettelkasten.md'}")
     print(f"  Example:  {SKILL / 'examples'}")
     print("Add what the user said or the source, verbatim, and the list of what was written.")
+
+
+def report(points: list[dict]) -> None:
+    """Says of each what is open; exit code 1 if anything is."""
+    for point in points:
+        print(f"{point['name']}: {'ok' if not point['open'] else 'open'}")
+        if point["open"]:
+            print("\n".join(f"  {line}" for line in point["open"].splitlines()))
+    if any(point["open"] for point in points):
+        sys.exit(1)
+
+
+def check(root: Root, args) -> None:
+    """The knowledge base alone: what breaks its rules. No app is looked at."""
+    report([open_point(root)])
 
 
 def open_point(root: Root) -> dict:

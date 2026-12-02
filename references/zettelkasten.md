@@ -1,6 +1,6 @@
 # The rules of the Zettelkasten
 
-Every note of the workspace's knowledge base follows these rules, whoever writes it. `check` names what breaks
+Every note of the workspace's knowledge base follows these rules, whoever writes it. `note-check` names what breaks
 them, in lines that begin with `NOTE`; mend what you caused.
 
 A note is one file, `<title>.md`, in `wissensbasis/` of the root or in a folder below it. Write and change notes
@@ -17,13 +17,13 @@ through `aios.py note-…` only: the commands keep titles unique and let links f
 
 - **"What do we know about …?"** `note-search`, then `note-show` the notes that fit. Answer from them and name
   them as `[[Title]]`. If nothing is there, say so; do not answer from your own knowledge as if it were the user's.
-- **"Note that …"** Search, extend or write, link both ways, `check`. More than one note: tell the split first.
+- **"Note that …"** Search, extend or write, link both ways, `note-check`. More than one note: tell the split first.
   The closest of the files in `examples/` beside this folder shows the form. After new or rewritten notes the
   independent reviewer judges: `review.md` beside this file.
-- **"Tidy up."** `check` and `note-list --alone`. Propose what to link, split or merge; do it on the user's yes.
+- **"Tidy up."** `note-check` and `note-list --alone`. Propose what to link, split or merge; do it on the user's yes.
 - **"Take in my vault" / notes from elsewhere:** the folder is plain Markdown. Copy the files into
-  `wissensbasis/` on the user's yes (a title that exists already is named by `check`), or open the folder as a
-  vault in Obsidian. Then `check`, and ask before mending many.
+  `wissensbasis/` on the user's yes (a title that exists already is named by `note-check`), or open the folder as a
+  vault in Obsidian. Then `note-check`, and ask before mending many.
 
 ## One idea, one note
 
@@ -39,7 +39,7 @@ through `aios.py note-…` only: the commands keep titles unique and let links f
 
 - A link is a wiki link with the exact title: `[[Title]]`, `[[Title|other words]]`, `[[Title#Heading]]`.
 - Link only to notes that exist (you saw them in `note-list`, `note-search` or `note-show`) or that you write in the same
-  answer. Never invent a target: `check` reports every link to nothing.
+  answer. Never invent a target: `note-check` reports every link to nothing.
 - **No note alone.** Every new note links to at least one related note, and the most related note or overview
   links back to it. Add that link yourself with `note-write`.
 - A new title for a note: `note-rename`. Links to it follow by themselves; never fix them by hand.
@@ -79,7 +79,7 @@ Content …
    is more than one note.
 3. Write the notes (`note-add`, the content line by line with `--line`), each with its links.
 4. Link back from the related notes or the overview (`note-show`, then `note-write` with the whole content).
-5. `check`, and mend what you caused.
+5. `note-check`, and mend what you caused.
 
 ## Folders
 
@@ -88,6 +88,6 @@ the user asks; put a new note where related ones lie. `note-move`, `folder-add`,
 
 ## What the commands cannot see
 
-Anyone may put a file into the folder with an editor. So `check` also names a title that is there twice. A note
+Anyone may put a file into the folder with an editor. So `note-check` also names a title that is there twice. A note
 changed by hand keeps no earlier content: `note-write` replaces the whole content, and what was there is gone.
 Read the note with `note-show` first and give back all of it, changed.

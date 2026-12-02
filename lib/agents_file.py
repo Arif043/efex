@@ -39,7 +39,8 @@ WORK = """## Working here
 What the agent's instructions at the top of this file do not say. Every command named here is typed after the
 command line those instructions give, e.g. `<that command line> check`.
 
-- **Is anything open, when the user asks:** `check`. It also names what breaks the rules of the knowledge base.
+- **Is anything open, when the user asks:** `check`, or `check <app>` for one app alone. After your own work on
+  the knowledge base: `note-check`, which looks at the knowledge base and at no app.
 - **Before you write a note:** search. **After new or rewritten notes** an independent reviewer judges:
   `{home}/references/review.md`.
 - **An app's agent that asked back** is answered under the name that stands under its answer (`--talk <name>`):

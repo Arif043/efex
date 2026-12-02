@@ -45,7 +45,7 @@ GUIDE = {
     "context": ("the apps of this root and how to hand them a task", "context", commands.context),
     "ask": ("hand a task to the main agent of an app, prints its answer",
             'ask crm "Note for Reiner Winkler: he called today and wants the offer by Friday."', delegate.ask),
-    "check": ("run the check of every app; exit code 1 if anything is open", "check", commands.check),
+    "check": ("run the check of every app and the knowledge base, or of the one named; exit code 1 if anything is open", "check kanban", commands.check),
     "view": ("what a frontend shows, as JSON", "view apps", commands.view),
     "web": ("serve the dashboard with every app in it; people sign in with an account (see users)", "web --port 8400", web.serve_root),
     "service": ("keep the dashboard running as a service of this computer: install, remove or status", "service install --port 8400", service.service),
@@ -117,6 +117,10 @@ def _answer_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--prompt", help="for an approval: the task the agent gets instead of the prepared one")
 
 
+def _check_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("app", nargs="?", help="only this app, by its name; 'wissensbasis' for the knowledge base alone. Left out: everything")
+
+
 def _runs_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--last", type=int, default=20, help="how many (default 20)")
 
@@ -138,7 +142,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS}
+OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:

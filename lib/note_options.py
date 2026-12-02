@@ -23,6 +23,7 @@ GUIDE = {
     "note-remove": ("remove a note; links to it lead to nothing afterwards", 'note-remove "Mahnwesen"', past.versioned(notes.remove)),
     "note-history": ("the versions kept of a note: when, by whom, what was done", 'note-history "Mahnwesen"', past.history),
     "note-restore": ("put a note back to an earlier version, or bring back a note that was removed", 'note-restore "Mahnwesen" --to 3f2a9c1d04be', past.versioned(past.restore)),
+    "note-check": ("what breaks the rules of the knowledge base; no app is looked at", "note-check", notes.check),
     "note-review": ("input package for the independent reviewer of notes just written", 'note-review "Mahnwesen" "Zahlungsziel"', notes.review),
     "folder-add": ("a new folder in the knowledge base, with the folders above it", 'folder-add --folder "Finanzen/Mahnwesen"', past.versioned(notes.folder_added)),
     "folder-rename": ("another name or place for a folder; what is in it goes with it", 'folder-rename --folder "Finanzen" --to "Buchhaltung"', past.versioned(notes.folder_renamed)),

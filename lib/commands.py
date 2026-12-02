@@ -114,13 +114,12 @@ def context(root: Root, args) -> None:
 
 
 def check(root: Root, args) -> None:
-    points = [note_commands.open_point(root), *open_points(root)]
-    for point in points:
-        print(f"{point['name']}: {'ok' if not point['open'] else 'open'}")
-        if point["open"]:
-            print("\n".join(f"  {line}" for line in point["open"].splitlines()))
-    if any(point["open"] for point in points):
-        sys.exit(1)
+    """Every app and the knowledge base, or the one that is named: who used one app looks at that one."""
+    if args.app and args.app != shared.FOLDER and args.app not in {mount.name for mount in root.mounts()}:
+        raise RootError(f"No app '{args.app}'. Known: {', '.join([shared.FOLDER, *(mount.name for mount in root.mounts())])}")
+    knowledge = [note_commands.open_point(root)] if args.app in (None, shared.FOLDER) else []
+    apps = open_points(root, args.app or "") if args.app != shared.FOLDER else []
+    note_commands.report([*knowledge, *apps])
 
 
 def view(root: Root, args) -> None:

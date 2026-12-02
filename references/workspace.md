@@ -16,7 +16,8 @@ apply and the exact command line for this root; here is the rest. Every command 
   app that holds it) and answer with `ask <app> --talk <name> "…"`. The app's agent still knows everything
   said. A conversation nobody goes on with closes by itself after a while. Without a running host every `ask`
   stands alone.
-- **"What is open?":** `check`. It runs every app's own check.
+- **"What is open?":** `check`. It runs every app's own check and that of the knowledge base. Asked about one
+  app: `check <app>`, which looks at that one alone.
 - **"Hook this skill in":** `add <skill folder> <working directory>`. A skill without `app.json` is refused; do
   not write a contract for a foreign skill without the user.
 - **Two apps of one skill** (a CRM for companies, one for private customers): the first sentence of each in
@@ -110,9 +111,10 @@ app's check after the answer and give the agent one round to fix what is open.
 ## Done means
 
 - All writing commands ran without `Error:`.
-- After you wrote or changed notes: `check`, and of the lines `NOTE …` under `wissensbasis` none is one you
-  caused; what was open before is named, not concealed.
-- What `check` reports of an app is that app's, not yours: nobody hands it to you after your answer, and you do
+- After you wrote or changed notes: `note-check`, which looks at the knowledge base alone. Of its lines
+  `NOTE …` none is one you caused; what was open before is named, not concealed.
+- You look at what you used, nothing else: no app's check is run because you wrote a note. What `check`
+  reports of an app is that app's, not yours: nobody hands it to you after your answer, and you do
   not go looking for it. It is looked at when you hand a task to that app, whose agent then gets its own check,
   or when the user asks what is open.
 - Every note written or changed is named in the final message as `[[Title]]`, with the reviewer's verdict in
