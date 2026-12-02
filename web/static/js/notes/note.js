@@ -86,6 +86,7 @@ function beside(shell, note) {
     ${note.links.length ? group("Links to", note.links.map((entry) => to(shell, entry))) : nothing}
     ${unwritten.length ? group("Not written yet", unwritten) : nothing}
     ${shell.folders.length ? group("Folder", where) : nothing}
+    <ui-button class="away" @click=${() => { shell.past = "note"; }}>${icon("history")}${t("History")}</ui-button>
     <ui-button class="away" kind="bad" @click=${remove}>${t("Remove note")}</ui-button></aside>`;
 }
 

@@ -3,6 +3,7 @@ import { html } from "../../kit/vendor/lit.js";
 
 const PATHS = {
   plus: "M5 12h14 M12 5v14",
+  history: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5 M12 7v5l4 2",
   minus: "M5 12h14",
   whole: "M8 3H5a2 2 0 0 0-2 2v3 M21 8V5a2 2 0 0 0-2-2h-3 M3 16v3a2 2 0 0 0 2 2h3 M16 21h3a2 2 0 0 0 2-2v-3",
   chevron: "M9 18l6-6-6-6",

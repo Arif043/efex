@@ -108,7 +108,7 @@ def _view_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("what", choices=sorted(commands.VIEWS), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs. "
                                                                "notes, note <id>, graph, search --text: the knowledge base. voice <call>: a session for a call. vault: its names. log: the record")
     p.add_argument("id", nargs="?", help="note: its id. voice: the number of the call")
-    p.add_argument("--text", help="search: the words")
+    p.add_argument("--text", help="search: the words. version: the version")
 
 
 def _answer_options(p: argparse.ArgumentParser) -> None:

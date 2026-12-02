@@ -72,7 +72,8 @@ class TestNotes(NotesBase):
     def test_a_removed_note_is_gone_with_its_file(self):
         number = self.note("Mahnwesen")
         self.assertEqual(self.run_cli("note-remove", number)[0], 0)
-        self.assertEqual((self.view("notes")["notes"], list(self.base.iterdir())), ([], []))
+        left = [path.name for path in self.base.iterdir() if not path.name.startswith(".")]  # its past stays, out of sight
+        self.assertEqual((self.view("notes")["notes"], left), ([], []))
 
     def test_a_note_is_written_line_by_line_or_from_the_input(self):
         self.run_cli("note-add", "--title", "A", "--line=# A", "--line=", "--line=- item", "--line=---")

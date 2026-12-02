@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 
 import note_commands as notes
+import note_versions as past
 
 LINES = 'the content line by line, for a call that must stay on one line: --line="# Title" --line="" --line="Text"'
 
@@ -14,16 +15,18 @@ GUIDE = {
     "note-show": ("one note with its links and what links to it", 'note-show "Rechnungen werden nach 14 Tagen gemahnt"', notes.show),
     "note-search": ("notes that hold all the words", 'note-search --text "Mahnung Frist"', notes.search),
     "note-add": ("a new note (content from --line, --text or the input)",
-                 'note-add --title "Rechnungen werden nach 14 Tagen gemahnt" --folder "Finanzen/Mahnwesen" --line="# Rechnungen werden nach 14 Tagen gemahnt"', notes.add),
-    "note-write": ("replace the content of a note (--line, --text or the input); the old content is gone",
-                   'note-write "Mahnwesen" --line="# Mahnwesen" --line="" --line="- [[Rechnungen werden nach 14 Tagen gemahnt]]"', notes.write),
-    "note-rename": ("give a note another title; links to it follow", 'note-rename "Mahnwesen" --title "Mahnungen"', notes.rename),
-    "note-move": ("put a note into another folder; the folder is made if it is not there", 'note-move "Mahnwesen" --to "Finanzen"', notes.move),
-    "note-remove": ("remove a note; links to it lead to nothing afterwards", 'note-remove "Mahnwesen"', notes.remove),
+                 'note-add --title "Rechnungen werden nach 14 Tagen gemahnt" --folder "Finanzen/Mahnwesen" --line="# Rechnungen werden nach 14 Tagen gemahnt"', past.versioned(notes.add)),
+    "note-write": ("replace the content of a note (--line, --text or the input); what it said before stays a version (note-history)",
+                   'note-write "Mahnwesen" --line="# Mahnwesen" --line="" --line="- [[Rechnungen werden nach 14 Tagen gemahnt]]"', past.versioned(notes.write)),
+    "note-rename": ("give a note another title; links to it follow", 'note-rename "Mahnwesen" --title "Mahnungen"', past.versioned(notes.rename)),
+    "note-move": ("put a note into another folder; the folder is made if it is not there", 'note-move "Mahnwesen" --to "Finanzen"', past.versioned(notes.move)),
+    "note-remove": ("remove a note; links to it lead to nothing afterwards", 'note-remove "Mahnwesen"', past.versioned(notes.remove)),
+    "note-history": ("the versions kept of a note: when, by whom, what was done", 'note-history "Mahnwesen"', past.history),
+    "note-restore": ("put a note back to an earlier version, or bring back a note that was removed", 'note-restore "Mahnwesen" --to 3f2a9c1d04be', past.versioned(past.restore)),
     "note-review": ("input package for the independent reviewer of notes just written", 'note-review "Mahnwesen" "Zahlungsziel"', notes.review),
-    "folder-add": ("a new folder in the knowledge base, with the folders above it", 'folder-add --folder "Finanzen/Mahnwesen"', notes.folder_added),
-    "folder-rename": ("another name or place for a folder; what is in it goes with it", 'folder-rename --folder "Finanzen" --to "Buchhaltung"', notes.folder_renamed),
-    "folder-remove": ("remove a folder of the knowledge base with everything in it", 'folder-remove --folder "Finanzen/Alt"', notes.folder_removed),
+    "folder-add": ("a new folder in the knowledge base, with the folders above it", 'folder-add --folder "Finanzen/Mahnwesen"', past.versioned(notes.folder_added)),
+    "folder-rename": ("another name or place for a folder; what is in it goes with it", 'folder-rename --folder "Finanzen" --to "Buchhaltung"', past.versioned(notes.folder_renamed)),
+    "folder-remove": ("remove a folder of the knowledge base with everything in it", 'folder-remove --folder "Finanzen/Alt"', past.versioned(notes.folder_removed)),
 }
 
 
@@ -65,6 +68,11 @@ def _move(p: argparse.ArgumentParser) -> None:
     p.add_argument("--to", required=True, help='the folder; "" is the top')
 
 
+def _restore(p: argparse.ArgumentParser) -> None:
+    _note(p)
+    p.add_argument("--to", help="the version, as note-history names it; left out for a note that was removed: it comes back as it last was")
+
+
 def _review(p: argparse.ArgumentParser) -> None:
     p.add_argument("notes", nargs="+", help="exact titles of the notes written or changed in this run")
 
@@ -79,5 +87,5 @@ def _folder_rename(p: argparse.ArgumentParser) -> None:
 
 
 OPTIONS = {"note-list": _list, "note-show": _note, "note-search": _search, "note-add": _add, "note-write": _write,
-           "note-rename": _rename, "note-move": _move, "note-remove": _note, "note-review": _review,
+           "note-rename": _rename, "note-move": _move, "note-remove": _note, "note-history": _note, "note-restore": _restore, "note-review": _review,
            "folder-add": _folder, "folder-rename": _folder_rename, "folder-remove": _folder}

@@ -45,7 +45,7 @@ const button = (name, drawing, run) => html`<ui-button icon label=${t(name)} @cl
 export function sidebar(shell) {
   const here = shell.note && shell.note.id === shell.id ? shell.note.folder : "";
   return html`<aside class="side" aria-label=${t("Notes")}>
-    <header><h1>${t("Notes")}</h1><span>${chatButton(shell)}${button("New folder", "folder-plus", () => { shell.foldering = true; })}${button("New note", "plus", () => { shell.adding = { folder: here }; })}</span></header>
+    <header><h1>${t("Notes")}</h1><span>${chatButton(shell)}${button("Removed notes", "history", () => { shell.past = "removed"; })}${button("New folder", "folder-plus", () => { shell.foldering = true; })}${button("New note", "plus", () => { shell.adding = { folder: here }; })}</span></header>
     ${adding(shell)}${foldering(shell)}
     <ui-input class="search" type="search" label=${t("Search")} placeholder=${t("Search")} .value=${shell.query} @input=${(event) => shell.search(event.target.value)}>
       <span slot="lead">${icon("search")}</span></ui-input>

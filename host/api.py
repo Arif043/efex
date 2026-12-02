@@ -101,7 +101,7 @@ def _removed(host, mount, request: Request) -> Json:
 
 def _run(host, mount, request: Request) -> Json:
     asked = request.json()
-    done = Json(mount.cli.page_command(asked))
+    done = Json(mount.cli.page_command(asked, request.user))
     if not done.data["ok"]:  # the page is told, and so is the record
         host.note(mount.name, "error", str(asked.get("command")), done.data["error"] or done.data["output"] or "The command failed.")
     host.settled()  # the command may have added an app or taken one out

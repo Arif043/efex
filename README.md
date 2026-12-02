@@ -9,6 +9,7 @@ root. aios is a program, not a skill: it holds no state, everything of a root li
 | `aios.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by aios |
 | `AGENTS.md` | for every agent that works in the root, the apps' agents too: the knowledge base (a marked block aios writes) and the business (written by the user or with them). `CLAUDE.md` is a link to it |
 | `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks aios writes), the flows between apps (written by the user or with them) |
+| `wissensbasis/.git` | the past of the knowledge base: one version for every change. Written only by aios; made the first time a note changes, if Git is on this computer |
 | `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by aios |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
 | `wissensbasis/` | the knowledge base: one Markdown file per note, in folders. Written through aios and by people |
@@ -72,7 +73,7 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | The record | `log [--last N] [--app <name>] [--level warning\|error]` shows what the host saw of the apps that nobody would see otherwise: a command that broke, an event that was not taken, what a worker printed, a run that began and how it ended. In the dashboard it is the tile "Record", for administrators only |
 | The vault | `vault` lists the names of what is kept sealed, `vault-set <name>` asks for a value and seals it, `vault-remove <name>` removes an entry nothing uses. No command shows a value. The key of the vault lies in the keychain (macOS) or in `~/.config/aios/keys` (`AIOS_KEYS` names another folder); needs `requirements.txt` |
 | The agent's voice in a call | `voice --provider gemini --key <entry>` chooses the provider and the entry of the vault that holds its key; `voice --off` takes the voice away. Without one the browser reads aloud and this computer writes down what the user says |
-| The knowledge base | `note-search`, `note-list`, `note-show`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove` |
+| The knowledge base | `note-search`, `note-list`, `note-show`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove`. Every change is kept as a version, with who it was: the knowledge base is a Git repository of its own, without a remote. `note-history <note>` lists a note's versions, `note-restore <note> --to <version>` puts it back to one, and `note-restore <note>` brings back a note that was removed |
 
 ## Several apps of one skill
 

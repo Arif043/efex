@@ -134,3 +134,11 @@ VIEWS = {"notes": lambda root, args: {"initialized": shared.folder(root).is_dir(
          "note": lambda root, args: note_overview.note(files_of(root), files_of(root).get(args.id or "")),
          "graph": lambda root, args: note_overview.graph(files_of(root)),
          "search": lambda root, args: note_overview.found(files_of(root), args.text or "")}
+
+
+def past_views() -> dict:
+    """The views of a note's past. Read late: note_versions builds on this module."""
+    import note_versions as past
+    return {"history": lambda root, args: past.versions(root, args.id or ""),
+            "version": lambda root, args: past.version(root, args.id or "", args.text or ""),
+            "removed": lambda root, args: past.removed(root)}

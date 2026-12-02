@@ -135,4 +135,4 @@ VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folde
          "inbox": lambda root, args: inbox_commands.view_inbox(root),
          "log": lambda root, args: record_commands.view(root),
          "vault": lambda root, args: vault_commands.view(root),
-         "voice": lambda root, args: voice_commands.session(root, int(args.id or 0)), **note_commands.VIEWS}
+         "voice": lambda root, args: voice_commands.session(root, int(args.id or 0)), **note_commands.VIEWS, **note_commands.past_views()}

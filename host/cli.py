@@ -53,8 +53,9 @@ class Cli:
         """The whole call, for whoever starts it as a process of its own."""
         return [*self._head, *args]
 
-    def call(self, args: list[str], stdin: str = "") -> subprocess.CompletedProcess:
-        given = {"env": {**os.environ, **self.env}} if self.env else {}
+    def call(self, args: list[str], stdin: str = "", env: dict | None = None) -> subprocess.CompletedProcess:
+        """env: variables for this one call, besides those of every call."""
+        given = {"env": {**os.environ, **self.env, **(env or {})}} if self.env or env else {}
         try:
             return self._run([*self._head, *args], input=stdin, capture_output=True, text=True,
                              timeout=TIMEOUT_SECONDS, check=False, **given)
@@ -68,8 +69,9 @@ class Cli:
             raise HostError(done.stderr.strip().removeprefix("Error: ") or "Command failed")
         return json.loads(done.stdout)
 
-    def page_command(self, request: dict) -> dict:
-        """A command a page asks for: only one the contract names, every value checked."""
+    def page_command(self, request: dict, user: str = "") -> dict:
+        """A command a page asks for: only one the contract names, every value checked. user: the account that
+        asks; the command is told as HOST_USER, so an app can keep who did what."""
         command, options = request.get("command"), request.get("options") or {}
         if command not in self._app.commands:
             raise HostError(f"Command not available in the frontend: {command!r}")
@@ -77,5 +79,5 @@ class Cli:
             raise HostError("Options must be an object and stdin text")
         flags = [part for name, value in options.items() for part in _option(name, value)]
         done = self.call([command, *flags, *(positional(v) for v in request.get("positional") or [])],
-                         request.get("stdin") or "")
+                         request.get("stdin") or "", {"HOST_USER": user} if user else None)
         return {"ok": done.returncode == 0, "output": done.stdout.strip(), "error": done.stderr.strip()}

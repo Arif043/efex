@@ -6,6 +6,7 @@ import { watch } from "../../kit/changes.js";
 import { LitElement, html, nothing } from "../../kit/vendor/lit.js";
 import { tokens } from "../../ui/all.js";
 import { Api, idIn } from "./api.js";
+import "./past.js";
 import { chatPart, keep, wasOpen } from "./chat.js";
 import { Embeds } from "./embeds.js";
 import { main } from "./note.js";
@@ -24,13 +25,13 @@ export class NotesApp extends LitElement {
   static styles = [tokens, styles, reading, side];
   static properties = { host: { attribute: false }, ctx: STATE, notes: STATE, note: STATE, graph: STATE, path: STATE, problem: STATE,
     mode: STATE, query: STATE, found: STATE, adding: STATE, draft: STATE, offers: STATE, sought: STATE, alone: STATE, missing: STATE,
-    folders: STATE, closed: STATE, foldering: STATE, renaming: STATE, chatting: STATE, narrow: STATE };
+    folders: STATE, closed: STATE, foldering: STATE, renaming: STATE, chatting: STATE, narrow: STATE, past: STATE };
 
   constructor() {
     super();
     Object.assign(this, { ctx: null, notes: [], note: null, graph: { nodes: [], lines: [] }, path: "", problem: "", mode: "read",
       query: "", found: null, adding: null, draft: FRESH, offers: [], sought: "", alone: true, missing: true,
-      folders: [], closed: new Set(), foldering: false, renaming: "", chatting: wasOpen() });
+      folders: [], closed: new Set(), foldering: false, renaming: "", chatting: wasOpen(), past: "" });
   }
 
   connectedCallback() {
@@ -161,7 +162,8 @@ export class NotesApp extends LitElement {
     const at = this.id || this.mode === "graph" ? "note" : "list";
     const note = this.problem ? html`<ui-note class="toast" kind="bad" role="alert">${this.problem}</ui-note>` : nothing;
     const chat = this.chatting && this.ctx.initialized ? chatPart(this) : nothing;
-    return html`<div class="wissen at-${at} ${this.chatting ? "chatting" : ""}" lang=${language}>${this.ctx.initialized ? [sidebar(this), main(this)] : this.welcome()}${chat}${note}</div>`;
+    return html`<div class="wissen at-${at} ${this.chatting ? "chatting" : ""}" lang=${language}>${this.ctx.initialized ? [sidebar(this), main(this)] : this.welcome()}${chat}${note}
+      <notes-past .api=${this.api} .note=${this.note} what=${this.past} @close=${() => { this.past = ""; }} @changed=${() => this.load().catch(() => {})}></notes-past></div>`;
   }
 }
 
