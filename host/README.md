@@ -70,6 +70,16 @@ dashboard.
 - An argument that is only a placeholder must be a plain word. Free text goes inside an option,
   `--text={text}`: there it can never become an option of its own.
 
+## Chats that are kept
+
+A host may be given a keeper (`keeping.py`, `serve(..., keeper=…)`). For the apps it names, the host hands it every
+message of a person and what the agent answered (its events, text in one piece), and the session the agent
+answered under, so a chat goes on where it stopped after the host started anew. A chat belongs to the account
+that began it. `GET chat/info` says `"kept": true` there, `GET chat/list` lists the chats of the account,
+`GET chat/turns?chat=…` gives what was said, `POST chat/remove` removes one. The chat page then shows "Chats": the
+list, from which a chat is taken up again. An answer goes on while another chat is shown. aios keeps the chats
+with the agent of the workspace, in the root's store.
+
 ## An agent that works for another one
 
 The agent of an app that delegates hands a task to the agent of another app through the host (`POST chat` of that
@@ -250,6 +260,7 @@ Known limit: the app's media queries follow the window, not the element it stand
 | `POST run` | a command of `commands`: `{command, positional, options, stdin}` |
 | `POST chat` | a message to the agent, answered as a stream of events (see `agents/README.md`) |
 | `POST chat/answer`, `chat/stop`, `chat/end` | a permission question, stop the answer, end the conversation |
+| `GET chat/list`, `chat/turns`, `POST chat/remove` | the kept chats of the account, what was said in one, remove one (see "Chats that are kept") |
 | `POST chat/attach`, `chat/file` | a file for the chat (the body), and that file again for a preview |
 | `POST chat/memo` | a recording, answered with its text (`speech.py`: whisper.cpp and ffmpeg on this computer) |
 
@@ -386,6 +397,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `team.py` | the options `--bind`, `--public-name` and the command `users` for a skill's command line |
 | `workers.py` | the commands apps keep running beside the host |
 | `hooks.py` | the webhooks of the apps: the call to the command, its answer back, the limits |
+| `keeping.py` | chats that are kept: what a keeper is asked, and the recording of an answer |
 | `relay.py` | what an agent does that works for another one, passed into the chat of the one it works for |
 | `logs.py` | what the scripts of an app log (`sdk/aioskit/log.py`), collected for the record |
 | `testing.py` | a host on a free port and a caller that signs in, for tests |

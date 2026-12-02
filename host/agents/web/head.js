@@ -1,5 +1,6 @@
 // The head of the chat: who answers, with which model, and the way to a new chat.
 import { html, nothing } from "./vendor/lit.js";
+import { history } from "./history.js";
 import { icon } from "./icons.js";
 import { t } from "./texts.js";
 
@@ -52,17 +53,20 @@ export function header(chat) {
     <button class="picker" aria-haspopup="menu" aria-label=${`${t("Agent")}: ${label}`}
       @click=${(event) => chat.openMenu(event.currentTarget, agentItems(chat))}>${current ? logo(current) : nothing}${label}${icon("down")}</button>
     ${modelPicker(chat, current)}${answering(chat, current)}<span class="gap"></span>
+    ${chat.kept ? html`<button class="quiet" aria-haspopup="menu" @click=${(event) => history(chat, event.currentTarget)}>${t("Chats")}</button>` : nothing}
     <button class="quiet" @click=${() => chat.reset()}>${t("New chat")}</button>
     ${chat.closable ? html`<button class="quiet close round" aria-label=${t("Close chat")} @click=${() => chat.dispatchEvent(new CustomEvent("close"))}>${icon("close")}</button>` : nothing}
   </header>`;
 }
 
-// The menu under a button of the head: a choice, a click elsewhere or Escape closes it.
+// The menu under a button of the head: a choice, a click elsewhere or Escape closes it. An item with `drop`
+// can be removed besides.
 export function menu(chat) {
   if (!chat.menu) return nothing;
   const choose = (item) => () => { chat.menu = null; item.act(); };
-  return html`<div class="menu" role="menu" style=${chat.menu.style}>${chat.menu.items.map((item) => html`
+  const drop = (item) => html`<button class="drop" aria-label=${t("Delete")} title=${t("Delete")} @click=${() => { chat.menu = null; item.drop(); }}>×</button>`;
+  return html`<div class="menu" role="menu" style=${chat.menu.style}>${chat.menu.items.map((item) => html`<div class="item">
     <button role="menuitemradio" aria-checked=${String(Boolean(item.checked))} ?disabled=${item.disabled} @click=${choose(item)}>
       <span class="chosen">${item.checked ? "✓" : ""}</span><span>${item.label}${item.detail ? html`<small>${item.detail}</small>` : nothing}</span>
-    </button>`)}</div>`;
+    </button>${item.drop ? drop(item) : nothing}</div>`)}</div>`;
 }

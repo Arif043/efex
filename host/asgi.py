@@ -96,7 +96,7 @@ async def _api(host: Host, accounts: Accounts, mount, path: str, request: Reques
         return JSONResponse({"error": "Sign in first."}, 401)
     held, length = await _body(request)
     asked = core.Request(request.method, path, dict(request.query_params), headers, held, length,
-                         lambda: json.loads(held.read() or b"{}"), accounts.is_admin(who))
+                         lambda: json.loads(held.read() or b"{}"), accounts.is_admin(who), who)
     try:
         return await _answer(await run_in_threadpool(api.handle, host, mount, asked))
     except ERRORS as error:

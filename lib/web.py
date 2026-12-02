@@ -8,6 +8,7 @@ from host import serve
 from host import team
 
 import commands
+from chats import Chats
 from desk import Desk, Inbox, StoredCursors
 from receiver import Receiver
 from root import MARKERS, Root, RootError
@@ -43,7 +44,7 @@ def serve_root(root: Root, args) -> None:
     desk = Desk(root.folder)
     Inbox(desk).orphaned()  # a permission an agent of the last host asked for: that agent is gone
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
-          subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk))
+          subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk))
 
 
 def users(root: Root, args) -> None:

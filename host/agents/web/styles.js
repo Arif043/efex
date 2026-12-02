@@ -93,7 +93,12 @@ form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1
 .chat > header .by { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu { position: fixed; z-index: 30; min-width: 230px; max-width: min(340px, calc(100vw - 16px)); background: var(--material); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; color: var(--ink); }
 .menu button { width: 100%; display: flex; gap: 8px; align-items: flex-start; text-align: left; white-space: normal; background: transparent; color: var(--ink); border-radius: 0; padding: 11px 16px; min-height: 44px; font-weight: 400; border-bottom: 0.5px solid var(--line); }
-.menu button:last-child { border-bottom: 0; }
+.menu .item { display: flex; border-bottom: 0.5px solid var(--line); }
+.menu .item:last-child { border-bottom: 0; }
+.menu .item > button { border-bottom: 0; min-width: 0; }
+.menu .item > button > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.menu .item > .drop { flex: 0 0 44px; width: 44px; padding: 0; justify-content: center; align-items: center; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+.menu { max-height: min(70vh, 520px); overflow-y: auto; }
 .menu .chosen { flex: 0 0 16px; color: var(--accent); font-weight: 700; }
 .menu button small { display: block; }
 .menu button:disabled { opacity: 0.45; }

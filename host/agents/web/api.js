@@ -23,6 +23,9 @@ export class ChatApi {
   info() { return this.call("chat/info"); }
   stop(chat) { return this.call("chat/stop", { chat }); }
   end(chat) { return this.call("chat/end", { chat }); }
+  chats() { return this.call("chat/list"); }  // the chats the server keeps for this account
+  turns(chat) { return this.call(`chat/turns?chat=${encodeURIComponent(chat)}`); }
+  remove(chat) { return this.call("chat/remove", { chat }); }
   answer(chat, id, allow) { return this.call("chat/answer", { chat, id, allow }); }
   attach(chat, file) { return this.call("chat/attach", file, { "X-Chat": chat, "X-Name": encodeURIComponent(file.name) }); }
   transcribe(blob) { return this.call("chat/memo", blob, { "X-Language": (navigator.language || "").slice(0, 2).toLowerCase() }); }

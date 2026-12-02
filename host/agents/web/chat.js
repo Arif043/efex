@@ -5,7 +5,8 @@
 //
 // It draws into its own shadow root, so its styles and those of the page never meet. What it looks
 // like comes from the page as design tokens (styles.js names them). The server keeps the conversation
-// under the id of this chat; this tab keeps the id and what was shown.
+// under the id of this chat; this tab keeps the id and what was shown. A server may keep the chats of an account
+// besides: then they are listed under "Chats" and taken up again there (history.js).
 //
 // Properties: base (where the app is served) · tokens (design tokens; a
 // value may be a variable of the page, "var(--accent)") · welcome { title, text } · starters [texts] ·
@@ -31,11 +32,11 @@ export class AgentChat extends LitElement {
   static styles = styles;
   static properties = { base: {}, placeholder: {}, storage: {}, wide: { type: Boolean, reflect: true }, closable: { type: Boolean },
     tokens: GIVEN, welcome: GIVEN, starters: GIVEN, context: GIVEN, tool: GIVEN, named: GIVEN,
-    agents: STATE, busy: STATE, notice: STATE, files: STATE, menu: STATE, look: STATE, recording: STATE, speech: STATE, withContext: STATE };
+    agents: STATE, kept: STATE, notice: STATE, files: STATE, menu: STATE, look: STATE, recording: STATE, speech: STATE, withContext: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { base: "/", tokens: {}, welcome: {}, starters: [], agents: [], files: [], busy: false, notice: "",
+    Object.assign(this, { base: "/", tokens: {}, welcome: {}, starters: [], agents: [], files: [], kept: false, live: new Map(), notice: "",
       menu: null, look: null, recording: "idle", speech: false, withContext: true, state: fresh() });
     this.addEventListener("dragover", (event) => event.preventDefault());
     this.addEventListener("drop", (event) => { event.preventDefault(); addFiles(this, event.dataTransfer.files); });
@@ -52,6 +53,7 @@ export class AgentChat extends LitElement {
   async load() {
     const info = await this.api.info().catch(() => ({ agents: [], speech: false }));
     this.speech = info.speech;
+    this.kept = Boolean(info.kept);  // the server keeps the chats of this account (history.js)
     const usable = choices(info.agents).filter((agent) => agent.available).map((agent) => agent.name);
     const kept = localStorage.getItem(this.key("agent"));
     if (!usable.includes(this.state.agent)) this.state = fresh((usable.includes(kept) ? kept : usable[0]) || "");
@@ -65,7 +67,7 @@ export class AgentChat extends LitElement {
 
   stored() {
     try {
-      return JSON.parse(sessionStorage.getItem(this.key("state"))) || fresh();
+      return { ...(JSON.parse(sessionStorage.getItem(this.key("state"))) || fresh()), busy: false };  // an answer does not outlive its page
     } catch {
       return fresh();
     }
@@ -73,6 +75,19 @@ export class AgentChat extends LitElement {
 
   save() {
     sessionStorage.setItem(this.key("state"), JSON.stringify(this.state));
+  }
+
+  // Whether the chat that is shown waits for its answer. Another one may, unseen (live).
+  get busy() {
+    return Boolean(this.state.busy);
+  }
+
+  // A turn of this chat began or ended (turn.js). While it works it is held here, also when another chat is shown.
+  working(state, on) {
+    state.busy = on;
+    if (on) this.live.set(state.id, state); else this.live.delete(state.id);
+    if (!on && state === this.state) this.save();
+    this.requestUpdate();
   }
 
   get field() {
@@ -87,7 +102,7 @@ export class AgentChat extends LitElement {
   }
 
   reset(agent = this.state.agent) {
-    this.api.end(this.state.id).catch(() => {});
+    if (!this.kept) this.api.end(this.state.id).catch(() => {});  // a kept chat can be taken up again
     this.state = fresh(agent);
     this.save();
     this.requestUpdate();

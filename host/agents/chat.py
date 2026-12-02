@@ -37,6 +37,7 @@ class AgentChat:
         self._preamble, self._env, self._tidy, self._gate, self._before = preamble, env or {}, tidy, gate, before
         self._router = router or RoundRobin()
         self._active: dict[str, Conversation] = {}
+        self.memory = None  # with memory(chat) -> (agent name, session) and remember(chat, agent name, session): outlives the pool
 
     def agents(self) -> list[dict]:
         return [agent.describe() for agent in self._agents.values()]
@@ -58,7 +59,7 @@ class AgentChat:
     def _begin(self, chat: str, agent: Agent, model: str) -> Conversation:
         """The kept conversation of this chat, or a new one. Without a living process, or for another
         model, one is started: with the session id it continues, without one it begins again."""
-        talk = self._pool.take(chat, agent) or Conversation(agent)
+        talk = self._pool.take(chat, agent) or self._recalled(chat, agent) or Conversation(agent)
         if not talk.has_process() or talk.model != model:
             talk.close()
             talk.model = model
@@ -66,12 +67,20 @@ class AgentChat:
             talk.running = self._start(talk, chat)
         return talk
 
+    def _recalled(self, chat: str, agent: Agent | None = None):
+        """A conversation the pool no longer holds, by the session it was last answered under. Without an agent:
+        the agent that answered it."""
+        name, session = (self.memory.memory(chat) if self.memory and chat else None) or ("", "")
+        if agent is None:
+            return self._agents.get(name)
+        return Conversation(agent, session=session, turns=1) if session and name == agent.name else None
+
     def _resolve(self, name: str, chat: str) -> tuple[Agent, bool]:
         """The agent for this message, and whether the router chose it. A routed chat stays with the
         agent it has; only a new conversation goes to the next agent in turn."""
         if name != AUTO:
             return self._agent(name), False
-        kept = self._pool.agent_of(chat)
+        kept = self._pool.agent_of(chat) or self._recalled(chat)
         agent = kept if kept and kept.available() else self._router.pick(list(self._agents.values()))
         if agent is None:
             raise AgentError("No agent is installed on this computer")
@@ -158,6 +167,8 @@ class AgentChat:
             talk.close()
         if chat:
             self._pool.keep(chat, talk)
+        if chat and self.memory and talk.session:
+            self.memory.remember(chat, talk.agent.name, talk.session)
 
     def answer(self, chat: str, request: str, allow: bool) -> bool:
         talk = self._active.get(chat)

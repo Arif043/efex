@@ -7,6 +7,7 @@ from pathlib import Path
 from . import files, shelf
 from .contract import HostError
 from .core import NOT_FOUND, Events, Json, Request
+from .keeping import recorded
 from .routes import filled, find
 
 
@@ -27,22 +28,58 @@ def _contract(host, mount, method: str, path: str, values: dict, admin: bool = F
 
 
 def _info(host, mount, request: Request) -> Json:
-    return Json({"agents": mount.chat.agents(), "speech": host.speech.available(),
+    return Json({"agents": mount.chat.agents(), "speech": host.speech.available(), "kept": bool(_keeper(host, mount)),
                  "app": {"name": mount.app.name, "title": mount.app.title, **mount.app.extra}})
+
+
+def _keeper(host, mount):
+    """Who keeps the chats of this app, or None."""
+    keeper = getattr(host, "keeper", None)
+    return keeper if keeper and keeper.keeps(mount.name) else None
+
+
+def _shown(host, mount, events, chat: str, to: str):
+    """The events of an answer, with what belongs to it: an agent that works for another chat is shown there,
+    and a chat whose agent hands work on shows what those agents do."""
+    relay = getattr(host, "relay", None)
+    if relay and to:
+        return relay.passed(to, mount.name, events)
+    if relay and chat and mount.app.delegates:
+        return relay.merged(chat, events, lambda: mount.chat.stop(chat))
+    return events
 
 
 def _chat(host, mount, request: Request) -> Events:
     body = request.json()
     agent, message, chat, model = (str(body.get(name, "")) for name in ("agent", "message", "chat", "model"))
-    named = body.get("files") if isinstance(body.get("files"), list) else []
-    message = mount.attachments.mention(chat, named) + message if message.strip() else message
-    events, relay, to = mount.chat.stream(agent, message, chat[:64], model), getattr(host, "relay", None), str(body.get("for", ""))
-    if relay and to:  # it works for another chat, e.g. the workspace's agent: what it does is shown there
-        events = relay.passed(to, mount.name, events)
-    elif relay and chat and mount.app.delegates:  # its agent hands work on: what those agents do is shown here
-        events = relay.merged(chat[:64], events, lambda: mount.chat.stop(chat[:64]))
+    chat, named = chat[:64], body.get("files") if isinstance(body.get("files"), list) else []
+    keeper = _keeper(host, mount) if chat and message.strip() and not body.get("for") else None
+    if keeper:  # refused before the agent hears anything, if the chat is somebody else's
+        keeper.begin(chat, request.user, agent, message, named)
+    told = mount.attachments.mention(chat, named) + message if message.strip() else message
+    events = _shown(host, mount, mount.chat.stream(agent, told, chat, model), chat, str(body.get("for", "")))
     # the agent may have changed something: look for events once its answer is out
-    return Events(events, lambda: host.wake(mount))
+    return Events(recorded(keeper, chat, events) if keeper else events, lambda: host.wake(mount))
+
+
+def _chats(host, mount, request: Request) -> Json:
+    keeper = _keeper(host, mount)
+    return Json({"chats": keeper.listed(request.user) if keeper else []})
+
+
+def _turns(host, mount, request: Request) -> Json:
+    keeper = _keeper(host, mount)
+    if not keeper:
+        raise HostError("No such chat")
+    return Json(keeper.turns(str(request.query.get("chat", "")), request.user))
+
+
+def _removed(host, mount, request: Request) -> Json:
+    chat, keeper = str(request.json().get("chat", "")), _keeper(host, mount)
+    removed = bool(keeper) and keeper.remove(chat, request.user)
+    if removed:
+        mount.chat.end(chat)
+    return Json({"removed": removed})
 
 
 def _run(host, mount, request: Request) -> Json:
@@ -77,7 +114,7 @@ def _stop(host, mount, request: Request) -> Json:
     return Json({"stopped": mount.chat.stop(str(request.json().get("chat", "")))})
 
 
-FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop,
+FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop, "chat/remove": _removed,
          "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached,
          "files/open": shelf.opened}
 
@@ -85,7 +122,7 @@ FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer
 def handle(host, mount, request: Request):
     """The reply to a request under an app's api/."""
     if request.method == "GET":
-        own = {"chat/info": _info, "files": shelf.listed}.get(request.path)
+        own = {"chat/info": _info, "chat/list": _chats, "chat/turns": _turns, "files": shelf.listed}.get(request.path)
         return own(host, mount, request) if own else _contract(host, mount, "get", request.path, request.query, request.admin)
     if request.path in FIXED:
         return FIXED[request.path](host, mount, request)

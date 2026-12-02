@@ -31,6 +31,7 @@ class Request:
     length: int                 # its size in bytes
     read_json: Callable[[], dict] = field(default=dict)
     admin: bool = False         # an administrator asks
+    user: str = ""              # the account that asks
 
     def json(self) -> dict:
         """The body as a JSON object. Small by rule: files come as a stream, never as JSON."""

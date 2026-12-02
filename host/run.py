@@ -107,11 +107,17 @@ def _heard(host: Host, mount) -> None:
     mount.cli.after = lambda: host.heard(mount)
 
 
+def _remembering(host: Host, mount) -> None:
+    """A chat that is kept finds the session of its agent again after a new start (keeping.py)."""
+    if host.keeper and host.keeper.keeps(mount.name):
+        mount.chat.memory = host.keeper
+
+
 def _mounting(host: Host, apps, address: str, files: Path, idle_seconds: float) -> Mounting:
     """Who keeps the apps of this host as 'apps' names them: a dict, or a function that gives one."""
     reach = {"HOST_URL": address, "HOST_TOKEN": host.token}
     make = lambda prefix, entry: mounted(entry[0], entry[1], files, idle_seconds, reach, prefix.rsplit("/", 1)[-1], *entry[2:])  # noqa: E731
-    joined = lambda prefix, mount: (_heard(host, mount), _subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount),  # noqa: E731
+    joined = lambda prefix, mount: (_heard(host, mount), _remembering(host, mount), _subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount),  # noqa: E731
                                     installed(mount.app.folder, mount.app.subagents))
     broken = lambda prefix, error: host.note(prefix.rsplit("/", 1)[-1], "error", "mount", f"The app could not be mounted: {error}")  # noqa: E731
     return Mounting(apps if callable(apps) else lambda: apps, make, joined, lambda prefix, mount: _left(host, address, files, prefix, mount), broken)
@@ -146,14 +152,16 @@ def _announced(title: str, address: str, listen: Listen, people: list, open_brow
 
 
 def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_browser: bool = False,
-          subscriber=None, cursors=None) -> int:
+          subscriber=None, cursors=None, keeper=None) -> int:
     """Serves until Ctrl+C or a kill. apps: as host_of takes them, or a function that gives them: it is asked
     again while the host runs, and the apps follow what it names. listen: where, and the accounts of who may
-    sign in. subscriber: a function host -> events.Subscriber; with one, the apps' events are fetched and delivered."""
+    sign in. subscriber: a function host -> events.Subscriber; with one, the apps' events are fetched and delivered.
+    keeper: a keeping.Keeper; with one, the chats of the apps it names are kept."""
     server = Server(listen.checked())
     address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
-    host = replace(host_of({}, files, idle_seconds, address), public=f"https://{listen.names[0]}" if listen.names else address)
+    host = replace(host_of({}, files, idle_seconds, address), public=f"https://{listen.names[0]}" if listen.names else address,
+                   keeper=keeper)
     host = _started(replace(host, access=server.access(host.token)), apps, address, files, idle_seconds, subscriber, cursors)
     _announced(title, address, listen, server.accounts.names(), open_browser)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told
