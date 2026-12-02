@@ -1,6 +1,7 @@
 """Chats that are kept: what was said is there again in another tab and after a new start, for its account only."""
 import io
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,6 +12,7 @@ from chats import Chats
 from host import HostError
 from host.agents import AGENT, FRESH, TEXT, AgentChat, Event, Pool
 from host.agents.fakes import FakeAgent, FakeProcess
+from host.answers import Answers
 from host.api import handle
 from host.core import Request
 from host.keeping import recorded
@@ -84,7 +86,7 @@ class TestKeptApi(DeskBase):
         chat = SimpleNamespace(stream=lambda agent, message, chat, model: iter([Event("text", f"You said: {message}")]), end=lambda chat: True, agents=lambda: [])
         attachments = SimpleNamespace(mention=lambda chat, named: "[files] " if named else "")
         self.mount = SimpleNamespace(name="aios", chat=chat, attachments=attachments, app=SimpleNamespace(delegates=False, name="aios", title="aios", extra={}))
-        self.host = SimpleNamespace(keeper=Chats(self.desk), wake=lambda mount: None, speech=SimpleNamespace(available=lambda: False))
+        self.host = SimpleNamespace(keeper=Chats(self.desk), answers=Answers(), wake=lambda mount: None, speech=SimpleNamespace(available=lambda: False))
 
     def ask(self, method, path, user, body=None, query=None):
         return handle(self.host, self.mount, Request(method, path, query or {}, {}, io.BytesIO(), 0, lambda: body or {}, False, user))
@@ -99,6 +101,31 @@ class TestKeptApi(DeskBase):
             self.ask("POST", "chat", "ben", {"agent": "auto", "message": "Mine", "chat": "c1"})
         self.assertTrue(self.ask("GET", "chat/info", "anna").data["kept"])
         self.assertEqual(self.ask("POST", "chat/remove", "anna", {"chat": "c1"}).data, {"removed": True})
+
+    def test_an_answer_goes_on_without_its_reader_and_is_read_again_from_its_beginning(self):
+        go = threading.Event()
+
+        def slow(agent, message, chat, model):
+            yield Event("text", "one ")
+            go.wait(5)
+            yield Event("text", "two")
+        self.mount.chat.stream = slow
+        reader = self.ask("POST", "chat", "anna", {"agent": "auto", "message": "Count", "chat": "c1"}).events
+        self.assertEqual(next(reader).text, "one ")
+        reader.close()  # the page is gone
+        self.assertTrue(self.ask("GET", "chat/turns", "anna", query={"chat": "c1"}).data["running"])
+        self.assertTrue(self.ask("GET", "chat/list", "anna").data["chats"][0]["running"])
+        with self.assertRaisesRegex(HostError, "still answering"):
+            self.ask("POST", "chat", "anna", {"agent": "auto", "message": "Again", "chat": "c1"})
+        with self.assertRaisesRegex(HostError, "another account"):
+            self.ask("POST", "chat/join", "ben", {"chat": "c1"})
+        again = self.ask("POST", "chat/join", "anna", {"chat": "c1"}).events
+        self.assertEqual(next(again).text, "one ")
+        go.set()
+        self.assertEqual([event.text for event in again], ["two"])
+        turns = self.ask("GET", "chat/turns", "anna", query={"chat": "c1"}).data
+        self.assertEqual((turns["running"], turns["turns"][1]["events"][0]["text"]), (False, "one two"))
+        self.assertEqual(list(self.ask("POST", "chat/join", "anna", {"chat": "c1"}).events), [])  # nothing is coming
 
     def test_an_agent_that_works_for_another_chat_is_not_kept(self):
         list(self.ask("POST", "chat", "", {"agent": "auto", "message": "task", "chat": "ask-1", "for": "c1"}).events)

@@ -39,6 +39,7 @@ class Host:
     hooks: object = None  # hooks.Hooks: answers the webhooks of the apps
     relay: object = None  # relay.Relay: shows what an agent does where the one it works for is watched
     keeper: object = None  # keeping.Keeper: keeps the chats of the apps it names
+    answers: object = None  # answers.Answers: the answers of kept chats, which go on without a reader
     public: str = ""  # the address others reach this host by, for what an app tells a service outside
 
     def settled(self) -> None:

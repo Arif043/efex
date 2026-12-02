@@ -25,6 +25,7 @@ from .listen import Listen, Server
 from .mounting import Mounting
 from .routes import fill
 from .speech import local_transcriber
+from .answers import Answers
 from .hooks import Hooks
 from .logs import Spool
 from .relay import Relay
@@ -161,7 +162,7 @@ def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_brow
     address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
     host = replace(host_of({}, files, idle_seconds, address), public=f"https://{listen.names[0]}" if listen.names else address,
-                   keeper=keeper)
+                   keeper=keeper, answers=Answers())
     host = _started(replace(host, access=server.access(host.token)), apps, address, files, idle_seconds, subscriber, cursors)
     _announced(title, address, listen, server.accounts.names(), open_browser)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told

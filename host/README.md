@@ -77,8 +77,12 @@ message of a person and what the agent answered (its events, text in one piece),
 answered under, so a chat goes on where it stopped after the host started anew. A chat belongs to the account
 that began it. `GET chat/info` says `"kept": true` there, `GET chat/list` lists the chats of the account,
 `GET chat/turns?chat=…` gives what was said, `POST chat/remove` removes one. The chat page then shows "Chats": the
-list, from which a chat is taken up again. An answer goes on while another chat is shown. aios keeps the chats
-with the agent of the workspace, in the root's store.
+list, from which a chat is taken up again. aios keeps the chats with the agent of the workspace, in the root's store.
+
+The answer in a kept chat does not hang on the page that asked (`answers.py`): the agent works to the end when
+the page is loaded anew, closed or cut off, and `chat/stop` is what stops it. `chat/turns` and `chat/list` say
+`"running": true` while an answer is coming, and `POST chat/join` reads it from its beginning, on any device of
+the account. The chat of an app that is not kept ends its answer with its reader, as before.
 
 ## An agent that works for another one
 
@@ -260,7 +264,7 @@ Known limit: the app's media queries follow the window, not the element it stand
 | `POST run` | a command of `commands`: `{command, positional, options, stdin}` |
 | `POST chat` | a message to the agent, answered as a stream of events (see `agents/README.md`) |
 | `POST chat/answer`, `chat/stop`, `chat/end` | a permission question, stop the answer, end the conversation |
-| `GET chat/list`, `chat/turns`, `POST chat/remove` | the kept chats of the account, what was said in one, remove one (see "Chats that are kept") |
+| `GET chat/list`, `chat/turns`, `POST chat/remove`, `chat/join` | the kept chats of the account, what was said in one, remove one, read the answer that is coming (see "Chats that are kept") |
 | `POST chat/attach`, `chat/file` | a file for the chat (the body), and that file again for a preview |
 | `POST chat/memo` | a recording, answered with its text (`speech.py`: whisper.cpp and ffmpeg on this computer) |
 
@@ -397,6 +401,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `team.py` | the options `--bind`, `--public-name` and the command `users` for a skill's command line |
 | `workers.py` | the commands apps keep running beside the host |
 | `hooks.py` | the webhooks of the apps: the call to the command, its answer back, the limits |
+| `answers.py` | the answers of kept chats, which go on without a reader and can be read again while they come |
 | `keeping.py` | chats that are kept: what a keeper is asked, and the recording of an answer |
 | `relay.py` | what an agent does that works for another one, passed into the chat of the one it works for |
 | `logs.py` | what the scripts of an app log (`sdk/aioskit/log.py`), collected for the record |

@@ -2,7 +2,7 @@
 // the server keeps chats (chat/info says so); elsewhere a chat lives in its tab.
 import { moved } from "./attach.js";
 import { language, t } from "./texts.js";
-import { settled, taken } from "./turn.js";
+import { resumed, settled, taken } from "./turn.js";
 
 const when = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
 
@@ -20,7 +20,15 @@ async function restored(chat, id) {
     }
   }
   settled(state);
+  if (kept.running) resumed(chat, state);  // its answer is still coming: this page reads along
   return state;
+}
+
+// The chat this tab shows, as the server keeps it now: after loading the page anew its answer may have gone on.
+// A chat the server does not keep stays as the tab has it.
+export async function refreshed(chat) {
+  const kept = chat.state.messages.length ? await restored(chat, chat.state.id).catch(() => null) : null;
+  if (kept) chat.state = kept;
 }
 
 // Shows another chat: one whose answer is still coming as it stands, any other as the server keeps it.
@@ -48,6 +56,6 @@ async function dropped(chat, id) {
 export async function history(chat, button) {
   const { chats } = await chat.api.chats().catch(() => ({ chats: [] }));
   const items = chats.map((kept) => ({ label: kept.title, checked: kept.id === chat.state.id, act: () => opened(chat, kept.id),
-    detail: chat.live.has(kept.id) ? t("working") : when.format(new Date(kept.changed)), drop: () => dropped(chat, kept.id) }));
+    detail: kept.running || chat.live.has(kept.id) ? t("working") : when.format(new Date(kept.changed)), drop: () => dropped(chat, kept.id) }));
   chat.openMenu(button, items.length ? items : [{ label: t("No chats yet."), act() {}, disabled: true }]);
 }

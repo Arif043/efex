@@ -35,15 +35,20 @@ export function settled(state) {
   for (const item of state.messages.flatMap((message) => message.parts || [])) if (item.kind === "handed") item.done = true;
 }
 
-async function receive(chat, state, reply, body) {
+// Reads an answer into the reply as it arrives, then closes the turn of that chat.
+async function receive(chat, state, reply, events) {
+  chat.working(state, true);
   try {
-    for await (const event of chat.api.stream(body)) {
+    for await (const event of events) {
       taken(chat, state, reply, event);
       chat.requestUpdate();
     }
   } catch (problem) {
     add(reply, { kind: "error", text: problem.message });
   }
+  settled(state);
+  chat.working(state, false);
+  chat.dispatchEvent(new CustomEvent("done"));
 }
 
 export async function send(chat) {
@@ -55,12 +60,16 @@ export async function send(chat) {
   state.messages.push({ role: "user", text, files }, reply);
   chat.field.value = "";
   chat.notice = "";
-  chat.working(state, true);
   const agent = chat.agents.find((item) => item.name === state.agent);
-  await receive(chat, state, reply, { agent: agent.name, model: model(chat, agent)?.id || "", chat: state.id, message: chat.prompt(text), files });
-  settled(state);
-  chat.working(state, false);
-  chat.dispatchEvent(new CustomEvent("done"));
+  await receive(chat, state, reply, chat.api.stream({ agent: agent.name, model: model(chat, agent)?.id || "", chat: state.id, message: chat.prompt(text), files }));
+}
+
+// An answer that is still coming in a kept chat, asked for by a page that has gone or by another device: read
+// here from its beginning, as if this page had asked.
+export function resumed(chat, state) {
+  const reply = { role: "agent", parts: [] };
+  state.messages.push(reply);
+  return receive(chat, state, reply, chat.api.join(state.id));
 }
 
 // The user's yes or no to a question of the agent.

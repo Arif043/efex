@@ -38,9 +38,12 @@ export class ChatApi {
     return new Blob([await response.arrayBuffer()], { type: (response.headers.get("Content-Type") || "").split(";")[0] });
   }
 
+  // The answer that is still coming in a chat the server keeps, from its beginning. None coming: nothing.
+  join(chat) { return this.stream({ chat }, "chat/join"); }
+
   // The agent's answer as it arrives: one event after the other.
-  async* stream(body) {
-    const response = await this.send("chat", body);
+  async* stream(body, path = "chat") {
+    const response = await this.send(path, body);
     if (!response.ok) throw new Error((await response.json()).error || response.statusText);
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     let rest = "";

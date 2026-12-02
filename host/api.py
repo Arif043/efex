@@ -54,24 +54,41 @@ def _chat(host, mount, request: Request) -> Events:
     agent, message, chat, model = (str(body.get(name, "")) for name in ("agent", "message", "chat", "model"))
     chat, named = chat[:64], body.get("files") if isinstance(body.get("files"), list) else []
     keeper = _keeper(host, mount) if chat and message.strip() and not body.get("for") else None
+    if keeper and host.answers.running(chat):
+        raise HostError("The agent is still answering the previous message")
     if keeper:  # refused before the agent hears anything, if the chat is somebody else's
         keeper.begin(chat, request.user, agent, message, named)
     told = mount.attachments.mention(chat, named) + message if message.strip() else message
     events = _shown(host, mount, mount.chat.stream(agent, told, chat, model), chat, str(body.get("for", "")))
     # the agent may have changed something: look for events once its answer is out
-    return Events(recorded(keeper, chat, events) if keeper else events, lambda: host.wake(mount))
+    if not keeper:
+        return Events(events, lambda: host.wake(mount))
+    # a kept chat is answered to the end, with or without its reader (answers.py)
+    return Events(host.answers.begin(chat, recorded(keeper, chat, events), lambda: host.wake(mount)).read())
+
+
+def _joined(host, mount, request: Request) -> Events:
+    """The answer that is coming in a kept chat of this account, from its beginning. None coming: nothing."""
+    chat, keeper = str(request.json().get("chat", "")), _keeper(host, mount)
+    if not keeper:
+        raise HostError("No such chat")
+    keeper.turns(chat, request.user)  # somebody else's chat is refused
+    answer = host.answers.running(chat)
+    return Events(answer.read() if answer else iter(()))
 
 
 def _chats(host, mount, request: Request) -> Json:
     keeper = _keeper(host, mount)
-    return Json({"chats": keeper.listed(request.user) if keeper else []})
+    chats = keeper.listed(request.user) if keeper else []
+    return Json({"chats": [{**chat, "running": bool(host.answers.running(chat["id"]))} for chat in chats]})
 
 
 def _turns(host, mount, request: Request) -> Json:
     keeper = _keeper(host, mount)
     if not keeper:
         raise HostError("No such chat")
-    return Json(keeper.turns(str(request.query.get("chat", "")), request.user))
+    chat = str(request.query.get("chat", ""))
+    return Json({**keeper.turns(chat, request.user), "running": bool(host.answers.running(chat))})
 
 
 def _removed(host, mount, request: Request) -> Json:
@@ -114,7 +131,7 @@ def _stop(host, mount, request: Request) -> Json:
     return Json({"stopped": mount.chat.stop(str(request.json().get("chat", "")))})
 
 
-FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop, "chat/remove": _removed,
+FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop, "chat/remove": _removed, "chat/join": _joined,
          "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached,
          "files/open": shelf.opened}
 

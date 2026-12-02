@@ -18,6 +18,7 @@ import { ChatApi } from "./api.js";
 import { addFiles, moved } from "./attach.js";
 import { composer } from "./compose.js";
 import { choices, header, menu } from "./head.js";
+import { refreshed } from "./history.js";
 import { bubble, closeQuestions } from "./parts.js";
 import { styles } from "./styles.js";
 import { language, t } from "./texts.js";
@@ -59,6 +60,7 @@ export class AgentChat extends LitElement {
     if (!usable.includes(this.state.agent)) this.state = fresh((usable.includes(kept) ? kept : usable[0]) || "");
     closeQuestions(this.state.messages);
     this.agents = choices(info.agents);
+    if (this.kept) await refreshed(this);
   }
 
   key(name) {
@@ -86,7 +88,7 @@ export class AgentChat extends LitElement {
   working(state, on) {
     state.busy = on;
     if (on) this.live.set(state.id, state); else this.live.delete(state.id);
-    if (!on && state === this.state) this.save();
+    if (state === this.state) this.save();  // also when it begins: a page loaded anew finds its chat again
     this.requestUpdate();
   }
 
