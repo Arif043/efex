@@ -1,6 +1,7 @@
 """Commands for the automations of a root: make or change one, pause it, start it by hand, remove it, list them."""
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import replace
 from datetime import datetime
@@ -10,8 +11,16 @@ from automations import Automation, began, checked, from_stored
 from desk import Desk, Inbox
 from plan import at_times, distance, spaced
 from root import Root, RootError
+from runner import RUN
 from schedule import MANUAL, Clock
 from window import Window, days
+
+
+def _outside_a_run() -> None:
+    """A run does the task of its automation and arranges nothing: it makes, changes, starts and removes no
+    automation, not even the one it was started by. A command of a run carries the name of the run's chat."""
+    if os.environ.get("HOST_CHAT", "").startswith(RUN):
+        raise RootError("This is a run of an automation: it does its task and changes no automation. Tell the user what you would change.")
 
 
 def _split(given, by: str) -> list[str]:
@@ -58,6 +67,7 @@ def _found(root: Root, name: str) -> Automation:
 
 def automation_add(root: Root, args) -> None:
     """Makes an automation, or replaces the one of the same name."""
+    _outside_a_run()
     types = {name: entry["args"] for name, entry in event_types(root).items()}
     new = checked(_built(root, args), _split(args.when, ";"), types)
     _save(root, [*(item for item in _all(root) if item.name != new.name), new])
@@ -67,6 +77,7 @@ def automation_add(root: Root, args) -> None:
 
 
 def automation_remove(root: Root, args) -> None:
+    _outside_a_run()
     _save(root, [item for item in _all(root) if item.name != _found(root, args.name).name])
     Clock(Desk(root.folder)).forget(args.name)
     print(f"Automation '{args.name}' removed")
@@ -81,6 +92,7 @@ def automation_resume(root: Root, args) -> None:
 
 
 def _paused(root: Root, name: str, paused: bool) -> None:
+    _outside_a_run()
     found = _found(root, name)
     _save(root, [replace(item, paused=paused) if item.name == found.name else item for item in _all(root)])
     print(f"Automation '{name}' {'is paused: it starts nothing' if paused else 'is active again'}")
@@ -88,6 +100,7 @@ def _paused(root: Root, name: str, paused: bool) -> None:
 
 def automation_run(root: Root, args) -> None:
     """Starts it now, whatever would start it otherwise: the person who says so has approved it."""
+    _outside_a_run()
     found, moment, box = _found(root, args.name), datetime.now(), Inbox(Desk(root.folder))
     task = found.task(began(moment))
     item = box.add("approval", found.name, f"{found.called}: by hand", task,

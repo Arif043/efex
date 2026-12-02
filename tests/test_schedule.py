@@ -94,3 +94,19 @@ class TestScheduleCommand(AiosBase):
         item = json.loads(self.run_cli("view", "inbox")[1])
         self.assertEqual(item["items"], [])  # approved already: it waits for the agent, not for the user
         self.assertEqual((self.run_cli("automation-run", "nothing")[0], self.run_cli("automation-pause", "nothing")[0]), (2, 2))
+
+    def test_a_run_changes_no_automation_not_even_its_own(self):
+        import os
+        from unittest import mock
+        self.run_cli("init")
+        self.run_cli("automation-add", "--name", "calling", "--prompt", "Call me when a customer is added")
+        before = (self.root / "aios.json").read_text()
+        with mock.patch.dict(os.environ, {"HOST_CHAT": "run-5"}):  # a command of the agent in a run
+            for command in (["automation-add", "--name", "calling", "--prompt", "Something else"], ["automation-remove", "calling"],
+                            ["automation-pause", "calling"], ["automation-resume", "calling"], ["automation-run", "calling"]):
+                code, _, err = self.run_cli(*command)
+                self.assertEqual((code, "changes no automation" in err), (2, True), command)
+            self.assertEqual(self.run_cli("automations")[0], 0)  # looking is allowed
+        self.assertEqual((self.root / "aios.json").read_text(), before)
+        with mock.patch.dict(os.environ, {"HOST_CHAT": "c-1"}):  # in a chat a person asked for it
+            self.assertEqual(self.run_cli("automation-pause", "calling")[0], 0)

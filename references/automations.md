@@ -31,6 +31,10 @@ workspace's agent, and the mode. `automation-add` with the name of one that exis
 - **Active times:** `--days mo-fr --from 08:00 --to 18:00`. Outside them an event starts nothing; it is
   not caught up later. Without them an event always starts it. A schedule says its days and hours itself.
 - **No chains:** events that arrive while an automation runs start nothing. At most 20 runs an hour.
+- **A run does its task and arranges nothing.** The agent is told before the task that it is a run and what
+  started it. In a run the commands that make, change, pause, start or remove an automation are refused: write
+  a prompt as what is to be done when the moment has come ("A customer was added: call me"), not as a wish
+  ("call me when a customer is added").
 - **`--queue`:** for work that is handed over piece by piece. Events that arrive while the agent works wait
   and follow one at a time, instead of starting nothing.
 - Automations run only while the host runs. Until then events wait in their app and arrive at its next start.

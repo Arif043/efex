@@ -34,9 +34,11 @@ class Said:
 class FakeChat:
     """The root's agent: remembers its tasks, answers each one, and can be held back."""
     def __init__(self):
-        self.tasks, self.hold, self.by = [], False, []
+        self.tasks, self.told, self.hold, self.by = [], [], False, []
 
     def stream(self, agent, task, chat, model=""):
+        self.told.append(task)  # as the agent gets it: a run says what it is before the task
+        task = task.split("]\n\n", 1)[-1]
         self.tasks.append(task)
         self.by.append((agent, model))
         while self.hold:

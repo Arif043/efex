@@ -83,6 +83,18 @@ class TestReceiver(DeskBase):
         kept.begin("run-1", "ben", "auto", "And now?", [])  # nobody's own: the next account goes on with it
         self.assertEqual((kept.listed("anna"), kept.listed("ben")), ([], []))  # found with the automation, not among one's chats
 
+    def test_a_run_tells_the_agent_what_it_is_so_the_task_is_done_and_not_arranged(self):
+        receiver = self.receiver("auto", title="Calling")
+        receiver.receive(WON)
+        self.settle()
+        (told,) = self.chat.told
+        self.assertTrue(told.startswith('[This is a run of the automation "Calling", started by the event crm:deal.won.'))
+        self.assertTrue(told.endswith("]\n\nBrandt bought Contract"))
+        self.assertEqual(Chats(self.desk).listed("anna"), [])
+        from runner import framed
+        self.assertIn("started by its schedule.", framed("Morning", "schedule", "Plan"))
+        self.assertIn("started by a person, by hand.", framed("Morning", "manual", "Plan"))
+
     def test_only_a_run_that_failed_is_put_into_the_inbox(self):
         receiver = self.receiver("auto", title="Thanks")
         self.chat.stream = lambda *asked: iter([Said("text", "Half"), Said("error", "No agent is signed in")])
