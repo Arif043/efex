@@ -26,6 +26,12 @@ export class Slots {
     return entry;
   }
 
+  // Takes the app's page down, with all it showed. Shown again, it is mounted anew.
+  drop(name) {
+    this.mounted.get(name)?.element.remove();
+    this.mounted.delete(name);
+  }
+
   // Shows the app in the stage and hides the others. The app hears that its path changed.
   async show(stage, app) {
     const known = this.mounted.get(app.name);

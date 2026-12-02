@@ -33,7 +33,7 @@ const GERMAN = {
   "Unit": "Einheit", "minutes": "Minuten", "hours": "Stunden", "Start": "Start", "every": "alle",
   "It starts on these days only. A time that passes while the workspace is not running is not made up for.": "Startet nur an diesen Tagen. Eine Zeit, die verstreicht, während der Workspace nicht läuft, wird nicht nachgeholt.",
   "On an event of an app, or by the clock, the agent of the workspace gets a task.": "Bei einem Ereignis einer App oder nach Zeitplan bekommt der Agent des Arbeitsbereichs eine Aufgabe.",
-  "hourly": "Stündlich", "daily": "Täglich", "weekdays": "Werktags", "weekly": "Wöchentlich", "custom": "Eigener Cron-Ausdruck", "Hourly": "Stündlich", "Daily": "Täglich", "Weekdays": "Werktags",
+  "Quit": "Beenden", "hourly": "Stündlich", "daily": "Täglich", "weekdays": "Werktags", "weekly": "Wöchentlich", "custom": "Eigener Cron-Ausdruck", "Hourly": "Stündlich", "Daily": "Täglich", "Weekdays": "Werktags",
   "Day": "Tag", "Time": "Uhrzeit", "Add another trigger": "Weiteren Auslöser hinzufügen", "It starts only when you start it.": "Sie startet nur, wenn du sie startest.", "Only by hand": "Nur von Hand", "By hand": "Von Hand", "made up for": "nachgeholt", "paused": "pausiert", "skipped": "übersprungen",
   "Minute, hour, day, month, weekday. Sunday is 0. Example: 0 9 * * 1-5": "Minute, Stunde, Tag, Monat, Wochentag. Sonntag ist 0. Beispiel: 0 9 * * 1-5",
   "Several triggers may stand side by side.": "Mehrere Auslöser können nebeneinander stehen.",

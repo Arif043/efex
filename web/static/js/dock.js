@@ -7,6 +7,7 @@ import { AUTOMATIONS, FILES, INBOX, NOTES, RECORD, SETTINGS, USERS, VAULT } from
 import { appIcon, picture } from "./icons.js";
 import { entered } from "./lead.js";
 import { t } from "./texts.js";
+import "./dock-menu.js";
 
 export const AGENT = "_agent";  // like the inbox and the settings: no app can have a name that starts with "_"
 const OWN = [INBOX, AUTOMATIONS, FILES, VAULT, RECORD, USERS, SETTINGS];
@@ -37,11 +38,56 @@ function view(shell, name, text, mark, current) {
     ${appIcon({ picture: picture(mark) })}${dot("")}</a>`;
 }
 
+const HOLD_MS = 500;   // how long a finger rests on an icon before its menu opens
+const SLID_MS = 450;   // after this the page of an app that was quit has left the screen
+
+// What an icon of a started app answers to besides a tap: the right mouse button, the menu key, a long touch.
+function menuOf(shell, app) {
+  let timer = 0;
+  let held = false;
+  const open = (icon) => shell.renderRoot.querySelector("aios-dock-menu").open(app, icon);
+  return { stop: () => clearTimeout(timer), contextmenu: (event) => open(event.currentTarget),
+    pointerdown: (event) => {
+      held = false;
+      const icon = event.currentTarget;
+      if (event.pointerType !== "mouse") timer = setTimeout(() => { held = true; open(icon); }, HOLD_MS);
+    },
+    click: () => { if (held) held = false; else shell.host.go(app.target); } };
+}
+
 // An app that was started. It arrives with a spring; the one just started bounces once.
 function started(shell, app) {
   const current = shell.place === app.name;
-  return html`<a draggable="false" role="link" tabindex="0" @click=${() => shell.host.go(app.target)} @keydown=${entered} class="run ${shell.launched === app.name ? "launch" : ""}" title=${app.title} aria-label=${app.title}
+  const on = menuOf(shell, app);
+  return html`<a draggable="false" role="link" tabindex="0" aria-haspopup="menu" data-app=${app.name} @click=${on.click} @keydown=${entered} class="run ${shell.launched === app.name ? "launch" : ""}" title=${app.title} aria-label=${app.title}
+    @contextmenu=${on.contextmenu} @pointerdown=${on.pointerdown} @pointerup=${on.stop} @pointermove=${on.stop} @pointercancel=${on.stop}
     aria-current=${current ? "page" : nothing}>${appIcon(app)}${dot("on")}</a>`;
+}
+
+// The icon of an app that is quit leaves the dock the way it came: it lifts a little, then shrinks and sinks
+// while the icons beside it close the gap. Resolves when it is out of sight; whoever asked for less motion waits for nothing.
+function leave(shell, name) {
+  const icon = shell.renderRoot.querySelector(`.dock a.run[data-app="${name}"]`);
+  if (!icon || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  return icon.animate([{ maxWidth: "60px", marginLeft: "0px", opacity: 1, transform: "none" },
+    { maxWidth: "60px", marginLeft: "0px", opacity: 1, transform: "scale(1.14) translateY(-7px)", offset: 0.28 },
+    { maxWidth: "0px", marginLeft: "-14px", opacity: 0, transform: "scale(0.2) translateY(18px)" }],
+  { duration: 380, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" });
+}
+
+// Quits an app: it leaves the dock, and its page is taken down once it is out of sight. From the app itself the
+// way leads to the app menu. Started again, it begins anew, as after its window was closed.
+async function quit(shell, name) {
+  if (shell.place === name) {
+    shell.host.go("");
+    shell.path = shell.host.path();  // at once: an app that is shown counts as started
+  }
+  const leaving = leave(shell, name);
+  await leaving?.finished.catch(() => {});
+  shell.running = shell.running.filter((held) => held !== name);
+  await shell.updateComplete;
+  leaving?.cancel();  // the page may draw the next app with this very element: it must not stay out of sight
+  setTimeout(() => { if (!shell.running.includes(name)) shell.slots.drop(name); }, SLID_MS);
 }
 
 export function dock(shell) {
@@ -51,7 +97,8 @@ export function dock(shell) {
   const home = !agent && !running.some((app) => app.name === shell.place);
   return html`<i class="edge" aria-hidden="true"></i><nav class="dock" aria-label=${t("Views")}><div class="glass">
     ${view(shell, "", "Apps", "apps", home)}${view(shell, AGENT, "Agent", "agent", agent)}
-    ${running.length ? html`<span class="rule" aria-hidden="true"></span>` : nothing}${running.map((app) => started(shell, app))}<i class="here" aria-hidden="true"></i></div></nav>`;
+    ${running.length ? html`<span class="rule" aria-hidden="true"></span>` : nothing}${running.map((app) => started(shell, app))}<i class="here" aria-hidden="true"></i></div></nav>
+    <aios-dock-menu @quit=${(event) => quit(shell, event.detail)}></aios-dock-menu>`;
 }
 
 // Puts the bar under the icon of the place that is shown. Called after every drawing and whenever the
