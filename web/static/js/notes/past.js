@@ -12,8 +12,9 @@ const WHO = { agent: "Agent of the workspace", outside: "Changed outside the wor
 // What a version did, from the words the command left with it.
 const KINDS = [[/ added: /, "Added"], [/ written: /, "Changed"], [/ is now called: /, "Renamed"], [/ lies in /, "Moved"], [/ put back to /, "Put back"],
   [/ is there again: /, "Brought back"], [/^Changed outside/, "Changed"], [/^Note removed: /, "Removed"]];
-const kind = (what) => t((KINDS.find(([pattern]) => pattern.test(what)) || [0, "Changed"])[1]);
-const by = (entry) => `${when.format(new Date(entry.time))} · ${WHO[entry.who] ? t(WHO[entry.who]) : entry.who}`;
+// The first version of all is the knowledge base as it was when its past began: nobody changed anything in it.
+const kindOf = (entry) => t(entry.first ? "First version" : (KINDS.find(([pattern]) => pattern.test(entry.what)) || [0, "Changed"])[1]);
+const by = (entry) => [when.format(new Date(entry.time)), entry.first ? "" : WHO[entry.who] ? t(WHO[entry.who]) : entry.who].filter(Boolean).join(" · ");
 
 export class NotesPast extends LitElement {
   // api: the calls to the workspace. what: "note", "removed" or "" for closed. note: the note whose versions are shown.
@@ -67,7 +68,7 @@ export class NotesPast extends LitElement {
     const { shown } = this;
     const lines = (shown.changed || "").split("\n").filter((line) => line.trim());
     const drawn = lines.length ? lines.map((line) => html`<span class=${line[0] === "+" ? "add" : line[0] === "-" ? "del" : ""}>${line.slice(1) || " "}\n</span>`) : shown.content;
-    return html`<ui-group heading=${`${kind(shown.what)} · ${by(shown)}`}><ui-row wide><pre>${drawn}</pre></ui-row>
+    return html`<ui-group heading=${`${kindOf(shown)} · ${by(shown)}`}><ui-row wide><pre>${drawn}</pre></ui-row>
       <ui-row><ui-button kind="quiet" @click=${() => { this.shown = null; }}>${t("All versions")}</ui-button>
         ${shown.version === this.versions[0]?.version ? nothing : html`<ui-button kind="filled" @click=${this.putBack}>${t("Put back to this version")}</ui-button>`}</ui-row></ui-group>`;
   }
@@ -79,7 +80,7 @@ export class NotesPast extends LitElement {
       return html`<ui-group foot=${t("A note that is brought back is there again as it last was, in its folder.")}>
         ${rows.length ? rows : html`<ui-row label=${t("No note was removed.")}></ui-row>`}</ui-group>`;
     }
-    const rows = this.versions.map((entry, index) => html`<ui-row press label=${kind(entry.what)} detail=${by(entry)} @click=${() => this.show(entry)}>${index ? nothing : t("now")}</ui-row>`);
+    const rows = this.versions.map((entry, index) => html`<ui-row press label=${kindOf(entry)} detail=${by(entry)} @click=${() => this.show(entry)}>${index ? nothing : t("now")}</ui-row>`);
     return html`<ui-group foot=${t("Every change of this note, the newest first. Choose one to see what it changed.")}>
       ${rows.length ? rows : html`<ui-row label=${t("No version is kept of this note yet.")}></ui-row>`}</ui-group>`;
   }

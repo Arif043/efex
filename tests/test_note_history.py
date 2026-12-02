@@ -64,6 +64,17 @@ class TestNoteHistory(NotesBase):
             self.run_cli("note-write", number, "--text", text)
         self.assertEqual((len(self.versions(number)), self.view("version", number, "--text", self.versions(number)[0]["version"])["content"].strip()), (2, "Nach 14 Tagen."))
 
+    def test_a_pause_or_a_long_stretch_of_writing_begins_a_new_version(self):
+        import note_history
+        number = self.note("Mahnwesen", "N")
+        self.run_cli("note-write", number, "--text", "Na")
+        with mock.patch.object(note_history, "PAUSE", note_history.timedelta(0)):  # the last save is long ago
+            self.run_cli("note-write", number, "--text", "Nach")
+        with mock.patch.object(note_history, "LONGEST", note_history.timedelta(0)):  # the version began long ago
+            self.run_cli("note-write", number, "--text", "Nach 14 Tagen.")
+        self.assertEqual(len(self.versions(number)), 4)
+        self.assertEqual([entry["first"] for entry in self.versions(number)], [False, False, False, True])
+
     def test_what_an_editor_keeps_for_itself_is_no_version(self):
         (self.base / ".obsidian").mkdir()
         (self.base / ".obsidian" / "workspace.json").write_text("{}")

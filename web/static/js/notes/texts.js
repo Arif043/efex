@@ -20,7 +20,7 @@ const GERMAN = {
   "Linked from": "Verlinkt von", "Links to": "Verlinkt auf", "Not written yet": "Noch nicht geschrieben",
   "No note links here.": "Keine Notiz verlinkt hierher.",
   "History": "Verlauf", "Removed notes": "Entfernte Notizen", "Agent of the workspace": "Agent des Arbeitsbereichs", "Changed outside the workspace": "außerhalb geändert",
-  "Added": "Angelegt", "Changed": "Geändert", "Renamed": "Umbenannt", "Moved": "Verschoben", "Put back": "Zurückgesetzt", "Brought back": "Zurückgeholt", "Removed": "Entfernt",
+  "First version": "Erster Stand", "Added": "Angelegt", "Changed": "Geändert", "Renamed": "Umbenannt", "Moved": "Verschoben", "Put back": "Zurückgesetzt", "Brought back": "Zurückgeholt", "Removed": "Entfernt",
   "now": "jetzt", "All versions": "Alle Stände", "Put back to this version": "Auf diesen Stand zurücksetzen", "Put the note back to this version?": "Die Notiz auf diesen Stand zurücksetzen?",
   "The note as it is now stays a version: you can come back to it.": "Die Notiz, wie sie jetzt ist, bleibt ein Stand: Du kannst zu ihr zurück.",
   "Bring back": "Zurückholen", "No note was removed.": "Keine Notiz wurde entfernt.", "A note that is brought back is there again as it last was, in its folder.": "Eine zurückgeholte Notiz ist wieder da, wie sie zuletzt war, in ihrem Ordner.",
