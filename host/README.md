@@ -88,6 +88,9 @@ worker and its agents, and names a file (`$AIOS_LOG`) the function appends to. T
 after every command it called and at every look at the app, and notes it under the name the app is mounted with
 (`logs.py`). Without a host the function prints to standard error.
 
+An exception no script caught is logged as an error without the app doing anything (`sdk/sitecustomize.py`), and a
+command of a page that fails is noted with what it printed: the page is told, and so is the record.
+
 A route of the contract with `"admin": true` is answered to administrators only, for what may hold other people's
 data.
 

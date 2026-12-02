@@ -10,14 +10,19 @@ from .core import NOT_FOUND, Events, Json, Request
 from .routes import filled, find
 
 
-def _contract(mount, method: str, path: str, values: dict, admin: bool = False):
+def _contract(host, mount, method: str, path: str, values: dict, admin: bool = False):
     found = find(mount.app, method, path)
     if found is None:
         return NOT_FOUND
     route, from_path = found
     if route.admin and not admin:
         raise HostError("Only an administrator may see this.")
-    data = mount.cli.json(filled(route, {**values, **from_path}))
+    command = filled(route, {**values, **from_path})
+    try:
+        data = mount.cli.json(command)
+    except (HostError, ValueError) as error:  # the page is told, and so is the record: nobody else would see it
+        host.note(mount.name, "error", command[0], str(error))
+        raise
     return files.hand_back(Path(str(data.get("path", "")))) if route.kind == "file" else Json(data)
 
 
@@ -36,7 +41,10 @@ def _chat(host, mount, request: Request) -> Events:
 
 
 def _run(host, mount, request: Request) -> Json:
-    done = Json(mount.cli.page_command(request.json()))
+    asked = request.json()
+    done = Json(mount.cli.page_command(asked))
+    if not done.data["ok"]:  # the page is told, and so is the record
+        host.note(mount.name, "error", str(asked.get("command")), done.data["error"] or done.data["output"] or "The command failed.")
     host.settled()  # the command may have added an app or taken one out
     host.wake(mount)
     return done
@@ -73,10 +81,10 @@ def handle(host, mount, request: Request):
     """The reply to a request under an app's api/."""
     if request.method == "GET":
         own = {"chat/info": _info, "files": shelf.listed}.get(request.path)
-        return own(host, mount, request) if own else _contract(mount, "get", request.path, request.query, request.admin)
+        return own(host, mount, request) if own else _contract(host, mount, "get", request.path, request.query, request.admin)
     if request.path in FIXED:
         return FIXED[request.path](host, mount, request)
     body = request.json()
     if not all(isinstance(value, (str, int, float)) for value in body.values()):
         raise HostError("Values of a request must be plain")
-    return _contract(mount, "post", request.path, body, request.admin)
+    return _contract(host, mount, "post", request.path, body, request.admin)
