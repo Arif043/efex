@@ -52,8 +52,15 @@ class Receiver(Subscriber):
         new = self._desk.run("insert or ignore into events values (?, ?, ?, ?, ?, ?)", event.app, event.id, event.type,
                              event.time, json.dumps(event.args, ensure_ascii=False), state)
         self._told()
-        for automation in self._matching(event) if new and not busy else []:
-            self._triggered(automation, event)
+        for automation in self._matching(event) if new else []:
+            self._triggered(automation, event) if not busy else self._missed(automation, event)
+
+    def _missed(self, automation, event: Event) -> None:
+        """An event that would have started an automation came while the agent worked. One that queues takes it
+        afterwards; for any other it is gone, and the record says so."""
+        if not automation.queue:
+            self._record.add(event.app, "warning", "automation", f"'{automation.called}' did not start on {event.type}: the agent of the "
+                             "workspace was at work. An automation that queues lets such an event wait.")
 
     def _told(self) -> None:
         """The pages of the workspace look again: the inbox, the runs or the events changed."""

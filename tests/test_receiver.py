@@ -123,6 +123,8 @@ class TestReceiver(DeskBase):
         self.settle()
         self.assertEqual(len(self.chat.tasks), 1)
         self.assertEqual([row["quiet"] for row in self.desk.rows("select quiet from events order by id")], [0, 1])
+        (missed,) = self.desk.rows("select app, level, text from log where level = 'warning'")  # the record says what was lost
+        self.assertEqual((missed["app"], "'thanks' did not start on deal.won" in missed["text"]), ("crm", True))
 
     def test_an_automation_that_queues_takes_waiting_events_one_after_the_other(self):
         receiver = self.receiver("auto", queue=True)

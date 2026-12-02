@@ -41,7 +41,7 @@ def view_inbox(root: Root) -> dict:
     runs = [{**run, "chat": chat_of(run["id"]) if chat_of(run["id"]) in kept else ""} for run in Runs(desk).recent(80)]
     return {"items": Inbox(desk).open(), "automations": [from_stored(entry).stored() for entry in root.automations()], "runs": runs,
             "types": event_types(root), "apps": {app["name"]: app["title"] for app in described(root)},
-            "events": desk.rows("select app, id, type, time, args, quiet from events order by rowid desc limit 20"), **call_commands.view(root)}
+            "events": desk.rows("select app, id, type, time, args, quiet from events order by rowid desc limit 60"), **call_commands.view(root)}
 
 
 def print_view(root: Root) -> None:

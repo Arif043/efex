@@ -27,6 +27,10 @@ export function active(window) {
 // What a run was started by, with the word for one that came late: its time had passed while nobody looked.
 export const cause = (run, desk) => `${named(run.event, desk)}${run.event.endsWith(" late") ? ` · ${t("made up for")}` : ""}`;
 
+// What an event carried, and whether it started nothing because the agent was at work.
+const carried = (event) => [...Object.values(JSON.parse(event.args)).slice(1).map((value) => String(value).slice(0, 120)),
+  event.quiet === 1 ? t("during a run, started nothing") : event.quiet === 2 ? t("waits for the agent") : ""].filter((part) => part !== "").join(" · ");
+
 export class AiosAutomationDetail extends Page {
   // entry: the automation. desk: its runs, and the events the apps declare.
   static properties = { ...Page.properties, entry: { attribute: false }, desk: { attribute: false } };
@@ -52,6 +56,16 @@ export class AiosAutomationDetail extends Page {
       <ui-group heading=${t("Prompt")}><ui-row wide><p class="prompt">${entry.prompt}</p></ui-row></ui-group>`;
   }
 
+  // The last events of the kinds that start this automation: what came, and whether it started something.
+  get events() {
+    const { entry, desk } = this;
+    const came = desk.events.filter((event) => entry.on.includes(`${event.app}:${event.type}`)).slice(0, 15);
+    if (!entry.on.length) return nothing;
+    return html`<ui-group heading=${t("Events")} foot=${t("What the apps reported of the kinds that start this automation.")}>
+      ${came.length ? came.map((event) => html`<ui-row label=${`${named(`${event.app}:${event.type}`, desk)} · ${event.time.replace("T", " ").slice(5, 16)}`} detail=${carried(event) || nothing}></ui-row>`)
+        : html`<ui-row label=${t("None came yet.")}></ui-row>`}</ui-group>`;
+  }
+
   async remove() {
     if (confirm(t("Remove this automation?")) && await this.act("automation-remove", [this.entry.name])) say(this, "back");
   }
@@ -65,7 +79,7 @@ export class AiosAutomationDetail extends Page {
         <ui-button @click=${() => say(this, "edit")}>${t("Edit")}</ui-button><ui-button kind="bad" @click=${this.remove}>${t("Remove")}</ui-button></div>
       ${this.about}
       <ui-group heading=${t("History")} foot=${t("Every start of this automation: what the agent answered, and why a start did not happen.")}>
-        ${runs.length ? runs.map((run) => this.ran(run)) : html`<ui-row label=${t("It has not started yet.")}></ui-row>`}</ui-group>`;
+        ${runs.length ? runs.map((run) => this.ran(run)) : html`<ui-row label=${t("It has not started yet.")}></ui-row>`}</ui-group>${this.events}`;
   }
 }
 
