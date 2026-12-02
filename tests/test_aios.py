@@ -55,6 +55,11 @@ class TestRoot(AiosBase):
         shared, own = (self.root / "AGENTS.md").read_text(), (self.root / "_agent" / "AGENTS.md").read_text()
         self.assertEqual(("## Knowledge base" in shared, "## Working here" in shared, "aios:apps" in shared), (True, False, False))
         self.assertEqual(("## Working here" in own, "aios:apps" in own, "## Flows between apps" in own), (True, True, True))
+        # the agent's instructions are there before any host started, and the file names one command line
+        self.assertEqual((own.count("<!-- host:instructions"), own.count("# The agent of this workspace")), (1, 1))
+        self.assertEqual({line.split(" ask <app>")[0].strip(" `") for line in own.splitlines() if " ask <app> " in line and "scripts/aios.py" in line},
+                         {f"{sys.executable} {HOME / 'scripts' / 'aios.py'} --root {self.root}"})
+        self.assertNotIn("python3 ", own.split("## Working here")[1])  # what is added below repeats no command line
         self.assertEqual(self.run_cli("init")[0], 2)
 
     def test_add_takes_the_name_from_the_contract_and_keeps_the_folder_relative(self):

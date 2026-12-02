@@ -110,8 +110,11 @@ app's check after the answer and give the agent one round to fix what is open.
 ## Done means
 
 - All writing commands ran without `Error:`.
-- `check` reports every app as `ok`, or the open points are named to the user. Of the lines `NOTE …` under
-  `wissensbasis` none is one you caused; what was open before is named, not concealed.
+- After you wrote or changed notes: `check`, and of the lines `NOTE …` under `wissensbasis` none is one you
+  caused; what was open before is named, not concealed.
+- What `check` reports of an app is that app's, not yours: nobody hands it to you after your answer, and you do
+  not go looking for it. It is looked at when you hand a task to that app, whose agent then gets its own check,
+  or when the user asks what is open.
 - Every note written or changed is named in the final message as `[[Title]]`, with the reviewer's verdict in
   its real extent.
 - For a delegated task the final message says per app what its agent reported.

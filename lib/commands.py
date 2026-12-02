@@ -16,6 +16,8 @@ import shared
 import vault_commands
 import voice_commands
 from apps import contract, described, open_points
+from host import load
+from host.instructions import placed
 from root import Mount, Root, RootError
 
 HOME = Path(__file__).resolve().parent.parent  # the folder of aios itself
@@ -23,8 +25,9 @@ SCRIPT = HOME / "scripts" / "aios.py"
 
 
 def call(root: Root) -> str:
-    """This command line as an agent has to type it for this root."""
-    return " ".join(shlex.quote(part) for part in ("python3", str(SCRIPT), "--root", str(root.folder)))
+    """This command line as an agent has to type it for this root, with the Python that runs this very command:
+    inside a host that is the host's own, the one its agent may run without a question (host/cli.py)."""
+    return " ".join(shlex.quote(part) for part in (sys.executable or "python3", str(SCRIPT), "--root", str(root.folder)))
 
 
 def written(root: Root, title: str, mounts: list[Mount]) -> None:
@@ -32,6 +35,7 @@ def written(root: Root, title: str, mounts: list[Mount]) -> None:
     knowledge base and the link to it in every app's folder."""
     root.save(title, mounts)
     agents_file.write(root.folder, title, described(root), {"call": call(root), "home": str(HOME), "folder": shared.FOLDER})
+    placed(root.folder / agents_file.OWN, load(HOME).instructions.format(skill=HOME, workdir=root.folder, call=call(root)))  # there before any host started
     for folder in (root.folder, root.folder / agents_file.OWN):  # where older versions of aios put the subagents
         helpers.cleared(HOME / "agents", folder)
     for problem in shared.linked(root):

@@ -118,13 +118,6 @@
     "vault-set",
     "vault-remove"
   ],
-  "check": {
-    "run": [
-      "check"
-    ],
-    "lines": "^  (?!NOTE )",
-    "advice": "Hand each open point of an app to that app with 'ask'. A missing link to the knowledge base: run 'link'. Name what remains open in the final message."
-  },
   "chat": {
     "delegates": true,
     "subagents": "agents",

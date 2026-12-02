@@ -13,7 +13,8 @@ class TestContract(NotesBase):
     def test_every_command_and_route_of_the_contract_exists(self):
         app, known = load(HOME), set(aios.GUIDE)
         self.assertLessEqual(app.commands, known)
-        self.assertLessEqual({route.args[0] for route in app.routes} | {app.check[0]}, known)
+        self.assertLessEqual({route.args[0] for route in app.routes}, known)
+        self.assertEqual(app.check, ())  # the workspace's agent is handed no open points after its answer: an app's are that app's
         self.assertLessEqual({route.args[1] for route in app.routes}, set(aios.commands.VIEWS))
 
     def test_the_review_package_names_every_note_with_the_root_in_the_command(self):

@@ -7,7 +7,12 @@ An agent reads the file of the folder it starts in and of every folder above. So
                            over, the flows between apps. No app's agent reads it.
 
 What stands between two marks is written by aios, and written again whenever the root changes or its host
-starts: a new version of aios brings its rules into every root. Everything else belongs to the user and stays."""
+starts: a new version of aios brings its rules into every root. Everything else belongs to the user and stays.
+
+The agent's instructions themselves stand at the top of its file, as its contract gives them (app.json:
+chat.instructions; host/instructions.py puts them there). Whoever writes them, the host at its start or a command
+of aios, names the command line as it runs itself: so the file names one command line, and it is the one the
+agent may run without a question. "Working here" below adds only what those instructions do not say."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -31,26 +36,19 @@ the file is the title, and a note links to another as `[[Title]]`. It is the sha
 - **A person** may write there too, in the dashboard or with an editor."""
 WORK = """## Working here
 
-The agent of this workspace hands work over. It never does a task of an app itself: what no app can do, it
-reports. The knowledge base is its own work.
+What the agent's instructions at the top of this file do not say. Every command named here is typed after the
+command line those instructions give, e.g. `<that command line> check`.
 
-- **A task that belongs to one app:** hand it to that app's own agent, which knows its rules:
-  `{call} ask <app> "<the task in full sentences, with every name and date it needs>"`.
-  Do not call an app's command line yourself and do not change files in its folder.
-- **An app's agent asks back:** answer in the same conversation, `{call} ask <app> --talk <name> "<answer>"`.
-  The name stands under its answer. It still knows what was said; a new `ask` without `--talk` knows nothing.
-- **A task across apps:** split it, hand each part to its app, connect the answers here.
-- **What is there:** `{call} context`. **Is anything open:** `{call} check`.
-- **The knowledge base is yours to keep**, through `{call} note-…` only and by the rules of the Zettelkasten:
-  read `{home}/references/zettelkasten.md` directly before the first note you write or change. Search before
-  you write. After new or rewritten notes an independent reviewer judges: `{home}/references/review.md`.
-  `{call} check` names what breaks the rules.
-- **Something cannot wait for the inbox:** ring the user, `{call} call --reason "<one line>" --text "<what
-  happened and what you need>"`. Only for what costs money, a customer or a deadline within hours.
-- **Automations, the inbox, calls, and when a task is done:** `{home}/references/workspace.md`. Read it before the
-  first task of a run.
-- In the folder of the workspace itself only what aios keeps lives: `AGENTS.md`, `aios.json`, the knowledge
-  base, this folder. No app writes there."""
+- **Is anything open, when the user asks:** `check`. It also names what breaks the rules of the knowledge base.
+- **Before you write a note:** search. **After new or rewritten notes** an independent reviewer judges:
+  `{home}/references/review.md`.
+- **An app's agent that asked back** is answered under the name that stands under its answer (`--talk <name>`):
+  it still knows what was said. A new `ask` without that name knows nothing of it.
+- **Something cannot wait for the inbox:** ring the user, `call --reason "<one line>" --text "<what happened and
+  what you need>"`. Only for what costs money, a customer or a deadline within hours.
+- **An app's folder and command line are the app's.** Do not call an app's command line yourself and do not
+  change files in its folder. In the folder of the workspace itself only what aios keeps lives: `AGENTS.md`,
+  `aios.json`, the knowledge base, this folder. No app writes there."""
 SHARED = """# {title}
 
 This folder is a workspace: several apps, each a skill that works in its own folder. Every agent that works
