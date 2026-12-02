@@ -16,6 +16,7 @@ import { TOKENS, worded } from "./chat-look.js";
 import { AGENT, away, dock, dockMode, keptDock, mark, startable } from "./dock.js";
 import "./files.js";
 import { AUTOMATIONS, FILES, INBOX, NOTES, RECORD, SETTINGS, USERS, VAULT } from "./home.js";
+import { rise } from "./home-motion.js";
 import "./inbox.js";
 import { ownMenu } from "./lead.js";
 import { lens } from "./lens.js";
@@ -139,6 +140,7 @@ export class AiosApp extends LitElement {
   firstUpdated() {
     const glass = this.renderRoot.querySelector(".glass");
     new ResizeObserver(() => { mark(this.renderRoot); lens(this.renderRoot, glass); }).observe(glass);  // ends with the element
+    rise(this.renderRoot);
   }
 
   updated(changed) {

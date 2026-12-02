@@ -1,4 +1,5 @@
-// How the app menu moves: tiles glide to their new places when their order changes, a tile that goes into a
+// How the app menu moves: at the first sight of the dashboard the tiles come in from further out, the middle
+// ones first, while the dock rises and the wallpaper settles; tiles glide to their new places when their order changes, a tile that goes into a
 // folder shrinks into its small picture there while a new folder forms around it, a folder that is given up
 // fades while its tiles fly back, and a folder opens out of its tile and closes back into it. Whoever asked the
 // system for less motion gets none: everything is at once where it belongs.
@@ -6,6 +7,8 @@ const EASE = "cubic-bezier(0.2, 0.9, 0.3, 1)";
 const GLIDE_MS = 340;
 const OPEN_MS = 360;
 const CLOSE_MS = 230;
+const ARRIVE_MS = 640;
+const SPREAD = 0.45;  // how much further out a tile begins, as a part of its way from the middle of the menu
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tilesOf = (root) => [...root.querySelectorAll(".tiles > [data-id]")].filter((tile) => !tile.closest(".leaving"));
 const middle = (box) => [box.left + box.width / 2, box.top + box.height / 2];
@@ -73,4 +76,26 @@ export function fold(panel, tile) {
   const closing = { duration: CLOSE_MS, easing: "cubic-bezier(0.4, 0, 0.8, 0.4)", fill: "forwards" };
   panel.parentElement.animate([{ opacity: 1 }, { opacity: 0 }], closing);
   return panel.animate([{ transform: "none", opacity: 1 }, onTile(panel, tile)], closing).finished.catch(() => {});
+}
+
+// The first sight of the menu: every tile comes in from further out and a little larger, those in the middle
+// first, and the title fades in. A menu that is not in sight stays as it is.
+export function arrive(root) {
+  const menu = root.querySelector(".menu")?.getBoundingClientRect();
+  if (calm() || !menu?.width) return;
+  const [mx, my] = middle(menu);
+  for (const tile of tilesOf(root)) {
+    const [x, y] = middle(tile.getBoundingClientRect());
+    const far = Math.hypot(x - mx, y - my);
+    tile.animate([{ transform: `translate(${(x - mx) * SPREAD}px, ${(y - my) * SPREAD}px) scale(1.25)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: ARRIVE_MS, delay: 80 + far * 0.35, easing: EASE, fill: "backwards" });
+  }
+  root.querySelector("h1")?.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: ARRIVE_MS, easing: "ease-out" });
+}
+
+// The first sight of the dashboard around the menu: the dock rises from below, the wallpaper settles from a little nearer.
+export function rise(root) {
+  if (calm()) return;
+  root.querySelector(".dock")?.animate([{ translate: "0 140%", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: ARRIVE_MS, delay: 220, easing: EASE, fill: "backwards" });
+  root.querySelector(".wall i")?.animate([{ scale: 1.08 }, { scale: 1 }], { duration: ARRIVE_MS * 1.6, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
 }

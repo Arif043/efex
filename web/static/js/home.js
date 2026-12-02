@@ -6,7 +6,7 @@
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
-import { fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
+import { arrive, fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
 import { appIcon, picture } from "./icons.js";
 import { arranged, idOf, isFolder, joined, keep, kept, moved, renamed } from "./layout.js";
 import { entered } from "./lead.js";
@@ -81,6 +81,10 @@ export class AiosHome extends Page {
     if (this.drag.done) return;
     if (!folder) await fold(this.renderRoot.querySelector(".panel"), this.tileOf(this.opened));
     this.opened = folder;
+  }
+
+  firstUpdated() {
+    arrive(this.renderRoot);
   }
 
   updated(changed) {
