@@ -1,6 +1,6 @@
 // The app "Record": what the apps and the workspace logged, and what the host saw of the apps that nobody would
 // see otherwise. A command of an app that broke, an event that was not taken, what a worker printed, a run that
-// began and how it ended. Newest first, chosen by app and by how much an entry weighs; an entry that came again
+// began and how it ended. Newest first, chosen by app and by level; an entry that came again
 // and again is one line that says how often. Only an administrator reads it: an entry may hold what a
 // customer wrote. It is the element <aios-record>, which asks the workspace whenever it comes into sight and
 // whenever the workspace says something changed.
@@ -11,7 +11,6 @@ import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
 
 const LEVELS = [["", "All"], ["info", "Info"], ["warning", "Warnings"], ["error", "Errors"]];
-const WEIGHT = { debug: 0, info: 1, warning: 2, error: 3 };
 const moment = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "medium" });
 const own = css`
 :host { gap: 20px; }
@@ -44,7 +43,7 @@ export class AiosRecord extends Page {
   }
 
   get shown() {
-    return this.held.entries.filter((entry) => (!this.app || entry.app === this.app) && WEIGHT[entry.level] >= (WEIGHT[this.level] || 0));
+    return this.held.entries.filter((entry) => (!this.app || entry.app === this.app) && (!this.level || entry.level === this.level));
   }
 
   // One entry: its first line and where it comes from; a longer one opens.
