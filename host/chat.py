@@ -94,7 +94,7 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
     markers: names of files that mark the folder the apps are composed in. Codex reads the AGENTS.md from there
     down, as Claude Code does by itself: what stands above an app reaches its agent."""
     call, helpers = cli.quoted(), subagents(app.folder, app.subagents)
-    env = {**({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, helpers)}
+    env = {**cli.env, **({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, helpers)}
     allowed = (f"Bash({call} *)", "Read", "Glob", "Grep", *app.tools, *(f"Agent({name})" for name in helpers))
 
     def tidy(event: Event) -> Event:  # tool lines without the long paths of command and skill

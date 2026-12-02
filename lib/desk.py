@@ -25,7 +25,8 @@ create table if not exists runs (id integer primary key autoincrement, automatio
 create table if not exists calls (id integer primary key autoincrement, reason text not null, text text not null,
     state text not null default 'ringing', created text not null, ended text not null default '');
 create table if not exists log (id integer primary key autoincrement, time text not null, app text not null,
-    level text not null, source text not null, text text not null);
+    level text not null, source text not null, text text not null, count integer not null default 1,
+    first text not null default '');
 create table if not exists vault (name text primary key, sealed text not null, changed text not null);
 create table if not exists vault_ring (id text not null);
 """

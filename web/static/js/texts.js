@@ -56,7 +56,8 @@ const GERMAN = {
   "No automation yet.": "Noch keine Automatisierung.",
   "Record": "Protokoll", "All apps": "Alle Apps", "App": "App", "Level": "Stufe", "All": "Alle", "Warnings": "Warnungen", "Errors": "Fehler",
   "info": "Hinweis", "warning": "Warnung", "error": "Fehler",
-  "What the host saw of the apps: commands that broke, events it did not take, what a worker printed, runs. The newest 300.": "Was der Host von den Apps gesehen hat: gescheiterte Befehle, nicht angenommene Ereignisse, Ausgaben der Dauerprozesse, Läufe. Die neuesten 300.",
+  "What the apps and the workspace logged, and what the host saw of the apps: commands that broke, events it did not take, runs. What repeats is one entry. The newest 300.": "Was die Apps und aios protokolliert haben und was der Host von den Apps gesehen hat: gescheiterte Befehle, nicht angenommene Ereignisse, Läufe. Wiederholungen stehen als ein Eintrag. Die neuesten 300.",
+  "since": "seit", "debug": "Debug",
   "Folder": "Ordner", "Name of the folder": "Name des Ordners",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };

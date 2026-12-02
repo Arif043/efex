@@ -25,6 +25,7 @@ from .listen import Listen, Server
 from .mounting import Mounting
 from .routes import fill
 from .speech import local_transcriber
+from .logs import Spool
 from .subagents import installed
 from .workers import Workers
 
@@ -38,10 +39,11 @@ def mounted(skill: Path, workdir: Path, files: Path, idle_seconds: float = 900, 
     """The app of a skill for one working directory. files: where its chats keep attached files.
     markers: names of files that mark the folder the apps are composed in (chat.py)."""
     app = load(skill)
-    cli = Cli(app, workdir)
+    logs = Spool(files / "_logs" / f"{name or app.name}.jsonl")
+    cli = Cli(app, workdir, env=logs.env)
     chat = agent_chat(app, cli, workdir, Pool(idle_seconds), address, markers)
     helper = lambda subagent: helper_chat(app, workdir, Pool(idle_seconds), subagent, markers)  # noqa: E731
-    return Mounted(app, cli, chat, Attachments(files / (name or app.name), app.attached), name or app.name, helper)
+    return Mounted(app, cli, chat, Attachments(files / (name or app.name), app.attached), name or app.name, helper, logs)
 
 
 def host_of(apps: dict, files: Path, idle_seconds: float = 900, url: str = "", pump: Pump | None = None) -> Host:
@@ -97,11 +99,16 @@ def _left(host: Host, address: str, files: Path, prefix: str, mount: Mounted) ->
     mount.attachments.clear_all()
 
 
+def _heard(host: Host, mount) -> None:
+    """What the app logs in a command the host calls is taken as soon as the command ended (logs.py)."""
+    mount.cli.after = lambda: host.heard(mount)
+
+
 def _mounting(host: Host, apps, address: str, files: Path, idle_seconds: float) -> Mounting:
     """Who keeps the apps of this host as 'apps' names them: a dict, or a function that gives one."""
     reach = {"HOST_URL": address, "HOST_TOKEN": host.token}
     make = lambda prefix, entry: mounted(entry[0], entry[1], files, idle_seconds, reach, prefix.rsplit("/", 1)[-1], *entry[2:])  # noqa: E731
-    joined = lambda prefix, mount: (_subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount),  # noqa: E731
+    joined = lambda prefix, mount: (_heard(host, mount), _subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount),  # noqa: E731
                                     installed(mount.app.folder, mount.app.subagents))
     broken = lambda prefix, error: host.note(prefix.rsplit("/", 1)[-1], "error", "mount", f"The app could not be mounted: {error}")  # noqa: E731
     return Mounting(apps if callable(apps) else lambda: apps, make, joined, lambda prefix, mount: _left(host, address, files, prefix, mount), broken)

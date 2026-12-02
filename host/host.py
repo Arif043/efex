@@ -21,6 +21,7 @@ class Mounted:
     attachments: Attachments
     name: str = ""      # the name it is mounted under, for its events
     helper: object = None  # name -> AgentChat: one of its subagents as an agent of its own (chat.py)
+    logs: object = None  # logs.Spool: what its scripts logged and the host has not taken yet
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,11 @@ class Host:
         except Exception:  # noqa: BLE001
             pass
 
+    def heard(self, mount: Mounted) -> None:
+        """Takes what the scripts of the app logged since the last look into the record."""
+        for entry in mount.logs.taken() if mount.logs else []:
+            self.note(mount.name, entry["level"], entry["source"], entry["text"])
+
     def wake(self, mount: Mounted) -> int:
         """Looks for new events of the app and tells its open pages. Never fails the request that caused the look."""
         try:
@@ -66,6 +72,7 @@ class Host:
             self.note(mount.name, "error", "events", f"Its events could not be read: {error}")
             return 0
         finally:
+            self.heard(mount)
             self.changed(mount)
             if self.orders:  # what is new may be work the app wants done
                 self.orders.look(self, self._prefix(mount), mount)

@@ -3,6 +3,7 @@ one in its contract ("worker"). They start with the host and end with it, or wit
 into a running host or leaves it."""
 from __future__ import annotations
 
+import os
 import subprocess
 import threading
 
@@ -18,7 +19,8 @@ class Workers:
         """A worker that cannot start, or ends by itself, stops nothing: its app says what it misses."""
         if not mount.app.worker:
             return
-        heard = {"stdin": subprocess.DEVNULL, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "text": True}
+        heard = {"stdin": subprocess.DEVNULL, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "text": True,
+                 "env": {**os.environ, **mount.cli.env}}
         try:
             self._running[prefix] = self._start(mount.cli.command(list(mount.app.worker)), **heard)
         except OSError as error:

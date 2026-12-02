@@ -10,7 +10,8 @@ from root import Root
 def log(root: Root, args) -> None:
     entries = Record(Desk(root.folder)).recent(args.last, args.app or "", args.level or "")
     for entry in reversed(entries):
-        print(f"{entry['time']} [{entry['level']}] {entry['app']} {entry['source']}: {entry['text']}")
+        times = f" ({entry['count']} times since {entry['first']})" if entry["count"] > 1 else ""
+        print(f"{entry['time']} [{entry['level']}] {entry['app']} {entry['source']}: {entry['text']}{times}")
     if not entries:
         print("Nothing in the record.")
 
@@ -26,6 +27,6 @@ def _log_options(p) -> None:
     p.add_argument("--level", choices=LEVELS, help="this level and what weighs more, e.g. warning: warnings and errors")
 
 
-GUIDE = {"log": ("the record: what the host saw of the apps, e.g. a command that broke or a worker that ended",
+GUIDE = {"log": ("the record: what the apps logged and what the host saw of them, e.g. a command that broke or a worker that ended",
                  "log --level error", log)}
 OPTIONS = {"log": _log_options}

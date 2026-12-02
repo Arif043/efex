@@ -77,6 +77,17 @@ a run began and how it ended. It hands each of these to its subscriber (`Subscri
 text)`, level `info`, `warning` or `error`), which keeps them; aios shows them as the record. Without a subscriber
 nothing is kept. A note never breaks what it is about.
 
+The scripts of an app log by calling a function:
+
+    from aioskit import log
+    log.warning("The token of the Telegram account ends in three days.")
+
+The levels are `debug`, `info`, `warning` and `error`; `source=` says where in the app it comes from, left out it is
+the module that logs. The host puts `sdk/` on the path of every process it starts for an app, its commands, its
+worker and its agents, and names a file (`$AIOS_LOG`) the function appends to. The host takes what stands there
+after every command it called and at every look at the app, and notes it under the name the app is mounted with
+(`logs.py`). Without a host the function prints to standard error.
+
 A route of the contract with `"admin": true` is answered to administrators only, for what may hold other people's
 data.
 
@@ -341,6 +352,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `listen.py` | `Listen`: where, and the accounts; `Server`: uvicorn on that address |
 | `team.py` | the options `--bind`, `--public-name` and the command `users` for a skill's command line |
 | `workers.py` | the commands apps keep running beside the host |
+| `logs.py` | what the scripts of an app log (`sdk/aioskit/log.py`), collected for the record |
 | `testing.py` | a host on a free port and a caller that signs in, for tests |
 | `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |
 | `chat.py` | the agent of an app and the check after its answers |

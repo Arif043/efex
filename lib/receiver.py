@@ -67,7 +67,7 @@ class Receiver(Subscriber):
     def noted(self, app: str, level: str, source: str, text: str) -> None:
         """The host saw something of an app: it goes into the record. The pages are told of what needs a look."""
         self._record.add(app, level, source, text)
-        if level != "info":
+        if level in ("warning", "error"):
             self._told()
 
     def idle(self) -> None:

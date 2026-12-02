@@ -33,6 +33,27 @@ class TestRecord(DeskBase):
             kept.add("kanban", "info", "run", str(number))
         self.assertEqual([entry["text"] for entry in kept.recent()], ["4", "3", "2"])
 
+    def test_an_entry_that_comes_again_is_counted_instead_of_kept_again(self):
+        kept = Record(self.desk)
+        for text in ("no store", "no store", "began", "no store"):
+            kept.add("post", "error", "events", text)
+        kept.add("crm", "error", "events", "no store")
+        again = next(entry for entry in kept.recent(app="post") if entry["text"] == "no store")
+        self.assertEqual((len(kept.recent()), again["count"]), (3, 3))
+        self.desk.run("update log set time = '2020-01-01T00:00:00'")  # long ago: the same text is a new entry
+        kept.add("post", "error", "events", "no store")
+        self.assertEqual([entry["count"] for entry in kept.recent(app="post")], [1, 1, 3])
+
+    def test_a_record_of_before_entries_were_counted_is_gathered(self):
+        with self.desk.db() as conn:
+            conn.executescript("drop table log; create table log (id integer primary key autoincrement, time text not null, "
+                               "app text not null, level text not null, source text not null, text text not null);")
+            for minute in range(4):
+                conn.execute("insert into log (time, app, level, source, text) values (?, 'post', 'error', 'events', ?)",
+                             (f"2026-12-02T00:0{minute}:00", "began" if minute == 1 else "no store"))
+        found = {entry["text"]: (entry["count"], entry["first"], entry["time"]) for entry in Record(self.desk).recent()}
+        self.assertEqual(found, {"no store": (3, "2026-12-02T00:00:00", "2026-12-02T00:03:00"), "began": (1, "2026-12-02T00:01:00", "2026-12-02T00:01:00")})
+
     def test_what_the_host_notes_goes_into_the_record_and_only_what_needs_a_look_is_told(self):
         told = []
         host = SimpleNamespace(mounts={"": "root"}, changed=told.append)

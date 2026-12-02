@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -35,11 +36,14 @@ def positional(value) -> str:
 
 
 class Cli:
-    def __init__(self, app: App, workdir: Path, run=subprocess.run) -> None:
+    def __init__(self, app: App, workdir: Path, run=subprocess.run, env: dict | None = None) -> None:
+        """env: variables added to the environment of every call, e.g. where the app logs to (logs.py)."""
         program = [sys.executable or "python3" if part == "python" else part for part in app.cli]
         program = [str(app.folder / part) if (app.folder / part).is_file() else part for part in program]
         self._head = program + ([app.workdir_option, str(workdir)] if app.workdir_option else [])
         self._app, self._run = app, run
+        self.env = dict(env or {})
+        self.after = lambda: None  # called after every call, e.g. to take what the command logged
 
     def quoted(self) -> str:
         """The call as an agent has to type it."""
@@ -50,8 +54,12 @@ class Cli:
         return [*self._head, *args]
 
     def call(self, args: list[str], stdin: str = "") -> subprocess.CompletedProcess:
-        return self._run([*self._head, *args], input=stdin, capture_output=True, text=True,
-                         timeout=TIMEOUT_SECONDS, check=False)
+        given = {"env": {**os.environ, **self.env}} if self.env else {}
+        try:
+            return self._run([*self._head, *args], input=stdin, capture_output=True, text=True,
+                             timeout=TIMEOUT_SECONDS, check=False, **given)
+        finally:
+            self.after()
 
     def json(self, args: list[str]):
         """The JSON a reading command prints. Its error text becomes the error of the request."""
