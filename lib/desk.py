@@ -30,6 +30,7 @@ create table if not exists log (id integer primary key autoincrement, time text 
 create table if not exists chats (id text primary key, user text not null, title text not null, asked text not null,
     agent text not null default '', session text not null default '', created text not null, changed text not null);
 create table if not exists chat_turns (id integer primary key autoincrement, chat text not null, role text not null, body text not null);
+create table if not exists schedules (name text primary key, last text not null);
 create table if not exists vault (name text primary key, sealed text not null, changed text not null);
 create table if not exists vault_ring (id text not null);
 """

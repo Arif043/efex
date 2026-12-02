@@ -51,7 +51,7 @@ GUIDE = {
     "inbox": ("what waits for the user: approvals, questions of agents, notices", "inbox", inbox_commands.inbox),
     "answer": ("say yes or no to an item of the inbox", "answer 3 yes", inbox_commands.answer),
     "automations": ("the automations of this root and the events the apps declare", "automations", inbox_commands.automations),
-    "automation-add": ("on an event of an app, give the root's agent a task",
+    "automation-add": ("on an event of an app, or by the clock (--at 08:00, --every 2h), give the root's agent a task",
                        'automation-add --on crm:deal.won --prompt "{customer} bought {deal}. Plan a thank-you in the CRM in 14 days." --mode confirm',
                        inbox_commands.automation_add),
     "automation-remove": ("remove an automation", "automation-remove thanks", inbox_commands.automation_remove),

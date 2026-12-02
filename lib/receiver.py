@@ -3,7 +3,10 @@
 An event that matches an automation becomes a turn of the root's agent, at once or after the user's
 yes in the inbox. Outside the days and times an automation is active, it starts nothing. Events that arrive
 while such a turn runs start nothing, so no automation sets off the next one in a chain; only an automation
-that queues lets them wait and takes them afterwards, one at a time."""
+that queues lets them wait and takes them afterwards, one at a time.
+
+An automation with a schedule starts by the clock (schedule.py). If the agent works at that moment, it waits
+and starts afterwards: its time comes once."""
 from __future__ import annotations
 
 import json
@@ -17,6 +20,8 @@ from automations import from_stored
 from desk import Desk, Inbox, Runs
 from record import Record
 from root import Root
+from schedule import ON as SCHEDULE
+from schedule import Clock
 
 MAX_RUNS_AN_HOUR = 20
 ROOT_APP = ""  # the prefix the root's own app is mounted under
@@ -28,7 +33,7 @@ HEARD, QUIET, WAITS, WAITED = 0, 1, 2, 3
 class Receiver(Subscriber):
     def __init__(self, root: Root, desk: Desk, host) -> None:
         self._root, self._desk, self._host = root, desk, host
-        self._inbox, self._runs, self._record = Inbox(desk), Runs(desk), Record(desk)
+        self._inbox, self._runs, self._record, self._clock = Inbox(desk), Runs(desk), Record(desk), Clock(desk)
         self._runs.abandon()
 
     def _matching(self, event: Event, waited: bool = False) -> list:
@@ -59,6 +64,16 @@ class Receiver(Subscriber):
                         {"event": source, "on": automation.on, "prompt": task})
         self._told()
 
+    def _planned(self, automation, moment: datetime) -> None:
+        """The time of a scheduled automation has come. It goes the way of an approval: one that asks waits for
+        the user's yes, one that runs by itself has it already and starts as soon as the agent is free."""
+        task = automation.task({"date": moment.strftime("%Y-%m-%d"), "time": moment.strftime("%H:%M")})
+        item = self._inbox.add("approval", automation.name, f"{automation.name}: {automation.at.words()}", task,
+                               {"event": f"{SCHEDULE} {moment:%Y-%m-%d %H:%M}", "on": SCHEDULE, "prompt": task})
+        if automation.mode == "auto":
+            self._inbox.answer(item, Inbox.YES)
+        self._told()
+
     def ran(self, app: str, order: dict, state: str, answer: str) -> None:
         """An app had one of its own agents do something: it is kept with the runs, and the pages are told."""
         self._runs.noted(app, order["agent"], order["id"], order["prompt"], state, answer)
@@ -72,7 +87,10 @@ class Receiver(Subscriber):
 
     def idle(self) -> None:
         """While the agent is free: carries out one thing the user approved, else lets one event that waited
-        have its turn. One at a time, so the agent finishes a task before it gets the next."""
+        have its turn. One at a time, so the agent finishes a task before it gets the next. Before that, with the
+        agent free or not: what is due by the clock is taken up."""
+        for automation, moment in self._clock.due(map(from_stored, self._root.automations())):
+            self._planned(automation, moment)
         if self._runs.running():
             return
         for item in self._inbox.approved():

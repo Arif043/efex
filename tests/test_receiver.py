@@ -7,6 +7,7 @@ from automations import Automation  # noqa: E402
 from desk import Inbox  # noqa: E402
 from host import Event  # noqa: E402
 from receiver import Receiver  # noqa: E402
+from schedule import Schedule  # noqa: E402
 
 
 class TestReceiver(DeskBase):
@@ -44,6 +45,26 @@ class TestReceiver(DeskBase):
         self.inbox.answer(self.inbox.open()[0]["id"], Inbox.NO)
         receiver.idle()
         self.assertEqual((self.chat.tasks, self.runs.recent()), ([], []))
+
+    def test_a_scheduled_automation_starts_at_its_time_and_waits_while_the_agent_works(self):
+        receiver = self.receiver("auto", at=Schedule(every=30))
+        self.desk.run("insert into schedules values ('thanks', '2020-01-01T00:00:00')")  # long ago: it is due
+        self.chat.hold = True
+        receiver.receive(WON)  # the agent is at work
+        receiver.idle()
+        receiver.idle()
+        self.assertEqual((len(self.chat.tasks), [item["state"] for item in self.desk.rows("select state from items")]), (1, ["yes"]))
+        self.chat.hold = False
+        self.settle()
+        receiver.idle()
+        self.settle()
+        self.assertEqual(self.chat.tasks[1:], ["{customer} bought {deal}"])  # its time came once, and it started afterwards
+
+    def test_a_scheduled_automation_that_asks_waits_for_the_users_yes(self):
+        receiver = self.receiver("confirm", at=Schedule(every=30))
+        self.desk.run("insert into schedules values ('thanks', '2020-01-01T00:00:00')")
+        receiver.idle()
+        self.assertEqual(([item["payload"]["on"] for item in self.inbox.open()], self.chat.tasks), (["schedule"], []))
 
     def test_an_automation_is_done_by_the_agent_and_model_it_names(self):
         receiver = self.receiver("auto", agent="codex", model="gpt-6")

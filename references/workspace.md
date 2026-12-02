@@ -29,6 +29,11 @@ apply and the exact command line for this root; here is the rest. Every command 
   automation hands every ready card to the agent: `automation-add --on kanban:card.ready --queue …`. The whole
   command stands in the kanban skill, `references/agent.md`. `--queue` lets events that arrive while the agent
   works wait and follow one at a time; without it they start nothing.
+- **"Every morning …" / "every two hours …" / "on Mondays at nine …":** an automation that starts by the clock
+  instead of by an event: `automation-add --at "08:00" --days mo-fr --prompt "…"` for times of the day, or
+  `--every 2h` (with `--from` and `--to` only between those times). Its prompt knows `{date}` and `{time}`. A time
+  that passes while the workspace is not running is not made up for; if the agent works at that moment, the
+  run starts afterwards. `--agent` and `--model` name who does it.
 - **"Show me the files" / "where is that document":** the app Files in the dashboard shows what the apps keep
   as files, one place per app that has any (an app says so under `files` in its `app.json`). A file is shown
   there, never made or changed.

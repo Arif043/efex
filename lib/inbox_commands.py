@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 import call_commands
+import schedule
 from apps import described, event_types, spoken
 from automations import checked, from_stored
 from desk import Desk, Inbox, Runs
@@ -39,12 +40,16 @@ def automation_add(root: Root, args) -> None:
     """An automation is an event, a prompt and a mode. The name is only what it is removed by."""
     types = {name: entry["args"] for name, entry in event_types(root).items()}
     active = Window(days(args.days or ""), getattr(args, "from") or "", args.to or "")
-    new = checked(args.name or _free_name(root, args.on), args.on, args.prompt, args.mode, args.when or [], types, active, args.queue,
-                  args.agent, args.model)
+    at = schedule.parsed(args.at, args.every)
+    if bool(at) == bool(args.on):
+        raise RootError('An automation starts on an event (--on) or by the clock (--at "08:00" or --every 30m), one of them')
+    on = args.on or schedule.ON
+    new = checked(args.name or _free_name(root, on), on, args.prompt, args.mode, args.when or [], types, active, args.queue,
+                  args.agent, args.model, at)
     kept = [entry for entry in root.automations() if entry["name"] != new.name]
     root.save(root.title(), root.mounts(), [*kept, new.stored()])
     waits = (", events wait while the agent works" if new.queue else "") + (f", done by {new.agent} {new.model}".rstrip() if new.agent != "auto" else "")
-    print(f"Automation '{new.name}': on {new.on}, {new.mode}, active {new.active.words()}{waits}")
+    print(f"Automation '{new.name}': {new.at.words() if new.at else 'on ' + new.on}, {new.mode}, active {new.active.words()}{waits}")
 
 
 def automation_remove(root: Root, args) -> None:
@@ -59,7 +64,7 @@ def automations(root: Root, args) -> None:
     found = [from_stored(entry) for entry in root.automations()]
     for item in found:
         when = " and ".join(f"{field} {op} {value}" for field, op, value in item.when)
-        print(f"- {item.name}: on {item.on}{f' when {when}' if when else ''} [{item.mode}{', queue' if item.queue else ''}, active {item.active.words()}]\n    {item.prompt}")
+        print(f"- {item.name}: {item.at.words() if item.at else 'on ' + item.on}{f' when {when}' if when else ''} [{item.mode}{', queue' if item.queue else ''}, active {item.active.words()}]\n    {item.prompt}")
     known = "\n".join(f"  {name} ({spoken(entry['title'])}): {', '.join(f'{arg} ({kind})' for arg, kind in entry['args'].items())}"
                       for name, entry in sorted(event_types(root).items()))
     print(f"\n{len(found)} automation(s). Events the apps declare:\n{known or '  none'}")
@@ -84,7 +89,9 @@ def print_view(root: Root) -> None:
 
 def _automation_add_options(p) -> None:
     p.add_argument("--name", help="lower case; default a name made from the event. An automation of the same name is replaced")
-    p.add_argument("--on", required=True, help="<app>:<event>, see 'automations'")
+    p.add_argument("--on", help="<app>:<event>, see 'automations'. Or by the clock: --at or --every")
+    p.add_argument("--at", help='instead of --on: times of the day it starts at, e.g. "08:00" or "08:00,13:00"; the prompt knows {date} and {time}')
+    p.add_argument("--every", help="instead of --on: how often it starts, e.g. 30m or 2h; with --from and --to only between those times")
     p.add_argument("--prompt", required=True, help="the task for the root's agent; {argument} is filled from the event")
     p.add_argument("--when", action="append", help='condition on an argument, e.g. "value>=5000"; may be given several times')
     p.add_argument("--mode", default="confirm", choices=("confirm", "auto"), help="confirm: the user approves each run in the inbox (default). auto: runs at once")

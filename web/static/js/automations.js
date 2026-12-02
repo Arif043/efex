@@ -38,19 +38,24 @@ export class AiosAutomations extends Page {
     this.adding = false;
   }
 
+  // What starts it: the event by the name people read, or its schedule.
+  trigger(entry) {
+    if (!entry.at) return named(entry.on, this.desk);
+    return `${t("Schedule")}: ${entry.at.every ? `${t("every")} ${entry.at.every} min` : entry.at.times.join(", ")}`;
+  }
+
   row(entry) {
     const by = entry.agent && entry.agent !== "auto" ? [entry.agent, entry.model].filter(Boolean).join(" ") : "";  // none named: the agents in turn
     const detail = [t(entry.mode), by, entry.queue ? t("Queue") : "", active(entry.active)].filter(Boolean).join(" · ");
-    return html`<ui-row label=${named(entry.on, this.desk)} detail=${detail}>
+    return html`<ui-row label=${this.trigger(entry)} detail=${detail}>
       <ui-button kind="bad" @click=${() => this.act("automation-remove", [entry.name])}>${t("Remove")}</ui-button></ui-row>`;
   }
 
   get list() {
     const { desk } = this;
-    const known = Object.keys(desk.types).length > 0;
-    const add = known ? html`<ui-row><ui-button kind="quiet" @click=${() => { this.adding = true; }}>${icon("plus")}${t("New automation")}</ui-button></ui-row>` : nothing;
-    const none = desk.automations.length || !known ? nothing : html`<ui-row label=${t("No automation yet.")}></ui-row>`;
-    return html`<ui-group heading=${t("Automations")} foot=${t(known ? "On an event of an app the agent of the workspace gets a task." : "No app declares events.")}>
+    const add = html`<ui-row><ui-button kind="quiet" @click=${() => { this.adding = true; }}>${icon("plus")}${t("New automation")}</ui-button></ui-row>`;
+    const none = desk.automations.length ? nothing : html`<ui-row label=${t("No automation yet.")}></ui-row>`;
+    return html`<ui-group heading=${t("Automations")} foot=${t("On an event of an app, or by the clock, the agent of the workspace gets a task.")}>
       ${desk.automations.map((entry) => this.row(entry))}${none}${add}</ui-group>`;
   }
 

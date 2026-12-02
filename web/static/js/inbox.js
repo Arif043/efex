@@ -8,6 +8,7 @@ import { language, t } from "./texts.js";
 
 // An event by the name people read: "CRM: Deal gewonnen" instead of crm:deal.won.
 export function named(on, desk) {
+  if ((on || "").split(" ")[0] === "schedule") return t("Schedule");  // started by the clock, not by an event
   const [app, kind] = (on || "").split(/[: ]/);
   const title = desk.types[`${app}:${kind}`]?.title;
   const words = title && typeof title === "object" ? title[language] || title.en : title;
