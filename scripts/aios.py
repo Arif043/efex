@@ -15,6 +15,7 @@ HOME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOME / "lib"))
 sys.path.insert(0, str(HOME))  # host
 
+import automation_commands  # noqa: E402
 import call_commands  # noqa: E402
 import clones  # noqa: E402
 import commands  # noqa: E402
@@ -50,11 +51,7 @@ GUIDE = {
     "users": ("the accounts of the people who may sign in to the dashboard", "users add anna", web.users),
     "inbox": ("what waits for the user: approvals, questions of agents, notices", "inbox", inbox_commands.inbox),
     "answer": ("say yes or no to an item of the inbox", "answer 3 yes", inbox_commands.answer),
-    "automations": ("the automations of this root and the events the apps declare", "automations", inbox_commands.automations),
-    "automation-add": ("on an event of an app, or by the clock (--at 08:00, --every 2h), give the root's agent a task",
-                       'automation-add --on crm:deal.won --prompt "{customer} bought {deal}. Plan a thank-you in the CRM in 14 days." --mode confirm',
-                       inbox_commands.automation_add),
-    "automation-remove": ("remove an automation", "automation-remove thanks", inbox_commands.automation_remove),
+    **automation_commands.GUIDE,
     "runs": ("what automations did", "runs --last 10", inbox_commands.runs),
     **call_commands.GUIDE,
     **voice_commands.GUIDE,
@@ -119,10 +116,6 @@ def _answer_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--prompt", help="for an approval: the task the agent gets instead of the prepared one")
 
 
-def _automation_remove_options(p: argparse.ArgumentParser) -> None:
-    p.add_argument("name", help="name of the automation")
-
-
 def _runs_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--last", type=int, default=20, help="how many (default 20)")
 
@@ -144,7 +137,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "automation-remove": _automation_remove_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **inbox_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS}
+OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:

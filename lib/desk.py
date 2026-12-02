@@ -148,7 +148,15 @@ class Runs:
 
     def since(self, moment: str) -> int:
         """How many turns of the root's agent began since then."""
-        return self._desk.rows("select count(*) as n from runs where started >= ? and automation not like '%:%'", moment)[0]["n"]
+        return self._desk.rows("select count(*) as n from runs where started >= ? and automation not like '%:%' and state != 'skipped'", moment)[0]["n"]
+
+    def skipped(self, automation: str, event: str, prompt: str, reason: str) -> None:
+        """A start that did not happen, kept with the runs so the automation's history says why."""
+        self._desk.run("insert into runs (automation, event, prompt, state, answer, started, ended) values (?, ?, ?, 'skipped', ?, ?, ?)",
+                       automation, event, prompt, reason, now(), now())
+
+    def of(self, automation: str, limit: int = 30) -> list[dict]:
+        return self._desk.rows("select * from runs where automation = ? order by id desc limit ?", automation, limit)
 
     def noted(self, app: str, agent: str, order: str, prompt: str, state: str, answer: str) -> None:
         """A run an app ordered for one of its own agents, kept so the user sees what ran."""

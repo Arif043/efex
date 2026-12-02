@@ -1,0 +1,72 @@
+// One automation: whether it is active, what starts it, what it does, and what became of each of its starts.
+// From here it is started by hand, paused, changed and removed. A run that was kept as a chat is opened in the
+// chat of the workspace's agent, where every step is seen and may be gone on with. It is the element
+// <aios-automation-detail>; it says "back", "edit" and "chat" (with the name of the chat) to whoever holds it.
+import { css, html, nothing } from "../kit/vendor/lit.js";
+import { DAYS, triggersOf } from "./automation.js";
+import { icon } from "./icons.js";
+import { named } from "./inbox.js";
+import { Page, say } from "./page.js";
+import { pageStyles } from "./styles-page.js";
+import { t } from "./texts.js";
+import { words } from "./trigger.js";
+
+const own = css`
+:host { gap: 20px; }
+.back { justify-self: start; }
+.acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.ran { margin: 0; color: var(--ui-muted); font-size: var(--ui-small); white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }`;
+
+// "Mo, Di · 08:00–18:00", nothing for an automation that is always active.
+export function active(window) {
+  const days = (window?.days || []).map((day) => t(DAYS[day])).join(", ");
+  return [days, window?.from ? `${window.from}–${window.to}` : ""].filter(Boolean).join(" · ");
+}
+
+// What a run was started by, with the word for one that came late: its time had passed while nobody looked.
+export const cause = (run, desk) => `${named(run.event, desk)}${run.event.endsWith(" late") ? ` · ${t("made up for")}` : ""}`;
+
+export class AiosAutomationDetail extends Page {
+  // entry: the automation. desk: its runs, and the events the apps declare.
+  static properties = { ...Page.properties, entry: { attribute: false }, desk: { attribute: false } };
+  static styles = [pageStyles, own];
+
+  // One start: when, how it ended, what the agent answered; a run that was kept opens as a chat.
+  ran(run) {
+    const chat = run.chat ? html`<ui-row><ui-button kind="quiet" @click=${() => say(this, "chat", run.chat)}>${t("Open as chat")}</ui-button></ui-row>` : nothing;
+    return html`<ui-fold label=${cause(run, this.desk)} detail=${`${run.started.replace("T", " ").slice(5, 16)} · ${t(run.state)}`}>
+      <ui-row wide><p class="ran">${run.answer || run.prompt}</p></ui-row>${chat}</ui-fold>`;
+  }
+
+  get about() {
+    const { entry, desk } = this;
+    const by = entry.agent && entry.agent !== "auto" ? [entry.agent, entry.model].filter(Boolean).join(" ") : t("Automatic");
+    const starts = triggersOf(entry).map((trigger) => html`<ui-row label=${words(trigger, desk)} detail=${t(trigger.on ? "Event" : "Schedule")}></ui-row>`);
+    const how = [t(entry.mode), entry.queue ? t("Queue") : "", active(entry.active)].filter(Boolean).join(" · ");
+    return html`<ui-group>
+        <ui-row label=${t("Active")} detail=${entry.paused ? t("Paused: it starts nothing.") : nothing}><ui-switch label=${t("Active")} ?checked=${!entry.paused}
+          @change=${(event) => this.act(event.target.checked ? "automation-resume" : "automation-pause", [entry.name])}></ui-switch></ui-row>
+        <ui-row label=${t("Driver")} detail=${how}>${by}</ui-row></ui-group>
+      <ui-group heading=${t("Trigger")}>${starts.length ? starts : html`<ui-row label=${t("Only by hand")}></ui-row>`}</ui-group>
+      <ui-group heading=${t("Prompt")}><ui-row wide><p class="prompt">${entry.prompt}</p></ui-row></ui-group>`;
+  }
+
+  async remove() {
+    if (confirm(t("Remove this automation?")) && await this.act("automation-remove", [this.entry.name])) say(this, "back");
+  }
+
+  render() {
+    const { entry, desk } = this;
+    const runs = desk.runs.filter((run) => run.automation === entry.name).slice(0, 30);
+    return html`<ui-button class="back" kind="quiet" @click=${() => say(this, "back")}>${icon("back")}${t("Automations")}</ui-button>
+      <h1>${entry.title || entry.name}</h1>${this.note}
+      <div class="acts"><ui-button kind="filled" @click=${() => this.act("automation-run", [entry.name])}>${t("Run now")}</ui-button>
+        <ui-button @click=${() => say(this, "edit")}>${t("Edit")}</ui-button><ui-button kind="bad" @click=${this.remove}>${t("Remove")}</ui-button></div>
+      ${this.about}
+      <ui-group heading=${t("History")} foot=${t("Every start of this automation: what the agent answered, and why a start did not happen.")}>
+        ${runs.length ? runs.map((run) => this.ran(run)) : html`<ui-row label=${t("It has not started yet.")}></ui-row>`}</ui-group>`;
+  }
+}
+
+if (!customElements.get("aios-automation-detail")) customElements.define("aios-automation-detail", AiosAutomationDetail);

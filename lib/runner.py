@@ -1,0 +1,59 @@
+"""One run of an automation: a turn of the root's agent that nobody asked for in a chat.
+
+The run is a chat like any other of the workspace's agent, kept under the name "run-<number>" for every account:
+whoever opens it from the automation's history sees each step, also while it is still coming, and may go on
+writing there. Only a run that failed is put into the inbox; what a run answered stands with the run."""
+from __future__ import annotations
+
+from typing import Iterator
+
+from host.keeping import recorded
+
+from chats import SHARED
+from desk import Inbox, Runs
+from record import Record
+
+ROOT_APP = ""  # the prefix the root's own app is mounted under
+
+
+def chat_of(number: int) -> str:
+    return f"run-{number}"
+
+
+class Runner:
+    def __init__(self, host, runs: Runs, record: Record, inbox: Inbox) -> None:
+        self._host, self._runs, self._record, self._inbox = host, runs, record, inbox
+
+    def _events(self, chat: str, task: str, agent: str, model: str) -> Iterator:
+        """The agent's answer, with what the agents it hands work to do, kept as a chat and read by any page."""
+        mount = self._host.mounts[ROOT_APP]
+        events = mount.chat.stream(agent, task, chat, model)
+        relay, keeper, answers = (getattr(self._host, name, None) for name in ("relay", "keeper", "answers"))
+        if relay:
+            events = relay.merged(chat, events, lambda: mount.chat.stop(chat))
+        if keeper and keeper.keeps(getattr(mount, "name", "")):
+            keeper.begin(chat, SHARED, agent, task, [])
+            events = recorded(keeper, chat, events)
+        return answers.begin(chat, events).read() if answers else events
+
+    def _answered(self, chat: str, task: str, agent: str, model: str) -> tuple[str, str]:
+        """(state, what the agent said). A permission it asks for is refused: nobody watches this turn."""
+        talk, said, state = self._host.mounts[ROOT_APP].chat, [], "done"
+        try:
+            for event in self._events(chat, task, agent, model):
+                if event.kind == "ask":
+                    talk.answer(chat, event.id, False)
+                if event.kind == "error":
+                    state = "failed"
+                said += [event.text] if event.kind == "text" else [f"\n[{event.text}]\n"] if event.kind == "error" else []
+        except Exception as error:  # noqa: BLE001  a run that breaks is reported, never raised into the host
+            state, said = "failed", [*said, f"\n[{error}]"]
+        return state, "".join(said).strip() or "(no answer)"
+
+    def run(self, number: int, name: str, title: str, task: str, on: str, driver: tuple[str, str]) -> None:
+        state, answer = self._answered(chat_of(number), task, *driver)
+        self._host.mounts[ROOT_APP].chat.end(chat_of(number))  # its process ends; its session is kept with the chat
+        self._runs.finish(number, state, answer)
+        self._record.add("aios", "info" if state == "done" else "error", "automation", f"{name}: the workspace's agent {state}")
+        if state != "done":
+            self._inbox.add("notice", name, f"{title}: {state}", answer, {"run": number, "on": on, "state": state, "name": title})

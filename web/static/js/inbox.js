@@ -8,7 +8,8 @@ import { language, t } from "./texts.js";
 
 // An event by the name people read: "CRM: Deal gewonnen" instead of crm:deal.won.
 export function named(on, desk) {
-  if ((on || "").split(" ")[0] === "schedule") return t("Schedule");  // started by the clock, not by an event
+  const by = { schedule: "Schedule", manual: "By hand" }[(on || "").split(" ")[0]];  // started by the clock or by a person, not by an event
+  if (by) return t(by);
   const [app, kind] = (on || "").split(/[: ]/);
   const title = desk.types[`${app}:${kind}`]?.title;
   const words = title && typeof title === "object" ? title[language] || title.en : title;
@@ -36,7 +37,8 @@ export class AiosInbox extends Page {
     };
     const state = entry.payload.state ? ` · ${t(entry.payload.state)}` : "";
     const called = entry.payload.reason && `${t(entry.payload.call)}: ${entry.payload.reason}`;  // a call nobody took
-    const title = entry.payload.on ? `${named(entry.payload.on, this.desk)}${state}` : called || entry.title;
+    const started = entry.payload.on && [entry.payload.name, named(entry.payload.on, this.desk)].filter(Boolean).join(" · ");  // which automation, and what started it
+    const title = started ? `${started}${state}` : called || entry.title;
     const buttons = entry.kind === "notice" ? html`<ui-button slot="actions" @click=${say("yes")}>${t("Seen")}</ui-button>`
       : html`<ui-button slot="actions" @click=${say("no")}>${t("No")}</ui-button><ui-button slot="actions" kind="filled" @click=${say("yes")}>${t(approval ? "Run it" : "Allow")}</ui-button>`;
     return html`<ui-card heading=${title} meta=${entry.created.slice(11, 16)}>

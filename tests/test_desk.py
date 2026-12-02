@@ -28,6 +28,7 @@ class Said:
     kind: str
     text: str = ""
     id: str = ""
+    detail: str = ""
 
 
 class FakeChat:
@@ -47,8 +48,8 @@ class FakeChat:
 
 
 class FakeMount:
-    def __init__(self, chat=None):
-        self.chat = chat
+    def __init__(self, chat=None, name=""):
+        self.chat, self.name = chat, name
         self.app = type("App", (), {"title": "CRM", "event_types": {"deal.won": {"title": {"en": "Deal won", "de": "Deal gewonnen"}}}})()
 
 
@@ -70,19 +71,19 @@ class DeskBase(unittest.TestCase):
 
 class TestAutomations(unittest.TestCase):
     def test_conditions_use_the_types_the_event_declares(self):
-        rule = checked("thanks", "crm:deal.won", "{customer} bought {deal}", "auto", ["value>=1000", "deal contains contr"], TYPES)
+        rule = checked(Automation("thanks", "{customer} bought {deal} on {date}", ("crm:deal.won",), mode="auto"), ["value>=1000", "deal contains contr"], TYPES)
         self.assertEqual(rule.when, (("value", ">=", 1000.0), ("deal", "contains", "contr")))
         self.assertTrue(rule.matches("crm", "deal.won", WON.args))
         self.assertFalse(rule.matches("crm", "deal.won", {**WON.args, "value": 500.0}))
         self.assertFalse(rule.matches("notes", "deal.won", WON.args))
-        self.assertEqual(rule.task(WON.args), "Brandt bought Contract")
+        self.assertEqual(rule.task({**WON.args, "date": "2026-12-07"}), "Brandt bought Contract on 2026-12-07")
 
     def test_what_cannot_work_is_refused_when_it_is_made(self):
         for on, prompt, when, word in (("crm:deal.gone", "x", [], "No app declares"), ("crm:deal.won", "{price}", [], "price"),
                                        ("crm:deal.won", "x", ["deal>3"], "compared"), ("crm:deal.won", "x", ["value>=many"], "not a number"),
                                        ("crm:deal.won", "x", ["nonsense"], "Condition")):
             with self.assertRaisesRegex(RootError, word):
-                checked("a", on, prompt, "confirm", when, TYPES)
+                checked(Automation("a", prompt, (on,)), when, TYPES)
 
 
 class TestWindow(unittest.TestCase):
@@ -110,7 +111,7 @@ class TestWindow(unittest.TestCase):
                 make()
 
     def test_outside_its_window_an_automation_starts_nothing(self):
-        asleep = Automation("a", "crm:deal.won", "x", "auto", (), Window((), "00:00", "00:01") if datetime.now().strftime("%H:%M") != "00:00" else Window((), "12:00", "12:01"))
+        asleep = Automation("a", "x", ("crm:deal.won",), active=Window((), "00:00", "00:01") if datetime.now().strftime("%H:%M") != "00:00" else Window((), "12:00", "12:01"))
         self.assertFalse(asleep.active.holds(datetime.now()))
         self.assertEqual(from_stored(asleep.stored()), asleep)
 

@@ -12,6 +12,7 @@ from host import HostError
 from host.keeping import Keeper
 
 TITLE = 60  # letters of the first message a chat is called by
+SHARED = "*"  # in place of an account: a chat of the workspace itself, the run of an automation, open to every account
 
 
 class Chats(Keeper):
@@ -22,9 +23,9 @@ class Chats(Keeper):
         return app == self._app
 
     def _owned(self, chat: str, user: str) -> dict | None:
-        """The chat, or None if there is none yet. Somebody else's is refused."""
+        """The chat, or None if there is none yet. Somebody else's is refused; one of the workspace is everybody's."""
         found = next(iter(self._desk.rows("select * from chats where id = ?", chat)), None)
-        if found and found["user"] != user:
+        if found and found["user"] not in (user, SHARED):
             raise HostError("This chat belongs to another account.")
         return found
 

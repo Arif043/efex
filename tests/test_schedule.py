@@ -1,66 +1,96 @@
-"""Automations that start by the clock: at times of the day or every so often, never twice, never made up for."""
+"""Automations that start by the clock: a cron expression, never twice, and what was missed made up for once."""
 import json
+from dataclasses import replace
 from datetime import datetime
 
 from test_aios import AiosBase
 from test_desk import DeskBase
 
-from automations import Automation, checked
+from automations import Automation, from_stored
+from plan import at_times, distance, spaced
 from root import RootError
-from schedule import Clock, Schedule, parsed
+from schedule import Clock, Cron
 from window import Window
 
 MONDAY = datetime(2026, 12, 7, 8, 0, 30)  # a Monday, half a minute past eight
 
 
-class TestSchedule(DeskBase):
-    def test_a_time_of_the_day_is_due_once_and_only_shortly_after_it(self):
-        daily = Schedule(("08:00", "13:00"))
-        eight = MONDAY.replace(second=0)
-        self.assertEqual(daily.slot(None, MONDAY), eight)
-        self.assertEqual((daily.slot(eight, MONDAY), daily.slot(None, MONDAY.replace(hour=7, minute=59))), (None, None))
-        self.assertIsNone(daily.slot(None, MONDAY.replace(hour=11)))  # aios did not run at eight: not made up for
-        self.assertEqual(daily.slot(eight, MONDAY.replace(hour=13, minute=2)), MONDAY.replace(hour=13, minute=0, second=0))
+class TestCron(DeskBase):
+    def test_an_expression_says_at_which_minutes_it_starts(self):
+        office, often, either = Cron("0  9 * * 1-5"), Cron("*/15 8-17 * * *"), Cron("0 0 1 * 1")
+        self.assertEqual(office.text, "0 9 * * 1-5")
+        for moment, holds in ((MONDAY.replace(hour=9, minute=0), True), (MONDAY.replace(hour=9, minute=1), False), (MONDAY.replace(day=12, hour=9, minute=0), False)):
+            self.assertEqual(office.holds(moment), holds, moment)  # the 12th is a Saturday
+        self.assertEqual([often.holds(MONDAY.replace(hour=hour, minute=45)) for hour in (7, 8, 17, 18)], [False, True, True, False])
+        # a day of the month and a day of the week: either one is enough
+        self.assertEqual([either.holds(datetime(2026, 12, day, 0, 0)) for day in (1, 7, 8)], [True, True, False])
+        self.assertTrue(Cron("30 6 * * 0").holds(datetime(2026, 12, 6, 6, 30)))  # Sunday is 0
 
-    def test_a_distance_counts_from_the_last_start(self):
-        often = Schedule(every=30)
-        self.assertEqual((often.slot(None, MONDAY), often.slot(MONDAY.replace(minute=0), MONDAY.replace(minute=29))), (None, None))
-        self.assertEqual(often.slot(MONDAY.replace(hour=2), MONDAY), MONDAY)  # after a long pause: once, now
+    def test_what_is_no_schedule_or_starts_too_often_is_refused(self):
+        for text in ("0 9 * *", "61 * * * *", "*/2 * * * *", "0 9 * * mon", "0,3 * * * *", "0 9 * * 7", "5-1 * * * *"):
+            with self.assertRaises(RootError, msg=text):
+                Cron(text)
 
-    def test_a_schedule_is_times_or_a_distance_within_reason(self):
-        self.assertEqual((parsed("13:00, 08:00", ""), parsed("", "2h"), parsed("", "")), (Schedule(("08:00", "13:00")), Schedule(every=120), None))
-        for at, every in (("8 o'clock", ""), ("08:00", "30m"), ("", "1m"), ("", "soon"), ("", "3d")):
+    def test_times_of_the_day_and_distances_are_said_as_expressions(self):
+        self.assertEqual(at_times(["13:00", "08:05"], (0, 1, 2, 3, 4)), ["5 8 * * 1,2,3,4,5", "0 13 * * 1,2,3,4,5"])
+        self.assertEqual((spaced(30), spaced(45), spaced(120, Window((6,), "08:00", "18:00")), spaced(60, Window((), "22:00", "06:00"))),
+                         ("*/30 * * * *", "*/30 * * * *", "0 8-17/2 * * 0", "0 22-23,0-5 * * *"))
+        self.assertEqual((distance("2h"), distance("30 min")), (120, 30))
+        for wrong in (lambda: distance("soon"), lambda: at_times(["8 o'clock"])):
             with self.assertRaises(RootError):
-                parsed(at, every)
+                wrong()
+
+    def test_an_automation_kept_in_the_old_way_is_read_as_it_was_meant(self):
+        old = {"name": "morning", "on": "schedule", "prompt": "Plan", "mode": "auto", "active": {"days": [0, 4], "from": "", "to": ""}, "at": {"times": ["08:00"], "every": 0}}
+        by_event = {"name": "thanks", "on": "crm:deal.won", "prompt": "Thank", "active": {"days": [0], "from": "", "to": ""}}
+        self.assertEqual((from_stored(old).on, from_stored(old).cron, from_stored(old).active), ((), ("0 8 * * 1,5",), Window()))
+        self.assertEqual((from_stored(by_event).on, from_stored(by_event).cron, from_stored(by_event).active), (("crm:deal.won",), (), Window((0,))))
+        self.assertEqual(from_stored(from_stored(old).stored()), from_stored(old))
 
     def test_the_clock_starts_each_due_automation_once_also_after_a_new_start(self):
-        morning = Automation("morning", "schedule", "Plan {date}", at=Schedule(("08:00",)), active=Window((0, 1, 2, 3, 4)))
-        often = Automation("often", "schedule", "Look", at=Schedule(every=30))
-        by_event = Automation("thanks", "crm:deal.won", "Thank")
-        self.assertEqual([auto.name for auto, _ in Clock(self.desk).due([morning, often, by_event], MONDAY)], ["morning"])
-        self.assertEqual(Clock(self.desk).due([morning, often, by_event], MONDAY), [])  # another host, the same minute
-        later = MONDAY.replace(minute=31)
-        self.assertEqual([(auto.name, moment) for auto, moment in Clock(self.desk).due([morning, often], later)], [("often", later)])
-        self.assertEqual(Clock(self.desk).due([morning], MONDAY.replace(day=12)), [])  # a Saturday: not one of its days
+        morning, by_event = Automation("morning", "Plan {date}", cron=("0 8 * * 1-5", "0 13 * * *")), Automation("thanks", "Thank", ("crm:deal.won",))
+        self.assertEqual(Clock(self.desk).due([morning, by_event], MONDAY.replace(hour=7, minute=58)), [])  # a new one counts from now
+        self.assertEqual(Clock(self.desk).due([morning, by_event], MONDAY), [(morning, MONDAY.replace(second=0), 0)])
+        self.assertEqual(Clock(self.desk).due([morning, by_event], MONDAY), [])  # another host, the same minute
+        self.assertEqual(Clock(self.desk).due([morning], MONDAY.replace(hour=13, minute=2)), [(morning, MONDAY.replace(hour=13, minute=0, second=0), 0)])
 
-    def test_a_scheduled_automation_has_no_event_to_ask_or_fill_from(self):
-        made = checked("morning", "", "Plan {date} at {time}", "auto", [], {}, at=Schedule(("08:00",)))
-        self.assertEqual((made.on, made.task({"date": "2026-12-07", "time": "08:00"})), ("schedule", "Plan 2026-12-07 at 08:00"))
-        for prompt, conditions, active in (("Plan {customer}", [], Window()), ("Plan", ["value>=1"], Window()), ("Plan", [], Window((), "08:00", "18:00"))):
-            with self.assertRaises(RootError):
-                checked("morning", "", prompt, "auto", conditions, {}, active, at=Schedule(("08:00",)))
-        checked("often", "", "Look", "auto", [], {}, Window((), "08:00", "18:00"), at=Schedule(every=30))  # a distance may have its hours
+    def test_what_was_missed_is_made_up_for_once_and_a_paused_one_has_nothing_to_make_up(self):
+        morning, clock = Automation("morning", "Plan", cron=("0 8 * * *",)), Clock(self.desk)
+        clock.due([morning], MONDAY)
+        thursday = MONDAY.replace(day=10, hour=12)
+        self.assertEqual(clock.due([morning], thursday), [(morning, thursday.replace(hour=8, second=0), 2)])  # Tuesday and Wednesday are gone
+        self.assertEqual(clock.due([replace(morning, paused=True)], thursday.replace(day=12)), [])
+        self.assertEqual(clock.due([morning], thursday.replace(day=12, minute=1)), [])
+        clock.forget("morning")
+        self.assertEqual(clock.due([morning], thursday.replace(day=20)), [])  # changed or made anew: its times count from now
 
 
 class TestScheduleCommand(AiosBase):
-    def test_an_automation_starts_on_an_event_or_by_the_clock(self):
+    def test_an_automation_starts_by_events_by_the_clock_or_by_hand(self):
         self.run_cli("init")
-        self.assertEqual(self.run_cli("automation-add", "--at", "08:00", "--days", "mo-fr", "--prompt", "Plan the day {date}", "--mode", "auto")[0], 0)
-        self.assertEqual(self.run_cli("automation-add", "--name", "look", "--every", "2h", "--prompt", "Look")[0], 0)
+        self.assertEqual(self.run_cli("automation-add", "--title", "Morning plan", "--at", "08:00", "--days", "mo-fr", "--prompt", "Plan the day {date}", "--mode", "auto")[0], 0)
+        self.assertEqual(self.run_cli("automation-add", "--name", "look", "--every", "2h", "--cron", "30 6 * * 0; 0 12 1 * *", "--prompt", "Look")[0], 0)
+        self.assertEqual(self.run_cli("automation-add", "--name", "by-hand", "--prompt", "Tidy up", "--paused")[0], 0)
         stored = json.loads((self.root / "aios.json").read_text())["automations"]
-        self.assertEqual([(entry["name"], entry["on"], entry["at"]) for entry in stored],
-                         [("schedule", "schedule", {"times": ["08:00"], "every": 0}), ("look", "schedule", {"times": [], "every": 120})])
-        self.assertIn("- schedule: at 08:00 [auto, active mo,tu,we,th,fr]", self.run_cli("automations")[1])
-        for wrong in (["--prompt", "Nothing starts it"], ["--on", "crm:deal.won", "--at", "08:00", "--prompt", "Both"]):
+        self.assertEqual([(entry["name"], entry["title"], entry["on"], entry["cron"], entry["paused"]) for entry in stored],
+                         [("morning-plan", "Morning plan", [], ["0 8 * * 1,2,3,4,5"], False),
+                          ("look", "", [], ["30 6 * * 0", "0 12 1 * *", "0 */2 * * *"], False), ("by-hand", "", [], [], True)])
+        listed = self.run_cli("automations")[1]
+        self.assertIn("- morning-plan (Morning plan): at 0 8 * * 1,2,3,4,5 [auto, active always]", listed)
+        self.assertIn("- by-hand: by hand only [confirm, paused, active always]", listed)
+        for wrong, word in ((["--cron", "every day", "--prompt", "x"], "five fields"), (["--when", "value>=1", "--prompt", "x"], "needs an event"),
+                            (["--prompt", "Plan {customer}"], "customer")):
             code, _, err = self.run_cli("automation-add", *wrong)
-            self.assertEqual((code, "one of them" in err), (2, True))
+            self.assertEqual((code, word in err), (2, True), err)
+
+    def test_an_automation_is_paused_resumed_and_started_by_hand(self):
+        self.run_cli("init")
+        self.run_cli("automation-add", "--name", "tidy", "--title", "Tidy", "--prompt", "Tidy up on {date}")
+        self.assertIn("paused", self.run_cli("automation-pause", "tidy")[1])
+        self.assertTrue(json.loads((self.root / "aios.json").read_text())["automations"][0]["paused"])
+        self.run_cli("automation-resume", "tidy")
+        self.assertFalse(json.loads((self.root / "aios.json").read_text())["automations"][0]["paused"])
+        self.assertEqual(self.run_cli("automation-run", "tidy")[0], 0)
+        item = json.loads(self.run_cli("view", "inbox")[1])
+        self.assertEqual(item["items"], [])  # approved already: it waits for the agent, not for the user
+        self.assertEqual((self.run_cli("automation-run", "nothing")[0], self.run_cli("automation-pause", "nothing")[0]), (2, 2))

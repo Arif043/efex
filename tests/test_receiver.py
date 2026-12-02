@@ -1,19 +1,19 @@
 """The one subscriber of the root's host: what an event of an app starts, and what it does not."""
 import unittest
 
-from test_desk import WON, DeskBase, FakeChat, FakeMount
+from test_desk import WON, DeskBase, FakeChat, FakeMount, Said
 
 from automations import Automation  # noqa: E402
 from desk import Inbox  # noqa: E402
 from host import Event  # noqa: E402
 from receiver import Receiver  # noqa: E402
-from schedule import Schedule  # noqa: E402
+from chats import Chats  # noqa: E402
 
 
 class TestReceiver(DeskBase):
     def receiver(self, mode, queue=False, **more):
         self.chat = FakeChat()
-        self.root.save("Agency", [], [Automation("thanks", "crm:deal.won", "{customer} bought {deal}", mode, queue=queue, **more).stored()])
+        self.root.save("Agency", [], [Automation("thanks", "{customer} bought {deal}", ("crm:deal.won",), mode=mode, queue=queue, **more).stored()])
         host = type("Host", (), {"mounts": {"": FakeMount(self.chat), "apps/crm": FakeMount()}, "changed": lambda self, mount: self.told.append(mount), "told": []})()
         return Receiver(self.root, self.desk, host)
 
@@ -30,7 +30,7 @@ class TestReceiver(DeskBase):
         self.assertEqual(self.chat.tasks, ["Only say thanks"])
         run = self.runs.recent()[0]
         self.assertEqual((run["state"], run["answer"], run["event"]), ("done", "Done: Only say thanks", "crm:deal.won #7"))
-        self.assertEqual(self.inbox.open()[0]["kind"], "notice")
+        self.assertEqual(self.inbox.open(), [])  # what it answered stands with the run, not in the inbox
 
     def test_what_an_app_had_its_own_agent_do_is_kept_with_the_runs_and_counts_for_nothing(self):
         receiver = self.receiver("auto")
@@ -47,7 +47,7 @@ class TestReceiver(DeskBase):
         self.assertEqual((self.chat.tasks, self.runs.recent()), ([], []))
 
     def test_a_scheduled_automation_starts_at_its_time_and_waits_while_the_agent_works(self):
-        receiver = self.receiver("auto", at=Schedule(every=30))
+        receiver = self.receiver("auto", cron=("*/30 * * * *",))
         self.desk.run("insert into schedules values ('thanks', '2020-01-01T00:00:00')")  # long ago: it is due
         self.chat.hold = True
         receiver.receive(WON)  # the agent is at work
@@ -61,7 +61,7 @@ class TestReceiver(DeskBase):
         self.assertEqual(self.chat.tasks[1:], ["{customer} bought {deal}"])  # its time came once, and it started afterwards
 
     def test_a_scheduled_automation_that_asks_waits_for_the_users_yes(self):
-        receiver = self.receiver("confirm", at=Schedule(every=30))
+        receiver = self.receiver("confirm", cron=("*/30 * * * *",))
         self.desk.run("insert into schedules values ('thanks', '2020-01-01T00:00:00')")
         receiver.idle()
         self.assertEqual(([item["payload"]["on"] for item in self.inbox.open()], self.chat.tasks), (["schedule"], []))
@@ -71,6 +71,41 @@ class TestReceiver(DeskBase):
         receiver.receive(WON)
         self.settle()
         self.assertEqual(self.chat.by, [("codex", "gpt-6")])
+
+    def test_a_run_is_kept_as_a_chat_every_account_may_open_and_go_on_with(self):
+        receiver, kept = self.receiver("auto"), Chats(self.desk)
+        receiver._host.keeper, receiver._host.mounts[""].name = kept, "aios"
+        receiver.receive(WON)
+        self.settle()
+        turns = kept.turns("run-1", "anna")["turns"]
+        self.assertEqual([(turn["role"], turn.get("text") or turn["events"][0]["text"]) for turn in turns],
+                         [("user", "Brandt bought Contract"), ("agent", "Done: Brandt bought Contract")])
+        kept.begin("run-1", "ben", "auto", "And now?", [])  # nobody's own: the next account goes on with it
+        self.assertEqual((kept.listed("anna"), kept.listed("ben")), ([], []))  # found with the automation, not among one's chats
+
+    def test_only_a_run_that_failed_is_put_into_the_inbox(self):
+        receiver = self.receiver("auto", title="Thanks")
+        self.chat.stream = lambda *asked: iter([Said("text", "Half"), Said("error", "No agent is signed in")])
+        receiver.receive(WON)
+        self.settle()
+        notice, run = self.inbox.open()[0], self.runs.recent()[0]
+        self.assertEqual((notice["kind"], notice["title"], run["state"]), ("notice", "Thanks: failed", "failed"))
+        self.assertIn("No agent is signed in", run["answer"])
+
+    def test_a_paused_automation_starts_nothing_by_an_event_or_by_the_clock(self):
+        receiver = self.receiver("auto", cron=("*/30 * * * *",), paused=True)
+        self.desk.run("insert into schedules values ('thanks', '2020-01-01T00:00:00')")
+        receiver.receive(WON)
+        receiver.idle()
+        self.assertEqual((self.chat.tasks, self.runs.recent(), self.desk.rows("select * from items")), ([], [], []))
+
+    def test_times_that_were_missed_are_told_with_the_one_that_is_made_up_for(self):
+        receiver = self.receiver("confirm", cron=("*/30 * * * *",))
+        self.desk.run("insert into schedules values ('thanks', '2020-01-01T00:00:00')")
+        receiver.idle()
+        skipped = self.runs.of("thanks")[0]
+        self.assertEqual((skipped["state"], "were missed" in skipped["answer"], self.runs.since("2000-01-01")), ("skipped", True, 0))
+        self.assertEqual(len(self.inbox.open()), 1)  # the last one waits for the user's yes
 
     def test_auto_runs_at_once_and_an_event_is_taken_once(self):
         receiver = self.receiver("auto")
@@ -99,8 +134,10 @@ class TestReceiver(DeskBase):
         self.assertEqual([row["quiet"] for row in self.desk.rows("select quiet from events order by id")], [0, 2, 2])
         self.chat.hold = False
         self.settle()
+        self.chat.hold = True
         receiver.idle()
         receiver.idle()  # the second look finds the agent at work again
+        self.chat.hold = False
         self.settle()
         self.assertEqual(self.chat.tasks, ["Brandt bought Contract", "Brandt bought Second"])
         receiver.idle()

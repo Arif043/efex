@@ -67,7 +67,7 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | Hand a task to an app | `ask <app> "<task>" [--agent auto\|claude\|codex]`, go on with `--talk <name>` |
 | What is open in every app | `check` |
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
-| Automations | `automations`, `automation-add` (on an event of an app with `--on`, or by the clock with `--at "08:00"` or `--every 2h`; `--agent` and `--model` name who does it), `automation-remove <name>`, `runs` |
+| Automations | `automations`, `automation-add` (started by events of apps with `--on`, by the clock with `--cron "0 9 * * 1-5"`, or only by hand; `--agent` and `--model` name who does it), `automation-run <name>`, `automation-pause <name>`, `automation-resume <name>`, `automation-remove <name>`, `runs` |
 | Calling the user | `call --reason … --text …` rings the dashboard like a phone, the agent speaks and the user answers by voice; `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]` says when |
 | The record | `log [--last N] [--app <name>] [--level warning\|error]` shows what the host saw of the apps that nobody would see otherwise: a command that broke, an event that was not taken, what a worker printed, a run that began and how it ended. In the dashboard it is the tile "Record", for administrators only |
 | The vault | `vault` lists the names of what is kept sealed, `vault-set <name>` asks for a value and seals it, `vault-remove <name>` removes an entry nothing uses. No command shows a value. The key of the vault lies in the keychain (macOS) or in `~/.config/aios/keys` (`AIOS_KEYS` names another folder); needs `requirements.txt` |

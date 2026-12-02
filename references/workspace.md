@@ -29,11 +29,14 @@ apply and the exact command line for this root; here is the rest. Every command 
   automation hands every ready card to the agent: `automation-add --on kanban:card.ready --queue …`. The whole
   command stands in the kanban skill, `references/agent.md`. `--queue` lets events that arrive while the agent
   works wait and follow one at a time; without it they start nothing.
-- **"Every morning …" / "every two hours …" / "on Mondays at nine …":** an automation that starts by the clock
-  instead of by an event: `automation-add --at "08:00" --days mo-fr --prompt "…"` for times of the day, or
-  `--every 2h` (with `--from` and `--to` only between those times). Its prompt knows `{date}` and `{time}`. A time
-  that passes while the workspace is not running is not made up for; if the agent works at that moment, the
-  run starts afterwards. `--agent` and `--model` name who does it.
+- **"Every morning …" / "every two hours …" / "on Mondays at nine …":** an automation that starts by the clock:
+  `automation-add --title "Morning plan" --cron "0 8 * * 1-5" --prompt "…"`. A schedule is a cron expression of
+  five fields (minute hour day month weekday, Sunday is 0), in the time of this computer, at most every five
+  minutes. `--at "08:00" --days mo-fr` and `--every 2h` are short for the common ones. If the agent works at
+  that moment, the run starts afterwards. A time that passed while the workspace was not running is made up
+  for once: only the last one missed starts. `--agent` and `--model` name who does it.
+- **"Do that now" / "pause it":** `automation-run <name>` starts an automation at once, whatever starts it
+  otherwise; `automation-pause <name>` and `automation-resume <name>` stop and start it without removing it.
 - **"Show me the files" / "where is that document":** the app Files in the dashboard shows what the apps keep
   as files, one place per app that has any (an app says so under `files` in its `app.json`). A file is shown
   there, never made or changed.
@@ -44,22 +47,26 @@ apply and the exact command line for this root; here is the rest. Every command 
 ## Events and automations
 
 An app reports what happened as events with typed arguments and a name people read (`automations` lists
-them). The root is their only receiver. An automation is three things: the event, the prompt for the
-workspace's agent, and the mode.
+them). The root is their only receiver. An automation is a name, what starts it, the prompt for the
+workspace's agent, and the mode. `automation-add` with the name of one that exists replaces it.
 
-- **Trigger:** `--on crm:deal.won`, narrowed with `--when "value>=5000"` on the event's arguments.
-- **Task:** `--prompt`, with `{argument}` filled from the event. What cannot work (unknown event, unknown
-  argument, a comparison the type does not allow) is refused when the automation is made.
+- **Triggers:** events of apps (`--on crm:deal.won`, narrowed with `--when "value>=5000"` on what they carry),
+  schedules (`--cron`), or both, each as often as needed. With none it starts only by hand (`automation-run`).
+- **Task:** `--prompt`, with `{argument}` filled from the event; `{date}` and `{time}` say when the run began.
+  What cannot work (unknown event, an argument no trigger carries, a comparison the type does not allow) is
+  refused when the automation is made.
 - **Mode `confirm` (default):** the run waits in the inbox for the user's yes; they may change the task
   there. **`auto`:** it runs at once. Make an automation `auto` only when the user says so: it uses their
   quota without them.
 - **Active times:** `--days mo-fr --from 08:00 --to 18:00`. Outside them an event starts nothing; it is
-  not caught up later. Without them the automation is always active.
+  not caught up later. Without them an event always starts it. A schedule says its days and hours itself.
 - **No chains:** events that arrive while an automation runs start nothing. At most 20 runs an hour.
 - Automations run only while the host runs. Until then events wait in their app and arrive at its next start.
+- **What a run did** stands with the automation, in its history (`runs`, or the automation's page in the
+  dashboard, where a run opens as a chat that can be gone on with). Only a run that failed is put into the inbox.
 
 The inbox is where a person stays in the loop: approvals of automations, questions of an app's agent during
-`ask` (it waits there about 90 seconds, then the answer is no), and notices of what ran.
+`ask` (it waits there about 90 seconds, then the answer is no), and notices of runs that failed.
 
 ## Calling the user
 
@@ -68,7 +75,7 @@ A call makes the dashboard ring like a phone, over whatever the user has open:
     call --reason "<one line: what it is about>" --text "<what happened and what you need, in a few sentences>"
 
 - **Call only for what cannot wait:** something that costs money, a customer or a deadline within hours unless
-  the user acts. Everything else is a notice in the inbox, which an automation's run leaves by itself. An
+  the user acts. Everything else is in the history of the automation that ran. An
   automation's prompt may say when to call, e.g. "call me if the value is above 10,000".
 - **One call per matter.** The command waits while it rings and prints what became of it. Do not call again
   for the same matter.

@@ -18,7 +18,7 @@ import { ChatApi } from "./api.js";
 import { addFiles, moved } from "./attach.js";
 import { composer } from "./compose.js";
 import { choices, header, menu } from "./head.js";
-import { refreshed } from "./history.js";
+import { opened, refreshed } from "./history.js";
 import { bubble, closeQuestions } from "./parts.js";
 import { styles } from "./styles.js";
 import { language, t } from "./texts.js";
@@ -120,6 +120,11 @@ export class AgentChat extends LitElement {
   }
 
   // A menu under the button that opened it. A click elsewhere or Escape closes it.
+  // Shows the kept chat of this name, e.g. the run of an automation.
+  show(id) {
+    return opened(this, id);
+  }
+
   openMenu(anchor, items) {
     const rect = anchor.getBoundingClientRect();
     this.menu = { items, style: `top: ${rect.bottom + 6}px; left: ${Math.max(8, Math.min(rect.left, innerWidth - 248))}px` };
