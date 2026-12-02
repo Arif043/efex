@@ -6,7 +6,7 @@ import { LitElement, css, html } from "../kit/vendor/lit.js";
 import { control, told } from "./tokens.js";
 
 export class UiSheet extends LitElement {
-  static properties = { heading: {}, open: { type: Boolean, reflect: true }, wide: { type: Boolean, reflect: true } };
+  static properties = { heading: {}, open: { type: Boolean, reflect: true }, wide: { type: Boolean, reflect: true }, narrow: { type: Boolean, reflect: true } };
   static styles = [control, css`
     :host { display: contents; }  /* the sheet lies over the page and takes no place in it */
     /* The sheet hangs from a fixed height, not in the middle: when what it holds grows or shrinks, its lower edge
@@ -14,6 +14,7 @@ export class UiSheet extends LitElement {
     dialog { font: inherit; color: var(--ui-ink); border: 0; padding: 0; margin: min(12dvh, 96px) auto auto; width: min(520px, calc(100vw - 32px)); max-height: min(86dvh, 900px); border-radius: 12px;
       background: var(--ui-ground); box-shadow: 0 0 0 0.5px var(--ui-line), 0 24px 70px rgb(0 0 0 / 0.35); overflow: hidden; }
     :host([wide]) dialog { width: min(860px, calc(100vw - 32px)); }
+    :host([narrow]) dialog { width: min(380px, calc(100vw - 32px)); }  /* a question with two answers (ask.js) */
     dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
     dialog:focus-visible { outline: none; }  /* the sheet itself is no control: focus shows on what is in it */
     dialog::backdrop { background: rgb(0 0 0 / 0.3); }

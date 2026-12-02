@@ -6,6 +6,7 @@ import { Api } from "./api.js";
 import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
+import { sure } from "../ui/ask.js";
 
 const day = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
 // What may use an entry (vault_commands.py), as people read it.
@@ -47,7 +48,7 @@ export class AiosVault extends Page {
 
   async remove(name) {
     this.notice = "";
-    if (confirm(`${t("Remove this entry?")} ${name}`) && await this.act("vault-remove", [name])) await this.look();
+    if (await sure(this, `${t("Remove this entry?")} ${name}`, { yes: t("Remove"), no: t("Cancel"), bad: true }) && await this.act("vault-remove", [name])) await this.look();
   }
 
   entry(held) {

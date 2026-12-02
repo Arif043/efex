@@ -6,6 +6,7 @@ import { addUser, changeOwnPassword, people, removeUser, setPassword, setRole } 
 import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
+import { sure } from "../ui/ask.js";
 
 const day = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
 const field = (label, name, type = "text", more = "") => html`<ui-row label=${t(label)}><ui-input class="long" label=${t(label)} name=${name} type=${type} required
@@ -67,7 +68,7 @@ export class AiosUsers extends Page {
   person(user) {
     const own = user.name === this.people.me.name;
     const role = () => this.manage(setRole(user.name, !user.admin));
-    const remove = () => confirm(`${t("Remove this account?")} ${user.name}`) && this.manage(removeUser(user.name));
+    const remove = async () => await sure(this, `${t("Remove this account?")} ${user.name}`, { yes: t("Remove"), no: t("Cancel"), bad: true }) && this.manage(removeUser(user.name));
     const renew = this.sent((filled) => setPassword(user.name, filled.password), "Password set.");
     return html`<ui-fold label=${user.name} detail=${`${t(user.admin ? "Administrator" : "User")} · ${t("since")} ${day.format(new Date(user.created * 1000))}`} @enter=${renew}>
       ${field("New password", "password", "password", "new-password")}

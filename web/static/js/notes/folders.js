@@ -4,6 +4,7 @@
 import { html, nothing } from "../../kit/vendor/lit.js";
 import { icon } from "./icons.js";
 import { t } from "./texts.js";
+import { sure } from "../../ui/ask.js";
 
 // A note is dragged by its row and dropped on a folder, or beside the folders for the top.
 export const dragged = (event, note) => event.dataTransfer.setData("text/plain", note.id);
@@ -29,10 +30,11 @@ function naming(shell, folder) {
 }
 
 // An empty folder goes at once; one that holds notes or folders names what would be lost first.
-function remove(shell, folder) {
+async function remove(shell, folder) {
   const holds = folder.count || folder.folders.length;
-  const sure = !holds || confirm(`${t("Remove this folder with everything in it?")}\n${folder.path}: ${folder.count} ${t("notes")}. ${t("Links to them lead to nothing afterwards.")}`);
-  if (sure) shell.run("folder-remove", [], { folder: folder.path });
+  const lost = `${folder.path}: ${folder.count} ${t("notes")}. ${t("Links to them lead to nothing afterwards.")}`;
+  const agreed = !holds || await sure(shell, t("Remove this folder with everything in it?"), { detail: lost, yes: t("Remove"), no: t("Cancel"), bad: true });
+  if (agreed) shell.run("folder-remove", [], { folder: folder.path });
 }
 
 function rename(shell, folder) {

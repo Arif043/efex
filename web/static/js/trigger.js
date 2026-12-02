@@ -57,7 +57,7 @@ export class AiosTrigger extends Page {
     return html`<ui-row label=${t("Schedule")}><ui-select label=${t("Schedule")} .options=${PRESETS.map((preset) => [preset, t(preset)])} .value=${this.preset}
         @change=${(event) => { this.preset = event.target.value; }}></ui-select>
       ${this.preset === "weekly" ? html`<ui-select name="day" label=${t("Day")} .options=${WEEK.map(([day, short]) => [String(day), t(short)])} value="1"></ui-select>` : nothing}
-      ${timed ? html`<ui-input type="time" name="time" label=${t("Time")} value="09:00"></ui-input>` : nothing}
+      ${timed ? html`<ui-time name="time" label=${t("Time")} value="09:00"></ui-time>` : nothing}
       ${this.preset === "custom" ? html`<ui-input name="cron" label="Cron" placeholder="0 9 * * 1-5"></ui-input>` : nothing}</ui-row>`;
   }
 

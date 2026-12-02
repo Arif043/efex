@@ -2,6 +2,7 @@
 // the server keeps chats (chat/info says so); elsewhere a chat lives in its tab.
 import { moved } from "./attach.js";
 import { language, t } from "./texts.js";
+import { sure } from "../ui/ask.js";
 import { resumed, settled, taken } from "./turn.js";
 
 const when = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
@@ -46,7 +47,8 @@ export async function opened(chat, id) {
 }
 
 async function dropped(chat, id) {
-  if (!confirm(t("Delete this chat? What was said in it is gone."))) return;
+  const agreed = await sure(chat, t("Delete this chat?"), { detail: t("What was said in it is gone."), yes: t("Delete"), no: t("Cancel"), bad: true });
+  if (!agreed) return;
   await chat.api.remove(id).catch((problem) => { chat.notice = problem.message; });
   chat.live.delete(id);
   if (id === chat.state.id) chat.reset();

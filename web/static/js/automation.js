@@ -32,7 +32,7 @@ function given(sheet, element) {
 
 // On which days, and between which times, an event starts it.
 function when(active) {
-  const time = (name) => html`<ui-row label=${t(name)}><ui-input type="time" name=${name} label=${t(name)} .value=${active?.[name] || ""}></ui-input></ui-row>`;
+  const time = (name) => html`<ui-row label=${t(name)}><ui-time optional name=${name} label=${t(name)} .value=${active?.[name] || ""}></ui-time></ui-row>`;
   const days = active?.days?.length ? active.days.map((day) => DAYS[day]) : DAYS;
   return html`<ui-group foot=${t("All days and no time: always active. Outside its times an event starts nothing.")}>
     <ui-row label=${t("Days")}><ui-toggles name="days" label=${t("Days")} .options=${DAYS.map((day) => [day, t(day)])} .values=${days}></ui-toggles></ui-row>

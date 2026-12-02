@@ -8,6 +8,7 @@ import { places } from "./folders.js";
 import { icon } from "./icons.js";
 import { markdown } from "./markdown.js";
 import { t } from "./texts.js";
+import { sure } from "../../ui/ask.js";
 
 const MODES = [["write", "Write", "pencil"], ["read", "Read", "read"], ["graph", "Graph", "graph"]];
 
@@ -74,7 +75,7 @@ const group = (title, rows) => html`<ui-group heading=${t(title)}>${rows}</ui-gr
 const to = (shell, entry) => html`<ui-row label=${entry.title} href=${shell.host.link(`n/${entry.id}`)}></ui-row>`;
 
 function beside(shell, note) {
-  const remove = async () => { if (confirm(t("Remove this note? Links to it will lead to nothing.")) && await shell.run("note-remove", [note.id]) !== false) shell.host.go(""); };
+  const remove = async () => { if (await sure(shell, t("Remove this note?"), { detail: t("Links to it will lead to nothing."), yes: t("Remove"), no: t("Cancel"), bad: true }) && await shell.run("note-remove", [note.id]) !== false) shell.host.go(""); };
   const unwritten = note.missing.map((title) => html`<ui-row press label=${title} detail=${t("Not written yet")} @click=${() => shell.create(title)}><span slot="lead">${icon("plus")}</span></ui-row>`);
   const where = html`<ui-row label=${t("Folder")}><ui-select label=${t("Folder")} .options=${places(shell)} .value=${note.folder}
     @change=${(event) => shell.run("note-move", [note.id], { to: event.target.value })}></ui-select></ui-row>`;

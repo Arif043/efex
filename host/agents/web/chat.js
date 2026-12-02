@@ -22,6 +22,7 @@ import { opened, refreshed } from "./history.js";
 import { bubble, closeQuestions } from "./parts.js";
 import { styles } from "./styles.js";
 import { language, t } from "./texts.js";
+import { sure } from "../ui/ask.js";
 import { answer, send } from "./turn.js";
 
 const fresh = (agent = "") => ({ id: crypto.randomUUID(), agent, messages: [] });
@@ -111,10 +112,10 @@ export class AgentChat extends LitElement {
     moved(this);
   }
 
-  choose(agent) {
+  async choose(agent) {
     if (agent.name === this.state.agent) return;
-    const talked = this.state.messages.length > 0;
-    if (talked && !confirm(t("Switch the agent? The new one does not know this conversation."))) return;
+    const asked = { detail: t("The new one does not know this conversation."), yes: t("Switch"), no: t("Cancel") };
+    if (this.state.messages.length > 0 && !await sure(this, t("Switch the agent?"), asked)) return;
     localStorage.setItem(this.key("agent"), agent.name);
     this.reset(agent.name);
   }

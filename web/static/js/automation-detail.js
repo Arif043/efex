@@ -9,6 +9,7 @@ import { named } from "./inbox.js";
 import { Page, say } from "./page.js";
 import { pageStyles } from "./styles-page.js";
 import { t } from "./texts.js";
+import { sure } from "../ui/ask.js";
 import { words } from "./trigger.js";
 
 const own = css`
@@ -67,7 +68,7 @@ export class AiosAutomationDetail extends Page {
   }
 
   async remove() {
-    if (confirm(t("Remove this automation?")) && await this.act("automation-remove", [this.entry.name])) say(this, "back");
+    if (await sure(this, t("Remove this automation?"), { yes: t("Remove"), no: t("Cancel"), bad: true }) && await this.act("automation-remove", [this.entry.name])) say(this, "back");
   }
 
   render() {
