@@ -33,10 +33,11 @@ class Said:
 class FakeChat:
     """The root's agent: remembers its tasks, answers each one, and can be held back."""
     def __init__(self):
-        self.tasks, self.hold = [], False
+        self.tasks, self.hold, self.by = [], False, []
 
-    def stream(self, agent, task, chat):
+    def stream(self, agent, task, chat, model=""):
         self.tasks.append(task)
+        self.by.append((agent, model))
         while self.hold:
             time.sleep(0.01)
         yield Said("text", f"Done: {task}")

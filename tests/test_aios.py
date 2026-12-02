@@ -101,6 +101,12 @@ class TestRoot(AiosBase):
             self.assertEqual(self.run_cli("automation-add", "--on", "notes:note.added", "--prompt", "File {title}", "--mode", "auto")[0], 0)
         stored = json.loads((self.root / "aios.json").read_text())["automations"]
         self.assertEqual([(entry["name"], entry["mode"]) for entry in stored], [("notes-note-added", "auto"), ("notes-note-added-2", "auto")])
+        self.assertEqual(self.run_cli("automation-add", "--name", "by-codex", "--on", "notes:note.added", "--prompt", "File", "--agent", "codex", "--model", "gpt-6")[0], 0)
+        kept = json.loads((self.root / "aios.json").read_text())["automations"]
+        self.assertEqual([(entry["agent"], entry["model"]) for entry in kept], [("auto", ""), ("auto", ""), ("codex", "gpt-6")])
+        code, _, err = self.run_cli("automation-add", "--on", "notes:note.added", "--prompt", "File", "--model", "gpt-6")
+        self.assertEqual((code, "needs the agent" in err), (2, True))  # a model belongs to an agent
+        self.run_cli("automation-remove", "by-codex")
         self.assertIn("notes:note.added (Note added)", self.run_cli("automations")[1])
         view = json.loads(self.run_cli("view", "inbox")[1])
         self.assertEqual((view["apps"], view["types"]["notes:note.added"]["title"]["de"]), ({"notes": "Notes"}, "Notiz hinzugefügt"))

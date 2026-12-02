@@ -39,7 +39,8 @@ export class AiosAutomations extends Page {
   }
 
   row(entry) {
-    const detail = [t(entry.mode), entry.queue ? t("Queue") : "", active(entry.active)].filter(Boolean).join(" · ");
+    const by = entry.agent && entry.agent !== "auto" ? [entry.agent, entry.model].filter(Boolean).join(" ") : "";  // none named: the agents in turn
+    const detail = [t(entry.mode), by, entry.queue ? t("Queue") : "", active(entry.active)].filter(Boolean).join(" · ");
     return html`<ui-row label=${named(entry.on, this.desk)} detail=${detail}>
       <ui-button kind="bad" @click=${() => this.act("automation-remove", [entry.name])}>${t("Remove")}</ui-button></ui-row>`;
   }
@@ -58,7 +59,7 @@ export class AiosAutomations extends Page {
     return html`<h1>${t("Automation")}</h1>${this.list}
       ${desk.runs.length ? html`<ui-group heading=${t("Runs")}>${desk.runs.map((entry) => ran(entry, desk))}</ui-group>` : nothing}
       ${desk.events.length ? html`<ui-group heading=${t("Events")}>${desk.events.map((entry) => happened(entry, desk))}</ui-group>` : nothing}${this.note}
-      <aios-automation .desk=${desk} .run=${this.run} ?open=${this.adding} @close=${() => { this.adding = false; }}></aios-automation>`;
+      <aios-automation .host=${this.host} .desk=${desk} .run=${this.run} ?open=${this.adding} @close=${() => { this.adding = false; }}></aios-automation>`;
   }
 }
 

@@ -10,9 +10,9 @@ from receiver import Receiver  # noqa: E402
 
 
 class TestReceiver(DeskBase):
-    def receiver(self, mode, queue=False):
+    def receiver(self, mode, queue=False, **more):
         self.chat = FakeChat()
-        self.root.save("Agency", [], [Automation("thanks", "crm:deal.won", "{customer} bought {deal}", mode, queue=queue).stored()])
+        self.root.save("Agency", [], [Automation("thanks", "crm:deal.won", "{customer} bought {deal}", mode, queue=queue, **more).stored()])
         host = type("Host", (), {"mounts": {"": FakeMount(self.chat), "apps/crm": FakeMount()}, "changed": lambda self, mount: self.told.append(mount), "told": []})()
         return Receiver(self.root, self.desk, host)
 
@@ -45,12 +45,18 @@ class TestReceiver(DeskBase):
         receiver.idle()
         self.assertEqual((self.chat.tasks, self.runs.recent()), ([], []))
 
+    def test_an_automation_is_done_by_the_agent_and_model_it_names(self):
+        receiver = self.receiver("auto", agent="codex", model="gpt-6")
+        receiver.receive(WON)
+        self.settle()
+        self.assertEqual(self.chat.by, [("codex", "gpt-6")])
+
     def test_auto_runs_at_once_and_an_event_is_taken_once(self):
         receiver = self.receiver("auto")
         receiver.receive(WON)
         receiver.receive(WON)
         self.settle()
-        self.assertEqual(self.chat.tasks, ["Brandt bought Contract"])
+        self.assertEqual((self.chat.tasks, self.chat.by), (["Brandt bought Contract"], [("auto", "")]))
 
     def test_an_event_during_a_run_starts_nothing(self):
         receiver = self.receiver("auto")

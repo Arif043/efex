@@ -29,6 +29,7 @@ const GERMAN = {
   "Give the password to the person yourself. They change it under My account.": "Gib der Person das Passwort selbst. Sie ändert es unter Mein Konto.",
   "An administrator adds and removes accounts.": "Ein Verwalter legt Konten an und entfernt sie.",
   "Password changed.": "Passwort geändert.", "Password set.": "Passwort gesetzt.", "Account added.": "Konto angelegt.",
+  "Driver": "Treiber", "Model": "Modell", "Default model": "Standardmodell",
   "Queue": "Warteschlange", "Events that come while the agent works wait and follow one by one.": "Ereignisse, die kommen, während der Agent arbeitet, warten und folgen nacheinander.", "waits for the agent": "wartet auf den Agenten",
   "Files": "Dateien", "No app keeps files.": "Keine App hat Dateien.", "Nothing here.": "Nichts hier.", "Close": "Schließen",
   "This file cannot be shown here.": "Diese Datei lässt sich hier nicht anzeigen.", "Only the beginning is shown.": "Es wird nur der Anfang gezeigt.",

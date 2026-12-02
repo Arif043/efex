@@ -93,11 +93,17 @@ class Receiver(Subscriber):
         self._told()
         threading.Thread(target=self._run, args=(number, name, task, source.split(" ")[0]), daemon=True).start()
 
+    def _driver(self, name: str) -> tuple[str, str]:
+        """(agent, model) the automation of this name is done by: the agents in turn unless it names one."""
+        found = next((auto for auto in map(from_stored, self._root.automations()) if auto.name == name), None)
+        return (found.agent, found.model) if found else ("auto", "")
+
     def _run(self, number: int, name: str, task: str, on: str) -> None:
         """One turn of the root's agent. A permission it asks for is refused: nobody watches this turn."""
         chat, said, state = self._host.mounts[ROOT_APP].chat, [], "done"
         try:
-            for event in chat.stream("auto", task, f"run-{number}"):
+            agent, model = self._driver(name)
+            for event in chat.stream(agent, task, f"run-{number}", model):
                 if event.kind == "ask":
                     chat.answer(f"run-{number}", event.id, False)
                 said += [event.text] if event.kind == "text" else [f"\n[{event.text}]\n"] if event.kind == "error" else []
