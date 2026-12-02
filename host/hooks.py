@@ -9,7 +9,7 @@ The host serves <app>/hooks/telegram/<account> without a sign-in, for GET and PO
     {"method": "POST", "path": "telegram/main", "values": {"account": "main"}, "headers": {…}, "query": {…}, "body": "…"}
 
 on standard input and sends back what it prints: {"status": 200, "body": …}, a text or anything JSON holds;
-nothing printed is a plain 200 (sdk/aioskit/webhook.py reads the one and prints the other). Whether a call is
+nothing printed is a plain 200. Whether a call is
 genuine only the app can tell: every service signs in its own way, so headers and body reach it unchanged. The
 host sets the limits: how large a call is and how many come in a minute. Afterwards the app is looked at, so what
 the call brought goes on at once."""

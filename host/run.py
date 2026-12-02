@@ -68,14 +68,15 @@ def _sweep_forever(host: Host) -> None:
 
 
 def _subscribed(host: Host, address: str, prefix: str, mount: Mounted, on: bool) -> None:
-    """Tells an app where to call when it has something new, or to forget it. The call reaches the
-    subscriber, if the host has one, and the pages that are open."""
+    """Tells an app where to call when it has something new and where to write what it has to say, or to forget
+    both. The call reaches the subscriber, if the host has one, and the pages that are open."""
     command, name = (mount.app.on_mounted, "onMounted") if on else (mount.app.on_unmounted, "onUnmounted")
     host.note(mount.name, "info", name, "The app came into the host." if on else "The app left the host.")
     if command:
         url = "/".join(part for part in (address, prefix, "api/events/wake") if part)
         hooks = "/".join(part for part in (host.public or address, prefix, "hooks") if part)
-        done = mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}", "hooks": hooks}))
+        log = str(mount.logs.file) if mount.logs else ""  # where the app says what it has to say (logs.py)
+        done = mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}", "hooks": hooks, "log": log}))
         if done.returncode != 0:
             host.note(mount.name, "error", name, done.stderr.strip() or done.stdout.strip() or "The command failed.")
 

@@ -19,17 +19,19 @@ try:
 except ImportError:  # no FastAPI here: what needs a server is skipped
     testing = None
 
-SCRIPT = """import sys
-from aioskit import webhook
-call = webhook.request()
+# A handler as an app writes one: the call is JSON on standard input, the answer JSON on standard output.
+SCRIPT = """import json, sys
+call = json.load(sys.stdin)
+def respond(status, body=""):
+    print(json.dumps({"status": status, "body": body}))
 if sys.argv[1] == "broken":
     sys.exit("Error: no store")
-if call.headers.get("x-secret") != "right":
-    webhook.respond(403, "who are you")
-elif call.method == "GET":
-    webhook.respond(200, call.query["challenge"])
+if call["headers"].get("x-secret") != "right":
+    respond(403, "who are you")
+elif call["method"] == "GET":
+    respond(200, call["query"]["challenge"])
 else:
-    webhook.respond(200, {"account": call.values["account"], "text": call.json()["text"]})
+    respond(200, {"account": call["values"]["account"], "text": json.loads(call["body"])["text"]})
 """
 CONTRACT = {"name": "post", "cli": ["python", "post.py"], "static": "pages",
             "webhooks": {"telegram/{account}": ["telegram", "{account}"], "broken": ["broken"]}}

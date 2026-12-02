@@ -43,7 +43,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `connect` | other servers the app's pages may talk to, e.g. `["wss://voice.example.com"]`: scheme `https` or `wss` and a host, no path, no wildcard. Without it a page reaches this host only |
-| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look". `{hooks}` is the address its webhooks stand under, as a service outside reaches it |
+| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look". `{hooks}` is the address its webhooks stand under, as a service outside reaches it. `{log}` is the file it appends to what it has to say. All of them are the app's to keep or to leave out: without a host it has none |
 | `webhooks` | addresses anybody outside may call, each with the command that answers: `{"telegram/{account}": ["webhook", "telegram", "{account}"]}`, see "Webhooks" |
 | `lifecycle.onUnmounted` | a command the host calls when the app leaves it: nobody is to be called any more |
 | `lifecycle.onTick` | a command the host calls every minute and at once when the app has something new. It prints the runs the app orders for its own agents: `{"runs": [{"id", "agent", "prompt"}]}`. `agent` is empty for the app's main agent, else the name of one of its subagents, which then works on its own (below) |
@@ -101,8 +101,8 @@ command with the call on standard input:
     {"method": "POST", "path": "telegram/main", "values": {"account": "main"}, "headers": {…}, "query": {…}, "body": "…"}
 
 What the command prints goes back: `{"status": 200, "body": …}`, a text or anything JSON holds; nothing printed is
-a plain 200. A script reads the one and prints the other with `aioskit.webhook` (`request()`, `respond(status,
-body)`). The app tells the service its address in `onMounted`, which takes it as `{hooks}`: the name the host is
+a plain 200. Both are plain JSON: the command needs nothing of the host to read the one and print the other.
+The app tells the service its address in `onMounted`, which takes it as `{hooks}`: the name the host is
 reached by from outside, or its address on this computer if it has none.
 
 - Whether a call is genuine only the app can tell: every service signs in its own way. Headers (names in lower
@@ -120,19 +120,23 @@ a run began and how it ended. It hands each of these to its subscriber (`Subscri
 text)`, level `info`, `warning` or `error`), which keeps them; aios shows them as the record. Without a subscriber
 nothing is kept. A note never breaks what it is about.
 
-The scripts of an app log by calling a function:
+An app says what it has to say without knowing the host. When it comes into one, `onMounted` hands it the name
+of a file as `{log}`, and the app keeps it beside the address it wakes the host with:
 
-    from aioskit import log
-    log.warning("The token of the Telegram account ends in three days.")
+    "onMounted": ["subscribe", "--url={url}", "--log={log}"]
 
-The levels are `debug`, `info`, `warning` and `error`; `source=` says where in the app it comes from, left out it is
-the module that logs. The host puts `sdk/` on the path of every process it starts for an app, its commands, its
-worker and its agents, and names a file (`$AIOS_LOG`) the function appends to. The host takes what stands there
-after every command it called and at every look at the app, and notes it under the name the app is mounted with
-(`logs.py`). Without a host the function prints to standard error.
+From then on it appends one line of JSON for every entry:
+
+    {"level": "warning", "source": "telegram", "text": "The token of the Telegram account ends in three days."}
+
+The levels are `debug`, `info`, `warning` and `error`; `source` says where in the app it comes from. An app that
+was handed no file, because no host runs it, says the same on standard error: the file is the one thing it knows,
+and it may be missing. The host takes what stands there after every command it called and at every look at the
+app, also what a command wrote that somebody else started, and notes it under the name the app is mounted with
+(`logs.py`). `onUnmounted` makes the app forget the file.
 
 What a worker writes to standard error is noted as an error, lines that come together as one entry; what it
-prints otherwise as info. An exception no script caught is logged as an error without the app doing anything (`sdk/sitecustomize.py`), and a
+prints otherwise as info. An exception no script caught is logged as an error without the app doing anything (`caught/sitecustomize.py`, which the host puts on the path of the processes it starts), and a
 command of a page that fails is noted with what it printed: the page is told, and so is the record.
 
 A route of the contract with `"admin": true` is answered to administrators only, for what may hold other people's
@@ -407,7 +411,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `answers.py` | the answers of kept chats, which go on without a reader and can be read again while they come |
 | `keeping.py` | chats that are kept: what a keeper is asked, and the recording of an answer |
 | `relay.py` | what an agent does that works for another one, passed into the chat of the one it works for |
-| `logs.py` | what the scripts of an app log (`sdk/aioskit/log.py`), collected for the record |
+| `logs.py` | what an app wrote into the file it was handed, collected for the record; `caught/` notes what no script caught |
 | `testing.py` | a host on a free port and a caller that signs in, for tests |
 | `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |
 | `chat.py` | the agent of an app and the check after its answers |
