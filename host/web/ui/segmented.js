@@ -18,11 +18,13 @@ export class UiSegmented extends LitElement {
        draw the words anew and move every segment at the moment of the choice. */
     button[aria-checked="true"] { color: var(--ui-ink); }
     /* The field under what is chosen: one for all segments, placed by place() and moved from there. */
-    i { position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 0; width: var(--wide, 0); translate: var(--at, 0) 0; border-radius: calc(var(--ui-radius) - 2px);
+    /* It glides by its left edge, not by a shift: a shift is handed to the graphics layer, and Safari then draws
+       that layer over the words for as long as it moves. */
+    i { position: absolute; z-index: 0; top: 2px; bottom: 2px; left: var(--at, 0); width: var(--wide, 0); border-radius: calc(var(--ui-radius) - 2px);
       background: var(--ui-raised); box-shadow: var(--ui-lift); pointer-events: none; }
     @media (hover: hover) { button:not([aria-checked="true"], :disabled):hover { color: var(--ui-ink); } }
     @media (prefers-reduced-motion: no-preference) {
-      i.placed { transition: translate 300ms cubic-bezier(0.3, 1.2, 0.5, 1), width 300ms cubic-bezier(0.3, 1.2, 0.5, 1); }
+      i.placed { transition: left 300ms cubic-bezier(0.3, 1.2, 0.5, 1), width 300ms cubic-bezier(0.3, 1.2, 0.5, 1); }
       button { transition: color 200ms; }
     }`];
 
