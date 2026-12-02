@@ -1,5 +1,5 @@
 """The subagents a skill brings for its own agent: one Markdown file each in a folder the contract names
-(by convention `agents/`), in the form Claude Code reads:
+(by convention `agents/`):
 
     ---
     name: board-worker
@@ -9,20 +9,20 @@
     ---
     What the subagent is told.
 
-The app's agent may hand work to them and to nobody else. Codex reads another form, a `.toml` beside each
-file. It is written from the Markdown, never by hand:  python3 -m host.codex_forms <skill>/agents
+The app's agent may hand work to them and to nobody else. This file knows the definition only. How a kind of
+agent reads it is that kind's own matter (agents/): one takes the file as it is, another needs a form of its
+own beside it, written from the Markdown and never by hand:  python3 -m host.forms <skill>/agents
 
-A served host also puts them where the user's agents find them in every folder (installed): ~/.claude/agents
-and ~/.codex/agents. So an agent a person starts by hand has the same helpers as the one of the dashboard."""
+A served host also puts them where the user's own agents find them in every folder (lent). So an agent a person
+starts by hand has the same helpers as the one of the dashboard."""
 from __future__ import annotations
 
 from pathlib import Path
 
+from .agents import KINDS
 from .contract import HostError
 
-WRITTEN = "# Written from "  # how a Codex form of this host begins: only such a file is written over
-PASSED_ON = ("model", "effort", "maxTurns")  # further fields of the head that Claude Code takes as they are
-EFFORTS = ("low", "medium", "high")
+PASSED_ON = ("model", "effort", "maxTurns")  # further fields of the head, handed on as they are
 
 
 def _parsed(file: Path) -> tuple[str, dict]:
@@ -45,66 +45,26 @@ def subagents(skill: Path, folder: str) -> dict:
     return dict(_parsed(file) for file in found)
 
 
-def codex_name(name: str) -> str:
-    """Codex names its subagents with underscores."""
-    return name.replace("-", "_")
+def forms(folder: Path) -> dict:
+    """file -> text: what the kinds of agents need beside the subagents of the folder to read them."""
+    helpers = subagents(folder.parent, folder.name)
+    return {file: text for kind in KINDS for file, text in kind.forms(folder, helpers).items()}
 
 
-def codex_form(name: str, definition: dict) -> str:
-    """The same subagent as Codex reads it. Its tools are not named there: Codex decides by its sandbox."""
-    if "'''" in definition["prompt"]:
-        raise HostError(f"{name}: what a subagent is told must not contain three single quotes in a row")
-    effort = definition.get("effort") if definition.get("effort") in EFFORTS else "medium"
-    described = definition["description"].replace("\\", "\\\\").replace('"', '\\"')
-    return (f'{WRITTEN}{name}.md by host.codex_forms. Change that file, then write this one again.\n'
-            f'name = "{codex_name(name)}"\ndescription = "{described}"\nmodel_reasoning_effort = "{effort}"\n'
-            f"developer_instructions = '''\n{definition['prompt']}\n'''\n")
+def write_forms(folder: Path) -> list[Path]:
+    """Writes those files. Returns them."""
+    for file, text in forms(folder).items():
+        file.write_text(text, encoding="utf-8")
+    return list(forms(folder))
 
 
-def codex_roles(skill: Path, folder: str) -> dict:
-    """name -> {"description", "file"} for every subagent whose Codex form lies beside it."""
-    files = {codex_name(name): (skill / folder / f"{codex_name(name)}.toml", definition) for name, definition in subagents(skill, folder).items()}
-    return {name: {"description": definition["description"], "file": str(file)} for name, (file, definition) in files.items() if file.is_file()}
+def stale(folder: Path) -> list[Path]:
+    """The forms that are missing or no longer say what the definitions say: write them again (forms.py)."""
+    return [file for file, text in forms(folder).items() if not file.is_file() or file.read_text(encoding="utf-8") != text]
 
 
-def write_codex_forms(folder: Path) -> list[Path]:
-    """Writes the Codex form beside every subagent of the folder. Returns the files written."""
-    written = []
-    for name, definition in subagents(folder.parent, folder.name).items():
-        target = folder / f"{codex_name(name)}.toml"
-        target.write_text(codex_form(name, definition), encoding="utf-8")
-        written.append(target)
-    return written
-
-
-
-def _linked(link: Path, file: Path) -> bool:
-    """A link to the skill's own file, so it follows the skill. A file somebody wrote there is left."""
-    if link.is_symlink():
-        link.unlink()
-    if link.exists():
-        return False
-    link.symlink_to(file)
-    return True
-
-
-def _copied(target: Path, file: Path) -> bool:
-    """A copy: Codex does not take a link for a role. Only a form this host wrote is written over."""
-    if target.is_symlink() or (target.is_file() and not target.read_text(encoding="utf-8").startswith(WRITTEN)):
-        return False
-    target.write_text(file.read_text(encoding="utf-8"), encoding="utf-8")
-    return True
-
-
-def installed(skill: Path, folder: str, home: Path | None = None) -> list[Path]:
-    """Puts every subagent of the skill into the user's own folders of Claude Code and Codex. Returns what is
-    there now through this host. home: the user's folder, their own unless a test names another."""
-    home, put = home or Path.home(), []
-    for name in subagents(skill, folder):
-        ways = ((home / ".claude" / "agents" / f"{name}.md", skill / folder / f"{name}.md", _linked),
-                (home / ".codex" / "agents" / f"{codex_name(name)}.toml", skill / folder / f"{codex_name(name)}.toml", _copied))
-        for target, file, place in ways:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            if file.is_file() and place(target, file):
-                put.append(target)
-    return put
+def lent(skill: Path, folder: str, home: Path | None = None) -> list[Path]:
+    """Puts every subagent of the skill where the user's own agents find it, each kind in its own way. Returns
+    what is there now through this host. home: the user's folder, their own unless a test names another."""
+    helpers = subagents(skill, folder)
+    return [path for kind in KINDS for path in kind.lend(skill / folder, helpers, home or Path.home())] if helpers else []

@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
-from .agent import DEFAULT, Agent, Model, failure, json_line
+from .agent import DEFAULT, Agent, Brief, Model, failure, json_line
 from .events import ASK, DONE, LIMIT, SESSION, TEXT, TOOL, Event
 
 # Aliases follow the newest model of each line, so the list does not age with every release.
@@ -18,6 +19,29 @@ def tool_text(name: str, given: dict) -> str:
 
 class ClaudeCode(Agent):
     name, label, logo, keeps_running, asks = "claude", "Claude Code", "claude", True, True
+    instructions, shelf = "CLAUDE.md", (".claude/agents", ".md")
+
+    @classmethod
+    def briefed(cls, brief: Brief) -> "ClaudeCode":
+        """It may run the one command line and read without a question, use the tools named and hand work to
+        the helpers. Everything else it asks for."""
+        runs = (f"Bash({brief.call} *)",) if brief.call else ()
+        allowed = dict.fromkeys((*runs, "Read", "Glob", "Grep", *brief.tools, *(f"Agent({name})" for name in brief.helpers)))  # each once
+        return cls(tuple(allowed), subagents=brief.helpers)
+
+    @classmethod
+    def lend(cls, folder: Path, helpers: dict, home: Path) -> list:
+        """A link to the skill's own file, so it follows the skill. A file somebody wrote there is left."""
+        put = []
+        for name in helpers:
+            link = home / cls.shelf[0] / f"{name}{cls.shelf[1]}"
+            link.parent.mkdir(parents=True, exist_ok=True)
+            if link.is_symlink():
+                link.unlink()
+            if not link.exists():
+                link.symlink_to(folder / f"{name}.md")
+                put.append(link)
+        return put
 
     def __init__(self, allowed_tools: tuple[str, ...] = (), binary: str = "claude",
                  models: tuple[Model, ...] = MODELS, subagents: dict | None = None) -> None:

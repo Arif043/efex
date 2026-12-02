@@ -12,11 +12,12 @@ from pathlib import Path
 
 from host.agents.fakes import FakeAgent, FakeProcess
 
-from host.agents import AgentChat, Pool
+from host.agents import AgentChat, AgentError, Pool
 from host import Attachments, Cli, Event, Host, HostError, Mounted, Pump, Subscriber, Transcriber, load
 from host.changes import Changes
 from host.chat import agent_chat, open_work
-from host.subagents import codex_form, codex_roles, subagents, write_codex_forms
+from host.agents import codex_roles
+from host.subagents import lent, stale, subagents, write_forms
 from host.routes import filled, find
 
 try:
@@ -170,21 +171,20 @@ class TestContract(SkillBase):
         self.assertEqual(subagents(app.folder, ""), {})
 
     def test_a_served_host_puts_the_subagents_into_the_users_own_folders(self):
-        from host.subagents import installed
         self.worker()
-        write_codex_forms(self.skill / "agents")
+        write_forms(self.skill / "agents")
         with tempfile.TemporaryDirectory() as folder:
             home = Path(folder)
             claude, codex = home / ".claude/agents/note-worker.md", home / ".codex/agents/note_worker.toml"
-            self.assertEqual(installed(self.skill, "agents", home), [claude, codex])
+            self.assertEqual(lent(self.skill, "agents", home), [claude, codex])
             self.assertEqual((claude.resolve(), codex.is_symlink()), ((self.skill / "agents/note-worker.md").resolve(), False))
             self.assertEqual(codex.read_text(), (self.skill / "agents/note_worker.toml").read_text())
             claude.unlink()
             claude.write_text("mine")
             codex.write_text("name = 'mine'\n")
-            self.assertEqual(installed(self.skill, "agents", home), [])
+            self.assertEqual(lent(self.skill, "agents", home), [])
             self.assertEqual((claude.read_text(), codex.read_text()), ("mine", "name = 'mine'\n"))
-            self.assertEqual(installed(self.skill, "", home), [])
+            self.assertEqual(lent(self.skill, "", home), [])
 
     def test_coming_into_a_host_and_leaving_it_are_callbacks_of_the_lifecycle(self):
         self.write({**CONTRACT, "lifecycle": {"onMounted": ["subscribe", "--url={url}"], "onUnmounted": ["unsubscribe"]}})
@@ -206,14 +206,18 @@ class TestContract(SkillBase):
 
     def test_the_form_for_codex_is_written_from_the_same_file(self):
         self.worker()
-        written = write_codex_forms(self.skill / "agents")
+        written = write_forms(self.skill / "agents")
         self.assertEqual([path.name for path in written], ["note_worker.toml"])
         import tomllib
         read = tomllib.loads(written[0].read_text())
         self.assertEqual(read, {"name": "note_worker", "description": 'Writes "one" note.', "model_reasoning_effort": "high",
                                 "developer_instructions": "Write the note you are given.\n"})
-        self.assertRaises(HostError, codex_form, "x", {"description": "d", "prompt": "a ''' b"})
-        self.assertEqual(codex_roles(self.skill, "agents"), {"note_worker": {"description": 'Writes "one" note.', "file": str(written[0])}})
+        self.assertRaises(AgentError, codex_roles.form, "x", {"description": "d", "prompt": "a ''' b"})
+        found = subagents(self.skill, "agents")
+        self.assertEqual(codex_roles.roles(self.skill / "agents", found), {"note_worker": {"description": 'Writes "one" note.', "file": str(written[0])}})
+        self.assertEqual(stale(self.skill / "agents"), [])
+        self.worker("name: note-worker\ndescription: Writes two notes.")  # the definition changed: its form is old
+        self.assertEqual(stale(self.skill / "agents"), written)
 
     def test_the_design_system_names_every_widget_it_holds(self):
         from host.static import UI, shared_file

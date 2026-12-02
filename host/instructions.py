@@ -1,19 +1,23 @@
 """What an app tells its agent, as a file in the folder the agent starts in.
 
-Claude Code reads CLAUDE.md and Codex reads AGENTS.md by themselves, at every start and again after a long
-conversation was shortened, and so does an agent a person starts there by hand. The host writes the app's
-instructions (contract.py: chat.instructions) between two marks of AGENTS.md and makes CLAUDE.md a link to
-it, so both read the same text. What stands outside the marks belongs to whoever wrote it and stays.
+Every kind of agent reads a file of the folder it starts in by itself, at every start and again after a long
+conversation was shortened, and so does an agent a person starts there by hand. Which file, the kind says
+(agents/: Agent.instructions). The host writes the app's instructions (contract.py: chat.instructions) between
+two marks of AGENTS.md and makes the files the other kinds read links to it, so all read the same text. What
+stands outside the marks belongs to whoever wrote it and stays.
 
-Both agents also read the files of the folders above. What stands there reaches every agent below; what is
+The agents also read the files of the folders above. What stands there reaches every agent below; what is
 meant for one agent alone stands in its own folder."""
 from __future__ import annotations
 
 from pathlib import Path
 
+from .agents import KINDS
+
 START = "<!-- host:instructions: written by the host at every start from the app's contract, do not edit -->"
 END = "<!-- /host:instructions -->"
-FILES = ("AGENTS.md", "CLAUDE.md")
+MAIN = "AGENTS.md"
+FILES = (MAIN, *sorted({kind.instructions for kind in KINDS} - {MAIN}))  # the one that holds the text, then the links to it
 
 
 def _kept(folder: Path) -> Path:

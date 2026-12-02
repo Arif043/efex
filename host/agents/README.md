@@ -137,6 +137,13 @@ starts, so no text from a request reaches the command line as an option.
 
 Subclass `Agent`, pass the program's name to `super().__init__`, and implement `models`, `command`, `encode`
 and `events`. Set `keeps_running` if one
-process serves several turns, and `asks` with `reply` if it can ask for permission. Nothing else changes.
+process serves several turns, and `asks` with `reply` if it can ask for permission.
+
+To be used by whoever builds on these agents, say besides what the kind makes of a `Brief` (`briefed`: the one
+command line it may run, the tools, the helpers, the network, where it may write), which file of a folder it
+reads by itself (`instructions`), and, if it reads subagents in a form of its own, how that form is written
+(`forms`) and where a person's own agent of this kind looks for them (`shelf`, `lend`). Then add it to `KINDS` in
+`__init__.py`. That list is the one place that names the kinds: nothing outside this package does, and a test
+holds it so.
 
 Tests: `tests/test_agents.py`, `tests/test_agents_chat.py`, `tests/test_agents_router.py`, with the stand-ins in `tests/agent_fakes.py`.

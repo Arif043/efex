@@ -4,12 +4,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .agents import TOOL, AgentChat, ClaudeCode, Codex, Event, Pool
+from .agents import KINDS, TOOL, AgentChat, Brief, Event, Pool
 
 from .cli import Cli
 from .contract import App, HostError
 from .instructions import placed
-from .subagents import codex_roles, subagents
+from .subagents import subagents
 
 
 def open_lines(app: App, cli: Cli) -> list[str]:
@@ -72,21 +72,23 @@ def helper_chat(app: App, workdir: Path, pool: Pool, name: str, markers: tuple =
     definition = subagents(app.folder, app.subagents).get(name)
     if definition is None:
         raise HostError(f"The app {app.name} has no subagent '{name}'")
-    allowed = dict.fromkeys(("Read", "Glob", "Grep", *app.tools, *(tool for tool in definition.get("tools", []) if tool != "Bash")))
+    tools = dict.fromkeys((*app.tools, *(tool for tool in definition.get("tools", []) if tool != "Bash")))
     told = definition["prompt"].rstrip() + "\n\n"  # its role, as the skill defines it, stands before the task
-    return AgentChat([ClaudeCode(tuple(allowed)), Codex(network=True, root_markers=tuple(markers))], pool, workdir, preamble=lambda: told)
+    brief = Brief(tools=tuple(tools), network=True, markers=tuple(markers))
+    return AgentChat([kind.briefed(brief) for kind in KINDS], pool, workdir, preamble=lambda: told)
 
 
 def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None, markers: tuple = ()) -> AgentChat:
-    """Claude Code may call the app's command line and read without a question, and use what the contract adds:
-    further tools, and subagents it may hand work to. Codex writes only inside the working directory. Neither agent's own stop hook is relied on: the service runs the check itself.
-    address: HOST_URL and HOST_TOKEN of the host. Only an app that delegates gets them, and with them
-    the network for Codex: its command line reaches the other apps through the host.
-    markers: names of files that mark the folder the apps are composed in. Codex reads the AGENTS.md from there
-    down, as Claude Code does by itself: what stands above an app reaches its agent."""
+    """The app's agent may call the app's command line and read without a question, and use what the contract
+    adds: further tools, and subagents it may hand work to. It writes only inside the working directory. What that
+    means for each kind of agent, the kind says itself (agents/). No agent's own stop hook is relied on: the
+    service runs the check itself.
+    address: HOST_URL and HOST_TOKEN of the host. Only an app that delegates gets them, and with them the
+    network: its command line reaches the other apps through the host.
+    markers: names of files that mark the folder the apps are composed in: what stands in the instruction files
+    from there down reaches the agent."""
     call, helpers = cli.quoted(), subagents(app.folder, app.subagents)
     env = {**cli.env, **({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, helpers)}
-    allowed = (f"Bash({call} *)", "Read", "Glob", "Grep", *app.tools, *(f"Agent({name})" for name in helpers))
 
     def tidy(event: Event) -> Event:  # tool lines without the long paths of command and skill
         if event.kind != TOOL:
@@ -95,7 +97,7 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
 
     gate, told = Gate(app, cli), {"skill": app.folder, "workdir": workdir, "call": call}
     home = _home(app, workdir, told)
-    codex = Codex(network=app.delegates, subagents=codex_roles(app.folder, app.subagents), root_markers=tuple(markers),
-                  writable=() if home == workdir else (workdir,))
-    return AgentChat([ClaudeCode(allowed, subagents=helpers), codex], pool, home, tidy=tidy,
+    brief = Brief(call, app.tools, helpers, app.folder / app.subagents if app.subagents else None, app.delegates,
+                  tuple(markers), () if home == workdir else (workdir,))
+    return AgentChat([kind.briefed(brief) for kind in KINDS], pool, home, tidy=tidy,
                      env=env, gate=gate, before=gate.look)

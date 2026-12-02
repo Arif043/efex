@@ -29,7 +29,7 @@ from .answers import Answers
 from .hooks import Hooks
 from .logs import Spool
 from .relay import Relay
-from .subagents import installed
+from .subagents import lent
 from .workers import Workers
 
 SWEEP_SECONDS = 60
@@ -119,7 +119,7 @@ def _mounting(host: Host, apps, address: str, files: Path, idle_seconds: float) 
     reach = {"HOST_URL": address, "HOST_TOKEN": host.token}
     make = lambda prefix, entry: mounted(entry[0], entry[1], files, idle_seconds, reach, prefix.rsplit("/", 1)[-1], *entry[2:])  # noqa: E731
     joined = lambda prefix, mount: (_heard(host, mount), _remembering(host, mount), _subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount),  # noqa: E731
-                                    installed(mount.app.folder, mount.app.subagents))
+                                    lent(mount.app.folder, mount.app.subagents))
     broken = lambda prefix, error: host.note(prefix.rsplit("/", 1)[-1], "error", "mount", f"The app could not be mounted: {error}")  # noqa: E731
     return Mounting(apps if callable(apps) else lambda: apps, make, joined, lambda prefix, mount: _left(host, address, files, prefix, mount), broken)
 

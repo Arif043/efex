@@ -4,6 +4,7 @@ from pathlib import Path as _Path
 
 sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of aios: host
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -128,3 +129,24 @@ class TestModels(unittest.TestCase):
     def test_codex_without_a_catalog_still_offers_its_default(self):
         with mock.patch("host.agents.codex.subprocess.run", side_effect=OSError):
             self.assertEqual([m.id for m in Codex().models()], [""])
+
+
+class TestKinds(unittest.TestCase):
+    def test_every_kind_makes_of_one_brief_what_it_can(self):
+        from host.agents import KINDS, Brief
+        brief = Brief("tool --root /w", ("WebSearch",), {"note-worker": {"description": "Writes.", "prompt": "Write."}}, None, True, ("root.json",), ("/w",))
+        claude, codex = (" ".join(kind.briefed(brief).command("", "")) for kind in KINDS)
+        self.assertIn("--allowedTools Bash(tool --root /w *) Read Glob Grep WebSearch Agent(note-worker)", claude)
+        self.assertIn('project_root_markers=["root.json"]', codex)
+        self.assertIn('writable_roots=["/w"]', codex)
+        self.assertEqual({kind.instructions for kind in KINDS}, {"AGENTS.md", "CLAUDE.md"})
+
+    def test_nobody_outside_the_agents_names_a_kind(self):
+        home = Path(__file__).resolve().parent.parent
+        files = [*home.glob("host/*.py"), *home.glob("lib/*.py"), *home.glob("scripts/*.py")]
+        naming = [file.name for file in files if re.search(r"\b(ClaudeCode|claude_code|codex_roles)\b|\bCodex\(", file.read_text(encoding="utf-8"))]
+        self.assertEqual(naming, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

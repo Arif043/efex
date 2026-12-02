@@ -1,11 +1,13 @@
 """The subagents of the workspace's agent lay as copies in the root once, then in the folder its agent starts in.
-The host puts them into the user's own folders now (host/subagents.py: installed), as it does for every app.
+The host puts them into the user's own folders now (host/subagents.py: lent), as it does for every app.
 What is left here takes the old copies out."""
 from __future__ import annotations
 
 from pathlib import Path
 
-PLACES = ((".claude/agents", "*.md"), (".codex/agents", "*.toml"))  # where in the root, which form
+from host.agents import KINDS
+
+PLACES = tuple((kind.shelf[0], f"*{kind.shelf[1]}") for kind in KINDS if kind.shelf)  # where in the root, which form
 
 
 def cleared(source: Path, folder: Path) -> None:

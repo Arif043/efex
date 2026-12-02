@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from host.instructions import FILES
+
 OWN = "_agent"  # the folder the workspace's agent starts in: the same name as chat.folder in app.json
 START, END = "<!-- aios:apps: written by 'aios add' and 'aios remove', do not edit -->", "<!-- /aios:apps -->"
 KNOWN_START, KNOWN_END = "<!-- aios:knowledge: written by aios, do not edit -->", "<!-- /aios:knowledge -->"
@@ -107,12 +109,13 @@ def _taken_out(text: str, start: str, end: str) -> str:
 
 
 def _linked(folder: Path) -> None:
-    """CLAUDE.md is a link to AGENTS.md, so both agents read the same text. A file somebody wrote is left."""
-    link = folder / "CLAUDE.md"
-    if link.is_file() and not link.is_symlink() and link.read_text(encoding="utf-8") == POINTER:
-        link.unlink()
-    if not link.exists() and not link.is_symlink():
-        link.symlink_to("AGENTS.md")
+    """The file a kind of agent reads instead of AGENTS.md is a link to it, so all read the same text. A file
+    somebody wrote is left."""
+    for link in (folder / name for name in FILES[1:]):
+        if link.is_file() and not link.is_symlink() and link.read_text(encoding="utf-8") == POINTER:
+            link.unlink()
+        if not link.exists() and not link.is_symlink():
+            link.symlink_to(FILES[0])
 
 
 def _kept(path: Path, fresh: str, blocks: tuple, gone: tuple = ()) -> None:

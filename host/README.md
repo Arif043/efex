@@ -274,21 +274,24 @@ Every call under `api/` needs a session (below). Static files need none. The sig
 
 ## Subagents: who an app's agent hands work to
 
-A skill brings its subagents itself, in the folder `chat.subagents` names. Each is one Markdown file as Claude
-Code reads it: a head with `name`, `description`, `tools` and optionally `model`, `effort`, `maxTurns`, then what
-the subagent is told. The host hands them to Claude Code with every start of the app's agent and lets it use
-exactly these (`Agent(<name>)`), so nothing has to be linked into a user's own folder of agents.
+A skill brings its subagents itself, in the folder `chat.subagents` names. Each is one Markdown file: a head with
+`name`, `description`, `tools` and optionally `model`, `effort`, `maxTurns`, then what the subagent is told. The
+host knows this definition and nothing more (`subagents.py`).
 
-Codex reads another form: a `.toml` beside each file, its name with underscores. The host names these files to
-Codex with every start, as settings of that start. They are written from the Markdown and committed with it,
-never changed by hand:
+How a kind of agent takes a subagent is that kind's own matter, in `agents/`. The host says once what an app's
+agent may do, as a brief (`agents/agent.py`: `Brief`: the one command line, the tools, the helpers, the network, where
+it may write), and every kind makes of it what it can. Today there are two: Claude Code is handed the definitions
+with every start and may use exactly these (`Agent(<name>)`); Codex reads a role, a `.toml` beside each file, its
+name with underscores, named to it as a setting of that start. A kind that needs such a form writes it from the
+Markdown. The forms are committed with it and never changed by hand:
 
 ```bash
-python3 -m host.codex_forms agents
+python3 -m host.forms agents
 ```
 
-A served host also puts every subagent of its apps into the user's own folders, `~/.claude/agents/<name>.md` (a link
-to the skill's file) and `~/.codex/agents/<name>.toml` (a copy), whenever an app is mounted. So an agent a person
+A served host also puts every subagent of its apps where the user's own agents find them, each kind in its own
+place (`~/.claude/agents/<name>.md`, a link to the skill's file; `~/.codex/agents/<name>.toml`, a copy), whenever an
+app is mounted. So an agent a person
 starts by hand in any folder has the same helpers. A file somebody else wrote under such a name is left.
 
 A skill's text should not rely on a subagent being there: it says what to do where none can be started.

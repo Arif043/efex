@@ -25,14 +25,11 @@ class TestContract(NotesBase):
         self.assertTrue(all((HOME / part).exists() for part in ("references/zettelkasten.md", "references/review.md", "examples")))
         self.assertEqual(self.run_cli("note-review", "Nothing")[0], 2)
 
-    def test_the_form_for_codex_is_what_the_markdown_says(self):
-        from host.subagents import codex_form, codex_name, subagents
+    def test_the_forms_beside_the_subagents_are_what_their_definitions_say(self):
+        from host.subagents import stale, subagents
         app = load(HOME)
-        found = subagents(app.folder, app.subagents)
-        self.assertEqual(list(found), ["knowledge-reviewer"])
-        for name, definition in found.items():
-            written = (app.folder / app.subagents / f"{codex_name(name)}.toml").read_text(encoding="utf-8")
-            self.assertEqual(written, codex_form(name, definition), f"write it again: python3 -m host.codex_forms {app.subagents}")
+        self.assertEqual(list(subagents(app.folder, app.subagents)), ["knowledge-reviewer"])
+        self.assertEqual(stale(app.folder / app.subagents), [], f"write them again: python3 -m host.forms {app.subagents}")
 
 
 if __name__ == "__main__":

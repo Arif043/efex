@@ -3,10 +3,11 @@ Its sandbox decides what it may do, so it never asks."""
 from __future__ import annotations
 
 import json
-
 import subprocess
+from pathlib import Path
 
-from .agent import DEFAULT, Agent, Model, failure, json_line
+from . import codex_roles
+from .agent import DEFAULT, Agent, Brief, Model, failure, json_line
 from .events import DONE, SESSION, TEXT, TOOL, Event
 
 CATALOG_SECONDS = 10
@@ -14,6 +15,22 @@ CATALOG_SECONDS = 10
 
 class Codex(Agent):
     name, label, logo, keeps_running, asks = "codex", "Codex", "openai", False, False
+    shelf = codex_roles.SHELF
+
+    @classmethod
+    def briefed(cls, brief: Brief) -> "Codex":
+        """Its sandbox says what it may do: it writes below the folder it starts in and where the brief allows,
+        and hands work to the helpers whose role lies beside their definition."""
+        return cls(network=brief.network, subagents=codex_roles.roles(brief.helpers_in, brief.helpers),
+                   root_markers=brief.markers, writable=brief.writable)
+
+    @classmethod
+    def forms(cls, folder: Path, helpers: dict) -> dict:
+        return codex_roles.forms(folder, helpers)
+
+    @classmethod
+    def lend(cls, folder: Path, helpers: dict, home: Path) -> list:
+        return codex_roles.lend(folder, helpers, home)
 
     def __init__(self, binary: str = "codex", sandbox: str = "workspace-write",
                  models: tuple[Model, ...] | None = None, network: bool = False, subagents: dict | None = None,
