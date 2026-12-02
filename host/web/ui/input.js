@@ -11,14 +11,19 @@ const fieldStyles = css`
   /* The element hands its focus on to the field inside. A page that rings whatever has the keyboard would ring it too,
      a second frame around the line of the field: the field alone shows it, whatever the page says. */
   :host(:focus-visible), :host(:focus) { outline: none !important; }
-  /* The field is the box; what is typed stands in it without a frame of its own. */
-  .box { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: var(--ui-height); padding: 0 8px; border-radius: calc(var(--ui-radius) - 1px); color: var(--ui-muted);
-    background: light-dark(#ffffff, rgb(255 255 255 / 0.07)); box-shadow: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.2)), inset 0 1px 1px rgb(0 0 0 / 0.05); }
-  /* A field that is typed in shows it with a thin line in the accent, not with the ring of a control: the caret is there too. */
-  .box:focus-within { box-shadow: inset 0 0 0 1.5px var(--ui-accent); }
+  /* The field is the box; what is typed stands in it without a frame of its own. It lies a little deeper than
+     what is around it, with a hairline; under the pointer the line grows clearer. */
+  .box { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: var(--ui-height); padding: 0 9px; border-radius: var(--ui-radius); color: var(--ui-muted);
+    background: light-dark(rgb(118 118 128 / 0.07), rgb(255 255 255 / 0.06)); box-shadow: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.16)); cursor: text; }
+  /* A field that is typed in comes forward: its ground clears, a line in the accent goes around it and a soft ring beyond that. */
+  .box:focus-within { background: light-dark(#ffffff, rgb(0 0 0 / 0.22));
+    box-shadow: inset 0 0 0 1px var(--ui-accent), 0 0 0 3px color-mix(in srgb, var(--ui-accent) 24%, transparent); }
+  @media (hover: hover) { .box:not(:focus-within):hover { box-shadow: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.3)); } }
+  @media (prefers-reduced-motion: no-preference) { .box { transition: box-shadow 160ms ease, background-color 160ms ease; } }
   input, textarea { font: inherit; color: var(--ui-ink); flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; background: none; outline: none; align-self: stretch; }
   input:focus-visible, textarea:focus-visible { outline: none; }  /* stronger than the ring every widget starts from */
-  textarea { padding-block: 6px; resize: vertical; field-sizing: content; line-height: 1.4; }
+  /* Several lines grow with what is written, up to a height from which they scroll; nothing is dragged to make room. */
+  textarea { padding-block: 7px; resize: none; field-sizing: content; line-height: 1.45; min-height: calc(var(--rows, 3) * 1.45em + 14px); max-height: 40dvh; }
   ::placeholder { color: var(--ui-muted); opacity: 1; }
   input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
   @media (pointer: coarse) { .box { background: var(--ui-control); box-shadow: none; padding-inline: 12px; } textarea { padding-block: 10px; } }
@@ -60,7 +65,7 @@ export class UiText extends Field {
   static styles = [control, fieldStyles, css`:host { display: flex; }`];  // several lines take the width they are given
 
   render() {
-    return html`<label class="box"><textarea rows=${this.rows || 3} aria-label=${this.label} placeholder=${this.placeholder} .value=${this.value} ?disabled=${this.disabled} ?required=${this.required}
+    return html`<label class="box" style="--rows: ${this.rows || 3}"><textarea rows=${this.rows || 3} aria-label=${this.label} placeholder=${this.placeholder} .value=${this.value} ?disabled=${this.disabled} ?required=${this.required}
       @input=${this.typed} @change=${this.typed}></textarea></label>`;
   }
 }

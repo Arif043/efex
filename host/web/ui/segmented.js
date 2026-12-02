@@ -8,14 +8,17 @@ export class UiSegmented extends LitElement {
   static properties = { value: {}, options: { attribute: false }, off: { attribute: false }, label: {}, compact: { type: Boolean, reflect: true } };
   static styles = [control, lineIcon, css`
     :host { display: inline-flex; }
-    div { position: relative; display: flex; gap: 2px; padding: 2px; border-radius: var(--ui-radius); background: var(--ui-control); }
-    button { position: relative; font: inherit; color: var(--ui-muted); border: 0; background: transparent; cursor: pointer; min-height: calc(var(--ui-height) - 4px); padding: 0 12px; border-radius: calc(var(--ui-radius) - 2px); white-space: nowrap;
+    /* The words always lie above the field that marks the choice, also while it glides: said outright, not left to the order they are drawn in. */
+    div { position: relative; isolation: isolate; display: flex; gap: 2px; padding: 2px; border-radius: var(--ui-radius); background: var(--ui-control); }
+    button { position: relative; z-index: 1; font: inherit; color: var(--ui-muted); border: 0; background: transparent; cursor: pointer; min-height: calc(var(--ui-height) - 4px); padding: 0 12px; border-radius: calc(var(--ui-radius) - 2px); white-space: nowrap;
       display: inline-flex; align-items: center; gap: 6px; }
     button:disabled { opacity: 0.45; cursor: default; }
     :host([compact]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    button[aria-checked="true"] { color: var(--ui-ink); font-weight: 500; }
+    /* What is chosen is said by its colour and the field under it. Its type stays the same: another weight would
+       draw the words anew and move every segment at the moment of the choice. */
+    button[aria-checked="true"] { color: var(--ui-ink); }
     /* The field under what is chosen: one for all segments, placed by place() and moved from there. */
-    i { position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--wide, 0); translate: var(--at, 0) 0; border-radius: calc(var(--ui-radius) - 2px);
+    i { position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 0; width: var(--wide, 0); translate: var(--at, 0) 0; border-radius: calc(var(--ui-radius) - 2px);
       background: var(--ui-raised); box-shadow: var(--ui-lift); pointer-events: none; }
     @media (hover: hover) { button:not([aria-checked="true"], :disabled):hover { color: var(--ui-ink); } }
     @media (prefers-reduced-motion: no-preference) {
@@ -46,6 +49,7 @@ export class UiSegmented extends LitElement {
   place() {
     const field = this.renderRoot.querySelector("i");
     const chosen = this.renderRoot.querySelector('button[aria-checked="true"]');
+    if (field && !chosen) field.style.setProperty("--wide", "0px");  // nothing is chosen: no field lies under words it does not mean
     if (!field || !chosen) return;
     field.classList.toggle("placed", Boolean(this.placed));
     field.style.setProperty("--at", `${chosen.offsetLeft}px`);
