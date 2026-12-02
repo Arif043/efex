@@ -115,6 +115,12 @@ class TestWindow(unittest.TestCase):
 
 
 class TestInbox(DeskBase):
+    def test_a_permission_nobody_waits_for_any_more_expires_when_a_host_starts(self):
+        inbox = Inbox(self.desk)
+        asked, approval = inbox.add("permission", "crm", "crm: may the agent run this?", "Bash: ls"), inbox.add("approval", "kanban", "Run it?", "")
+        self.assertEqual(inbox.orphaned(), 1)
+        self.assertEqual((inbox.get(asked)["state"], [item["id"] for item in inbox.open()]), (Inbox.EXPIRED, [approval]))
+
     def test_an_answer_is_given_once_and_waited_for(self):
         number = self.inbox.add("permission", "crm", "May it?", "rm x")
         self.assertEqual([item["id"] for item in self.inbox.open()], [number])

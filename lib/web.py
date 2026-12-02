@@ -8,7 +8,7 @@ from host import serve
 from host import team
 
 import commands
-from desk import Desk, StoredCursors
+from desk import Desk, Inbox, StoredCursors
 from receiver import Receiver
 from root import MARKERS, Root, RootError
 from watch import Watch, seen
@@ -41,6 +41,7 @@ def serve_root(root: Root, args) -> None:
         return serve(apps, listen, title, open_browser=args.open)
     commands.refresh(root)  # what aios keeps in the root is as this version of aios writes it
     desk = Desk(root.folder)
+    Inbox(desk).orphaned()  # a permission an agent of the last host asked for: that agent is gone
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
           subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk))
 

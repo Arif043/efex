@@ -102,6 +102,11 @@ class Inbox:
             self._desk.run("update items set payload = ? where id = ? and state = 'open'", json.dumps(payload, ensure_ascii=False), number)
         return self._desk.run("update items set state = ?, answered = ? where id = ? and state = 'open'", state, now(), number) == 1
 
+    def orphaned(self) -> int:
+        """Permissions nobody waits for any more expire: whoever asked ended with the host that ran before.
+        Called when a host starts. Returns how many."""
+        return self._desk.run("update items set state = ?, answered = ? where kind = 'permission' and state = 'open'", self.EXPIRED, now())
+
     def approved(self) -> list[dict]:
         """Approvals the user said yes to and that nobody has carried out yet."""
         return self._read("kind = 'approval' and state = 'yes'")
