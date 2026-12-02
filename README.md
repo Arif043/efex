@@ -33,8 +33,11 @@ root by `aios.json`.
 
 
 Both agents of the workspace are the same role with the same rules. Those rules are not in this file: they
-stand in `_agent/AGENTS.md` of the root and in [references/workspace.md](references/workspace.md),
-[references/zettelkasten.md](references/zettelkasten.md) and [references/review.md](references/review.md).
+stand in `_agent/AGENTS.md` of the root, which the agent always reads, and by topic in `references/`, each
+read only when its topic comes up: [delegating.md](references/delegating.md),
+[automations.md](references/automations.md), [calls.md](references/calls.md),
+[dashboard.md](references/dashboard.md), [zettelkasten.md](references/zettelkasten.md) and
+[review.md](references/review.md).
 
 ## Setting a workspace up
 
@@ -77,15 +80,15 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 
 ## Several apps of one skill
 
-A skill holds no state, so it may work in more than one folder of a root: a CRM for companies and one for
+A skill holds no state, so it may work in more than one folder of a root: one app for companies and one for
 private customers. In the dashboard a tile's menu (right mouse button, the menu key, or a long touch) offers
 "Clone", "Name and purpose" and "Remove"; `clone` and `describe` do the same from a terminal.
 
 - **Whoever has two of a kind says what each is for.** `clone` asks for the purpose of the new app and of the
   one it is cloned from. The sentence stands first in the table of `AGENTS.md` and in `context`: the agent of
   the workspace chooses by it. One app of a skill needs none.
-- **The name and the folder are made from the title:** "CRM Privatkunden" is the app `crm-privatkunden`, working
-  in `<root>/crm-privatkunden`. No two apps share a name, a title or a folder.
+- **The name and the folder are made from the title:** "Shop Wholesale" is the app `shop-wholesale`, working
+  in `<root>/shop-wholesale`. No two apps share a name, a title or a folder.
 - **The empty folder is set up by the skill.** A skill that needs more than an empty folder to begin says so in
   its `app.json`, and what to ask first:
   `"setup": {"run": ["init", "--industry={industry}"], "ask": {"industry": {"title": {"en": "Template", "de": "Vorlage"}, "choices": ["neutral", "insurance"]}}}`.

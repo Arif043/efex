@@ -9,9 +9,9 @@ chat. It is part of aios and depends on nothing of any skill.
 from pathlib import Path
 from host import Listen, serve
 
-listen = Listen(8377, Path.home() / "crm" / "accounts.sqlite")              # the port, and who may sign in
-serve({"": (Path("skills/crm"), Path.home() / "crm")}, listen, "CRM")      # one skill, at /
-serve({"apps/crm": (crm, store), "apps/notes": (notes, folder)}, listen, "OS")  # several
+listen = Listen(8377, Path.home() / "shop" / "accounts.sqlite")              # the port, and who may sign in
+serve({"": (Path("skills/shop"), Path.home() / "shop")}, listen, "Shop")      # one skill, at /
+serve({"apps/shop": (shop, store), "apps/notes": (notes, folder)}, listen, "OS")  # several
 serve(lambda: apps_of(folder), listen, "OS")  # apps that may change while the host runs
 ```
 
@@ -245,7 +245,7 @@ export async function mount(target, host) { … }
 
 | Field | Meaning |
 |---|---|
-| `base` | where the app is served, e.g. `/` or `/apps/crm/`; its API lies at `base + "api/"` |
+| `base` | where the app is served, e.g. `/` or `/apps/shop/`; its API lies at `base + "api/"` |
 | `user` | the account that is signed in |
 | `signOut()` | ends the session and leaves for the sign-in page; absent where the page around the app offers it |
 | `path()` | the part of the address that belongs to the app, e.g. `customers/c-1a2b3c4d` |
@@ -255,8 +255,7 @@ export async function mount(target, host) { … }
 
 The app keeps to its element: no access to `document.body`, no events on `window`, stored choices under a
 key that begins with `base`. Its own page is then a few lines that call `mount` with the address after `#`
-as path. In the CRM: `web/static/js/standalone.js` is that page, `web/static/embed.html` shows the app
-inside a foreign page in a shadow root, below `#/crm/`.
+as path.
 
 Known limit: the app's media queries follow the window, not the element it stands in.
 
@@ -319,7 +318,7 @@ itself: a file is listed and opened only through the app.
 ## Pages hear of changes, they do not ask
 
 No page asks in a rhythm. A page opens one stream for the whole host, `GET /changes` (server-sent events, needs
-a session), and the host says on it where something changed: `data: {"place": "apps/crm"}`, `""` for the app at
+a session), and the host says on it where something changed: `data: {"place": "apps/shop"}`, `""` for the app at
 the root. The page then fetches what it shows of that app. In a page: `watch(base, changed)` of `kit/changes.js`.
 
 The host says so

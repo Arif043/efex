@@ -3,7 +3,7 @@
 //
 // An arrangement is a list. An entry is the name of a tile, or a folder:
 //
-//   ["crm", { id: "f-k3x", name: "Work", items: ["kanban", "kommunikation"] }, "_inbox", …]
+//   ["shop", { id: "f-k3x", name: "Work", items: ["board", "mail"] }, "_inbox", …]
 //
 // Every function gives back a new arrangement. A folder holds tiles only, and at least two: one that is
 // left with a single tile gives it back to the menu.

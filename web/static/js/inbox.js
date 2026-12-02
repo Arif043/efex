@@ -6,7 +6,7 @@ import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
 
-// An event by the name people read: "CRM: Deal gewonnen" instead of crm:deal.won.
+// An event by the name people read: "Shop: Bestellung bezahlt" instead of shop:order.paid.
 export function named(on, desk) {
   const by = { schedule: "Schedule", manual: "By hand" }[(on || "").split(" ")[0]];  // started by the clock or by a person, not by an event
   if (by) return t(by);

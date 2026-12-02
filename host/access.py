@@ -19,7 +19,7 @@ def host_name(headers: Mapping) -> str:
 
 
 def _has_key(headers: Mapping, key: str) -> bool:
-    given = headers.get("x-host-token") or headers.get("x-crm-token") or ""
+    given = headers.get("x-host-token") or ""
     return bool(key) and hmac.compare_digest(given.encode(), key.encode())
 
 

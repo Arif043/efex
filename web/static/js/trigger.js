@@ -13,7 +13,7 @@ import { t } from "./texts.js";
 const KINDS = [["schedule", "Schedule"], ["event", "Event"], ["manual", "By hand"]];
 const WEEK = [[1, "mo"], [2, "tu"], [3, "we"], [4, "th"], [5, "fr"], [6, "sa"], [0, "su"]];  // as cron counts the days
 
-// A trigger as people read it: "CRM: Deal won", "Weekdays 09:00".
+// A trigger as people read it: "Shop: Order paid", "Weekdays 09:00".
 export const words = (trigger, desk) => (trigger.on ? named(trigger.on, desk) : described(trigger.cron, t));
 
 export class AiosTrigger extends Page {

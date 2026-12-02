@@ -20,7 +20,7 @@ def _split(given, by: str) -> list[str]:
 
 
 def _free_name(root: Root, words: str) -> str:
-    """A name from the title or the event, e.g. crm-deal-won, with a number if it is taken."""
+    """A name from the title or the event, e.g. shop-order-paid, with a number if it is taken."""
     plain = words.lower().translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}))
     base = re.sub(r"[^a-z0-9]+", "-", plain).strip("-")[:24].strip("-")
     base, taken = base if re.match(r"[a-z]", base) else f"a-{base}".strip("-"), {entry["name"] for entry in root.automations()}
@@ -135,7 +135,7 @@ def _name_options(p) -> None:
 GUIDE = {
     "automations": ("the automations of this root and the events the apps declare", "automations", automations),
     "automation-add": ("give the root's agent a task whenever an event of an app comes (--on), by the clock (--cron, --at, --every), or only by hand",
-                       'automation-add --title "Thanks" --on crm:deal.won --prompt "{customer} bought {deal}. Plan a thank-you in the CRM in 14 days." --mode confirm',
+                       'automation-add --title "Thanks" --on shop:order.paid --prompt "{customer} paid {amount}. Have the shop send a thank-you." --mode confirm',
                        automation_add),
     "automation-remove": ("remove an automation", "automation-remove thanks", automation_remove),
     "automation-pause": ("an automation starts nothing until it is resumed", "automation-pause thanks", automation_pause),

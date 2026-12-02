@@ -27,7 +27,7 @@ class Mounted:
 @dataclass(frozen=True)
 class Host:
     token: str          # the key the host's own agents call with; no person ever sees it
-    mounts: dict        # prefix -> Mounted. "" serves an app at the root, "apps/crm" below it
+    mounts: dict        # prefix -> Mounted. "" serves an app at the root, "apps/shop" below it
     speech: Transcriber
     pump: object = None  # events.Pump, if this host has a subscriber
     access: Access | None = None    # who may call; without one, nobody

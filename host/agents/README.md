@@ -36,7 +36,7 @@ The host serves the folder below every app at `kit/`.
 ```js
 import "../kit/chat.js";
 
-const chat = Object.assign(document.createElement("agent-chat"), { base: "/apps/crm/", token,
+const chat = Object.assign(document.createElement("agent-chat"), { base: "/apps/shop/", token,
   tokens: { accent: "#17604a", fill: "#17604a", round: "8px" }, welcome: { title: "What is on?" }, starters: ["What is due today?"] });
 chat.addEventListener("done", () => reload());
 somewhere.append(chat);

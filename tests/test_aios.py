@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -140,6 +141,13 @@ class TestRoot(AiosBase):
         (self.skill / "notes.py").write_text(SCRIPT.replace("#\n", "# --broken\n").replace("sys.exit(1)", "(print('line 3 is wrong'), sys.exit(1))"))
         code, out, _ = self.run_cli("check")
         self.assertEqual((code, "notes: open" in out, "line 3 is wrong" in out), (1, True, True))
+
+    def test_aios_names_no_skill(self):
+        """A workspace composes skills it does not know: no rule, help text or page of aios names one of them."""
+        files = [*HOME.glob("references/*.md"), *HOME.glob("lib/*.py"), *HOME.glob("scripts/*.py"), *HOME.glob("host/*.py"), *HOME.glob("host/*.md"),
+                 *HOME.glob("web/static/js/**/*.js"), HOME / "app.json", HOME / "README.md"]
+        named = [file.name for file in files if re.search(r"\b(crm|kanban|kommunikation)\b", file.read_text(encoding="utf-8"), re.IGNORECASE)]
+        self.assertEqual(named, [])
 
     def test_aios_fulfils_its_own_contract(self):
         app = load(HOME)

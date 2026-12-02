@@ -1,6 +1,7 @@
 """What every app of a root shares: the knowledge base, linked into each app's folder, and what an app's
 agent is told about it."""
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -97,8 +98,9 @@ class TestShared(AiosBase):
         self.run_cli("link")
         text = path.read_text()
         self.assertEqual((text.count("## Working here\n"), "as an older aios" in text, "We sell bread." in text), (1, False, True))
-        self.assertIn(str(HOME / "references" / "workspace.md"), text)
-        self.assertTrue((HOME / "references" / "workspace.md").is_file())
+        named = re.findall(rf"{re.escape(str(HOME))}/references/([a-z-]+\.md)", text)  # the topics it is sent to: each is there
+        self.assertEqual(sorted(set(named)), ["automations.md", "calls.md", "dashboard.md", "delegating.md", "review.md", "zettelkasten.md"])
+        self.assertEqual([name for name in named if not (HOME / "references" / name).is_file()], [])
 
     def test_the_copies_of_the_reviewer_an_older_aios_put_into_the_root_are_taken_out(self):
         for folder in (self.root, self.root / "_agent"):

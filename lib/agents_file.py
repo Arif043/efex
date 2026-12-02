@@ -12,7 +12,9 @@ starts: a new version of aios brings its rules into every root. Everything else 
 The agent's instructions themselves stand at the top of its file, as its contract gives them (app.json:
 chat.instructions; host/instructions.py puts them there). Whoever writes them, the host at its start or a command
 of aios, names the command line as it runs itself: so the file names one command line, and it is the one the
-agent may run without a question. "Working here" below adds only what those instructions do not say."""
+agent may run without a question. They end in a table of topics: what is needed only now and then lies in a
+file of its own under references/ and is read when its topic comes up, so the agent starts with little.
+"Working here" below adds what always applies and those instructions do not say."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -36,17 +38,16 @@ the file is the title, and a note links to another as `[[Title]]`. It is the sha
 - **A person** may write there too, in the dashboard or with an editor."""
 WORK = """## Working here
 
-What the agent's instructions at the top of this file do not say. Every command named here is typed after the
-command line those instructions give, e.g. `<that command line> check`.
+What always applies, besides the agent's instructions at the top of this file. Every command named here is typed
+after the command line those instructions give, e.g. `<that command line> check`.
 
-- **Is anything open, when the user asks:** `check`, or `check <app>` for one app alone. After your own work on
-  the knowledge base: `note-check`, which looks at the knowledge base and at no app.
-- **Before you write a note:** search. **After new or rewritten notes** an independent reviewer judges:
-  `{home}/references/review.md`.
-- **An app's agent that asked back** is answered under the name that stands under its answer (`--talk <name>`):
-  it still knows what was said. A new `ask` without that name knows nothing of it.
-- **Something cannot wait for the inbox:** ring the user, `call --reason "<one line>" --text "<what happened and
-  what you need>"`. Only for what costs money, a customer or a deadline within hours.
+- **Done means:** every writing command ran without `Error:`. After your own work on notes `note-check`, which
+  looks at the knowledge base alone, names nothing you caused; what was open before is named, not concealed. The
+  final message names every note written or changed as `[[Title]]` with the reviewer's verdict in its real
+  extent, and for a delegated task what each app's agent reported.
+- **You look at what you used, nothing else.** No app's check is run because you wrote a note. What an app has
+  open is that app's: it is looked at when you hand a task to that app, whose agent then gets its own check, or
+  when the user asks what is open (`check`, or `check <app>` for one app alone).
 - **An app's folder and command line are the app's.** Do not call an app's command line yourself and do not
   change files in its folder. In the folder of the workspace itself only what aios keeps lives: `AGENTS.md`,
   `aios.json`, the knowledge base, this folder. No app writes there."""

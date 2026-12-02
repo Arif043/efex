@@ -1,7 +1,7 @@
 """Automations of a root: something starts them, and a prompt for the root's agent is what they do.
 
     name:   "thanks"                 what it is kept and removed by; title: what people call it
-    on:     ["crm:deal.won"]         the events of apps that start it, each as app and type
+    on:     ["shop:order.paid"]      the events of apps that start it, each as app and type
     cron:   ["0 9 * * 1-5"]          the times it starts at by the clock (schedule.py)
             Several of both may stand side by side. With neither it starts only when a person starts it.
     when:   [["value", ">=", 5000]]  conditions on the typed arguments of its events, all must hold
