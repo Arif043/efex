@@ -71,3 +71,8 @@ class TestHeard(unittest.TestCase):
         Workers({}, note=lambda *told: notes.append(told))._heard("post", Printing())
         self.assertEqual(notes, [("post", "info", "worker", "listening\n"), ("post", "info", "worker", "Telegram: no token\n"),
                                  ("post", "error", "worker", "It ended (exit code 2).")])
+
+    def test_what_a_worker_writes_to_standard_error_is_an_error_and_lines_together_are_one_entry(self):
+        notes = []
+        Workers({}, note=lambda *told: notes.append(told))._faults("post", ["Traceback (most recent call last):\n", "ValueError: no token\n"])
+        self.assertEqual(notes, [("post", "error", "worker", "Traceback (most recent call last):\nValueError: no token")])

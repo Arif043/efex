@@ -17,5 +17,5 @@ def _noted(kind, error, trace) -> None:
     _shown(kind, error, trace)
 
 
-if os.environ.get(log.FILE):
+if os.environ.get(log.FILE) and not os.environ.get("AIOS_STDERR"):  # a worker's standard error is kept as it is
     sys.excepthook = _noted

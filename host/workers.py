@@ -8,6 +8,29 @@ import subprocess
 import threading
 
 PATIENCE_SECONDS = 5
+PAUSE_SECONDS = 0.5  # lines of standard error that come closer together than this are one entry, e.g. a traceback
+RECORDED = "AIOS_STDERR"  # tells the worker its standard error is kept, so an exception is not logged twice
+
+
+class Gathered:
+    """Lines that belong together, handed on as one text once nothing more came for a moment."""
+    def __init__(self, told, pause: float = PAUSE_SECONDS) -> None:
+        self._told, self._pause, self._lines, self._timer, self._lock = told, pause, [], None, threading.Lock()
+
+    def add(self, line: str) -> None:
+        with self._lock:
+            self._lines.append(line)
+            if self._timer:
+                self._timer.cancel()
+            self._timer = threading.Timer(self._pause, self.flush)
+            self._timer.daemon = True
+            self._timer.start()
+
+    def flush(self) -> None:
+        with self._lock:
+            text, self._lines = "".join(self._lines).strip(), []
+        if text:
+            self._told(text)
 
 
 class Workers:
@@ -19,14 +42,15 @@ class Workers:
         """A worker that cannot start, or ends by itself, stops nothing: its app says what it misses."""
         if not mount.app.worker:
             return
-        heard = {"stdin": subprocess.DEVNULL, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "text": True,
-                 "env": {**os.environ, **mount.cli.env}}
+        heard = {"stdin": subprocess.DEVNULL, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True,
+                 "env": {**os.environ, **mount.cli.env, RECORDED: "1"}}
         try:
             self._running[prefix] = self._start(mount.cli.command(list(mount.app.worker)), **heard)
         except OSError as error:
             return self._note(mount.name, "error", "worker", f"It could not be started: {error}")
         if getattr(self._running[prefix], "stdout", None):  # a process that prints: it is listened to until it ends
             threading.Thread(target=self._heard, args=(mount.name, self._running[prefix]), daemon=True).start()
+            threading.Thread(target=self._faults, args=(mount.name, self._running[prefix].stderr), daemon=True).start()
 
     def _heard(self, name: str, process) -> None:
         """What the worker prints is kept line by line, and that it ended: by itself is worth a look."""
@@ -35,6 +59,13 @@ class Workers:
                 self._note(name, "info", "worker", line)
         code = process.wait(None)
         self._note(name, "info" if code in (0, -15) else "error", "worker", f"It ended (exit code {code}).")
+
+    def _faults(self, name: str, stream) -> None:
+        """What the worker writes to standard error is an error, lines that come together as one entry."""
+        faults = Gathered(lambda text: self._note(name, "error", "worker", text))
+        for line in stream or []:
+            faults.add(line)
+        faults.flush()
 
     def started(self) -> "Workers":
         for prefix, mount in list(self._mounts.items()):
