@@ -29,6 +29,8 @@ const DE = {
   "Send": "Senden",
   "Still open after the correction": "Nach der Korrektur noch offen",
   "Stop": "Stopp",
+  "done": "fertig",
+  "waits for your answer in the inbox": "wartet auf deine Antwort im Eingang",
   "Stop recording": "Aufnahme beenden",
   "Switch the agent? The new one does not know this conversation.": "Agent wechseln? Der neue kennt dieses Gespräch nicht.",
   "The agent asks to run this:": "Der Agent möchte das ausführen:",

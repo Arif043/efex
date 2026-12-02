@@ -51,7 +51,8 @@ def _through_host(inbox: Inbox, url: str, token: str, name: str, task: str, agen
     may go on with it."""
     api, chat = f"{url}/apps/{name}/api", f"ask-{talk}"
     tell = lambda: _post(f"{url}/api/changed", token, {}).close()  # noqa: E731
-    with _post(f"{api}/chat", token, {"agent": agent, "message": task, "chat": chat}) as stream:
+    told = {"agent": agent, "message": task, "chat": chat, "for": os.environ.get("HOST_CHAT", "")}  # for: the chat that watches
+    with _post(f"{api}/chat", token, told) as stream:
         for line in stream:
             if not line.startswith(b"data: "):
                 continue

@@ -19,7 +19,17 @@ function gate(item) {
   return html`<div class="gate ${item.open ? "open" : ""}"><b>${t(title)}</b><pre>${item.text}</pre></div>`;
 }
 
+// What an agent does that works for this one, e.g. the agent of an app the task was handed to: shown as it
+// happens, and folded once that agent is done.
+function handed(item, chat) {
+  const waits = item.parts.some((inner) => inner.kind === "ask" && !item.done);
+  const state = item.done ? "done" : waits ? "waits for your answer in the inbox" : "working";
+  return html`<details class="handed ${item.done ? "" : "live"}" ?open=${!item.done}><summary><i aria-hidden="true"></i><b>${item.app}</b> · ${t(state)}</summary>
+    ${grouped(item.parts).map((inner) => (Array.isArray(inner) ? steps(inner) : inner.kind === "ask" ? nothing : part(inner, chat)))}</details>`;
+}
+
 function part(item, chat) {
+  if (item.kind === "handed") return handed(item, chat);
   if (item.kind === "gate") return gate(item);
   if (item.kind === "by") return html`<div class="by"><span class="logo ${item.logo}" aria-hidden="true"></span>${item.text}</div>`;
   if (item.kind === "limit") return html`<div class="note">${item.text}: ${t("limit reached. Another agent takes over.")}</div>`;
@@ -65,7 +75,16 @@ export function closeQuestions(messages) {
   }
 }
 
+// An event of an agent that works for this one goes into that agent's block: the one of its app that is still at work.
+function addHanded(message, event) {
+  let block = message.parts.findLast((item) => item.kind === "handed" && item.app === event.detail && !item.done);
+  if (!block && event.id !== "done") message.parts.push(block = { kind: "handed", app: event.detail, parts: [], done: false });
+  if (event.id === "done" && block) block.done = true;
+  else if (block) add(block, { kind: event.id, text: event.text, id: "" });
+}
+
 export function add(message, event) {
+  if (event.kind === "handed") return addHanded(message, event);
   const last = message.parts[message.parts.length - 1];
   if (event.kind === "text" && last?.kind === "text") last.text += event.text;
   else if (event.kind === "ask") message.parts.push({ kind: "ask", text: event.text, id: event.id });

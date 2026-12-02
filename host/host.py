@@ -37,6 +37,7 @@ class Host:
     mounting: object = None  # mounting.Mounting, if the apps may change while the host runs
     orders: object = None  # orders.Orders: the runs apps order for their own agents
     hooks: object = None  # hooks.Hooks: answers the webhooks of the apps
+    relay: object = None  # relay.Relay: shows what an agent does where the one it works for is watched
     public: str = ""  # the address others reach this host by, for what an app tells a service outside
 
     def settled(self) -> None:

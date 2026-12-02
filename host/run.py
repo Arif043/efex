@@ -27,6 +27,7 @@ from .routes import fill
 from .speech import local_transcriber
 from .hooks import Hooks
 from .logs import Spool
+from .relay import Relay
 from .subagents import installed
 from .workers import Workers
 
@@ -120,7 +121,7 @@ def _started(host: Host, apps, address: str, files: Path, idle_seconds: float, s
     """The host with its apps mounted and its helpers running: events to the subscriber, idle agents closed."""
     host = replace(host, workers=Workers(host.mounts, note=lambda *told: host.note(*told)))
     host = replace(host, pump=Pump(subscriber(host), cursors) if subscriber else None)
-    host = replace(host, orders=Orders(host.pump.ran if host.pump else lambda *told: None), hooks=Hooks())
+    host = replace(host, orders=Orders(host.pump.ran if host.pump else lambda *told: None), hooks=Hooks(), relay=Relay())
     host = replace(host, mounting=_mounting(host, apps, address, files, idle_seconds))
     host.mounting.settle(host.mounts, strict=True)
     threading.Thread(target=_events_forever, args=(host,), daemon=True).start()

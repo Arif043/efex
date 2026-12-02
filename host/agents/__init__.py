@@ -9,10 +9,10 @@ from .agent import DEFAULT, Agent, Model
 from .chat import AgentChat
 from .claude_code import ClaudeCode
 from .codex import Codex
-from .events import AGENT, ASK, DONE, ERROR, FRESH, GATE, LIMIT, SESSION, TEXT, TOOL, AgentError, Event
+from .events import AGENT, ASK, DONE, ERROR, FRESH, GATE, HANDED, LIMIT, SESSION, TEXT, TOOL, AgentError, Event
 from .live import IDLE_SECONDS, Conversation, Pool, Running
 from .router import AUTO, RoundRobin
 
-__all__ = ["AGENT", "ASK", "AUTO", "DEFAULT", "DONE", "ERROR", "FRESH", "GATE", "IDLE_SECONDS", "LIMIT", "RoundRobin", "SESSION", "TEXT", "TOOL", "Agent",
+__all__ = ["AGENT", "ASK", "AUTO", "DEFAULT", "DONE", "ERROR", "FRESH", "GATE", "HANDED", "IDLE_SECONDS", "LIMIT", "RoundRobin", "SESSION", "TEXT", "TOOL", "Agent",
            "AgentChat", "AgentError", "ClaudeCode", "Codex", "Conversation", "Event", "Model",
            "Pool", "Running"]

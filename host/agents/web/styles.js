@@ -112,6 +112,12 @@ form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1
 .md pre code { background: none; padding: 0; }
 .tool { font: 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); background: var(--sunk); border-radius: 8px; padding: 5px 9px; margin: 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .steps summary { cursor: pointer; font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 0; }
+.handed { margin: 6px 0; padding: 4px 12px; border-left: 2px solid var(--line); }
+.handed.live { border-left-color: var(--accent); }
+.handed > summary { cursor: pointer; font-size: 0.85rem; color: var(--muted); padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+.handed > summary b { color: inherit; font-weight: 600; }
+.handed > summary i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: 0.5; flex: none; }
+.handed.live > summary i { background: var(--accent); opacity: 1; }
 .working { color: var(--muted); font-size: 0.87rem; }
 .ask, .gate { background: var(--warn-soft); border-radius: var(--radius); padding: 12px; margin: 6px 0; display: grid; gap: 8px; }
 .ask .tool { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); }
@@ -135,6 +141,8 @@ form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1
   button:active:not(:disabled) { transform: scale(0.96); }
   .working::after { content: "…"; animation: blink 1.2s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
+  .handed.live > summary i { animation: pulse 0.9s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: 0.3; } }
   .menu { animation: pop 140ms cubic-bezier(0.2, 0.9, 0.3, 1); transform-origin: top right; }
   @keyframes pop { from { opacity: 0; transform: scale(0.9); } }
 }

@@ -8,6 +8,7 @@ ASK, FRESH = "ask", "fresh"  # the agent asks for permission; a conversation wit
 GATE = "gate"  # the check after an answer found open work; id "open" when it is still there after the retry
 LIMIT = "limit"  # the agent has used up its quota; from the service: the agent that is being left
 AGENT = "agent"  # which agent answers from here on (its name)
+HANDED = "handed"  # what another agent does that works for this one: id is the kind of its event, detail whose it is
 
 
 @dataclass(frozen=True)

@@ -70,6 +70,14 @@ dashboard.
 - An argument that is only a placeholder must be a plain word. Free text goes inside an option,
   `--text={text}`: there it can never become an option of its own.
 
+## An agent that works for another one
+
+The agent of an app that delegates hands a task to the agent of another app through the host (`POST chat` of that
+app). Its own process knows the chat it works in as `$HOST_CHAT`; a call that names it as `"for"` is watched there:
+every text, step, question and check of the agent that works is passed into the stream of that chat as an event
+`handed` (`id`: the kind of the event, `detail`: the name of the app), and `done` when it ended. The chat page
+shows them as a block that fills while the agent works and folds when it is done.
+
 ## Webhooks
 
 An app that is told things by a service outside, a messenger that hands over a new message, names an address
@@ -378,6 +386,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `team.py` | the options `--bind`, `--public-name` and the command `users` for a skill's command line |
 | `workers.py` | the commands apps keep running beside the host |
 | `hooks.py` | the webhooks of the apps: the call to the command, its answer back, the limits |
+| `relay.py` | what an agent does that works for another one, passed into the chat of the one it works for |
 | `logs.py` | what the scripts of an app log (`sdk/aioskit/log.py`), collected for the record |
 | `testing.py` | a host on a free port and a caller that signs in, for tests |
 | `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |

@@ -36,8 +36,13 @@ def _chat(host, mount, request: Request) -> Events:
     agent, message, chat, model = (str(body.get(name, "")) for name in ("agent", "message", "chat", "model"))
     named = body.get("files") if isinstance(body.get("files"), list) else []
     message = mount.attachments.mention(chat, named) + message if message.strip() else message
+    events, relay, to = mount.chat.stream(agent, message, chat[:64], model), getattr(host, "relay", None), str(body.get("for", ""))
+    if relay and to:  # it works for another chat, e.g. the workspace's agent: what it does is shown there
+        events = relay.passed(to, mount.name, events)
+    elif relay and chat and mount.app.delegates:  # its agent hands work on: what those agents do is shown here
+        events = relay.merged(chat[:64], events, lambda: mount.chat.stop(chat[:64]))
     # the agent may have changed something: look for events once its answer is out
-    return Events(mount.chat.stream(agent, message, chat[:64], model), lambda: host.wake(mount))
+    return Events(events, lambda: host.wake(mount))
 
 
 def _run(host, mount, request: Request) -> Json:

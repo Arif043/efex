@@ -177,7 +177,7 @@ class TestTalk(unittest.TestCase):
     def test_the_conversation_is_named_and_not_ended(self):
         events = list(delegate._through_host(None, "http://h", "key", "crm", "Note for Brandt", "auto", "ab12cd34"))
         self.assertEqual([event["text"] for event in events], ["Which customer?", ""])
-        self.assertEqual(self.calls, [("http://h/apps/crm/api/chat", {"agent": "auto", "message": "Note for Brandt", "chat": "ask-ab12cd34"})])
+        self.assertEqual(self.calls, [("http://h/apps/crm/api/chat", {"agent": "auto", "message": "Note for Brandt", "chat": "ask-ab12cd34", "for": ""})])
 
     def test_going_on_needs_a_running_host_and_a_name_ask_gave(self):
         self.assertEqual(delegate._talk("ab12cd34", True), "ab12cd34")

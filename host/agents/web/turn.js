@@ -46,6 +46,7 @@ export async function send(chat) {
   const agent = chat.agents.find((item) => item.name === chat.state.agent);
   await receive(chat, reply, { agent: agent.name, model: model(chat, agent)?.id || "", chat: chat.state.id, message: chat.prompt(text), files });
   closeQuestions(chat.state.messages);
+  for (const item of reply.parts) if (item.kind === "handed") item.done = true;  // the answer ended: nobody works for it any more
   chat.busy = false;
   chat.save();
   chat.dispatchEvent(new CustomEvent("done"));
