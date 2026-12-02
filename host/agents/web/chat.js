@@ -30,7 +30,7 @@ const GIVEN = { attribute: false };
 export class AgentChat extends LitElement {
   static styles = styles;
   static properties = { base: {}, placeholder: {}, storage: {}, wide: { type: Boolean, reflect: true }, closable: { type: Boolean },
-    tokens: GIVEN, welcome: GIVEN, starters: GIVEN, context: GIVEN, tool: GIVEN,
+    tokens: GIVEN, welcome: GIVEN, starters: GIVEN, context: GIVEN, tool: GIVEN, named: GIVEN,
     agents: STATE, busy: STATE, notice: STATE, files: STATE, menu: STATE, look: STATE, recording: STATE, speech: STATE, withContext: STATE };
 
   constructor() {

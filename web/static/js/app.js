@@ -164,7 +164,7 @@ export class AiosApp extends LitElement {
           @origin=${(event) => { this.origin = event.detail; }} @removed=${left}></aios-home>` : nothing}
         ${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</section>
       <section class="page agent" ?hidden=${at !== "agent"}>
-        <agent-chat wide .base=${host.base} .tokens=${TOKENS} .tool=${worded} @done=${() => this.glance()}
+        <agent-chat wide .base=${host.base} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title} @done=${() => this.glance()}
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
       <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<aios-inbox .run=${run} .desk=${desk}></aios-inbox>` : nothing}</section>

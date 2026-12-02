@@ -20,11 +20,11 @@ function gate(item) {
 }
 
 // What an agent does that works for this one, e.g. the agent of an app the task was handed to: shown as it
-// happens, and folded once that agent is done.
+// happens, and folded once that agent is done. chat.named, if the page gives one, says what its app is called.
 function handed(item, chat) {
   const waits = item.parts.some((inner) => inner.kind === "ask" && !item.done);
   const state = item.done ? "done" : waits ? "waits for your answer in the inbox" : "working";
-  return html`<details class="handed ${item.done ? "" : "live"}" ?open=${!item.done}><summary><i aria-hidden="true"></i><b>${item.app}</b> · ${t(state)}</summary>
+  return html`<details class="handed ${item.done ? "" : "live"}" ?open=${!item.done}><summary><i aria-hidden="true"></i><b>${chat.named?.(item.app) || item.app}</b> · ${t(state)}</summary>
     ${grouped(item.parts).map((inner) => (Array.isArray(inner) ? steps(inner) : inner.kind === "ask" ? nothing : part(inner, chat)))}</details>`;
 }
 
