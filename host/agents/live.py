@@ -4,6 +4,7 @@ and the agent's context stays small. A stopped or crashed process is not the end
 session id starts it again."""
 from __future__ import annotations
 
+import subprocess
 import threading
 import time
 from collections import deque
@@ -13,6 +14,7 @@ from typing import Iterator
 from .events import ASK, DONE, ERROR, AgentError, Event
 
 IDLE_SECONDS = 15 * 60
+LAST_SECONDS = 5  # how long an agent that answered its one turn may take to end
 
 
 class Running:
@@ -22,10 +24,14 @@ class Running:
         self.agent, self._process = agent, process
         self._busy, self._writing = threading.Lock(), threading.Lock()
         self._asked: dict[str, Event] = {}
-        self._closed = False
+        self._closed = self._spent = False
 
     def alive(self) -> bool:
         return self._process.poll() is None
+
+    def ready(self) -> bool:
+        """Whether it takes another message: it runs, and is not an agent that answered its one turn."""
+        return self.alive() and not self._spent
 
     @property
     def stopped(self) -> bool:
@@ -52,7 +58,19 @@ class Running:
             yield from self._answer()
         finally:
             self._asked.clear()
+            self._rested()
             self._busy.release()
+
+    def _rested(self) -> None:
+        """An agent that serves one turn has said all it will; it is given a moment to end by itself, so what it
+        still writes down of the conversation is there for the process that goes on with it."""
+        if self.agent.keeps_running:
+            return
+        self._spent = True
+        try:
+            self._process.wait(timeout=LAST_SECONDS)
+        except subprocess.TimeoutExpired:
+            pass  # it lingers: whoever starts the next process closes this one
 
     def answer(self, request: str, allow: bool) -> bool:
         """The user's yes or no to a question of the agent. False if nothing was asked under this id."""
@@ -88,7 +106,7 @@ class Conversation:
     said: list = field(default_factory=list)  # (who, text) of what was said: for a hand-over to another agent
 
     def has_process(self) -> bool:
-        return self.running is not None and self.running.alive()
+        return self.running is not None and self.running.ready()
 
     def close(self) -> None:
         if self.running:

@@ -30,7 +30,7 @@ MODES = ("confirm", "auto")
 AUTO = "auto"  # no agent is named: the host takes them in turn
 ALWAYS = {"date": "date", "time": "text"}  # what every run knows, whatever started it
 AGENT = re.compile(r"[a-z][a-z0-9-]{0,30}")
-MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:\[\]-]{0,80}")
+MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,80}")  # also "provider/model", as some agents name theirs
 PLACE = re.compile(r"\{([a-z_]+)\}")
 CONDITION = re.compile(r"\s*([a-z_]+)\s*(>=|<=|!=|=|>|<|contains)\s*(.+?)\s*$")
 TESTS = {"=": lambda a, b: a == b, "!=": lambda a, b: a != b, ">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b,

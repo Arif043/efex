@@ -1,4 +1,4 @@
-"""Talk to coding agents (Claude Code, Codex) from a program. Python standard library only.
+"""Talk to coding agents (Claude Code, Codex, Pi) from a program. Python standard library only.
 
     from host.agents import AgentChat, ClaudeCode, Codex, Pool
     chat = AgentChat([ClaudeCode(("Read",)), Codex()], Pool(), Path.cwd())
@@ -11,10 +11,11 @@ from .claude_code import ClaudeCode
 from .codex import Codex
 from .events import AGENT, ASK, DONE, ERROR, FRESH, GATE, HANDED, LIMIT, SESSION, TEXT, TOOL, AgentError, Event
 from .live import IDLE_SECONDS, Conversation, Pool, Running
+from .pi import Pi
 from .router import AUTO, RoundRobin
 
-KINDS = (ClaudeCode, Codex)  # every kind of agent there is: the one place that names them
+KINDS = (ClaudeCode, Codex, Pi)  # every kind of agent there is: the one place that names them
 
 __all__ = ["AGENT", "ASK", "AUTO", "DEFAULT", "DONE", "ERROR", "FRESH", "GATE", "HANDED", "IDLE_SECONDS", "LIMIT", "RoundRobin", "SESSION", "TEXT", "TOOL", "Agent",
            "AgentChat", "AgentError", "Brief", "ClaudeCode", "KINDS", "Codex", "Conversation", "Event", "Model",
-           "Pool", "Running"]
+           "Pi", "Pool", "Running"]

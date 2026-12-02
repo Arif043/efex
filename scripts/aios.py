@@ -28,6 +28,7 @@ import vault_commands  # noqa: E402
 import voice_commands  # noqa: E402
 import web  # noqa: E402
 from host import HostError  # noqa: E402
+from host.agents import KINDS  # noqa: E402
 from host.team import add_listen_options, add_user_options  # noqa: E402
 from root import Root, RootError  # noqa: E402
 
@@ -100,7 +101,7 @@ def _ask_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("task", help="the task in full sentences, with every name and date it needs")
     p.add_argument("--talk", help="go on with a conversation: the name 'ask' printed after an earlier answer. The app's "
                                   "agent still knows what was said. Only inside a running host")
-    p.add_argument("--agent", default="auto", choices=("auto", "claude", "codex"), help="which agent does it (default auto)")
+    p.add_argument("--agent", default="auto", choices=("auto", *(kind.name for kind in KINDS)), help="which agent does it (default auto)")
 
 
 def _view_options(p: argparse.ArgumentParser) -> None:

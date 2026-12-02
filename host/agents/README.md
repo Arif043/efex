@@ -1,6 +1,6 @@
 # The agents of the host
 
-Talk to coding agents from a program: start Claude Code or Codex without a terminal, pass messages, read
+Talk to coding agents from a program: start Claude Code, Codex or Pi without a terminal, pass messages, read
 what they do as a stream of events, answer their questions, choose the model. Python 3.9+, standard library
 only. The folder depends on nothing around it: copy it into another project.
 
@@ -19,7 +19,7 @@ for event in chat.stream("claude", "What is in this folder?", chat="c1", model="
 | File | What it holds |
 |---|---|
 | `agent.py` | `Agent`, the contract every agent fulfils: a program on the PATH that writes one event per line; `Model` |
-| `claude_code.py`, `codex.py` | the two adapters |
+| `claude_code.py`, `codex.py`, `pi.py` | the adapters. Pi keeps to no brief: it has no sandbox and asks nothing, so it may run any command and write wherever its user may. It therefore takes no turn when the choice is left open (`in_turn`), and is used only where it is named |
 | `events.py` | `Event` and its kinds, `AgentError` |
 | `live.py` | `Running` (one process), `Conversation`, `Pool` (kept conversations, closed when idle) |
 | `router.py` | `RoundRobin` and `AUTO`: the agents in turn, and the text for a hand-over |

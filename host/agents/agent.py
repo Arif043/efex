@@ -54,6 +54,7 @@ class Agent(ABC):
     logo: str = ""  # name of the maker's mark, for a frontend
     keeps_running: bool = False  # one process serves several turns
     asks: bool = False  # can ask for permission and take the answer (reply)
+    in_turn: bool = True  # takes its turn when the choice of the agent is left open; False: only when it is named
     instructions: str = "AGENTS.md"  # the file of a folder this kind reads by itself
     shelf: tuple = ()  # (folder, suffix): where below a person's folder this kind looks for subagents, e.g. (".x/agents", ".md")
 

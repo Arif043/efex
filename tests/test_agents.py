@@ -8,6 +8,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from host.agents import ASK, DONE, ERROR, SESSION, TEXT, TOOL, Agent, AgentError, ClaudeCode, Codex, Event, Model  # noqa: E402
@@ -135,16 +136,42 @@ class TestKinds(unittest.TestCase):
     def test_every_kind_makes_of_one_brief_what_it_can(self):
         from host.agents import KINDS, Brief
         brief = Brief("tool --root /w", ("WebSearch",), {"note-worker": {"description": "Writes.", "prompt": "Write."}}, None, True, ("root.json",), ("/w",))
-        claude, codex = (" ".join(kind.briefed(brief).command("", "")) for kind in KINDS)
+        claude, codex, pi = (" ".join(kind.briefed(brief).command("", "")) for kind in KINDS)
         self.assertIn("--allowedTools Bash(tool --root /w *) Read Glob Grep WebSearch Agent(note-worker)", claude)
         self.assertIn('project_root_markers=["root.json"]', codex)
         self.assertIn('writable_roots=["/w"]', codex)
         self.assertEqual({kind.instructions for kind in KINDS}, {"AGENTS.md", "CLAUDE.md"})
+        self.assertEqual(pi, "pi --print --mode json --no-approve")  # it cannot be told what it may not do
+
+    def test_pi_events(self):
+        from host.agents import DONE, LIMIT, SESSION, TEXT, TOOL, Pi
+        pi = Pi(models=(Model("", "Default"), Model("minimax/MiniMax-M3", "MiniMax-M3")))
+        said = lambda record: [(event.kind, event.text) for event in pi.events(json.dumps(record))]  # noqa: E731
+        self.assertEqual(said({"type": "session", "version": 3, "id": "s-1"}), [(SESSION, "s-1")])
+        self.assertEqual(said({"type": "message_update", "assistantMessageEvent": {"type": "text_delta", "contentIndex": 0, "delta": "Hel"}}), [(TEXT, "Hel")])
+        self.assertEqual(said({"type": "message_update", "assistantMessageEvent": {"type": "thinking_delta", "delta": "hm"}}), [])
+        self.assertEqual(said({"type": "tool_execution_start", "toolCallId": "c1", "toolName": "bash", "args": {"command": "ls -la"}}), [(TOOL, "Shell: ls -la")])
+        self.assertEqual(said({"type": "tool_execution_start", "toolName": "read", "args": {"path": "notes.md"}}), [(TOOL, "Read: notes.md")])
+        self.assertEqual(said({"type": "turn_end", "message": {"role": "assistant", "content": [{"type": "text", "text": "Hello"}]}}), [(TEXT, "\n\n")])
+        self.assertEqual(said({"type": "turn_end", "message": {"stopReason": "error", "errorMessage": "429 too many requests"}}), [(LIMIT, "429 too many requests")])
+        self.assertEqual(said({"type": "agent_settled", "aborted": False}), [(DONE, "")])
+        self.assertEqual(pi.command("s-1", "minimax/MiniMax-M3"), ["pi", "--print", "--mode", "json", "--no-approve", "--session", "s-1", "--model", "minimax/MiniMax-M3"])
+
+    def test_pi_reads_its_models_from_its_own_list(self):
+        from host.agents import Pi
+        table = "provider  model       context  max-out  thinking  images\nminimax   MiniMax-M3  128K     16.4K    no        no\n"
+        with mock.patch("subprocess.run", return_value=SimpleNamespace(stdout=table)):
+            self.assertEqual([(model.id, model.label) for model in Pi().models()], [("", "Default"), ("minimax/MiniMax-M3", "MiniMax-M3")])
+
+    def test_an_agent_that_keeps_to_no_brief_takes_no_turn_when_the_choice_is_open(self):
+        from host.agents import Pi, RoundRobin
+        pi, other = Pi(binary="python3"), Codex(binary="python3")
+        self.assertEqual([RoundRobin().pick([pi, other]).name, RoundRobin().pick([pi])], ["codex", None])
 
     def test_nobody_outside_the_agents_names_a_kind(self):
         home = Path(__file__).resolve().parent.parent
         files = [*home.glob("host/*.py"), *home.glob("lib/*.py"), *home.glob("scripts/*.py")]
-        naming = [file.name for file in files if re.search(r"\b(ClaudeCode|claude_code|codex_roles)\b|\bCodex\(", file.read_text(encoding="utf-8"))]
+        naming = [file.name for file in files if re.search(r"\b(ClaudeCode|claude_code|codex_roles)\b|\b(Codex|Pi)\(", file.read_text(encoding="utf-8"))]
         self.assertEqual(naming, [])
 
 

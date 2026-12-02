@@ -64,7 +64,7 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | Serve the dashboard until the command ends | `web [--port 8400] [--open]` |
 | Who may sign in | `users add <name> [--admin]`, `users list`, `users remove <name>` |
 | What is there, how to hand over | `context` |
-| Hand a task to an app | `ask <app> "<task>" [--agent auto\|claude\|codex]`, go on with `--talk <name>` |
+| Hand a task to an app | `ask <app> "<task>" [--agent auto\|claude\|codex\|pi]`, go on with `--talk <name>` |
 | What is open in every app | `check` |
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
 | Automations | `automations`, `automation-add` (started by events of apps with `--on`, by the clock with `--cron "0 9 * * 1-5"`, or only by hand; `--agent` and `--model` name who does it), `automation-run <name>`, `automation-pause <name>`, `automation-resume <name>`, `automation-remove <name>`, `runs` |

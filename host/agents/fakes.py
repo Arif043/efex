@@ -21,7 +21,7 @@ class FakeProcess:
     def close(self):
         pass
 
-    def wait(self):
+    def wait(self, timeout=None):
         return self.code
 
     def poll(self):

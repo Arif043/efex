@@ -13,8 +13,8 @@ class RoundRobin:
         self._next = 0
 
     def pick(self, agents: list[Agent], skip: tuple[str, ...] = ()) -> Agent | None:
-        """The next agent that can be started and is not skipped. None if there is no such agent."""
-        usable = [agent for agent in agents if agent.available() and agent.name not in skip]
+        """The next agent that can be started, takes turns and is not skipped. None if there is no such agent."""
+        usable = [agent for agent in agents if agent.in_turn and agent.available() and agent.name not in skip]
         if not usable:
             return None
         chosen = usable[self._next % len(usable)]
