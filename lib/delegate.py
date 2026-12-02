@@ -77,18 +77,29 @@ def _here(inbox: Inbox, root: Root, name: str, task: str, agent: str) -> Iterato
             app.chat.close()
 
 
+def _told(text: str, to) -> bool:
+    """Prints a line for whoever reads along. Nobody reading any more, the caller cut the output short or gave
+    up waiting, breaks nothing: the app's agent goes on and its work is kept by the app. False if nobody read."""
+    try:
+        print(text, file=to, flush=True)
+    except (BrokenPipeError, ValueError):  # the pipe is closed, or the stream itself
+        _quiet(to)
+        return False
+    return True
+
+
 def _part(event: dict, progress) -> str:
     """What one event adds to the answer. What the agent did goes beside it, to progress."""
     kind, text = event["kind"], event.get("text", "")
     if kind == "tool":
-        print(f"· {text}", file=progress, flush=True)
+        _told(f"· {text}", progress)
     if kind == "error":
-        print(f"Error: {text}", file=progress)
+        _told(f"Error: {text}", progress)
     if kind == "ask" and not event.get("allowed"):
         return f"\n[Not done, the user did not allow it in the inbox: {text}]\n"
     if kind == "gate":
         still = event.get("id") == "open"
-        print("· check after the answer: " + ("still open" if still else "open work, one more round"), file=progress)
+        _told("· check after the answer: " + ("still open" if still else "open work, one more round"), progress)
         return f"\n[The app's check still reports open work:\n{text}]\n" if still else ""
     return text if kind == "text" else ""
 
@@ -101,10 +112,18 @@ def report(events: Iterator[dict], out=sys.stdout, progress=sys.stderr, open_tal
         failed = failed or event["kind"] == "error"
         said.append(_part(event, progress))
     answer = "".join(said).strip()
-    print(answer or "(the agent gave no answer)", file=out)
-    if open_talk and answer:
-        print(f"\n{open_talk}", file=out)
+    if _told(answer or "(the agent gave no answer)", out) and open_talk and answer:
+        _told(f"\n{open_talk}", out)
     return 1 if failed and not answer else 0
+
+
+def _quiet(stream) -> None:
+    """Nobody reads the answer: what Python would still write when it ends goes nowhere, instead of ending in
+    a traceback of its own."""
+    try:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+    except (OSError, ValueError, AttributeError):  # no real file behind it, as in a test
+        pass
 
 
 def _talk(given: str | None, through_host: bool) -> str:

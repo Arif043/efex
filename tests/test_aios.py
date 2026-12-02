@@ -177,6 +177,17 @@ class TestReport(unittest.TestCase):
         code, out, progress = self.told([{"kind": "error", "text": "not logged in"}])
         self.assertEqual((code, out, progress), (1, "(the agent gave no answer)\n", "Error: not logged in\n"))
 
+    def test_a_caller_that_stopped_reading_breaks_nothing(self):
+        """The agent that asked cut the output short or gave up waiting: the app's agent is heard to the end."""
+        class Closed(io.StringIO):
+            def write(self, text):
+                raise BrokenPipeError(32, "Broken pipe")
+        seen = []
+        events = ({"kind": kind, "text": text} for kind, text in (("tool", "Bash: crm note"), ("text", "Written."), ("tool", "Bash: crm check")))
+        heard = (seen.append(event["kind"]) or event for event in events)
+        self.assertEqual(report(heard, Closed(), Closed()), 0)
+        self.assertEqual(seen, ["tool", "text", "tool"])
+
     def test_an_answer_says_how_to_go_on_with_the_conversation(self):
         out = io.StringIO()
         report(iter([{"kind": "text", "text": "Which customer?"}]), out, io.StringIO(), open_talk="[go on: ask crm --talk ab12cd]")
