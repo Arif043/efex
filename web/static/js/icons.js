@@ -19,6 +19,7 @@ const PATHS = {
   lock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z M7 11V7a5 5 0 0 1 10 0v4",
   mic: "M12 19v3 M19 10v2a7 7 0 0 1-14 0v-2 M12 2a3 3 0 0 0 -3 3v7a3 3 0 0 0 6 0v-7a3 3 0 0 0 -3 -3z",
   chevron: "M9 18l6-6-6-6", back: "M15 18l-6-6 6-6",
+  instagram: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z M17.5 6.5h.01",
 };
 // The system colours of the look, one per app, chosen by its name so it never changes.
 const COLOURS = ["#0a84ff", "#34a853", "#ff9f0a", "#ff375f", "#5e5ce6", "#30a8c7", "#af52de"];
