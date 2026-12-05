@@ -72,11 +72,30 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | What is open in every app | `check` |
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
 | Automations | `automations`, `automation-add` (started by events of apps with `--on`, by the clock with `--cron "0 9 * * 1-5"`, or only by hand; `--agent` and `--model` name who does it), `automation-run <name>`, `automation-pause <name>`, `automation-resume <name>`, `automation-remove <name>`, `runs` |
-| Calling the user | `call --reason … --text …` rings the dashboard like a phone, the agent speaks and the user answers by voice; `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]` says when |
+| Calling the user | `call --reason … --text …` rings the dashboard like a phone, the agent speaks and the user answers by voice; `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]` says when; `pushes` lists the devices that ring also with the dashboard closed (see "Calls on a closed phone") |
 | The record | `log [--last N] [--app <name>] [--level warning\|error]` shows what the host saw of the apps that nobody would see otherwise: a command that broke, an event that was not taken, what a worker printed, a run that began and how it ended. In the dashboard it is the tile "Record", for administrators only |
 | The vault | `vault` lists the names of what is kept sealed, `vault-set <name>` asks for a value and seals it, `vault-remove <name>` removes an entry nothing uses. No command shows a value. The key of the vault lies in the keychain (macOS) or in `~/.config/aios/keys` (`AIOS_KEYS` names another folder); needs `requirements.txt` |
 | The agent's voice in a call | `voice --provider gemini --key <entry>` chooses the provider and the entry of the vault that holds its key; `voice --off` takes the voice away. Without one the browser reads aloud and this computer writes down what the user says |
 | The knowledge base | `note-search`, `note-list`, `note-show`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove`. Every change is kept as a version, with who it was: the knowledge base is a Git repository of its own, without a remote. `note-history <note>` lists a note's versions, `note-restore <note> --to <version>` puts it back to one, and `note-restore <note>` brings back a note that was removed |
+
+## Calls on a closed phone
+
+A call rings in every open page of the dashboard. A device rings also while the dashboard is closed or the phone
+sleeps once it is switched on there: Settings, Calls, "Ring this device". Its browser subscribes to pushes (Web
+Push), and while a call rings the host sends it one every 10 seconds, and one more if nobody took it. A touch on
+the notification opens the dashboard, where the call is taken.
+
+- No server of your own and no account with Google or Apple: the browser names the address of its push service
+  (Google for Chrome and Android, Apple for Safari, Mozilla, Microsoft), and the host posts to it, sealed so that
+  only that browser reads it (RFC 8291) and signed with a key of the workspace (RFC 8292). The private half of
+  that key lies in the vault, so pushes need `requirements.txt` as the vault does. The host posts to the push
+  services of browsers only, never to another address.
+- The phone needs to reach the host only when the call is taken, as for the dashboard on a phone at all: HTTPS or
+  a VPN, see "As an app on a phone" below.
+- iPhone and iPad: only for the dashboard added to the home screen (iOS 16.4 or later), switched on there.
+- It is a notification, not a phone call: it sounds and vibrates with the device's own tone, and does not ring
+  through "Do not disturb" unless the browser is allowed to.
+- What did not arrive is in the record (`log`). A device whose browser gave up its subscription is taken out.
 
 ## Several apps of one skill
 

@@ -8,6 +8,7 @@ from host import serve
 from host import team
 
 import commands
+import push_commands
 from chats import Chats
 from desk import Desk, Inbox, StoredCursors
 from receiver import Receiver
@@ -34,6 +35,14 @@ def _received(root: Root, desk: Desk, host) -> Receiver:
     return Receiver(root, desk, host)
 
 
+def _keyed(root: Root) -> None:
+    """The key a device subscribes to pushes with is there before the first page asks for it."""
+    try:
+        push_commands.prepared(root)
+    except RootError as missing:  # no vault here: calls ring in the open pages only
+        print(f"Pushes are off: {missing}")
+
+
 def serve_root(root: Root, args) -> None:
     apps = {"": (HOME, root.folder, MARKERS)}
     listen = team.listen_of(args, root.folder / ACCOUNTS)
@@ -43,6 +52,7 @@ def serve_root(root: Root, args) -> None:
     commands.refresh(root)  # what aios keeps in the root is as this version of aios writes it
     desk = Desk(root.folder)
     Inbox(desk).orphaned()  # a permission an agent of the last host asked for: that agent is gone
+    _keyed(root)
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
           subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk))
 

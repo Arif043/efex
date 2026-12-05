@@ -139,6 +139,8 @@
     "remove",
     "call-answer",
     "calls",
+    "push-add",
+    "push-remove",
     "voice",
     "vault-set",
     "vault-remove"

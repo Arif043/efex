@@ -10,6 +10,9 @@ A call makes the dashboard ring like a phone, over whatever the user has open:
 - **Call only for what cannot wait:** something that costs money, a customer or a deadline within hours unless
   the user acts. Everything else is in the history of the automation that ran. An
   automation's prompt may say when to call, e.g. "call me if the value is above 10,000".
+- **It rings wherever the user is:** in every open page of the dashboard, and on each device they switched on
+  under Settings, Calls, "Ring this device", as a notification also while the phone sleeps (`pushes` lists them).
+  You do nothing for that.
 - **One call per matter.** The command waits while it rings and prints what became of it. Do not call again
   for the same matter.
 - **Taken:** `--text` is read aloud to the user and stands on the screen. Write it so it stands alone and can

@@ -7,6 +7,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import Callable
 
 from desk import Desk, now
 from window import Window, from_stored as window_of
@@ -58,13 +59,17 @@ class Calls:
         """False if the call does not ring any more."""
         return self._desk.run("update calls set state = ?, ended = ? where id = ? and state = 'ringing'", state, now(), number) == 1
 
-    def wait(self, number: int, seconds: float = RING_SECONDS, step: float = 0.5) -> str:
-        """What became of the call. One nobody answered in time is missed."""
-        until = time.monotonic() + seconds
+    def wait(self, number: int, seconds: float = RING_SECONDS, step: float = 0.5, beat: Callable[[], None] = lambda: None, every: float = 10) -> str:
+        """What became of the call. One nobody answered in time is missed. `beat` is called at once and every
+        `every` seconds while it rings: a device that gets pushes sounds again."""
+        until, next_beat = time.monotonic() + seconds, time.monotonic()
         while time.monotonic() < until:
             state = (self.get(number) or {}).get("state", self.MISSED)
             if state != self.RINGING:
                 return state
+            if time.monotonic() >= next_beat:
+                beat()
+                next_beat += every
             time.sleep(step)
         self.answer(number, self.MISSED)
         return (self.get(number) or {}).get("state", self.MISSED)  # taken in the last moment counts

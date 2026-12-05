@@ -8,6 +8,7 @@ from datetime import datetime
 
 from calls import RING_SECONDS, Calls, Hours, hours_of
 from desk import Desk, Inbox
+from push_commands import EVERY, Ringing, view as pushing
 from root import Root, RootError
 from voice_commands import provider, view as voicing
 from window import Window
@@ -47,7 +48,10 @@ def call(root: Root, args, moment=datetime.now) -> None:
     if hours_of(root.setting("calls")).rings(moment()):
         number = calls.ring(reason, text)
         _tell()
-        state = calls.wait(number, args.wait)
+        ringing = Ringing(root, number, reason)
+        state = calls.wait(number, args.wait, beat=ringing.beat, every=EVERY)
+        if state == Calls.MISSED:
+            ringing.missed()
     if state == Calls.TAKEN:
         return print(TAKEN)
     title, words = LEFT[state]
@@ -83,7 +87,8 @@ def calls(root: Root, args) -> None:
 
 def view(root: Root) -> dict:
     """What the dashboard shows of the calls: the one that rings, when calls may ring, and whose voice talks."""
-    return {"call": Calls(Desk(root.folder)).ringing(), "hours": hours_of(root.setting("calls")).stored(), "voice": provider(root), "voicing": voicing(root)}
+    return {"call": Calls(Desk(root.folder)).ringing(), "hours": hours_of(root.setting("calls")).stored(), "voice": provider(root), "voicing": voicing(root),
+            "push": pushing(root)}
 
 
 def _call_options(p) -> None:

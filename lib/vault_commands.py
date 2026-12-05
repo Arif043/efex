@@ -11,7 +11,7 @@ from root import Root, RootError
 from vault import EntryName, Vault
 
 # The settings of the root that name an entry of the vault under "key" (root.py), and what each is called.
-USERS = {"voice": "voice"}
+USERS = {"voice": "voice", "push": "pushes"}
 
 
 def opened(root: Root) -> Vault:

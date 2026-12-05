@@ -22,6 +22,7 @@ import commands  # noqa: E402
 import delegate  # noqa: E402
 import inbox_commands  # noqa: E402
 import note_options  # noqa: E402
+import push_commands  # noqa: E402
 import record_commands  # noqa: E402
 import service  # noqa: E402
 import vault_commands  # noqa: E402
@@ -56,6 +57,7 @@ GUIDE = {
     "runs": ("what automations did", "runs --last 10", inbox_commands.runs),
     **call_commands.GUIDE,
     **voice_commands.GUIDE,
+    **push_commands.GUIDE,
     **vault_commands.GUIDE,
     **record_commands.GUIDE,
     **note_options.GUIDE,
@@ -142,7 +144,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS}
+OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:
