@@ -15,6 +15,8 @@ export const tokens = css`
   --ui-line: light-dark(rgb(60 60 67 / 0.14), rgb(255 255 255 / 0.11));
   --ui-control: light-dark(rgb(118 118 128 / 0.14), rgb(118 118 128 / 0.32));
   --ui-raised: light-dark(#ffffff, #5c5c63); --ui-knob: light-dark(#ffffff, #dcdce0);
+  /* A link to a note, [[Title]], wherever it is written or shown (links.js): the accent, on a ground of it. */
+  --ui-link: var(--ui-accent); --ui-link-ground: color-mix(in srgb, var(--ui-accent) 22%, transparent);
   --ui-bad: light-dark(#c9001a, #ff6b61); --ui-warn: light-dark(#a04a00, #ffb057);
   --ui-lift: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16);
   --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;

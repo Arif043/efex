@@ -2,8 +2,10 @@
 // "lead" takes an icon that stands before the words, as in a field to search with.
 // <ui-text value placeholder label rows name required>: several lines of text, growing with what is written.
 // Both fire "input" and "change"; Enter in a line fires "enter". check() says whether what stands in the
-// field is allowed, and shows the browser's own words where it is not.
+// field is allowed, and shows the browser's own words where it is not. A link to a note, [[Title]], is marked in
+// both as it is typed (links.js), in every app alike.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
+import { follow, linkLayer, linkStyles } from "./links.js";
 import { control, told } from "./tokens.js";
 
 const fieldStyles = css`
@@ -23,15 +25,18 @@ const fieldStyles = css`
   input, textarea { font: inherit; color: var(--ui-ink); flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; background: none; outline: none; align-self: stretch; }
   input:focus-visible, textarea:focus-visible { outline: none; }  /* stronger than the ring every widget starts from */
   /* Several lines grow with what is written, up to a height from which they scroll; nothing is dragged to make room. */
+  .ui-linked { flex: 1; align-self: stretch; }
+  .ui-links { font: inherit; color: transparent; }
+  textarea + .ui-links, .ui-links:has(+ textarea) { padding-block: 7px; line-height: 1.45; }
   textarea { padding-block: 7px; resize: none; field-sizing: content; line-height: 1.45; min-height: calc(var(--rows, 3) * 1.45em + 14px); max-height: 40dvh; }
   ::placeholder { color: var(--ui-muted); opacity: 1; }
   input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
-  @media (pointer: coarse) { .box { background: var(--ui-control); box-shadow: none; padding-inline: 12px; } textarea { padding-block: 10px; } }
+  @media (pointer: coarse) { .box { background: var(--ui-control); box-shadow: none; padding-inline: 12px; } textarea, .ui-links:has(+ textarea) { padding-block: 10px; } }
   :host([disabled]) .box { opacity: 0.45; }`;
 
 class Field extends LitElement {
   static properties = { value: {}, placeholder: {}, label: {}, name: { reflect: true }, required: { type: Boolean }, disabled: { type: Boolean, reflect: true } };
-  static styles = [control, fieldStyles];
+  static styles = [control, linkStyles, fieldStyles];
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };  // focus() on the element reaches the field
 
   constructor() {
@@ -43,6 +48,7 @@ class Field extends LitElement {
     event.stopPropagation();  // the element itself says it, with its value already set
     this.value = event.target.value;
     told(this, event.type);
+    follow(event.target);
   }
 
   check() {
@@ -54,19 +60,19 @@ export class UiInput extends Field {
   static properties = { ...Field.properties, type: {}, autocomplete: {}, minlength: { type: Number }, step: {} };
 
   render() {
-    return html`<label class="box"><slot name="lead"></slot><input type=${this.type || "text"} aria-label=${this.label} placeholder=${this.placeholder} .value=${this.value} ?disabled=${this.disabled} ?required=${this.required}
+    return html`<label class="box"><slot name="lead"></slot><span class="ui-linked">${linkLayer(this.value)}<input type=${this.type || "text"} aria-label=${this.label} placeholder=${this.placeholder} .value=${this.value} ?disabled=${this.disabled} ?required=${this.required}
       autocomplete=${this.autocomplete || "off"} minlength=${this.minlength || nothing} step=${this.step || nothing}
-      @input=${this.typed} @change=${this.typed} @keydown=${(event) => { if (event.key === "Enter") told(this, "enter"); }}></label>`;
+      @input=${this.typed} @change=${this.typed} @keydown=${(event) => { if (event.key === "Enter") told(this, "enter"); }} @scroll=${(event) => follow(event.target)} @keyup=${(event) => follow(event.target)}></span></label>`;
   }
 }
 
 export class UiText extends Field {
   static properties = { ...Field.properties, rows: { type: Number } };
-  static styles = [control, fieldStyles, css`:host { display: flex; }`];  // several lines take the width they are given
+  static styles = [control, linkStyles, fieldStyles, css`:host { display: flex; }`];  // several lines take the width they are given
 
   render() {
-    return html`<label class="box" style="--rows: ${this.rows || 3}"><textarea rows=${this.rows || 3} aria-label=${this.label} placeholder=${this.placeholder} .value=${this.value} ?disabled=${this.disabled} ?required=${this.required}
-      @input=${this.typed} @change=${this.typed}></textarea></label>`;
+    return html`<label class="box" style="--rows: ${this.rows || 3}"><span class="ui-linked">${linkLayer(this.value)}<textarea rows=${this.rows || 3} aria-label=${this.label} placeholder=${this.placeholder} .value=${this.value} ?disabled=${this.disabled} ?required=${this.required}
+      @input=${this.typed} @change=${this.typed} @scroll=${(event) => follow(event.target)}></textarea></span></label>`;
   }
 }
 

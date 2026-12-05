@@ -9,6 +9,7 @@ import { icon } from "./icons.js";
 import { markdown } from "./markdown.js";
 import { t } from "./texts.js";
 import { sure } from "../../ui/ask.js";
+import { follow, linkLayer } from "../../ui/links.js";
 
 const MODES = [["write", "Write", "pencil"], ["read", "Read", "read"], ["graph", "Graph", "graph"]];
 
@@ -59,8 +60,9 @@ function writing(shell, note) {
   const renamed = (event) => { const title = event.target.value.trim(); if (title && title !== note.title) shell.retitle(note, title); };
   const offers = shell.offers.map((entry) => html`<ui-button @click=${(event) => put(shell, event.currentTarget.closest(".sheet").querySelector("textarea.text"), entry.title)}>${entry.title}</ui-button>`);
   return html`<div class="sheet writing"><textarea class="title" rows="1" aria-label=${t("Title")} .value=${note.title} @change=${renamed} @keydown=${(event) => { if (event.key === "Enter") { event.preventDefault(); event.target.blur(); } }}></textarea>
-    <textarea class="text" aria-label=${note.title} spellcheck="true" placeholder=${t("Write in Markdown. Link another note with [[Title]].")}
-      .value=${text} @input=${(event) => shell.typed(event.target)} @click=${(event) => shell.offer(event.target)} @keyup=${(event) => shell.offer(event.target)}></textarea>
+    <div class="ui-linked text">${linkLayer(text)}<textarea class="text" aria-label=${note.title} spellcheck="true" placeholder=${t("Write in Markdown. Link another note with [[Title]].")}
+      .value=${text} @input=${(event) => shell.typed(event.target)} @click=${(event) => shell.offer(event.target)} @keyup=${(event) => shell.offer(event.target)}
+      @scroll=${(event) => follow(event.target)}></textarea></div>
     ${offers.length ? html`<div class="offers"><small>${t("Link to")}</small>${offers}</div>` : nothing}</div>`;
 }
 

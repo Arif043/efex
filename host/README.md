@@ -43,7 +43,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `connect` | other servers the app's pages may talk to, e.g. `["wss://voice.example.com"]`: scheme `https` or `wss` and a host, no path, no wildcard. Without it a page reaches this host only |
-| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look". `{hooks}` is the address its webhooks stand under, as a service outside reaches it. `{log}` is the file it appends to what it has to say. All of them are the app's to keep or to leave out: without a host it has none |
+| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look". `{hooks}` is the address its webhooks stand under, as a service outside reaches it. `{log}` is the file it appends to what it has to say. A composer may hand further values (`serve(..., told=…)`), e.g. aios `{notes}`; write them with a default, `--notes={notes=}`, so the app also comes into a host that has none. All of them are the app's to keep or to leave out: without a host it has none |
 | `webhooks` | addresses anybody outside may call, each with the command that answers: `{"telegram/{account}": ["webhook", "telegram", "{account}"]}`, see "Webhooks" |
 | `lifecycle.onUnmounted` | a command the host calls when the app leaves it: nobody is to be called any more |
 | `lifecycle.onTick` | a command the host calls every minute and at once when the app has something new. It prints the runs the app orders for its own agents: `{"runs": [{"id", "agent", "prompt"}]}`. `agent` is empty for the app's main agent, else the name of one of its subagents, which then works on its own (below) |
@@ -221,6 +221,11 @@ widgets are no fields of a `<form>`: give each a `name` and read them where the 
 `--ui-accent` colours links, marks and what is chosen; `--ui-fill` is the same hue where white words stand on it,
 dark enough in both schemes for them to be read. An app that is no LitElement adopts the tokens into the shadow
 root it draws in: `root.adoptedStyleSheets = [...root.adoptedStyleSheets, tokens.styleSheet]`.
+
+A link to a note of the knowledge base, `[[Title]]`, is marked the same in every app: `ui-text` and `ui-input` mark
+it as it is typed, and text an app only shows takes `marked(text)` from `ui/links.js` (with `linkStyles` in its
+styles). The look is the design system's, `--ui-link` and `--ui-link-ground` in `tokens.js`, derived from the
+accent; an app sets neither.
 
 Rules: build from these widgets, not from native controls styled per app. One system, two densities: compact
 controls with a pointer (the look of a Mac), larger ones on a touch screen (the look of a phone); `tokens.js`

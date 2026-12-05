@@ -224,7 +224,8 @@ class TestContract(SkillBase):
         widgets = sorted(path.name for path in UI.glob("*.js") if path.name not in ("all.js", "demo.js", "tokens.js"))
         everything = (UI / "all.js").read_text()
         self.assertEqual([name for name in widgets if f'"./{name}"' not in everything], [])
-        for name in (name for name in widgets if name != "ask.js"):  # ask.js is a function that asks with widgets, not one itself
+        # ask.js is a function that asks with widgets, links.js marks links to notes inside them: neither is a widget itself
+        for name in (name for name in widgets if name not in ("ask.js", "links.js")):
             self.assertRegex((UI / name).read_text(), r'(?s)"ui-[a-z]+".*customElements\.define\(|customElements\.define\("ui-')
         self.assertEqual(shared_file("ui/slider.js"), (True, UI / "slider.js"))
         self.assertEqual(shared_file("ui/../asgi.py"), (True, None))  # nothing outside the folder

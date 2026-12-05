@@ -76,6 +76,9 @@ span[slot="lead"] { display: flex; color: var(--link); }
 /* The title wraps like the heading of the page it becomes; a line break ends it. */
 .wissen textarea.title { field-sizing: content; resize: none; width: 100%; flex: none; min-height: 0; border: 0; color: inherit; overflow: hidden; font: 700 2.1rem/1.15 var(--serif); letter-spacing: -0.015em; background: transparent; padding: 4px 0; border-radius: 6px; }
 .wissen .writing textarea.text { flex: 1; min-height: 50cqh; resize: none; border: 0; background: transparent; padding: 14px 0; outline: none; font: 1rem/1.7 var(--sans); color: var(--text); }
+/* Behind the text, in the same type, the links to other notes are marked (ui/links.js). */
+.wissen .writing .ui-linked.text { flex: 1; }
+.wissen .writing .ui-links { padding: 14px 0; font: 1rem/1.7 var(--sans); }
 .offers { position: sticky; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: var(--group); box-shadow: 0 6px 22px rgb(0 0 0 / 0.2), 0 0 0 1px var(--sep); }
 
 /* Beside the note: its neighbourhood as a graph, then what is linked with it. */

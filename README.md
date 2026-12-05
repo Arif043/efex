@@ -76,7 +76,7 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | The record | `log [--last N] [--app <name>] [--level warning\|error]` shows what the host saw of the apps that nobody would see otherwise: a command that broke, an event that was not taken, what a worker printed, a run that began and how it ended. In the dashboard it is the tile "Record", for administrators only |
 | The vault | `vault` lists the names of what is kept sealed, `vault-set <name>` asks for a value and seals it, `vault-remove <name>` removes an entry nothing uses. No command shows a value. The key of the vault lies in the keychain (macOS) or in `~/.config/aios/keys` (`AIOS_KEYS` names another folder); needs `requirements.txt` |
 | The agent's voice in a call | `voice --provider gemini --key <entry>` chooses the provider and the entry of the vault that holds its key; `voice --off` takes the voice away. Without one the browser reads aloud and this computer writes down what the user says |
-| The knowledge base | `note-search`, `note-list`, `note-show`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove`. Every change is kept as a version, with who it was: the knowledge base is a Git repository of its own, without a remote. `note-history <note>` lists a note's versions, `note-restore <note> --to <version>` puts it back to one, and `note-restore <note>` brings back a note that was removed |
+| The knowledge base | `note-search`, `note-list`, `note-show`, `note-resolve`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove`. Every change is kept as a version, with who it was: the knowledge base is a Git repository of its own, without a remote. `note-history <note>` lists a note's versions, `note-restore <note> --to <version>` puts it back to one, and `note-restore <note>` brings back a note that was removed |
 
 ## Calls on a closed phone
 
@@ -115,6 +115,22 @@ private customers. In the dashboard a tile's menu (right mouse button, the menu 
   the folder stays empty.
 - **A running host follows.** An app that is added, cloned or removed is there, or gone, without a new start:
   at once after a command of the dashboard, within a few seconds after one from a terminal.
+
+## Notes in an app
+
+An app's own texts may name notes of the knowledge base as `[[Title]]`, e.g. the description of a product.
+aios hands every app, when it comes into the dashboard, the command that resolves such links:
+`"onMounted": ["subscribe", "--notes={notes=}"]`. `{notes}` is a JSON list of the parts of
+`aios.py --root <root> note-resolve`; the app runs it with its text on the input and gets
+`{"notes": [{"title", "id", "content"}], "missing": [...], "left_out": [...]}`: the notes the text links to, read as
+they are now, not the notes they link to in turn. The app gives them to its agent as knowledge, and imports
+nothing of aios; outside a dashboard `{notes}` is empty and the links stay text. A link to a note that does not
+exist belongs in the app's `check`.
+
+In the dashboard, **Spotlight** finds notes by their words and apps by their name from every page: ⌘K, Ctrl+K,
+or `/` where nothing is being typed. ↑ ↓ choose, ↩ opens, Esc closes (`web/static/js/spotlight.js`). Opened while a
+text field has the cursor, ↩ on a note writes the link `[[Title]]` into that field where the cursor was (⌘↩ opens the
+note instead); ⇧↩ copies the link.
 
 ## The service
 

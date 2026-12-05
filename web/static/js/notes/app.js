@@ -4,7 +4,7 @@
 // mounts it like an app (home.js, NOTES); its calls go to the workspace's own server.
 import { watch } from "../../kit/changes.js";
 import { LitElement, html, nothing } from "../../kit/vendor/lit.js";
-import { tokens } from "../../ui/all.js";
+import { linkStyles, tokens } from "../../ui/all.js";
 import { Api, idIn } from "./api.js";
 import "./past.js";
 import { chatPart, keep, wasOpen } from "./chat.js";
@@ -22,7 +22,7 @@ const FRESH = { id: "", text: "", state: "saved" };
 const STATE = { state: true };
 
 export class NotesApp extends LitElement {
-  static styles = [tokens, styles, reading, side];
+  static styles = [tokens, linkStyles, styles, reading, side];
   static properties = { host: { attribute: false }, ctx: STATE, notes: STATE, note: STATE, graph: STATE, path: STATE, problem: STATE,
     mode: STATE, query: STATE, found: STATE, adding: STATE, draft: STATE, offers: STATE, sought: STATE, alone: STATE, missing: STATE,
     folders: STATE, closed: STATE, foldering: STATE, renaming: STATE, chatting: STATE, narrow: STATE, past: STATE };
