@@ -1,0 +1,42 @@
+# Every app builds from the widgets of the design system
+
+> The workspace and every app build their pages from the widgets in `host/web/ui/`, not from native controls styled per app.
+
+Part of: [[The design system]]
+
+`host/web/ui/` holds the widgets every app and the workspace build from. A host serves them below `ui/` of every
+app, beside the chat below `kit/`. All of them can be seen on one page: `<base>ui/demo.html`.
+
+```js
+import { tokens } from "../ui/all.js";   // registers every widget
+static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }`];
+```
+
+**The widgets.**
+
+- `<ui-group>` and `<ui-row>`: rows that belong together in one box; a row has its label left and its control right.
+- `<ui-button>`: a push button, `filled` for the one thing to do, `quiet`, `bad` for removing, or an `icon` alone.
+- `<ui-select>` (one of many, a pop-up), `<ui-segmented>` (one of a few, all in sight), `<ui-toggles>` (any number
+  of a few), `<ui-switch>` (on or off), `<ui-slider>` (a value on a line).
+- `<ui-input>` (one line) and `<ui-text>` (several lines, growing); `check()` says whether they are filled as they must be.
+- `<ui-fold>` (a row that opens), `<ui-sheet>` (something to settle over the page), `<ui-card>` (one thing on its own).
+- `<ui-tag>`, `<ui-note>` and `<ui-empty>`: a marking word, a line that says what happened, what an empty place says.
+
+**Reading them.** What was chosen is read from the element: `event.target.value` (`checked` for a switch,
+`values` for toggles). The widgets are no fields of a `<form>`: each gets a `name`, and they are read where the
+button is pressed.
+
+**An app without Lit** adopts the tokens into the shadow root it draws in:
+`root.adoptedStyleSheets = [...root.adoptedStyleSheets, tokens.styleSheet]`.
+
+**A missing widget** is added to the design system, not to an app. The knowledge base app follows this too: no
+native control is styled there.
+
+## See also
+
+- [[An app's own is its accent, nothing else]] — the one thing an app sets on top
+- [[One design system has two densities]] — how the same widgets look with a pointer and on a touch screen
+- [[The frontend of an app is a module that is mounted]] — where an app's page is drawn
+- [[The dashboard follows four product principles]] — the product the widgets serve
+
+Source: host/README.md, "The design system: one look for the workspace and every app"; references/notes-design.md, "From the design system"

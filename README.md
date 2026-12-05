@@ -4,6 +4,10 @@ aios composes skills into one workspace and serves it. A **root** is a folder th
 works only in its own subfolder and knows nothing of the others. What they share is the knowledge base of the
 root. aios is a program, not a skill: it holds no state, everything of a root lies in the root.
 
+The documentation is a Zettelkasten in [docs/](docs/): one idea per note, linked by `[[Title]]`, entered from
+[docs/aios.md](docs/aios.md). Open the folder as a vault in Obsidian, or check it with the knowledge base's own
+`note-check`.
+
 | In the root | What |
 |---|---|
 | `aios.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by aios |

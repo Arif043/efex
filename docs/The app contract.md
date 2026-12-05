@@ -1,0 +1,36 @@
+# The app contract
+
+> A skill becomes an app through one file, `app.json`, which tells a host its command line, its addresses, its lifecycle, its webhooks, its frontend and its files.
+
+Part of: [[aios]]
+
+## The file
+
+- [[app.json is the contract between a skill and a host]] — every field in short, with links to the details
+
+## Addresses and commands
+
+- [[Routes map addresses under api to commands]] — `run` and `file` routes, placeholders, `commands` for pages
+- [[Free text goes inside an option, never as a bare argument]] — why a placeholder alone must be a plain word
+
+## Coming in and leaving
+
+- [[The lifecycle tells an app when it comes into a host and when it leaves]] — `onMounted` with `{url}`, `{hooks}`, `{log}`, and `onUnmounted`
+- [[A composer hands every app further values when it comes in]] — `told`, and aios's `{notes}`
+
+## Calls from outside
+
+- [[Webhooks are served without a sign-in and checked by the app]] — open addresses, limits set by the host
+
+## The page
+
+- [[The frontend of an app is a module that is mounted]] — `mount(target, host)` and what `host` holds
+- [[An app keeps to its element]] — nothing outside `target`
+
+## Files
+
+- [[Files are listed and opened only through the app]] — `files.list` and `files.open`
+
+## Who reads it
+
+- [[The host]] — how the host serves what the contract names

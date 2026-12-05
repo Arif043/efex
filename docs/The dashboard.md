@@ -1,0 +1,19 @@
+# The dashboard
+
+> Everything about the web app through which people use a workspace: its views, how it runs and is installed, the vault, and the principles behind it.
+
+Part of: [[aios]]
+
+## What a person sees
+
+- [[The dashboard has two views and a dock]] — the app menu, the chat, and the dock between them
+- [[The dashboard follows four product principles]] — one tap to an app or the agent, a person in the loop
+
+## Where it runs
+
+- [[The service keeps the host running]] — `service install`, launchd or systemd
+- [[The dashboard can be installed as an app on a phone]] — a web app on the home screen
+
+## Keys
+
+- [[The vault keeps keys sealed and shows no value]] — keys of providers and tokens, by name only

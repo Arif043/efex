@@ -1,0 +1,43 @@
+# The dashboard has two views and a dock
+
+> The dashboard is two views, the app menu and the chat with the workspace's agent, and a dock at the bottom that switches between them and holds every app that was started.
+
+Part of: [[The dashboard]]
+
+**The app menu** is a grid of tiles like a phone's home screen: one tile per app, plus eight tiles of the
+workspace itself:
+
+- Knowledge base: all notes, one note read or written, the graph of its links
+- Inbox, with the number of what waits for a yes
+- Automation
+- Files: what the apps keep as files, one place per app that has any
+- Vault: keys of providers and tokens, by name
+- Record: what the host saw of the apps, for administrators only
+- Users: who may sign in, for an administrator
+- Settings: the workspace's name, how it looks on this device, its apps, when the agent may call and its voice
+
+An app's tile carries the number of points its check reports. A tile is dragged to another place, or onto
+another tile to make a folder of the two; the browser keeps how they are arranged. An app's tile also has a
+menu (right mouse button, the menu key, or a long touch) with "Clone", "Name and purpose" and "Remove".
+
+**The chat** is the conversation with the workspace's agent, which starts in `_agent/` of the root.
+
+**The dock**, as on a phone or a tablet, holds the two views and beside them every app that was started. A
+dot under an icon says the app runs; one bar marks the place you are in. An app opened from the menu fills the
+screen above the dock. Quitting an app from the dock takes its page down; what the app keeps, and what the
+host does for it without a page, goes on.
+
+How the dock behaves is chosen in Settings and kept by the browser: "Hidden inside an app" (the default: it
+comes up when the pointer meets the bottom edge, and on a device without a pointer it always stays),
+"Always in sight" or "Always hidden".
+
+## See also
+
+- [[The dashboard follows four product principles]] — why one tap reaches an app or the agent
+- [[The workspace's agent starts in a folder of its own]] — the agent behind the chat
+- [[The inbox is where a person stays in the loop]] — the tile with the count
+- [[The host notes what nobody else sees in the record]] — the tile Record
+- [[Files are listed and opened only through the app]] — the tile Files
+- [[The knowledge base app keeps its own accent and a serif for notes]] — the tile Knowledge base
+
+Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, dock.js, dock-menu.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md

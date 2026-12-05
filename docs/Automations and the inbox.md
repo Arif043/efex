@@ -1,0 +1,22 @@
+# Automations and the inbox
+
+> How the workspace's agent is started without a person asking, and where a person stays in the loop.
+
+Part of: [[aios]]
+
+## Automations
+
+- [[An automation is a trigger, a prompt and a mode]] — what an automation is made of
+- [[Automations start on events, by the clock or by hand]] — the three ways a run begins, and their limits
+- [[A run in confirm mode waits in the inbox for a yes]] — the default mode, and when `auto` is right
+- [[A run does its task and arranges nothing]] — why a prompt is written as what to do now
+- [[A run ends in Done or Not done]] — how a run reports, and which runs reach the inbox
+
+## The inbox
+
+- [[The inbox is where a person stays in the loop]] — approvals, questions of agents and notices in one place
+
+## Calls
+
+- [[A call rings the dashboard like a phone]] — for what cannot wait for the inbox
+- [[A call rings on a closed phone through Web Push]] — how a device rings while the dashboard is closed

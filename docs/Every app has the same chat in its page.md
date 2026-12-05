@@ -1,0 +1,43 @@
+# Every app has the same chat in its page
+
+> Every app shows one chat element, `<agent-chat>`, served by the host below the app at `kit/`, and only its look is handed over.
+
+Part of: [[Agents]]
+
+The chat for a page lives in `host/agents/web/`. It is the same for every skill: agent and model menus, the
+conversation with folded steps, questions for permission, attached files with previews, and voice memos. It is one
+custom element, `<agent-chat>`, written with Lit (`web/vendor/lit.js`, the official single file; no build, no npm).
+The host serves the folder below every app at `kit/`, for example `kit/chat.js`.
+
+    import "../kit/chat.js";
+    const chat = Object.assign(document.createElement("agent-chat"), { base: "/apps/shop/", token, ... });
+
+It draws into its own shadow root, so its styles and those of the page never meet. What it looks like comes in as
+design tokens.
+
+## What a page sets
+
+- `base`, `token`: where the app is served and the key of this start.
+- `welcome`, `starters`, `placeholder`: the words before the first message.
+- `context`: what the page shows now, as a label under the field with a checkbox and a prefix before the message.
+- `tool`: how a step of the agent is worded; `wide`, `closable`; `storage`.
+
+It sends `done` after every answer and `close` from the close button. `chat.suggest(text)` puts a text into the
+field.
+
+A page may hold several apps that each bring this file: the first one loaded names the element, the others use it.
+
+## Behind it
+
+The element talks to the addresses the host adds to every app: `POST chat` answers as a stream of events,
+`chat/answer`, `chat/stop` and `chat/end` handle a question, a stop and the end; `chat/attach` and `chat/memo` take
+files and recordings (the memo is written down by whisper.cpp and ffmpeg on this computer).
+
+## See also
+
+- [[The chat takes its look as design tokens]] — how the chat follows the page's look
+- [[The host adds the chat and run addresses to every app]] — the addresses the chat uses
+- [[Kept chats go on without a reader]] — the list of chats in a kept chat
+- [[The agents kit talks to Claude Code, Codex and Pi alike]] — the service behind the element
+
+Source: host/agents/README.md, "The chat for a page: `web/`"; host/README.md, "What the host adds to every app"
