@@ -76,7 +76,7 @@ def _subscribed(host: Host, address: str, prefix: str, mount: Mounted, on: bool)
         url = "/".join(part for part in (address, prefix, "api/events/wake") if part)
         hooks = "/".join(part for part in (host.public or address, prefix, "hooks") if part)
         log = str(mount.logs.file) if mount.logs else ""  # where the app says what it has to say (logs.py)
-        done = mount.cli.call(fill(command, {"url": f"{url}?key={host.wake_key}", "hooks": hooks, "log": log}))
+        done = mount.cli.call(fill(command, {**host.told, "url": f"{url}?key={host.wake_key}", "hooks": hooks, "log": log}))
         if done.returncode != 0:
             host.note(mount.name, "error", name, done.stderr.strip() or done.stdout.strip() or "The command failed.")
 
@@ -154,16 +154,17 @@ def _announced(title: str, address: str, listen: Listen, people: list, open_brow
 
 
 def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_browser: bool = False,
-          subscriber=None, cursors=None, keeper=None) -> int:
+          subscriber=None, cursors=None, keeper=None, told: dict | None = None) -> int:
     """Serves until Ctrl+C or a kill. apps: as host_of takes them, or a function that gives them: it is asked
     again while the host runs, and the apps follow what it names. listen: where, and the accounts of who may
     sign in. subscriber: a function host -> events.Subscriber; with one, the apps' events are fetched and delivered.
-    keeper: a keeping.Keeper; with one, the chats of the apps it names are kept."""
+    keeper: a keeping.Keeper; with one, the chats of the apps it names are kept. told: further values for the
+    placeholders of lifecycle.onMounted, the same for every app, e.g. {"notes": …} of aios."""
     server = Server(listen.checked())
     address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
     host = replace(host_of({}, files, idle_seconds, address), public=f"https://{listen.names[0]}" if listen.names else address,
-                   keeper=keeper, answers=Answers())
+                   keeper=keeper, answers=Answers(), told=dict(told or {}))
     host = _started(replace(host, access=server.access(host.token)), apps, address, files, idle_seconds, subscriber, cursors)
     _announced(title, address, listen, server.accounts.names(), open_browser)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told

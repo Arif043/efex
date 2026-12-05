@@ -48,7 +48,7 @@ class TestLogs(unittest.TestCase):
         """The app in a host: it was told where to write."""
         cli = Cli(self.app(), self.folder, env=self.spool.env)
         mount = Mounted(cli._app, cli, None, None, "post-privat", logs=self.spool)
-        _subscribed(SimpleNamespace(note=lambda *told: None, public="", wake_key="k"), "http://127.0.0.1:1", "apps/post", mount, True)
+        _subscribed(SimpleNamespace(note=lambda *told: None, public="", wake_key="k", told={}), "http://127.0.0.1:1", "apps/post", mount, True)
         return mount
 
     def test_an_app_without_a_host_says_it_on_standard_error(self):

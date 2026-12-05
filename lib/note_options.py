@@ -14,6 +14,8 @@ GUIDE = {
     "note-list": ("every note of the knowledge base with how it is linked", "note-list --alone", notes.listed),
     "note-show": ("one note with its links and what links to it", 'note-show "Rechnungen werden nach 14 Tagen gemahnt"', notes.show),
     "note-search": ("notes that hold all the words", 'note-search --text "Mahnung Frist"', notes.search),
+    "note-resolve": ("the notes a text links to as [[Title]], as JSON, read as they are now; for an app that hands them to its agent",
+                     'note-resolve --text "Preise: [[Preisliste 2027]]"', notes.resolve),
     "note-add": ("a new note (content from --line, --text or the input)",
                  'note-add --title "Rechnungen werden nach 14 Tagen gemahnt" --folder "Finanzen/Mahnwesen" --line="# Rechnungen werden nach 14 Tagen gemahnt"', past.versioned(notes.add)),
     "note-write": ("replace the content of a note (--line, --text or the input); what it said before stays a version (note-history)",
@@ -87,6 +89,6 @@ def _folder_rename(p: argparse.ArgumentParser) -> None:
     p.add_argument("--to", required=True, help='the new path, from the top down: "Books/Dunning"')
 
 
-OPTIONS = {"note-list": _list, "note-show": _note, "note-search": _search, "note-add": _add, "note-write": _write,
+OPTIONS = {"note-list": _list, "note-show": _note, "note-search": _search, "note-resolve": _content, "note-add": _add, "note-write": _write,
            "note-rename": _rename, "note-move": _move, "note-remove": _note, "note-history": _note, "note-restore": _restore, "note-review": _review,
            "folder-add": _folder, "folder-rename": _folder_rename, "folder-remove": _folder}

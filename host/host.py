@@ -1,7 +1,7 @@
 """A host and the apps mounted in it, apart from the server that answers for them."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .agents import AgentChat
 
@@ -41,6 +41,7 @@ class Host:
     keeper: object = None  # keeping.Keeper: keeps the chats of the apps it names
     answers: object = None  # answers.Answers: the answers of kept chats, which go on without a reader
     public: str = ""  # the address others reach this host by, for what an app tells a service outside
+    told: dict = field(default_factory=dict)  # further values the composer hands every app when it comes in, e.g. aios's {notes}
 
     def settled(self) -> None:
         """The apps are again the ones the host's starter names. Asked after whatever may have changed them."""

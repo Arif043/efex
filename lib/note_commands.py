@@ -2,11 +2,13 @@
 folders. A note is named by its exact title; a page names it by its id."""
 from __future__ import annotations
 
+import json
 import shlex
 import sys
 from pathlib import Path
 
 import note_overview
+import note_resolve
 import shared
 from note_files import NoteFiles
 from notebook import Notebook
@@ -60,6 +62,11 @@ def search(root: Root, args) -> None:
         print(f"{n['title']}\n    {n['excerpt']}")
     if not found:
         print("Nothing found.")
+
+
+def resolve(root: Root, args) -> None:
+    """For a program, an app of the workspace: the notes its text links to, as JSON (note_resolve.py)."""
+    print(json.dumps(note_resolve.resolved(files_of(root), _given(args)), ensure_ascii=False))
 
 
 def add(root: Root, args) -> None:

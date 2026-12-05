@@ -2,6 +2,8 @@
 'users': who may sign in to it."""
 from __future__ import annotations
 
+import json
+import sys
 from pathlib import Path
 
 from host import serve
@@ -54,7 +56,14 @@ def serve_root(root: Root, args) -> None:
     Inbox(desk).orphaned()  # a permission an agent of the last host asked for: that agent is gone
     _keyed(root)
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
-          subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk))
+          subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk), told=told(root))
+
+
+def told(root: Root) -> dict:
+    """What every app is handed when it comes in, beside what the host gives: {notes}, the command that resolves
+    the [[links]] of a text to the notes of the knowledge base (note-resolve), as a JSON list of its parts. The app
+    runs it with the text on its input; it imports nothing of aios."""
+    return {"notes": json.dumps([sys.executable or "python3", str(HOME / "scripts" / "aios.py"), "--root", str(root.folder), "note-resolve"])}
 
 
 def users(root: Root, args) -> None:

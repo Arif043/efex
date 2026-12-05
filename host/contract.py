@@ -49,7 +49,7 @@ class App:
     subagents: str = ""          # a folder of the skill with subagents its agent may hand work to (subagents.py)
     delegates: bool = False      # its agent hands work to other apps: it is told the host's address and key
     events_read: tuple = ()      # prints {"events": [...], "cursor": n} for what came after {cursor}
-    on_mounted: tuple = ()       # called when the app comes into a host; takes {url}: the address the app calls when it has something new, {hooks}, {log}
+    on_mounted: tuple = ()       # called when the app comes into a host; takes {url}: the address the app calls when it has something new, {hooks}, {log}, and what the composer adds (told)
     on_unmounted: tuple = ()     # called when it leaves: nobody is to be called any more
     files_list: tuple = ()       # prints what lies in {folder}: folders and files, for a page that shows files
     files_open: tuple = ()       # prints {"path": …} of the file {name}
