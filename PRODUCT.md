@@ -27,29 +27,41 @@ taken in by its contract (`app.json`) and keeps its own design.
 ## Operating Context
 
 A program, not a skill: it runs on the user's own computer as a service that is always there, served on
-127.0.0.1, opened in a browser. A coding agent opened in the root folder is the same workspace's agent, by `AGENTS.md`. Apps are mounted in shadow roots.
-The chat is the shared one of `agentkit/web`, styled through design tokens.
+127.0.0.1, opened in a browser or installed from it as an app on a phone. A coding agent opened in `_agent/` of
+the root is the same workspace's agent, by `AGENTS.md`. Apps are mounted in shadow roots. The chat is the shared
+one of the host (`host/agents/web/`, served to every app below `kit/`), styled through design tokens. Every
+control comes from the host's design system (`host/web/ui/`).
 
 ## Capabilities and Constraints
 
-- Two views: the app menu and the chat with the workspace's agent. A dock at the bottom switches between
-  them and stays visible inside an open app.
-- The knowledge base has a tile of its own, "Wissensbasis": all notes at the side, one note read or written,
-  the graph of its links. It keeps its own accent (violet) and sets a note in a serif.
-- The app menu is a grid of tiles like a phone's home screen: one per app, plus "Inbox" (with a count of
-  what waits) and "Settings" (workspace name, apps, automations, runs, events).
-- Automations: an event of an app, a prompt, a mode (confirm or auto), optional days and times.
-- HTML, CSS and ES modules with Lit (one file in the kit), no build and no npm; Python standard library on the server.
+- Two views: the app menu and the chat with the workspace's agent. A dock at the bottom switches between them
+  and holds every app that was started. Inside an app it is hidden by default and comes up when the pointer
+  meets the bottom edge; on a device without a pointer it stays. Settings offer "Always in sight" and "Always
+  hidden".
+- The app menu is a grid of tiles like a phone's home screen: one per app, with the number of points its check
+  reports, plus eight tiles of the workspace: Knowledge base ("Wissensbasis"), Inbox (with a count of what
+  waits), Automation, Files, Vault, Record (administrators only), Users and Settings. Tiles can be dragged and
+  put into folders; an app's tile has a menu with "Clone", "Name and purpose" and "Remove".
+- The knowledge base has a tile of its own: all notes at the side, one note read or written, the graph of its
+  links. It keeps its own accent (violet) and sets a note in a serif.
+- Spotlight on every page that is signed in (⌘K, Ctrl+K, or "/"): notes by their words, apps and pages by their
+  name; with a text field focused it writes the link `[[Title]]` into it. Links to notes are marked wherever they
+  are written.
+- Automations: started by events of apps, by the clock or by hand; a prompt; a mode (confirm or auto); optional
+  days and times. A call rings the dashboard like a phone, also on a closed phone through Web Push.
+- HTML, CSS and ES modules with Lit (one file in the kit), no build and no npm. The command line uses Python's
+  standard library only; the host serves with FastAPI and uvicorn.
 - Responsive, mobile first.
 
 ## Brand Commitments
 
-- The feel of iOS, as in the CRM skill: grouped backgrounds, one tint, large titles, system type.
+- The feel of iOS: grouped backgrounds, one tint, large titles, system type.
 - User-facing German words: "Eingang", "Einstellungen", "Erinnerung" (not "Wiedervorlage").
 
 ## Evidence on Hand
 
-The CRM skill is the only app with a contract so far. Nothing else may be shown as if it existed.
+The apps with a contract in use today: CRM (twice: "CRM" and "CRM Privat"), Kanban, Kommunikation,
+Recherche, Instagram, Vizyon-Blog and Marketing. Nothing else may be shown as if it existed.
 
 ## Product Principles
 

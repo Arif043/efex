@@ -20,8 +20,8 @@ The four principles:
 Further commitments of the product:
 
 - The feel of iOS: grouped backgrounds, one tint, large titles, system type.
-- Responsive and mobile first; HTML, CSS and ES modules with Lit, no build and no npm; Python's standard
-  library on the server.
+- Responsive and mobile first; HTML, CSS and ES modules with Lit, no build and no npm. The command line uses
+  Python's standard library only; the host serves with FastAPI and uvicorn.
 - Keyboard reachable throughout, visible focus, text contrast of at least 4.5:1, motion reduced on request.
 - German words shown to users: "Eingang", "Einstellungen", "Erinnerung" (not "Wiedervorlage").
 
