@@ -39,7 +39,12 @@ workspace's agent, and the mode. `automation-add` with the name of one that exis
   and follow one at a time, instead of starting nothing.
 - Automations run only while the host runs. Until then events wait in their app and arrive at its next start.
 - **What a run did** stands with the automation, in its history (`runs`, or the automation's page in the
-  dashboard, where a run opens as a chat that can be gone on with). Only a run that failed is put into the inbox.
+  dashboard, where a run opens as a chat that can be gone on with). Only a run that failed or was not done is put
+  into the inbox.
+- **Done or not done:** nobody watches a run, so the agent ends it with a line "Done: …" or "Not done: …". If the
+  task does not say enough to do it, for a task across apps how it is split and in which order, it does nothing.
+  A run that ends in "Not done:", or in neither, is "held": the inbox shows it. Write a prompt across apps so it
+  says the apps and their order.
 
 The inbox is where a person stays in the loop: approvals of automations, questions of an app's agent during
-`ask` (it waits there about 90 seconds, then the answer is no), and notices of runs that failed.
+`ask` (it waits there about 90 seconds, then the answer is no), and notices of runs that failed or were not done.

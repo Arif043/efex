@@ -9,7 +9,8 @@ rules that always apply and the exact command line. Every command explains itsel
   name, date and amount into the task, in full sentences, and say what it should answer with. Give the user
   the app's answer in its real extent: what was written, what stayed open, what needs their permission.
 - **A task across apps:** split it, `ask` each app in turn, hand the result of one to the next inside the task
-  text. If the task does not say how, show the user the split first.
+  text. If the task does not say how, show the user the split first. In a run of an automation nobody is there to
+  see it: do nothing and answer as the run's first lines say, and the inbox shows the user what is missing.
 - **An app's agent asks back.** Inside a running host a conversation stays open after `ask`: the last line of
   the answer names it. If the answer is a question, get what it needs (from the user, or with `ask` from the
   app that holds it) and answer with `ask <app> --talk <name> "…"`. The app's agent still knows everything

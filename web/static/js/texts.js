@@ -13,7 +13,7 @@ const GERMAN = {
   "Message, e.g. a task for one of the apps": "Nachricht, z. B. eine Aufgabe für eine der Apps",
   "Nothing waits.": "Nichts wartet.", "An automation that asks first, or an agent that needs a yes, shows up here.": "Eine Automatisierung, die erst fragt, oder ein Agent, der ein Ja braucht, erscheint hier.",
   "Task for the agent": "Aufgabe für den Agenten", "Run it": "Ausführen", "Allow": "Erlauben", "No": "Nein", "Seen": "Gesehen",
-  "done": "erledigt", "running": "läuft", "failed": "fehlgeschlagen", "stopped": "abgebrochen",
+  "done": "erledigt", "running": "läuft", "failed": "fehlgeschlagen", "held": "nicht erledigt", "stopped": "abgebrochen",
   "Workspace": "Arbeitsbereich", "Name": "Name", "Folder": "Ordner", "Save": "Sichern", "Automation": "Automatisierung", "Automations": "Automatisierungen", "Runs": "Läufe", "Events": "Ereignisse",
   "Remove": "Entfernen", "New automation": "Neue Automatisierung", "confirm": "mit Freigabe", "auto": "automatisch",
   "On an event of an app the agent of the workspace gets a task.": "Bei einem Ereignis einer App bekommt der Agent des Arbeitsbereichs eine Aufgabe.",

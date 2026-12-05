@@ -104,6 +104,22 @@ class TestReceiver(DeskBase):
         self.assertEqual((notice["kind"], notice["title"], run["state"]), ("notice", "Thanks: failed", "failed"))
         self.assertIn("No agent is signed in", run["answer"])
 
+    def test_a_run_whose_task_does_not_say_enough_does_nothing_and_is_put_into_the_inbox(self):
+        receiver = self.receiver("auto", title="Thanks")
+        receiver.receive(WON)
+        self.settle()
+        self.assertIn('"Done:" and what you did, or "Not done:"', self.chat.told[0])
+        self.assertEqual((self.inbox.open(), self.runs.recent()[0]["state"]), ([], "done"))  # the fake ends in "Done:"
+        self.chat.stream = lambda *asked: iter([Said("text", "The task names crm and kanban but no order.\nNot done: which first?")])
+        receiver.receive(Event("crm", 8, "deal.won", "2026-11-29T11:00:00", WON.args))
+        self.settle()
+        notice, run = self.inbox.open()[0], self.runs.recent()[0]
+        self.assertEqual((notice["kind"], notice["title"], run["state"]), ("notice", "Thanks: held", "held"))
+        self.assertIn("Not done: which first?", notice["detail"])
+        from runner import held
+        self.assertEqual([held(answer) for answer in ("I did not create the card.", "**Done:** card 3", "Done: wrote it\nNot done: the mail", "Not done: x\nDone: fixed")],
+                         [True, False, True, False])  # no line of how it ended is not done; the last one counts
+
     def test_a_paused_automation_starts_nothing_by_an_event_or_by_the_clock(self):
         receiver = self.receiver("auto", cron=("*/30 * * * *",), paused=True)
         self.desk.run("insert into schedules values ('thanks', '2020-01-01T00:00:00')")
