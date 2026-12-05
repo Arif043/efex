@@ -5,6 +5,7 @@ import { icon } from "./icons.js";
 import { looks } from "./preview.js";
 import { t } from "./texts.js";
 import { canRecord, toggle } from "./voice.js";
+import { looseLayer, refresh } from "../ui/links.js";
 
 const VOICE = { idle: "Record a voice memo", recording: "Stop recording", working: "Turning speech into text" };
 
@@ -40,7 +41,8 @@ export function composer(chat) {
     <div class="compose">
       <button type="button" class="quiet round" aria-label=${t("Attach files")} @click=${() => chat.renderRoot.querySelector("#picker").click()}>${icon("attach")}</button>
       <input id="picker" type="file" multiple hidden @change=${picked}>
-      <textarea rows="1" placeholder=${chat.placeholder || t("Message to the agent")} aria-label=${t("Message")} @keydown=${typed} @paste=${pasted}></textarea>
+      <span class="ui-linked">${looseLayer()}<textarea rows="1" placeholder=${chat.placeholder || t("Message to the agent")} aria-label=${t("Message")} @keydown=${typed} @paste=${pasted}
+        @input=${(event) => refresh(event.target)} @scroll=${(event) => refresh(event.target)}></textarea></span>
       ${microphone(chat)}
       <button class="primary round" aria-label=${t(chat.busy ? "Stop" : "Send")}>${icon(chat.busy ? "stop" : "send")}</button>
     </div>

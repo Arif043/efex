@@ -4,6 +4,7 @@ import { pending, take } from "./attach.js";
 import { model } from "./head.js";
 import { add, closeQuestions } from "./parts.js";
 import { t } from "./texts.js";
+import { refresh } from "../ui/links.js";
 
 const FORGOTTEN = "New conversation: the agent no longer knows the messages above.";
 
@@ -59,6 +60,7 @@ export async function send(chat) {
   const files = take(chat);
   state.messages.push({ role: "user", text, files }, reply);
   chat.field.value = "";
+  refresh(chat.field);
   chat.notice = "";
   const agent = chat.agents.find((item) => item.name === state.agent);
   await receive(chat, state, reply, chat.api.stream({ agent: agent.name, model: model(chat, agent)?.id || "", chat: state.id, message: chat.prompt(text), files }));

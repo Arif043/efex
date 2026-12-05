@@ -225,7 +225,12 @@ root it draws in: `root.adoptedStyleSheets = [...root.adoptedStyleSheets, tokens
 A link to a note of the knowledge base, `[[Title]]`, is marked the same in every app: `ui-text` and `ui-input` mark
 it as it is typed, and text an app only shows takes `marked(text)` from `ui/links.js` (with `linkStyles` in its
 styles). The look is the design system's, `--ui-link` and `--ui-link-ground` in `tokens.js`, derived from the
-accent; an app sets neither.
+accent; an app sets neither. The chat marks them too: in its field and in what is written in it.
+
+**Spotlight** is on every page of the host that is signed in, without an app doing anything: `kit/session.js` puts
+`<ui-spotlight>` (`ui/spotlight.js`) into the page. ⌘K, Ctrl+K, or `/` where nothing is being typed, opens it; it
+asks `GET /spotlight` and opens an item at its address (on the same page only the part after `#` changes).
+Opened while a text field has the cursor, ↩ on a note writes `[[Title]]` there (⌘↩ opens it, ⇧↩ copies the link).
 
 Rules: build from these widgets, not from native controls styled per app. One system, two densities: compact
 controls with a pointer (the look of a Mac), larger ones on a touch screen (the look of a phone); `tokens.js`
@@ -379,6 +384,7 @@ What holds in every case:
 | Address | Who | What |
 |---|---|---|
 | `GET /auth/me` | signed in | `{name, admin}` |
+| `GET /spotlight?text=&language=` | signed in | `{items: [{kind, title, detail, open, picture}]}`: what the composer's `finder` finds (`serve(..., finder=)`); without one, nothing |
 | `POST /auth/password` | signed in | `{current, password}`: your own password; every other session of yours ends |
 | `GET /auth/users` | administrator | the accounts: `{users: [{name, admin, created}]}` |
 | `POST /auth/users` | administrator | `{name, password, admin}`: a new account |

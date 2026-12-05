@@ -127,10 +127,11 @@ they are now, not the notes they link to in turn. The app gives them to its agen
 nothing of aios; outside a dashboard `{notes}` is empty and the links stay text. A link to a note that does not
 exist belongs in the app's `check`.
 
-In the dashboard, **Spotlight** finds notes by their words and apps by their name from every page: ⌘K, Ctrl+K,
-or `/` where nothing is being typed. ↑ ↓ choose, ↩ opens, Esc closes (`web/static/js/spotlight.js`). Opened while a
+On every page, the dashboard and each app opened alone, **Spotlight** finds notes by their words and apps and pages
+by their name: ⌘K, Ctrl+K, or `/` where nothing is being typed. ↑ ↓ choose, ↩ opens, Esc closes. Opened while a
 text field has the cursor, ↩ on a note writes the link `[[Title]]` into that field where the cursor was (⌘↩ opens the
-note instead); ⇧↩ copies the link.
+note instead); ⇧↩ copies the link. Links are marked wherever they are written: in every field of every app, in the
+notes and in the chat. What it finds is `lib/spotlight.py`; the element is the host's (`host/web/ui/spotlight.js`).
 
 ## The service
 

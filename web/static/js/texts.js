@@ -6,8 +6,6 @@ const GERMAN = {
   "Hidden, the dock comes up when the pointer meets the bottom edge. On a device without a pointer it always stays.": "Ausgeblendet kommt der Dock hoch, wenn der Zeiger den unteren Rand trifft. Auf einem Gerät ohne Zeiger bleibt er immer sichtbar.",
   "A picture of your own stays in this browser. All of this applies to this browser only.": "Ein eigenes Bild bleibt in diesem Browser. Alles hier gilt nur für diesen Browser.",
   "Display": "Darstellung", "Dock": "Dock", "Hidden inside an app": "In Apps ausblenden", "Always in sight": "Immer sichtbar", "Always hidden": "Immer ausblenden",
-  "Search notes and apps": "Notizen und Apps durchsuchen", "Nothing found.": "Nichts gefunden.", "insert link": "Link einfügen", "to open": "öffnen", "copy link": "Link kopieren", "close": "schließen",
-  "Link copied": "Link kopiert", "Could not copy": "Kopieren ging nicht", "Search": "Suchen", "App": "App",
   "Knowledge base": "Wissensbasis", "Apps": "Apps", "Agent": "Agent", "Views": "Ansichten", "Inbox": "Eingang", "Settings": "Einstellungen", "open": "offen",
   "No app yet. Add one in a terminal:": "Noch keine App. Im Terminal einhängen:", "No app yet.": "Noch keine App.", "Add one in a terminal:": "Im Terminal einhängen:",
   "This folder is no workspace yet.": "Dieser Ordner ist noch kein Arbeitsbereich.", "Create workspace": "Arbeitsbereich anlegen",

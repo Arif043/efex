@@ -11,6 +11,7 @@ from host import team
 
 import commands
 import push_commands
+import spotlight
 from chats import Chats
 from desk import Desk, Inbox, StoredCursors
 from receiver import Receiver
@@ -56,7 +57,8 @@ def serve_root(root: Root, args) -> None:
     Inbox(desk).orphaned()  # a permission an agent of the last host asked for: that agent is gone
     _keyed(root)
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
-          subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk), told=told(root))
+          subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk), told=told(root),
+          finder=lambda words, language: spotlight.found(root, words, language))
 
 
 def told(root: Root) -> dict:

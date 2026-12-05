@@ -69,6 +69,8 @@ form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1
 :host([wide]) .chat > header, :host([wide]) .log, :host([wide]) form { width: 100%; max-width: 780px; margin-inline: auto; }
 :host([wide]) .close { display: none; }
 .compose { display: flex; align-items: flex-end; gap: 8px; background: var(--sunk); border-radius: calc(min(var(--round), 22px)); padding: 5px; }
+.compose .ui-linked { flex: 1; min-width: 0; }
+.compose .ui-links { padding: 7px 4px; }
 .compose textarea { flex: 1; width: 100%; min-width: 0; border: 0; background: transparent; padding: 7px 4px; min-height: 34px; max-height: 40vh; resize: none; field-sizing: content; }
 .compose textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .compose textarea:focus { outline: none; }
@@ -113,6 +115,10 @@ form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1
 .starters button { white-space: normal; text-align: left; border-radius: calc(min(var(--round), 16px)); padding: 9px 14px; }
 .msg { max-width: 100%; overflow-wrap: anywhere; }
 .msg.user { align-self: flex-end; background: var(--fill); color: var(--accent-ink); padding: 8px 14px; border-radius: 20px 20px 6px 20px; white-space: pre-wrap; max-width: 82%; }
+/* On the filled bubble a link keeps the bubble's words, on a lighter ground. */
+.msg.user mark.ui-link { --ground: rgb(255 255 255 / 0.24); color: inherit; }
+/* The chat's own accent for links elsewhere in it. */
+:host { --ui-accent: var(--accent); }
 .msg.error { color: var(--bad); }
 .md > :last-child { margin-bottom: 0; }
 .md > :first-child { margin-top: 0; }

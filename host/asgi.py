@@ -175,6 +175,15 @@ def asgi_app(host: Host, accounts: Accounts, cookie: SessionCookie) -> FastAPI:
     app.add_api_route("/login", lambda: _file(PAGES / "login.html"), methods=["GET"])
     app.add_api_route("/login.js", lambda: _file(PAGES / "login.js"), methods=["GET"])
 
+    @app.get("/spotlight")
+    async def spotlight(request: Request, text: str = "", language: str = ""):
+        """What Spotlight finds for the words, on every page of the host alike. The composer of the host says what
+        that is (Host.finder); without one, nothing."""
+        if host.who({name.lower(): value for name, value in request.headers.items()}, "GET") is None:
+            return JSONResponse({"error": "Sign in first."}, 401)
+        found = await run_in_threadpool(host.finder, text[:200], language[:20]) if host.finder and text.strip() else []
+        return {"items": found}
+
     @app.get("/changes")
     def changes(request: Request):
         return _changes(host, request)

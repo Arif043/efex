@@ -23,6 +23,7 @@ import { bubble, closeQuestions } from "./parts.js";
 import { styles } from "./styles.js";
 import { language, t } from "./texts.js";
 import { sure } from "../ui/ask.js";
+import { linkStyles, refresh } from "../ui/links.js";
 import { answer, send } from "./turn.js";
 
 const fresh = (agent = "") => ({ id: crypto.randomUUID(), agent, messages: [] });
@@ -31,7 +32,7 @@ const STATE = { state: true };
 const GIVEN = { attribute: false };
 
 export class AgentChat extends LitElement {
-  static styles = styles;
+  static styles = [linkStyles, styles];
   static properties = { base: {}, placeholder: {}, storage: {}, wide: { type: Boolean, reflect: true }, closable: { type: Boolean },
     tokens: GIVEN, welcome: GIVEN, starters: GIVEN, context: GIVEN, tool: GIVEN, named: GIVEN,
     agents: STATE, kept: STATE, notice: STATE, files: STATE, menu: STATE, look: STATE, recording: STATE, speech: STATE, withContext: STATE };
@@ -101,6 +102,7 @@ export class AgentChat extends LitElement {
   async suggest(text) {
     await this.updateComplete;
     this.field.value = text;
+    refresh(this.field);
     this.field.focus();
   }
 

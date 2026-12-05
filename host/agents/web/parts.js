@@ -3,6 +3,7 @@ import { html, nothing } from "./vendor/lit.js";
 import { markdown } from "./markdown.js";
 import { looks } from "./preview.js";
 import { t } from "./texts.js";
+import { marked } from "../ui/links.js";
 
 const ASKED = { yes: "allowed", no: "denied", closed: "not answered" };
 
@@ -64,7 +65,7 @@ function sent(name, chat) {
 
 export function bubble(message, chat) {
   if (message.role === "note") return html`<div class="note">${t(message.text)}</div>`;
-  if (message.role === "user") return html`<div class="msg user">${message.text}${(message.files || []).map((name) => sent(name, chat))}</div>`;
+  if (message.role === "user") return html`<div class="msg user">${marked(message.text)}${(message.files || []).map((name) => sent(name, chat))}</div>`;
   return html`<div class="msg">${grouped(message.parts).map((item) => (Array.isArray(item) ? steps(item) : part(item, chat)))}</div>`;
 }
 

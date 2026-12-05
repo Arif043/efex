@@ -42,6 +42,7 @@ class Host:
     answers: object = None  # answers.Answers: the answers of kept chats, which go on without a reader
     public: str = ""  # the address others reach this host by, for what an app tells a service outside
     told: dict = field(default_factory=dict)  # further values the composer hands every app when it comes in, e.g. aios's {notes}
+    finder: object = None  # (words, language) -> [{kind, title, detail, open}]: what Spotlight finds on every page, given by the composer
 
     def settled(self) -> None:
         """The apps are again the ones the host's starter names. Asked after whatever may have changed them."""
