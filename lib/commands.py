@@ -110,7 +110,7 @@ def context(root: Root, args) -> None:
     held = len(note_commands.files_of(root).paths())
     print(f"\nKnowledge base: {shared.folder(root)} ({held} notes), linked as '{shared.FOLDER}' in the folder of every app."
           f"\nIt is yours to keep: {call(root)} note-search --text \"<words>\", note-show, note-add, note-write (rules: {HOME / 'references' / 'zettelkasten.md'})")
-    print(f"\nHand a task to an app: {call(root)} ask <app> \"<task>\"\nRules and flows: {root.folder / agents_file.OWN / 'AGENTS.md'}")
+    print(f"\nHand a task to an app: {call(root)} ask <app> \"<task>\"\nThe agent's own file: {root.folder / agents_file.OWN / 'AGENTS.md'}")
 
 
 def check(root: Root, args) -> None:

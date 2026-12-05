@@ -8,8 +8,8 @@ rules that always apply and the exact command line. Every command explains itsel
 - **A task for one app:** `context`, then `ask`. The app's agent does not know this conversation: put every
   name, date and amount into the task, in full sentences, and say what it should answer with. Give the user
   the app's answer in its real extent: what was written, what stayed open, what needs their permission.
-- **A task across apps:** split it, `ask` each app in the order the flow in `AGENTS.md` names, hand the
-  result of one to the next inside the task text. Without a written flow, show the user the split first.
+- **A task across apps:** split it, `ask` each app in turn, hand the result of one to the next inside the task
+  text. If the task does not say how, show the user the split first.
 - **An app's agent asks back.** Inside a running host a conversation stays open after `ask`: the last line of
   the answer names it. If the answer is a question, get what it needs (from the user, or with `ask` from the
   app that holds it) and answer with `ask <app> --talk <name> "…"`. The app's agent still knows everything
@@ -23,15 +23,15 @@ rules that always apply and the exact command line. Every command explains itsel
   the table of `AGENTS.md`, in bold, says what it is for. Choose by it; if it does not settle which app a task
   belongs to, ask the user. "A second one for …": `clone <app> --title … --purpose … --original-purpose …`;
   ask the user for both purposes, never make them up.
-- **A new flow between apps:** it is written into `AGENTS.md`, with the user, never into a skill. A skill that
-  names another skill is a defect, and so is a rule here that names one: what an app can do, its sentence in the
-  table of `AGENTS.md` says, and its own agent knows the rest.
+- **How apps work together is the user's to say.** If they want it written down, write it where and as they
+  say, never into a skill. A skill that names another skill is a defect, and so is a rule here that names one:
+  what an app can do, its sentence in the table of `AGENTS.md` says, and its own agent knows the rest.
 
 ## The levels
 
 | Level | Who | Knows |
 |---|---|---|
-| Root | the agent of the workspace, in the dashboard or in a terminal opened in the root | every app by one sentence, the business, the flows; keeps the knowledge base |
+| Root | the agent of the workspace, in the dashboard or in a terminal opened in the root | every app by one sentence, the business; keeps the knowledge base |
 | App | the main agent of a skill, started by `ask` or by the app's own chat | its `SKILL.md`, its working directory, and where the knowledge base is, to read |
 | Below | subagents the skill itself defines | one part of the skill's work |
 

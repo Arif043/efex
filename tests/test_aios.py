@@ -55,7 +55,7 @@ class TestRoot(AiosBase):
             self.assertEqual(((folder / "CLAUDE.md").is_symlink(), (folder / "CLAUDE.md").read_text()), (True, (folder / "AGENTS.md").read_text()))
         shared, own = (self.root / "AGENTS.md").read_text(), (self.root / "_agent" / "AGENTS.md").read_text()
         self.assertEqual(("## Knowledge base" in shared, "## Working here" in shared, "aios:apps" in shared), (True, False, False))
-        self.assertEqual(("## Working here" in own, "aios:apps" in own, "## Flows between apps" in own), (True, True, True))
+        self.assertEqual(("## Working here" in own, "aios:apps" in own, "## Flows between apps" in own), (True, True, False))
         # the agent's instructions are there before any host started, and the file names one command line
         self.assertEqual((own.count("<!-- host:instructions"), own.count("# The agent of this workspace")), (1, 1))
         self.assertEqual({line.split(" ask <app>")[0].strip(" `") for line in own.splitlines() if " ask <app> " in line and "scripts/aios.py" in line},
@@ -75,7 +75,7 @@ class TestRoot(AiosBase):
     def test_what_the_user_wrote_in_agents_md_stays(self):
         self.run_cli("init")
         path = self.root / "_agent" / "AGENTS.md"
-        path.write_text(path.read_text().replace("_None yet.", "1. Notes first, then the letter. _None yet."))
+        path.write_text(path.read_text() + "\n## Mine\n\n1. Notes first, then the letter.\n")
         self.run_cli("add", str(self.skill), "a")
         self.run_cli("add", str(self.skill), "b", "--name", "second")
         text = path.read_text()

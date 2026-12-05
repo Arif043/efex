@@ -4,7 +4,7 @@ An agent reads the file of the folder it starts in and of every folder above. So
 
   <root>/AGENTS.md         for every agent that works here, the apps' agents too: the knowledge base, the business
   <root>/_agent/AGENTS.md  for the agent of the workspace alone, which starts there: the apps, how it hands work
-                           over, the flows between apps. No app's agent reads it.
+                           over. No app's agent reads it.
 
 What stands between two marks is written by aios, and written again whenever the root changes or its host
 starts: a new version of aios brings its rules into every root. Everything else belongs to the user and stays.
@@ -61,7 +61,7 @@ here reads this file, whichever app it belongs to.
 
 ## The business
 
-_Who this workspace is for, what it sells, how it speaks. Written by the user._
+_Who this workspace is for, what it sells, how it speaks. Written with the user by the agent of the workspace._
 """
 MINE = """# The agent of {title}
 
@@ -72,10 +72,6 @@ Read by the agent of the workspace alone: it starts in this folder. The apps' ag
 
 {work_start}
 {work_end}
-
-## Flows between apps
-
-_None yet. A flow names the apps, the order and what is handed from one to the next._
 """
 POINTER = "@AGENTS.md\n"  # what CLAUDE.md of a root held before it became a link
 

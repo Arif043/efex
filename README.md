@@ -7,8 +7,8 @@ root. aios is a program, not a skill: it holds no state, everything of a root li
 | In the root | What |
 |---|---|
 | `aios.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by aios |
-| `AGENTS.md` | for every agent that works in the root, the apps' agents too: the knowledge base (a marked block aios writes) and the business (written by the user or with them). `CLAUDE.md` is a link to it |
-| `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks aios writes), the flows between apps (written by the user or with them) |
+| `AGENTS.md` | for every agent that works in the root, the apps' agents too: the knowledge base (a marked block aios writes) and the business (written with the user by the workspace's agent). `CLAUDE.md` is a link to it |
+| `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks aios writes) |
 | `wissensbasis/.git` | the past of the knowledge base: one version for every change. Written only by aios; made the first time a note changes, if Git is on this computer |
 | `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by aios |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
@@ -47,8 +47,8 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 2. Per skill: `aios.py --root <folder> add <skill folder> <working directory>`. A skill is an app only with a
    contract: `add` refuses a folder without `app.json`. Do not write one for a foreign skill without the user:
    it decides what that skill shows and what its pages may run ([host/README.md](host/README.md)).
-3. Write the section "The business" in `AGENTS.md` with the user. That text and the flows are theirs: change
-   them only with them. The three marked blocks are written by aios, never by hand.
+3. Write the section "The business" in `AGENTS.md` with the user. That text is theirs: change
+   it only with them. The three marked blocks are written by aios, never by hand.
 4. An account per person: `aios.py --root <folder> users add <name>` (the first one is an administrator). The
    user types the password at the terminal: never ask for it in a chat and never pass it as an argument.
 5. Keep it running: `aios.py --root <folder> service install`. The dashboard is at http://127.0.0.1:8400.
