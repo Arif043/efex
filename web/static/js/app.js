@@ -23,6 +23,7 @@ import { lens } from "./lens.js";
 import { Look } from "./look.js";
 import "./record.js";
 import "./settings.js";
+import { opens } from "./spotlight.js";
 import { grown, slide, under } from "./slide.js";
 import { dockStyles } from "./styles-dock.js";
 import { iconStyles } from "./styles-page.js";
@@ -61,11 +62,19 @@ export class AiosApp extends LitElement {
     this.host.onPath(() => { this.path = this.host.path(); });
     this.load().catch((error) => { this.problem = error.message; });
     this.unwatch = watch(null, () => this.glance());  // the host says when an app or the inbox has something new
+    // Spotlight: ⌘K, Ctrl+K or "/" finds notes and apps from everywhere, also from inside an app's page.
+    this.spot = (event) => {
+      if (!this.data?.initialized || !opens(event)) return;
+      event.preventDefault();
+      this.renderRoot.querySelector("aios-spotlight")?.show();
+    };
+    window.addEventListener("keydown", this.spot, true);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.unwatch?.();
+    window.removeEventListener("keydown", this.spot, true);
   }
 
   async load() {
@@ -182,6 +191,7 @@ export class AiosApp extends LitElement {
     const { at } = this;
     return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
       <div class="wall" aria-hidden="true"><i></i></div><main class="screen">${this.pages(at)}</main>${dock(this)}
+      <aios-spotlight .host=${this.host} .api=${this.api} .apps=${this.data?.apps || []}></aios-spotlight>
     </div><aios-call .base=${this.host.base} voice=${this.desk?.voice || ""} .call=${this.desk?.call || null} .run=${this.run} @reply=${() => this.host.go(AGENT)}></aios-call>`;
   }
 }
