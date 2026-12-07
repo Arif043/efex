@@ -24,7 +24,8 @@ tab bar.
 
 **An item** leads to its `href` as a row does, or is pressed. `badge` is a number beside it, red with `alert`,
 and on a phone always red, on the icon. Its icon is a `<ui-icon>`: the names say what it shows (`people`,
-`calendar`), not what an app uses it for, and an app adds a missing one with `addIcons`.
+`calendar`), not what an app uses it for, and an app adds a missing one with `addIcons`. Every app draws
+from this one set: its own `icons.js` only says which drawing a name of the app means (`customers` is `people`).
 
 The split places and nothing else: what is inside each place draws itself and its own padding. Its widths can be
 set with `--ui-sidebar-width` and `--ui-aside-width`.
