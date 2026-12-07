@@ -11,6 +11,7 @@ with a large title of an iPhone or a Mac; what the page holds is its content.
 |---|---|---|
 | the title | `heading` | the name of the page |
 | the line under it | `detail` | a count, a day, what the page is about |
+| a line with more than words | slot `detail` | tags, a date with a state |
 | the way back | `back`, `back-label` | the address one step up and its name, above the title with an arrow |
 | the buttons | slot `tools` | what can be done on the page, beside the title |
 | the search | slot `search` | beside the buttons at a desk; up to 720px wide a line of its own under the title, as wide as the page |
