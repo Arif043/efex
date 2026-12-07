@@ -201,7 +201,7 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 | Widget | What it is | Says |
 |---|---|---|
 | `<ui-group heading foot>` · `<ui-row label detail>` | rows that belong together in one box (slot `tools`: what can be done with all of it, beside the heading); a row has its label left and its control right (`wide`: the whole width; slot `lead`: an icon; `href`: it leads somewhere; `press`: it is pressed like a button; `current`: it is the one that is open; `drag`: it can be dragged) | |
-| `<ui-button kind icon label pressed>` | a push button; `filled` the one thing to do, `quiet` stands back, `bad` removes; `icon`: an icon alone, round, named by `label`; `pressed`: it is on | `click` |
+| `<ui-button kind icon label pressed popup expanded>` | a push button; `filled` the one thing to do, `quiet` stands back, `bad` removes; `icon`: an icon alone, round, named by `label`; `pressed`: it is on; `popup`, `expanded`: it opens a menu, and whether that is open | `click` |
 | `<ui-select .options value label>` | one of many, as a pop-up button; options are `[[value, text]]` | `change` |
 | `<ui-segmented .options value label compact .off>` | one of a few, all in sight; an option may bring an icon (`[value, text, icon]`); `compact` shows the icons only; `.off` names what cannot be chosen now | `change` |
 | `<ui-switch checked label>` | on or off, at once | `change` |
@@ -218,6 +218,9 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 | `<ui-sidebar heading label>` · `<ui-sidebar-item icon href current badge alert>` | the places of an app, five at most; on a narrow window the tab bar of a phone. The slot `foot` takes what stands at the lower end. An item leads to `href`, or is pressed; `badge` is a number beside it, red with `alert` | `click` (an item without `href`) |
 | `<ui-page heading detail back back-label>` | one page under a large title; `detail` a small line under it; `back` the address one step up, `back-label` its name. Slot `tools`: buttons beside the title; slot `search`: a search field, on a narrow window a line of its own under the title. It does not scroll itself | `back` (cancelable, before the way back is followed) |
 | `<ui-list-detail open fill>` | a list (slot `list`) and beside it what is open of it. It follows its own width: under 680px it shows one column and carries `narrow`, then `open` shows the detail, otherwise the list. `fill`: it takes the height of its place and each column scrolls itself | |
+| `<ui-menu .items label icon kind>` | a button that opens a menu of commands; items are a list, each `[value, text, kind]`; `bad` stands in red; the content of the element is what the button shows (`icon`: an icon alone, named by `label`). A popover under its button, moved by the arrow keys | `select` (with `value` set) |
+| `<ui-toast text duration>` | a short line at the upper edge that says what just happened; comes when `text` is set, goes after `duration` ms (2200), later while the pointer is on it; heard by a screen reader | `close` |
+| `<ui-badge alert>` | a number beside something; red with `alert` | |
 | `<ui-icon name>` | a line icon in the colour and size of the words around it; the names say what it shows (`people`, `calendar`, `chat`, …: `ICONS` in `icons.js`). `addIcons({ name: path })` adds one, `glyph(name)` draws one inside a widget | |
 
 Read what was chosen from the element: `event.target.value` (`checked` for a switch, `values` for toggles). The

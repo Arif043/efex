@@ -1,11 +1,13 @@
 // <ui-button kind="filled|quiet|bad">: a push button. Without a kind it is the raised button of a desk; "filled"
 // is the one thing to do here, "quiet" stands back, "bad" removes something. "icon": it holds an icon alone and
 // is round; then "label" says what it does. "pressed": it is on, as a button that shows or hides something.
+// "popup" and "expanded": it opens a menu (aria-haspopup) and whether that is open, for a widget that holds it.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { control } from "./tokens.js";
 
 export class UiButton extends LitElement {
-  static properties = { kind: { reflect: true }, disabled: { type: Boolean, reflect: true }, type: {}, label: {}, icon: { type: Boolean, reflect: true }, pressed: { type: Boolean, reflect: true } };
+  static properties = { kind: { reflect: true }, disabled: { type: Boolean, reflect: true }, type: {}, label: {}, icon: { type: Boolean, reflect: true }, pressed: { type: Boolean, reflect: true },
+    popup: {}, expanded: { type: Boolean } };
   static styles = [control, css`
     :host { display: inline-flex; }
     button { font: inherit; font-weight: 500; color: inherit; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -28,7 +30,8 @@ export class UiButton extends LitElement {
 
   render() {
     const pressed = this.pressed === undefined ? nothing : String(this.pressed);  // only a button that can stay pressed says whether it is
-    return html`<button ?disabled=${this.disabled} type=${this.type || "button"} aria-label=${this.label || nothing} title=${this.label || nothing} aria-pressed=${pressed}><slot></slot></button>`;
+    return html`<button ?disabled=${this.disabled} type=${this.type || "button"} aria-label=${this.label || nothing} title=${this.label || nothing} aria-pressed=${pressed}
+      aria-haspopup=${this.popup || nothing} aria-expanded=${this.popup ? String(Boolean(this.expanded)) : nothing}><slot></slot></button>`;
   }
 }
 

@@ -8,7 +8,7 @@ const PEOPLE = [["Anna Meyer", "Meyer Bau"], ["Ben Brandt", "Brandt Elektro"], [
 const DAYS = [["mo", "Mo"], ["tu", "Tu"], ["we", "We"], ["th", "Th"], ["fr", "Fr"]];
 
 class UiDemo extends LitElement {
-  static properties = { way: { state: true }, size: { state: true }, on: { state: true }, name: { state: true }, days: { state: true }, asking: { state: true }, place: { state: true }, beside: { state: true }, person: { state: true } };
+  static properties = { way: { state: true }, size: { state: true }, on: { state: true }, name: { state: true }, days: { state: true }, asking: { state: true }, place: { state: true }, beside: { state: true }, person: { state: true }, said: { state: true }, chosen: { state: true } };
   static styles = [tokens, css`
     :host { display: block; min-height: 100vh; padding: 32px 16px; background: var(--ui-ground); font: var(--ui-size)/1.3 var(--ui-font); color: var(--ui-ink); }
     main { max-width: 620px; margin: 0 auto; display: grid; gap: 24px; }
@@ -20,7 +20,7 @@ class UiDemo extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { way: "auto", size: 40, on: true, name: "Workspace", days: ["mo", "tu"], asking: false, place: "people", beside: false, person: "" });
+    Object.assign(this, { way: "auto", size: 40, on: true, name: "Workspace", days: ["mo", "tu"], asking: false, place: "people", beside: false, person: "", said: "", chosen: "" });
   }
 
   updated() {
@@ -62,7 +62,13 @@ class UiDemo extends LitElement {
       <ui-group heading="Buttons">
         <ui-row label="What a button is for"><ui-button>Choose</ui-button><ui-button kind="filled">Save</ui-button><ui-button kind="quiet">Reset</ui-button><ui-button kind="bad">Remove</ui-button></ui-row>
         <ui-row label="Not now"><ui-button disabled>Choose</ui-button><ui-button kind="filled" disabled>Save</ui-button></ui-row>
+        <ui-row label="A menu" detail=${this.chosen ? `Chosen: ${this.chosen}` : "Commands behind a button"}>
+          <ui-menu label="Sort" .items=${[["name", "By name"], ["day", "By day"]]} @select=${(event) => { this.chosen = event.target.value; }}>Sort</ui-menu>
+          <ui-menu icon label="More" .items=${[["done", "Done"], ["later", "Later"], ["remove", "Remove", "bad"]]} @select=${(event) => { this.chosen = event.target.value; }}><ui-icon name="more"></ui-icon></ui-menu></ui-row>
+        <ui-row label="A toast" detail="Says what just happened, and goes"><ui-button @click=${() => { this.said = "Saved"; }}>Save</ui-button></ui-row>
+        <ui-row label="Badges"><ui-badge>3</ui-badge><ui-badge alert>1</ui-badge></ui-row>
       </ui-group>
+      <ui-toast text=${this.said} @close=${() => { this.said = ""; }}></ui-toast>
       <ui-group heading="Rows that lead on">
         <ui-row label="Leads somewhere" detail="A row with an address" href="#there"></ui-row>
         <ui-row label="Is pressed" detail="Opens a sheet" press @click=${() => { this.asking = true; }}></ui-row>

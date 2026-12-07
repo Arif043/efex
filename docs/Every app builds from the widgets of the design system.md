@@ -23,6 +23,7 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 - `<ui-tag>`, `<ui-note>` and `<ui-empty>`: a marking word, a line that says what happened, what an empty place says.
 - `<ui-split>`, `<ui-sidebar>` and `<ui-icon>`: the frame of an app, its places, and the icons they show ([[An app is framed by a split view with a sidebar]]).
 - `<ui-page>` and `<ui-list-detail>`: a page under a large title ([[A page stands under a large title]]), a list beside what is open of it ([[A list and what is open of it stand side by side]]).
+- `<ui-menu>`, `<ui-toast>` and `<ui-badge>`: commands behind a button, a line that says what happened, a number beside something ([[Commands, news and counts float above the page]]).
 
 **Reading them.** What was chosen is read from the element: `event.target.value` (`checked` for a switch,
 `values` for toggles). The widgets are no fields of a `<form>`: each gets a `name`, and they are read where the
