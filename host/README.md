@@ -214,6 +214,9 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 | `<ui-card heading meta>` | one thing on its own, with what can be done about it in the slot `actions` | |
 | `<ui-tag kind>` | a word that marks something (`accent`, `warn`, `bad`) | |
 | `<ui-note kind>` · `<ui-empty heading text>` | a line that says what happened (`bad`: what went wrong) · what a place says while it is empty | |
+| `<ui-split aside-open aside-main>` | the frame of an app: the slot `sidebar`, the page, the slot `aside` (e.g. the chat); `aside-open` shows the aside beside the page, `aside-main` puts it in the middle with the page as a rail beside it. Up to 1100px wide the aside lies over the page, up to 720px the sidebar is the tab bar | |
+| `<ui-sidebar heading label>` · `<ui-sidebar-item icon href current badge alert>` | the places of an app, five at most; on a narrow window the tab bar of a phone. The slot `foot` takes what stands at the lower end. An item leads to `href`, or is pressed; `badge` is a number beside it, red with `alert` | `click` (an item without `href`) |
+| `<ui-icon name>` | a line icon in the colour and size of the words around it; the names say what it shows (`people`, `calendar`, `chat`, …: `ICONS` in `icons.js`). `addIcons({ name: path })` adds one, `glyph(name)` draws one inside a widget | |
 
 Read what was chosen from the element: `event.target.value` (`checked` for a switch, `values` for toggles). The
 widgets are no fields of a `<form>`: give each a `name` and read them where the button is pressed.

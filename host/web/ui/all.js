@@ -2,14 +2,18 @@
 export { sure } from "./ask.js";
 export { control, tokens } from "./tokens.js";
 export { LINK, follow, linkLayer, linked, linkStyles, looseLayer, marked, refresh } from "./links.js";
+export { ICONS, addIcons, glyph, iconStyles } from "./icons.js";
 import "./button.js";
 import "./card.js";
 import "./group.js";
+import "./icons.js";
 import "./input.js";
 import "./segmented.js";
 import "./select.js";
 import "./sheet.js";
+import "./sidebar.js";
 import "./slider.js";
+import "./split.js";
 import "./spotlight.js";
 import "./switch.js";
 import "./tag.js";

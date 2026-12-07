@@ -19,6 +19,9 @@ export const tokens = css`
   --ui-link: var(--ui-accent); --ui-link-ground: color-mix(in srgb, var(--ui-accent) 22%, transparent);
   --ui-bad: light-dark(#c9001a, #ff6b61); --ui-warn: light-dark(#a04a00, #ffb057);
   --ui-lift: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16);
+  /* What lies over or beside a page and lets it shine through: a sidebar, a tab bar, something that floats. */
+  --ui-material: light-dark(rgb(249 249 249 / 0.78), rgb(30 30 30 / 0.72)); --ui-blur: blur(20px);
+  --ui-float: 0 12px 40px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6));
   --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --ui-size: 13px; --ui-small: 11px; --ui-row: 40px; --ui-height: 26px; --ui-radius: 7px; --ui-box: 10px; --ui-pad: 12px;
   --ui-knob-size: 18px; --ui-track: 4px; --ui-switch: 36px;
