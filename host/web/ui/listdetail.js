@@ -7,7 +7,8 @@
 //
 // Without "fill" the two stand in the page and the page scrolls; the list stays at the top while the detail
 // scrolls past. "fill": the element takes the height of its place and each column scrolls itself, with a line
-// between, as an inbox does. The width of the list: --ui-list-width (minmax(220px, 260px)).
+// between, as an inbox does; what stands in a column takes its whole height, so it may scroll a part of itself.
+// The width of the list: --ui-list-width (minmax(220px, 260px)).
 import { LitElement, css, html } from "../kit/vendor/lit.js";
 
 const NARROW = 680;
@@ -25,7 +26,7 @@ export class UiListDetail extends LitElement {
 
     :host([fill]) { height: 100%; min-height: 0; }
     :host([fill]) .two { height: 100%; gap: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
-    :host([fill]) .list, :host([fill]) .detail { position: static; min-height: 0; overflow: auto; }
+    :host([fill]) .list, :host([fill]) .detail { position: static; min-height: 0; overflow: auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
     :host([fill]:not([narrow])) .list { box-shadow: inset -0.5px 0 0 var(--ui-line); }`;
 
   connectedCallback() {
