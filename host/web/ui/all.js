@@ -8,6 +8,8 @@ import "./card.js";
 import "./group.js";
 import "./icons.js";
 import "./input.js";
+import "./listdetail.js";
+import "./page.js";
 import "./segmented.js";
 import "./select.js";
 import "./sheet.js";

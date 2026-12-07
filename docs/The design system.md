@@ -8,6 +8,8 @@ Part of: [[aios]]
 
 - [[Every app builds from the widgets of the design system]] — the widgets and where a missing one goes
 - [[An app is framed by a split view with a sidebar]] — sidebar, page and aside, and how they give way on a phone
+- [[A page stands under a large title]] — the head of every page: the way back, the title, buttons and search
+- [[A list and what is open of it stand side by side]] — two columns that become one where it is narrow
 - [[One design system has two densities]] — compact with a pointer, larger on a touch screen
 - [[The chat takes its look as design tokens]] — how a page styles the shared chat
 
