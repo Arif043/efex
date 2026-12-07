@@ -5,6 +5,7 @@
 // "search" a search field, beside the tools at a desk and a line of its own under the title on a narrow window (up
 // to 720px wide). What the page holds is its content. The page does not scroll itself: the place it stands in
 // does. The space under the head: --ui-page-space (18px). Fires "back" (cancelable) before it follows the way back.
+// The way back is the part "back", e.g. for a page in a ui-list-detail that shows it only where it is narrow.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { glyph, iconStyles } from "./icons.js";
 import { control } from "./tokens.js";
@@ -48,7 +49,7 @@ export class UiPage extends LitElement {
   }
 
   render() {
-    const back = this.back ? html`<a class="back" role="link" tabindex="0" draggable="false" @click=${this.follow}
+    const back = this.back ? html`<a class="back" part="back" role="link" tabindex="0" draggable="false" @click=${this.follow}
       @keydown=${(event) => { if (event.key === "Enter") this.follow(event); }}>${glyph("back")}${this.backLabel || ""}</a>` : nothing;
     return html`<header><div class="title">${back}<h1>${this.heading}</h1>${this.detail ? html`<small>${this.detail}</small>` : nothing}<slot name="detail"></slot></div>
       <div class="search" ?hidden=${!this.searching}><slot name="search" @slotchange=${this.searched}></slot></div><div class="tools"><slot name="tools"></slot></div></header><slot></slot>`;
