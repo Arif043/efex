@@ -221,6 +221,7 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 | `<ui-menu .items label icon kind>` | a button that opens a menu of commands; items are a list, each `[value, text, kind]`; `bad` stands in red; the content of the element is what the button shows (`icon`: an icon alone, named by `label`). A popover under its button, moved by the arrow keys | `select` (with `value` set) |
 | `<ui-toast text duration>` | a short line at the upper edge that says what just happened; comes when `text` is set, goes after `duration` ms (2200), later while the pointer is on it; heard by a screen reader | `close` |
 | `<ui-badge alert>` | a number beside something; red with `alert` | |
+| `<ui-tiles label>` · `<ui-tile icon heading href badge alert empty>` | an overview as tiles: each part says in a few lines what is in it (one element per line, two lines of text at most), and leads to `href` or is pressed. Columns of at least 210px; under 520px of its own width two by two. `badge` a number, red with `alert`; `empty` what a tile without lines says | `click` (a tile without `href`) |
 | `<ui-icon name>` | a line icon in the colour and size of the words around it; the names say what it shows (`people`, `calendar`, `chat`, …: `ICONS` in `icons.js`). `addIcons({ name: path })` adds one, `glyph(name)` draws one inside a widget | |
 
 Read what was chosen from the element: `event.target.value` (`checked` for a switch, `values` for toggles). The

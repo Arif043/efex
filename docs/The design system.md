@@ -11,6 +11,7 @@ Part of: [[aios]]
 - [[A page stands under a large title]] — the head of every page: the way back, the title, buttons and search
 - [[A list and what is open of it stand side by side]] — two columns that become one where it is narrow
 - [[Commands, news and counts float above the page]] — a menu behind a button, a toast, a badge
+- [[An overview shows every part as a tile]] — what is in each part, at a glance
 - [[One design system has two densities]] — compact with a pointer, larger on a touch screen
 - [[The chat takes its look as design tokens]] — how a page styles the shared chat
 

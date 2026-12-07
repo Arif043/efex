@@ -21,6 +21,7 @@ import "./split.js";
 import "./spotlight.js";
 import "./switch.js";
 import "./tag.js";
+import "./tiles.js";
 import "./time.js";
 import "./toast.js";
 import "./toggles.js";

@@ -16,6 +16,7 @@ class UiDemo extends LitElement {
     .frame { height: 420px; border-radius: var(--ui-box); overflow: hidden; box-shadow: 0 0 0 0.5px var(--ui-line); background: var(--ui-ground); }
     .frame main { display: block; padding: 18px; overflow: auto; }
     .frame aside { padding: 18px; }
+    .tiles { padding: 14px; background: var(--ui-ground); }
     .icons { display: flex; flex-wrap: wrap; gap: 14px; padding: 12px var(--ui-pad); color: var(--ui-accent); }`];
 
   constructor() {
@@ -69,6 +70,14 @@ class UiDemo extends LitElement {
         <ui-row label="Badges"><ui-badge>3</ui-badge><ui-badge alert>1</ui-badge></ui-row>
       </ui-group>
       <ui-toast text=${this.said} @close=${() => { this.said = ""; }}></ui-toast>
+      <ui-group heading="Overview" foot="Each part says what is in it; a press opens it. Two by two where it is narrow.">
+        <div class="tiles"><ui-tiles label="Parts">
+          <ui-tile icon="notebook" heading="Journal" badge="12" href="#journal"><span>Called about the offer · yesterday</span><span>Met at the fair · last week</span></ui-tile>
+          <ui-tile icon="alarm" heading="Follow-ups" badge="1" alert href="#followups"><span>Send the contract · 2 days late</span></ui-tile>
+          <ui-tile icon="handshake" heading="Deals" empty="Nothing yet" href="#deals"></ui-tile>
+          <ui-tile icon="file" heading="Documents" badge="3" href="#documents"><span>Offer.pdf</span><span>Contract.pdf</span></ui-tile>
+        </ui-tiles></div>
+      </ui-group>
       <ui-group heading="Rows that lead on">
         <ui-row label="Leads somewhere" detail="A row with an address" href="#there"></ui-row>
         <ui-row label="Is pressed" detail="Opens a sheet" press @click=${() => { this.asking = true; }}></ui-row>
