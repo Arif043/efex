@@ -27,11 +27,11 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 - `<ui-tiles>` and `<ui-tile>`: an overview, every part as a tile that says what is in it ([[An overview shows every part as a tile]]).
 - `<ui-stepper>`: a number made a step smaller or larger with − and +, e.g. minutes between two rounds.
 - `<ui-actions>`: the commands of one thing in a list, at a right click, a long press or wiped aside ([[What can be done with a thing shows without opening it]]).
-- `<ui-activity>` and `<ui-progress>`: something at work, and how far it has come ([[Work in progress shows as it runs]]).
+- `<ui-activity>`, `<ui-progress>` and `<ui-placeholder>`: something at work, how far it has come, and what is still coming ([[Work in progress shows as it runs]]).
 - `<ui-messages>`, `<ui-bubble>`, `<ui-composer>` and `<ui-avatar>`: a conversation and whom it is with ([[A conversation is a column of bubbles]]).
 - `<ui-drop>`: a place that takes dropped files ([[Files are dropped where they belong]]).
 - `<ui-banner>`: what went wrong, at the foot of the app until it is dealt with ([[What went wrong stays until it is dealt with]]).
-- `<ui-date>` and `<ui-time>`: a day chosen from a month ([[A day is chosen from a month]]), a time of the day.
+- `<ui-date>` and `<ui-time>`: a day chosen from a month, with `time` also its time ([[A day is chosen from a month]]), a time of the day.
 - `<ui-table>`: things compared in columns, sorted by a press ([[Things side by side stand in a table]]).
 
 **Reading them.** What was chosen is read from the element: `event.target.value` (`checked` for a switch,

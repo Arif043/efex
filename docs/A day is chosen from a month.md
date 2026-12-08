@@ -16,6 +16,10 @@ end of the week; Enter or Space chooses, Escape closes and the keyboard is back 
 
 ## Why
 
+**With a time** (`time`) a `<ui-time>` stands beside the day, as an iPhone puts a time beside a date, and the value
+is `YYYY-MM-DDTHH:MM`. A day chosen without a time takes the time it is now, on five minutes; a time chosen without
+a day takes today. Example: the time of an event in the CRM's journal.
+
 The date field of the browser looks different in every browser and like none of the widgets here; `<ui-time>`
 replaced the clock of the browser for the same reason.
 

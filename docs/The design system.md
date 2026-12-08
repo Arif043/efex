@@ -13,11 +13,11 @@ Part of: [[aios]]
 - [[Commands, news and counts float above the page]] — a menu behind a button, a toast, a badge
 - [[An overview shows every part as a tile]] — what is in each part, at a glance
 - [[What can be done with a thing shows without opening it]] — the commands of a row or a card
-- [[Work in progress shows as it runs]] — an activity indicator and a progress line
+- [[Work in progress shows as it runs]] — an activity indicator, a progress line, a placeholder
 - [[A conversation is a column of bubbles]] — messages, the field to answer in, round pictures
 - [[Files are dropped where they belong]] — a place that takes files
 - [[What went wrong stays until it is dealt with]] — a banner, a toast or a note
-- [[A day is chosen from a month]] — a date picker
+- [[A day is chosen from a month]] — a date picker, with a time
 - [[Things side by side stand in a table]] — columns, sorted by a press
 - [[One design system has two densities]] — compact with a pointer, larger on a touch screen
 - [[The chat takes its look as design tokens]] — how a page styles the shared chat

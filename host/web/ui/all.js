@@ -19,6 +19,7 @@ import "./listdetail.js";
 import "./menu.js";
 import "./messages.js";
 import "./page.js";
+import "./placeholder.js";
 import "./progress.js";
 import "./segmented.js";
 import "./select.js";

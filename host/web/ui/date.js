@@ -5,8 +5,11 @@
 // Home and End to the start and end of the week; Enter or Space chooses, Escape closes. "Today" (today-label) goes
 // to today. "value" is YYYY-MM-DD, "" for none; "optional" offers "None" (none-label). "min", "max": the first and
 // the last day that can be chosen. check() says whether it is filled as it must be. Fires "change".
+// "time": a time of the day too, a ui-time beside the day, as an iPhone puts it; "value" is then YYYY-MM-DDTHH:MM.
+// A day chosen without a time takes the time it is now (on five minutes), a time chosen without a day takes today.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { glyph, iconStyles } from "./icons.js";
+import "./time.js";
 import { control, told } from "./tokens.js";
 
 const ANCHORED = CSS.supports("position-area: block-end");
@@ -23,8 +26,13 @@ const YEAR = (() => {
 const two = (number) => String(number).padStart(2, "0");
 const iso = (day) => `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
 const parse = (text) => {
-  const found = /^(\d{4})-(\d\d)-(\d\d)$/.exec(text || "");
+  const found = /^(\d{4})-(\d\d)-(\d\d)(T\d\d:\d\d)?$/.exec(text || "");
   return found ? new Date(Number(found[1]), Number(found[2]) - 1, Number(found[3])) : null;
+};
+// The time it is now, on five minutes, as an iPhone offers it.
+const fiveMinutes = () => {
+  const at = new Date();
+  return `${two(at.getHours())}:${two(at.getMinutes() - (at.getMinutes() % 5))}`;
 };
 const shifted = (day, days) => new Date(day.getFullYear(), day.getMonth(), day.getDate() + days);
 const monthOn = (day, months) => {
@@ -43,10 +51,11 @@ const FIRST = (() => {
 
 export class UiDate extends LitElement {
   static properties = { value: {}, label: {}, name: { reflect: true }, required: { type: Boolean }, optional: { type: Boolean }, min: {}, max: {},
+    time: { type: Boolean },
     todayLabel: { attribute: "today-label" }, noneLabel: { attribute: "none-label" }, disabled: { type: Boolean, reflect: true },
     invalid: { type: Boolean, reflect: true }, open: { state: true }, shown: { state: true }, focused: { state: true } };
   static styles = [control, iconStyles, css`
-    :host { display: inline-flex; }
+    :host { display: inline-flex; gap: 6px; }
     /* One field, as a line of text is one (input.js). */
     .field { display: inline-flex; align-items: center; gap: 8px; min-height: var(--ui-height); padding: 0 10px; border: 0; border-radius: var(--ui-radius);
       font: inherit; font-variant-numeric: tabular-nums; color: var(--ui-ink); cursor: pointer; text-align: left;
@@ -99,6 +108,11 @@ export class UiDate extends LitElement {
     return parse(this.value);
   }
 
+  // The time of the day in "value", "" for none or where the field holds no time.
+  get clock() {
+    return this.time ? /T(\d\d:\d\d)$/.exec(this.value || "")?.[1] || "" : "";
+  }
+
   get list() {
     return this.renderRoot.querySelector("[popover]");
   }
@@ -120,7 +134,7 @@ export class UiDate extends LitElement {
 
   allowed(day) {
     const text = iso(day);
-    return !(this.min && text < this.min) && !(this.max && text > this.max);
+    return !(this.min && text < this.min.slice(0, 10)) && !(this.max && text > this.max.slice(0, 10));
   }
 
   pressed() {
@@ -151,10 +165,23 @@ export class UiDate extends LitElement {
 
   choose(day) {
     if (day && !this.allowed(day)) return;
-    this.value = day ? iso(day) : "";
+    this.value = !day ? "" : this.time ? `${iso(day)}T${this.clock || fiveMinutes()}` : iso(day);
     this.invalid = false;
     this.list.hidePopover();
     this.focus();
+    told(this, "change");
+  }
+
+  // A time chosen: with the day chosen, or today. A time taken away leaves the one there was.
+  timed(event) {
+    event.stopPropagation();  // the day field says it itself, with its whole value
+    const clock = event.target.value;
+    if (!clock) {
+      event.target.value = this.clock;
+      return;
+    }
+    this.value = `${iso(this.day || new Date())}T${clock}`;
+    this.invalid = false;
     told(this, "change");
   }
 
@@ -228,6 +255,7 @@ export class UiDate extends LitElement {
     return html`<button type="button" class="field" aria-haspopup="dialog" aria-expanded=${this.open ? "true" : "false"} aria-label=${`${this.label}: ${words || "–"}`}
         aria-invalid=${this.invalid ? "true" : nothing} ?disabled=${this.disabled} @click=${this.pressed}>
         ${words ? html`<span>${words}</span>` : html`<span class="none">––</span>`}${glyph("calendar")}</button>
+      ${this.time ? html`<ui-time label=${this.label} ?optional=${!this.clock} ?disabled=${this.disabled} .value=${this.clock} @change=${this.timed}></ui-time>` : nothing}
       <div popover="auto" role="dialog" aria-label=${this.label || nothing} @toggle=${this.toggled}>${this.open && this.shown ? this.month() : nothing}</div>`;
   }
 }
