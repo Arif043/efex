@@ -12,6 +12,10 @@ Part of: [[aios]]
 - [[A list and what is open of it stand side by side]] — two columns that become one where it is narrow
 - [[Commands, news and counts float above the page]] — a menu behind a button, a toast, a badge
 - [[An overview shows every part as a tile]] — what is in each part, at a glance
+- [[What can be done with a thing shows without opening it]] — the commands of a row or a card
+- [[Work in progress shows as it runs]] — an activity indicator and a progress line
+- [[A conversation is a column of bubbles]] — messages, the field to answer in, round pictures
+- [[Files are dropped where they belong]] — a place that takes files
 - [[One design system has two densities]] — compact with a pointer, larger on a touch screen
 - [[The chat takes its look as design tokens]] — how a page styles the shared chat
 

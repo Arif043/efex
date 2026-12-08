@@ -13,32 +13,36 @@ import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import "./button.js";
 import { control, told } from "./tokens.js";
 
+// The look of a menu, for every menu of the system (this one, the actions of a row): a popover of commands, each an
+// item; one of kind "bad" stands in red.
+export const menuLook = css`
+  [popover] { border: 0; padding: 0; color: var(--ui-ink); font: inherit; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); overflow: hidden;
+    background: color-mix(in srgb, var(--ui-group) 92%, transparent); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); border-radius: 12px;
+    box-shadow: 0 0 0 0.5px var(--ui-line), var(--ui-float); }  /* more solid than a sidebar: its words lie over other words */
+  .item { display: flex; align-items: center; width: 100%; min-height: calc(var(--ui-row) - 6px); padding: 0 var(--ui-pad); border: 0; background: transparent;
+    font: inherit; color: inherit; text-align: left; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .item + .item { box-shadow: inset 0 0.5px 0 var(--ui-line); }
+  .item.bad { color: var(--ui-bad); }
+  .item:focus { outline: none; }
+  @media (hover: hover) { .item:hover { background: var(--ui-control); } }
+  .item:focus-visible { background: var(--ui-fill); color: var(--ui-on-accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    [popover] { opacity: 0; translate: 0 -4px; transition: opacity, translate, display, overlay; transition-duration: 0.15s; transition-behavior: allow-discrete; }
+    [popover]:popover-open { opacity: 1; translate: 0 0; transition-duration: 0.1s; @starting-style { opacity: 0; translate: 0 -4px; } }
+  }`;
+
 const ANCHORED = CSS.supports("position-area: block-end");
 const GROUPED = "focusGroup" in HTMLElement.prototype;
 const KEYS = ["ArrowDown", "ArrowUp", "Home", "End"];
 
 export class UiMenu extends LitElement {
   static properties = { items: { attribute: false }, label: {}, icon: { type: Boolean }, kind: {}, value: {}, open: { state: true } };
-  static styles = [control, css`
+  static styles = [control, menuLook, css`
     :host { display: inline-flex; }
-    [popover] { border: 0; padding: 0; color: var(--ui-ink); font: inherit; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); overflow: hidden;
-      background: color-mix(in srgb, var(--ui-group) 92%, transparent); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); border-radius: 12px;
-      box-shadow: 0 0 0 0.5px var(--ui-line), var(--ui-float); }  /* more solid than a sidebar: its words lie over other words */
     @supports (position-area: block-end) {
       [popover] { inset: auto; margin: 6px 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
     }
-    @supports not (position-area: block-end) { [popover] { position: fixed; inset: auto; margin: 0; } }
-    .item { display: flex; align-items: center; width: 100%; min-height: calc(var(--ui-row) - 6px); padding: 0 var(--ui-pad); border: 0; background: transparent;
-      font: inherit; color: inherit; text-align: left; cursor: pointer; user-select: none; -webkit-user-select: none; }
-    .item + .item { box-shadow: inset 0 0.5px 0 var(--ui-line); }
-    .item.bad { color: var(--ui-bad); }
-    .item:focus { outline: none; }
-    @media (hover: hover) { .item:hover { background: var(--ui-control); } }
-    .item:focus-visible { background: var(--ui-fill); color: var(--ui-on-accent); }
-    @media (prefers-reduced-motion: no-preference) {
-      [popover] { opacity: 0; translate: 0 -4px; transition: opacity, translate, display, overlay; transition-duration: 0.15s; transition-behavior: allow-discrete; }
-      [popover]:popover-open { opacity: 1; translate: 0 0; transition-duration: 0.1s; @starting-style { opacity: 0; translate: 0 -4px; } }
-    }`];
+    @supports not (position-area: block-end) { [popover] { position: fixed; inset: auto; margin: 0; } }`];
 
   constructor() {
     super();

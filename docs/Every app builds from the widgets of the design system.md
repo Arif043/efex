@@ -25,6 +25,11 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 - `<ui-page>` and `<ui-list-detail>`: a page under a large title ([[A page stands under a large title]]), a list beside what is open of it ([[A list and what is open of it stand side by side]]).
 - `<ui-menu>`, `<ui-toast>` and `<ui-badge>`: commands behind a button, a line that says what happened, a number beside something ([[Commands, news and counts float above the page]]).
 - `<ui-tiles>` and `<ui-tile>`: an overview, every part as a tile that says what is in it ([[An overview shows every part as a tile]]).
+- `<ui-stepper>`: a number made a step smaller or larger with − and +, e.g. minutes between two rounds.
+- `<ui-actions>`: the commands of one thing in a list, at a right click, a long press or wiped aside ([[What can be done with a thing shows without opening it]]).
+- `<ui-activity>` and `<ui-progress>`: something at work, and how far it has come ([[Work in progress shows as it runs]]).
+- `<ui-messages>`, `<ui-bubble>`, `<ui-composer>` and `<ui-avatar>`: a conversation and whom it is with ([[A conversation is a column of bubbles]]).
+- `<ui-drop>`: a place that takes dropped files ([[Files are dropped where they belong]]).
 
 **Reading them.** What was chosen is read from the element: `event.target.value` (`checked` for a switch,
 `values` for toggles). The widgets are no fields of a `<form>`: each gets a `name`, and they are read where the
