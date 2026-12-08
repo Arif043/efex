@@ -9,7 +9,7 @@ const PEOPLE = [["Anna Meyer", "Meyer Bau"], ["Ben Brandt", "Brandt Elektro"], [
 const DAYS = [["mo", "Mo"], ["tu", "Tu"], ["we", "We"], ["th", "Th"], ["fr", "Fr"]];
 
 class UiDemo extends LitElement {
-  static properties = { way: { state: true }, size: { state: true }, on: { state: true }, name: { state: true }, days: { state: true }, asking: { state: true }, place: { state: true }, beside: { state: true }, person: { state: true }, said: { state: true }, chosen: { state: true }, count: { state: true }, share: { state: true }, talk: { state: true }, typed: { state: true }, dropped: { state: true }, time: { state: true }, note: { state: true } };
+  static properties = { way: { state: true }, size: { state: true }, on: { state: true }, name: { state: true }, days: { state: true }, asking: { state: true }, place: { state: true }, beside: { state: true }, person: { state: true }, said: { state: true }, chosen: { state: true }, count: { state: true }, share: { state: true }, talk: { state: true }, typed: { state: true }, dropped: { state: true }, time: { state: true }, note: { state: true }, day: { state: true }, wrong: { state: true } };
   static styles = [tokens, css`
     :host { display: block; min-height: 100vh; padding: 32px 16px; background: var(--ui-ground); font: var(--ui-size)/1.3 var(--ui-font); color: var(--ui-ink); }
     main { max-width: 620px; margin: 0 auto; display: grid; gap: 24px; }
@@ -21,12 +21,13 @@ class UiDemo extends LitElement {
     .talk { display: flex; flex-direction: column; height: 320px; background: var(--ui-ground); }
     .talk ui-messages { flex: 1; }
     ui-drop { display: grid; place-items: center; min-height: 110px; padding: 16px; color: var(--ui-muted); text-align: center; }
+    .under { position: relative; height: 130px; padding: 14px var(--ui-pad); color: var(--ui-muted); }
     .icons { display: flex; flex-wrap: wrap; gap: 14px; padding: 12px var(--ui-pad); color: var(--ui-accent); }`];
 
   constructor() {
     super();
     Object.assign(this, { way: "auto", size: 40, on: true, name: "Workspace", days: ["mo", "tu"], asking: false, place: "people", beside: false, person: "", said: "", chosen: "", count: 5, share: 0.4,
-      talk: [["in", "Hello, are you open on Saturday?"], ["out", "Yes, from 9 to 14.", "Agent"]], typed: "", dropped: "", time: "09:30", note: "Called about the offer, see [[Meyer Bau]]." });
+      talk: [["in", "Hello, are you open on Saturday?"], ["out", "Yes, from 9 to 14.", "Agent"]], typed: "", dropped: "", day: "2026-12-08", wrong: "", time: "09:30", note: "Called about the offer, see [[Meyer Bau]]." });
     install();  // ⌘K, Ctrl+K or / opens it, as on every page of the host
   }
 
@@ -65,6 +66,7 @@ class UiDemo extends LitElement {
       <ui-group heading="Choices" foot="A pop-up button for many choices, segments for a few.">
         <ui-row label="Appearance"><ui-select label="Appearance" .options=${WAYS} .value=${this.way} @change=${(event) => { this.way = event.target.value; }}></ui-select></ui-row>
         <ui-row label="The same, in sight"><ui-segmented label="Appearance" .options=${WAYS} .value=${this.way} @change=${(event) => { this.way = event.target.value; }}></ui-segmented></ui-row>
+        <ui-row label="A day" detail=${this.day || "None"}><ui-date label="Day" optional .value=${this.day} @change=${(event) => { this.day = event.target.value; }}></ui-date></ui-row>
         <ui-row label="A time" detail=${this.time || "None"}><ui-time label="Time" optional .value=${this.time} @change=${(event) => { this.time = event.target.value; }}></ui-time></ui-row>
         <ui-row label="Notifications" detail="On or off, at once"><ui-switch label="Notifications" ?checked=${this.on} @change=${(event) => { this.on = event.target.checked; }}></ui-switch></ui-row>
       </ui-group>
@@ -102,6 +104,14 @@ class UiDemo extends LitElement {
           <ui-bubble out bad meta="Not sent">See you then.</ui-bubble></ui-messages>
         <ui-composer label="Message" placeholder="Message" .value=${this.typed} @input=${(event) => { this.typed = event.target.value; }}
           @send=${() => { this.talk = [...this.talk, ["out", this.typed]]; this.typed = ""; }}></ui-composer></div></ui-group>
+      <ui-group heading="What went wrong" foot="Stays at the foot of the app until the next try worked or it is closed.">
+        <div class="under">The page under it can still be used.
+          <ui-button @click=${() => { this.wrong = this.wrong ? "" : "The library could not be read: the folder is gone."; }}>${this.wrong ? "It worked" : "Fail"}</ui-button>
+          <ui-banner text=${this.wrong} close-label="Close" @close=${() => { this.wrong = ""; }}><ui-button kind="quiet" @click=${() => { this.wrong = ""; }}>Try again</ui-button></ui-banner></div></ui-group>
+      <ui-group heading="A table" foot="A press on a name sorts by it, a second press the other way.">
+        <ui-table sortable label="Offers" .columns=${[{ label: "Offer" }, { label: "Provider" }, { label: "Price per kWp", num: true }, { label: "Warranty", num: true }]}
+          .rows=${[["Solar basic", "Meyer Bau", { show: "1.290 €", by: 1290 }, { show: "10 years", by: 10 }], ["Roof plus", "Brandt Elektro", { show: "1.140 €", by: 1140 }, { show: "25 years", by: 25 }],
+            ["Sun 12", "Vogel & Söhne", { show: "1.420 €", by: 1420 }, { show: "15 years", by: 15 }]]}></ui-table></ui-group>
       <ui-group heading="Dropped files"><ui-drop label="Drop to add" @files=${(event) => { this.dropped = event.target.files.map((file) => file.name).join(", "); }}>
         ${this.dropped || "Drag files from the desktop here."}</ui-drop></ui-group>
       <ui-toast text=${this.said} @close=${() => { this.said = ""; }}></ui-toast>

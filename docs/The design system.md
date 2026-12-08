@@ -16,6 +16,9 @@ Part of: [[aios]]
 - [[Work in progress shows as it runs]] — an activity indicator and a progress line
 - [[A conversation is a column of bubbles]] — messages, the field to answer in, round pictures
 - [[Files are dropped where they belong]] — a place that takes files
+- [[What went wrong stays until it is dealt with]] — a banner, a toast or a note
+- [[A day is chosen from a month]] — a date picker
+- [[Things side by side stand in a table]] — columns, sorted by a press
 - [[One design system has two densities]] — compact with a pointer, larger on a touch screen
 - [[The chat takes its look as design tokens]] — how a page styles the shared chat
 

@@ -30,6 +30,9 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 - `<ui-activity>` and `<ui-progress>`: something at work, and how far it has come ([[Work in progress shows as it runs]]).
 - `<ui-messages>`, `<ui-bubble>`, `<ui-composer>` and `<ui-avatar>`: a conversation and whom it is with ([[A conversation is a column of bubbles]]).
 - `<ui-drop>`: a place that takes dropped files ([[Files are dropped where they belong]]).
+- `<ui-banner>`: what went wrong, at the foot of the app until it is dealt with ([[What went wrong stays until it is dealt with]]).
+- `<ui-date>` and `<ui-time>`: a day chosen from a month ([[A day is chosen from a month]]), a time of the day.
+- `<ui-table>`: things compared in columns, sorted by a press ([[Things side by side stand in a table]]).
 
 **Reading them.** What was chosen is read from the element: `event.target.value` (`checked` for a switch,
 `values` for toggles). The widgets are no fields of a `<form>`: each gets a `name`, and they are read where the
