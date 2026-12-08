@@ -10,15 +10,16 @@ import { glyph, iconStyles } from "./icons.js";
 import { control, told } from "./tokens.js";
 
 const ANCHORED = CSS.supports("position-area: block-end");
+// The reader's language is the browser's, as the words of the apps and the pages of the host.
+const language = navigator.language || "en";
 // The word for a year, in the reader's language, for the list of years.
 const YEAR = (() => {
   try {
-    return new Intl.DisplayNames(document.documentElement.lang || navigator.language || "en", { type: "dateTimeField" }).of("year");
+    return new Intl.DisplayNames(language, { type: "dateTimeField" }).of("year");
   } catch {
     return "Year";
   }
 })();
-const language = document.documentElement.lang || navigator.language || "en";
 const two = (number) => String(number).padStart(2, "0");
 const iso = (day) => `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
 const parse = (text) => {

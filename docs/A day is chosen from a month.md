@@ -5,11 +5,11 @@
 Part of: [[The design system]]
 
 `<ui-date>` (`host/web/ui/date.js`) holds a day as `YYYY-MM-DD`, `""` for none. The field says it as the reader's
-language does ("8 Dec 2026"). A press opens the month over the page, under the field: the arrows beside its name
-turn it, a list chooses the year, so a birthday decades back is two presses away. The week starts on the day it
-starts where the reader lives. Today is marked, the chosen day filled. "Today" goes to today, "None" (with
-`optional`) leaves the day out. `min` and `max` bound what can be chosen. `check()` says whether a field with
-`required` is filled, and marks it red if not.
+language does, the browser's as the words of the apps ("8. Dez. 2026"). A press opens the month over the page,
+under the field: the arrows beside its name turn it, a list chooses the year, so a birthday decades back is two
+presses away. The week starts on the day it starts where the reader lives. Today is marked, the chosen day filled.
+"Today" goes to today, "None" (with `optional`) leaves the day out. `min` and `max` bound what can be
+chosen. `check()` says whether a field with `required` is filled, and marks it red if not.
 
 **With the keyboard** the arrows move a day or a week, Page Up and Page Down a month, Home and End to the start and
 end of the week; Enter or Space chooses, Escape closes and the keyboard is back on the field.
