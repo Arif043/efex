@@ -202,7 +202,7 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 |---|---|---|
 | `<ui-group heading foot>` · `<ui-row label detail>` | rows that belong together in one box (slot `tools`: what can be done with all of it, beside the heading); a row has its label left and its control right (`wide`: the whole width; slot `lead`: an icon; `href`: it leads somewhere; `press`: it is pressed like a button; `current`: it is the one that is open; `drag`: it can be dragged) | |
 | `<ui-button kind icon label pressed popup expanded>` | a push button; `filled` the one thing to do, `quiet` stands back, `bad` removes; `icon`: an icon alone, round, named by `label`; `pressed`: it is on; `popup`, `expanded`: it opens a menu, and whether that is open | `click` |
-| `<ui-select .options value label>` | one of many, as a pop-up button; options are `[[value, text]]` | `change` |
+| `<ui-select .options value label>` | one of many, as a pop-up button; options are `[[value, text]]`; a value that is none of them becomes the first | `change` |
 | `<ui-segmented .options value label compact .off>` | one of a few, all in sight; an option may bring an icon (`[value, text, icon]`); `compact` shows the icons only; `.off` names what cannot be chosen now | `change` |
 | `<ui-switch checked label>` | on or off, at once | `change` |
 | `<ui-slider min max step value label>` | a value on a line | `input`, `change` |

@@ -1,5 +1,7 @@
 // <ui-select .options=${[[value, text]]} value label>: one of several, as a pop-up button. The menu is the
 // system's own, so it behaves as people know it; the button around it is drawn here. Fires "change".
+// A pop-up button always shows one choice: a value that is none of the options becomes the first one, so what the
+// button shows is what it holds.
 import { LitElement, css, html } from "../kit/vendor/lit.js";
 import { control, told } from "./tokens.js";
 
@@ -22,6 +24,11 @@ export class UiSelect extends LitElement {
     Object.assign(this, { options: [], value: "", label: "" });
   }
 
+  willUpdate() {
+    const values = this.options.map(([value]) => String(value));
+    if (values.length && !values.includes(String(this.value ?? ""))) this.value = this.options[0][0];
+  }
+
   chosen(event) {
     event.stopPropagation();  // the element itself says it, with its value already set
     this.value = event.target.value;
@@ -30,7 +37,7 @@ export class UiSelect extends LitElement {
 
   render() {
     return html`<select aria-label=${this.label} ?disabled=${this.disabled} @change=${this.chosen}>
-      ${this.options.map(([value, text]) => html`<option value=${value} ?selected=${value === this.value}>${text}</option>`)}</select>
+      ${this.options.map(([value, text]) => html`<option value=${value} ?selected=${String(value) === String(this.value)}>${text}</option>`)}</select>
       <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4"/></svg></i>`;
   }
 }
