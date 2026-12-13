@@ -39,7 +39,7 @@ def _answers(app, given: str | None) -> dict:
     try:
         answers = json.loads(given or "{}")
     except ValueError:
-        raise RootError("--setup takes JSON, e.g. '{\"industry\": \"neutral\"}'") from None
+        raise RootError("--setup takes JSON, e.g. '{\"kind\": \"business\"}'") from None
     for name, question in asked.items():
         if answers.get(name) not in question.get("choices", []):
             raise RootError(f"'{name}' must be one of: {', '.join(question.get('choices', []))}")

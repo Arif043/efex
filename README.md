@@ -114,7 +114,7 @@ private customers. In the dashboard a tile's menu (right mouse button, the menu 
   in `<root>/shop-wholesale`. No two apps share a name, a title or a folder.
 - **The empty folder is set up by the skill.** A skill that needs more than an empty folder to begin says so in
   its `app.json`, and what to ask first:
-  `"setup": {"run": ["init", "--industry={industry}"], "ask": {"industry": {"title": {"en": "Template", "de": "Vorlage"}, "choices": ["neutral", "insurance"]}}}`.
+  `"setup": {"run": ["init", "--kind={kind}"], "ask": {"kind": {"title": {"en": "Kind", "de": "Art"}, "choices": ["private", "business"]}}}`.
   aios runs it for a clone with the answers given (`--setup`, or the choices in the dashboard). Without `setup`
   the folder stays empty.
 - **A running host follows.** An app that is added, cloned or removed is there, or gone, without a new start:

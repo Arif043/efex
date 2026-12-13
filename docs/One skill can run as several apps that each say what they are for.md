@@ -23,8 +23,8 @@ The rules:
   `<root>/shop-wholesale`. No two apps share a name, a title or a folder.
 - **The skill sets up the empty folder.** A skill that needs more than an empty folder to begin says so in
   its `app.json` under `setup`, with what to ask first:
-  `"setup": {"run": ["init", "--industry={industry}"], "ask": {"industry": {"title": {"en": "Template", "de": "Vorlage"}, "choices": ["neutral", "insurance"]}}}`.
-  aios runs it for a clone with the answers given (`--setup '{"industry": "neutral"}'`, or the choices in the
+  `"setup": {"run": ["init", "--kind={kind}"], "ask": {"kind": {"title": {"en": "Kind", "de": "Art"}, "choices": ["private", "business"]}}}`.
+  aios runs it for a clone with the answers given (`--setup '{"kind": "business"}'`, or the choices in the
   dashboard). Without `setup` the folder stays empty.
 - `describe <name> [--title …] [--purpose …]` changes what an app is called and what it is for; `--title ""`
   gives it the title of the skill again.

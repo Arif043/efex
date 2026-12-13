@@ -81,7 +81,7 @@ def _clone_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--title", required=True, help="what the new app is called; its name and its folder are made from it")
     p.add_argument("--purpose", required=True, help="one sentence: what the new app is for. The agent of the workspace chooses by it")
     p.add_argument("--original-purpose", help="what the app it is cloned from is for from now on; needed unless it says so already")
-    p.add_argument("--setup", help="what the skill asks before it makes an empty store, as JSON: '{\"industry\": \"neutral\"}'")
+    p.add_argument("--setup", help="what the skill asks before it makes an empty store, as JSON: '{\"kind\": \"business\"}'")
 
 
 def _describe_options(p: argparse.ArgumentParser) -> None:
