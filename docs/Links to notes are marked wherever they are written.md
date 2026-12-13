@@ -2,7 +2,7 @@
 
 > A link to a note looks the same in every field of every app, in the notes and in the chat, without an app doing it.
 
-Part of: [[The knowledge base]]
+Part of: [[The context]]
 
 **What counts as a link.** Two brackets, a title without brackets or line breaks, two brackets
 (`/\[\[[^\[\]\n]+\]\]/g` in `host/web/ui/links.js`).
@@ -11,7 +11,7 @@ Part of: [[The knowledge base]]
 words, so a layer lies behind it (`linkLayer`) holding the same text in the same type, its words unseen, with a
 ground drawn under each link. The field above stays as it is, with its caret and its selection; the layer follows
 it when it scrolls. A field whose value is not drawn by a template calls `refresh(field)` to draw its layer again.
-The writing field of the knowledge base app uses the same layer.
+The writing field of the context app uses the same layer.
 
 **In text that is only shown.** An app takes `marked(text)` from `ui/links.js`, which puts each link in a
 `<mark class="ui-link">`, and adds `linkStyles` to its styles. Spotlight shows the detail lines of what it finds

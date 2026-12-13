@@ -21,6 +21,15 @@ export const side = css`
 }
 @container (max-width: 700px) { .side .talk { display: inline-flex; } .chat { width: 100%; } }
 .side > header span { display: flex; gap: 6px; }
+/* Notes or files, and the files of one folder with the one that is open. */
+.side .halves { display: flex; margin-bottom: 12px; }
+.side ui-drop.scroll { display: grid; gap: 12px; align-content: start; }
+.doc { display: grid; gap: 14px; align-content: start; }
+.doc h1 { font: 700 2rem/1.15 var(--serif); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.doc .where { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.doc img { max-width: 100%; max-height: 75cqh; border-radius: 10px; justify-self: center; }
+.doc iframe { width: 100%; height: 75cqh; border: 0; border-radius: 10px; background: #fff; }
+.doc pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--field); white-space: pre-wrap; overflow-wrap: anywhere; font: 0.9rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; user-select: text; -webkit-user-select: text; }
 /* Where a dragged note would land. */
 ui-fold.target, .scroll.target ui-group { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--ui-box); }
 `;

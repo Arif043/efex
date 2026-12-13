@@ -2,9 +2,9 @@
 
 > An app's text may name notes in double square brackets; a command aios hands the app reads those notes as they are now.
 
-Part of: [[The knowledge base]]
+Part of: [[The context]]
 
-An app's own texts, for example the description of a product, may name notes of the knowledge base by their title in double square brackets.
+An app's own texts, for example the description of a product, may name notes of the context by their title in double square brackets.
 The app does not copy the notes: whenever the text is used, the notes it names are read as they are then, so a
 note that changes is known from then on.
 

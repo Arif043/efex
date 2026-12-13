@@ -1,4 +1,4 @@
-"""The past of the knowledge base: every change is a version, with who it was, and a note is put back to one."""
+"""The past of the notes of the context: every change is a version, with who it was, and a note is put back to one."""
 import os
 import shutil
 import unittest

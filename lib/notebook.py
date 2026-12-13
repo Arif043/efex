@@ -1,4 +1,4 @@
-"""What is done with a knowledge base: notes are written, renamed, moved and removed, folders arranged.
+"""What is done with the notes of a context: notes are written, renamed, moved and removed, folders arranged.
 A title is there once, whatever its case and its folder, and a link follows the note it names."""
 from __future__ import annotations
 

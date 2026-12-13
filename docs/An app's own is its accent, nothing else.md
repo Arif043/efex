@@ -21,14 +21,14 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 accent in `tokens.js`; an app sets neither. The focus ring of every widget is the accent at 55%.
 
 **What an app does not set.** Ink, grounds, lines, sizes, radii and the typeface are the system's. An app uses a
-face or a surface of its own only where its owner asked for it. The knowledge base app is that case: its owner
+face or a surface of its own only where its owner asked for it. The context app is that case: its owner
 chose a serif for reading notes, and it keeps a violet accent.
 
 ## See also
 
 - [[Every app builds from the widgets of the design system]] — where the tokens are used
 - [[Links to notes are marked wherever they are written]] — the link colour drawn from the accent
-- [[The knowledge base app keeps its own accent and a serif for notes]] — an accent and a face asked for by the owner
+- [[The context app keeps its own accent and a serif for notes]] — an accent and a face asked for by the owner
 - [[An app keeps to its element]] — the other side of an app's look: it stays inside its element
 
-Source: host/README.md, "The design system" (code example, paragraph on `--ui-accent`, rules); host/web/ui/tokens.js; references/notes-design.md, "The knowledge base's own"
+Source: host/README.md, "The design system" (code example, paragraph on `--ui-accent`, rules); host/web/ui/tokens.js; references/notes-design.md, "The context app's own"

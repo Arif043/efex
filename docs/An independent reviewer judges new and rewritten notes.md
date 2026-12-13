@@ -2,7 +2,7 @@
 
 > Notes written from the user's words or a source are checked by a reviewer that never saw the conversation.
 
-Part of: [[The knowledge base]]
+Part of: [[The context]]
 
 Whoever wrote notes also inherits the optimism of having written them. So a reviewer without the conversation
 checks them against the user's own words and the rules of the Zettelkasten.
@@ -29,12 +29,12 @@ substance, split or merged. Not needed for a sentence the user dictated word for
 The final message names the verdict as it was: a `correct` that was fixed is not an `approve`.
 
 **When the user corrects.** "I did not say that", "that is two things": mend the note. A correction meant to hold
-from then on becomes a rule in `AGENTS.md` of the root, in a section "Rules for the knowledge base", written with
+from then on becomes a rule in `AGENTS.md` of the root, in a section "Rules for the context", written with
 the user.
 
 ## See also
 
 - [[One idea makes one note]] — the rules the reviewer checks against
-- [[Every change of the knowledge base is kept as a Git version]] — where a note stands before a correction
+- [[Every change of a note is kept as a Git version]] — where a note stands before a correction
 
 Source: references/review.md (all sections)

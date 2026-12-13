@@ -48,7 +48,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `lifecycle.onUnmounted` | a command the host calls when the app leaves it: nobody is to be called any more |
 | `lifecycle.onTick` | a command the host calls every minute and at once when the app has something new. It prints the runs the app orders for its own agents: `{"runs": [{"id", "agent", "prompt"}]}`. `agent` is empty for the app's main agent, else the name of one of its subagents, which then works on its own (below) |
 | `lifecycle.onResult` | a command the host calls when an ordered run ended, `{id}` filled in, with `{"id", "state": "done"\|"failed", "answer"}` on its input |
-| `files` | `list`, `open`: commands through which a page shows the app's files (below) |
+| `files` | `list`, `open`, optional `add`: commands through which a page shows the app's files and may add one (below) |
 | `description` | one sentence on what the app is for, read by a composing host and its agent |
 
 `image` names a picture below `static` for the app's tile, square and without rounded corners; `icon` names a
@@ -241,7 +241,7 @@ widgets are no fields of a `<form>`: give each a `name` and read them where the 
 dark enough in both schemes for them to be read. An app that is no LitElement adopts the tokens into the shadow
 root it draws in: `root.adoptedStyleSheets = [...root.adoptedStyleSheets, tokens.styleSheet]`.
 
-A link to a note of the knowledge base, `[[Title]]`, is marked the same in every app: `ui-text` and `ui-input` mark
+A link to a note of the context, `[[Title]]`, is marked the same in every app: `ui-text` and `ui-input` mark
 it as it is typed, and text an app only shows takes `marked(text)` from `ui/links.js` (with `linkStyles` in its
 styles). The look is the design system's, `--ui-link` and `--ui-link-ground` in `tokens.js`, derived from the
 accent; an app sets neither. The chat marks them too: in its field and in what is written in it.
@@ -330,19 +330,25 @@ A skill's text should not rely on a subagent being there: it says what to do whe
 
 ## Files: what an app keeps, shown in one place
 
-An app that keeps files may say so, for a page that shows the files of several apps:
+An app that keeps files may say so, for a page that shows the files of several apps or its own:
 
 ```json
-"files": { "list": ["files", "--folder={folder=}"], "open": ["file", "--name={name}"] }
+"files": { "list": ["files", "--folder={folder=}"], "open": ["file", "--name={name}"],
+           "add": ["file-add", "--from={path}", "--folder={folder=}", "--name={name=}"] }
 ```
 
 - `list` prints `{"folders": [{"name", "title"}], "files": [{"name", "title", "size", "modified"}]}` for one folder,
   the top one without `folder`. A name is whatever the app understands; the title is what people read.
 - `open` prints `{"path": …}`; the host hands that file back as for a preview (`POST api/files/open` with `{name}`).
+- `add`, optional, takes a file a page uploads. The page sends `POST api/files/add`: the bytes are the body, the
+  headers `x-name` and `x-folder` carry the file's name and the folder (URI-encoded). The host holds the upload in
+  a temporary folder of its own only while the app's command runs, with `{path}` filled in, and deletes it after.
+  What the command prints is the answer. An app without `add` takes no uploads.
 
 A file here is a document someone put into the app: an offer, a picture, a PDF. A text an app works with lies in
-its database and is no file. So files are shown and never changed, and the host never reads an app's folders
-itself: a file is listed and opened only through the app.
+its database and is no file. The host never reads or writes an app's folders itself: a file is listed, opened and
+added only through the app's commands, and what the app does with an added file is its own. aios names `files`
+for the files of its context.
 
 ## Pages hear of changes, they do not ask
 
@@ -444,7 +450,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `testing.py` | a host on a free port and a caller that signs in, for tests |
 | `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |
 | `chat.py` | the agent of an app and the check after its answers |
-| `shelf.py` | the files an app keeps: listed and opened through its commands |
+| `shelf.py` | the files an app keeps: listed, opened and added through its commands |
 | `events.py` | `Event`, `Subscriber`, `Cursors`, `Pump`: fetching, checking and delivering events |
 | `changes.py` | `Changes`: tells open pages where something changed |
 | `attachments.py`, `speech.py` | files of a chat, speech to text |

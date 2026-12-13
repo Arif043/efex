@@ -41,7 +41,7 @@ button is pressed.
 **An app without Lit** adopts the tokens into the shadow root it draws in:
 `root.adoptedStyleSheets = [...root.adoptedStyleSheets, tokens.styleSheet]`.
 
-**A missing widget** is added to the design system, not to an app. The knowledge base app follows this too: no
+**A missing widget** is added to the design system, not to an app. The context app follows this too: no
 native control is styled there.
 
 ## See also

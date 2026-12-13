@@ -2,7 +2,7 @@
 
 > On every signed-in page of the host one field finds apps and pages by their name and notes by their words.
 
-Part of: [[The knowledge base]]
+Part of: [[The context]]
 
 **Where.** On every page the host serves to someone signed in, the dashboard and each app opened alone. No app does
 anything for it: `kit/session.js` puts `<ui-spotlight>` (`host/web/ui/spotlight.js`) into the page once.
@@ -15,7 +15,7 @@ text area, a select or editable text). ↑ ↓ choose, ↩ opens, Esc closes, an
 comes after a newer question is dropped. What is found is decided by the composer's `finder`
 (`serve(..., finder=)`); without one the host finds nothing. In aios that finder is `lib/spotlight.py`:
 
-- **Apps and pages first, at most 5.** The workspace's own pages by their English or German name (Knowledge base,
+- **Apps and pages first, at most 5.** The workspace's own pages by their English or German name (Context,
   Inbox, Automation, Files, Vault, Record, Users, Settings), then the apps by title, name or purpose. An app's
   detail line is its purpose.
 - **Then notes, at most 8,** found by their words; the detail line is an excerpt.

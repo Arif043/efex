@@ -8,8 +8,8 @@ aios arranges the agents of a workspace in three levels, and each level knows on
 
 | Level | Who | Knows |
 |---|---|---|
-| Root | the agent of the workspace, in the dashboard or in a terminal opened in the root | every app by one sentence, and the business; it keeps the knowledge base |
-| App | the main agent of a skill, started by `ask` or by the app's own chat | its `SKILL.md`, its working directory, and where the knowledge base is, to read it |
+| Root | the agent of the workspace, in the dashboard or in a terminal opened in the root | every app by one sentence, and the business; it keeps the context |
+| App | the main agent of a skill, started by `ask` or by the app's own chat | its `SKILL.md`, its working directory, and where the context is, to read it |
 | Below | subagents that the skill itself defines | one part of the skill's work |
 
 The agent of the workspace is one role whether it runs in the chat of the dashboard (started in `_agent/`) or as

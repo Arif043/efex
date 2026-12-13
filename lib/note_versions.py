@@ -1,4 +1,4 @@
-"""The past of the knowledge base as commands: every writing command leaves a version, a note's versions are
+"""The past of the notes as commands: every writing command leaves a version, a note's versions are
 listed, and a note is put back to one of them, also a note that was removed (note_history.py keeps them).
 
 Who it was is told by where the command comes from: the agent of the workspace (its processes carry HOST_CHAT),
@@ -25,7 +25,7 @@ def actor() -> str:
 
 
 def _history(root: Root) -> History:
-    return History(shared.folder(root))
+    return History(shared.notes(root))
 
 
 def versioned(command):
@@ -39,7 +39,7 @@ def versioned(command):
                 command(root, args)
         finally:
             print(said.getvalue(), end="")
-            history.kept(said.getvalue().strip().splitlines()[0] if said.getvalue().strip() else "Knowledge base changed", actor())
+            history.kept(said.getvalue().strip().splitlines()[0] if said.getvalue().strip() else "Notes changed", actor())
     return run
 
 
@@ -98,5 +98,5 @@ def removed(root: Root) -> dict:
 
 
 def settle(root: Root) -> None:
-    """Keeps what somebody changed without aios. Called when the knowledge base is looked at."""
+    """Keeps what somebody changed without aios. Called when the notes are looked at."""
     _history(root).kept("Changed outside aios", OUTSIDE)

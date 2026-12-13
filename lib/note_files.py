@@ -1,8 +1,8 @@
-"""The notes of a knowledge base as the disk keeps them: one file <title>.md per note, in the folder of the
-knowledge base or in folders below it. A folder exists on its own, so an empty one stays.
+"""The notes of a context as the disk keeps them: one file <title>.md per note, in the folder of the
+notes or in folders below it. A folder exists on its own, so an empty one stays.
 
 Anyone may put a file there (an editor, Obsidian); so nothing is assumed about what lies there, and hidden
-folders (.git, .obsidian) and links are no part of the knowledge base."""
+folders (.git, .obsidian) and links are no part of the notes."""
 from __future__ import annotations
 
 import os
@@ -20,7 +20,7 @@ class NoteFiles:
         self.folder = folder
 
     def _walk(self) -> Iterator[tuple[Path, list[str]]]:
-        """Every folder of the knowledge base, the top first, each with the names of its files."""
+        """Every folder of the notes, the top first, each with the names of its files."""
         for here, folders, files in os.walk(self.folder):
             folders[:] = sorted(name for name in folders if not name.startswith(".") and not (Path(here) / name).is_symlink())
             yield Path(here), sorted(files)

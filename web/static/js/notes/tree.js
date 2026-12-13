@@ -1,4 +1,4 @@
-// The folders and notes of the knowledge base as a tree. folders: paths from the top down ("A", "A/B");
+// The folders and notes of the context as a tree. folders: paths from the top down ("A", "A/B");
 // notes: each with the path of its folder ("" for the top). Nothing here draws.
 const node = (path) => ({ path, name: path.split("/").at(-1), folders: [], notes: [], count: 0 });
 

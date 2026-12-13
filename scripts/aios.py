@@ -20,6 +20,7 @@ import call_commands  # noqa: E402
 import clones  # noqa: E402
 import commands  # noqa: E402
 import delegate  # noqa: E402
+import file_commands  # noqa: E402
 import inbox_commands  # noqa: E402
 import note_options  # noqa: E402
 import push_commands  # noqa: E402
@@ -41,12 +42,12 @@ GUIDE = {
               'clone shop --title "Shop Wholesale" --purpose "Wholesale customers." --original-purpose "Private customers."', clones.clone),
     "describe": ("what an app is called and what it is for", 'describe shop --purpose "Private customers, no wholesale."', clones.describe),
     "remove": ("unhook an app; its folder and data stay", "remove shop", commands.remove),
-    "link": ("make the knowledge base and the link to it in every app's folder, where they are missing", "link", commands.link),
+    "link": ("make the context (notes and files) and the link to it in every app's folder, where they are missing; moves the notes of an older root", "link", commands.link),
     "rename": ("give the workspace another name", 'rename --title "Agency Winkler"', commands.rename),
     "context": ("the apps of this root and how to hand them a task", "context", commands.context),
     "ask": ("hand a task to the main agent of an app, prints its answer",
             'ask shop "Order 1042 of Reiner Winkler: he called today and wants it delivered by Friday."', delegate.ask),
-    "check": ("run the check of every app and the knowledge base, or of the one named; exit code 1 if anything is open", "check shop", commands.check),
+    "check": ("run the check of every app and the context, or of the one named; exit code 1 if anything is open", "check shop", commands.check),
     "view": ("what a frontend shows, as JSON", "view apps", commands.view),
     "web": ("serve the dashboard with every app in it; people sign in with an account (see users)", "web --port 8400", web.serve_root),
     "service": ("keep the dashboard running as a service of this computer: install, remove or status", "service install --port 8400", service.service),
@@ -61,6 +62,7 @@ GUIDE = {
     **vault_commands.GUIDE,
     **record_commands.GUIDE,
     **note_options.GUIDE,
+    **file_commands.GUIDE,
 }
 
 
@@ -108,9 +110,10 @@ def _ask_options(p: argparse.ArgumentParser) -> None:
 
 def _view_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("what", choices=sorted(commands.VIEWS), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs. "
-                                                               "notes, note <id>, graph, search --text: the knowledge base. voice <call>: a session for a call. vault: its names. log: the record")
+                                                               "notes, note <id>, graph, search --text: the notes of the context. files --folder: its files. voice <call>: a session for a call. vault: its names. log: the record")
     p.add_argument("id", nargs="?", help="note: its id. voice: the number of the call")
     p.add_argument("--text", help="search: the words. version: the version")
+    p.add_argument("--folder", help="files: the folder, from the top down; left out: the top")
 
 
 def _answer_options(p: argparse.ArgumentParser) -> None:
@@ -120,7 +123,7 @@ def _answer_options(p: argparse.ArgumentParser) -> None:
 
 
 def _check_options(p: argparse.ArgumentParser) -> None:
-    p.add_argument("app", nargs="?", help="only this app, by its name; 'wissensbasis' for the knowledge base alone. Left out: everything")
+    p.add_argument("app", nargs="?", help="only this app, by its name; 'context' for the context alone. Left out: everything")
 
 
 def _runs_options(p: argparse.ArgumentParser) -> None:
@@ -144,7 +147,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS}
+OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:
@@ -174,6 +177,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     folder = (args.root or Path(os.environ.get("AIOS_DIR") or Path.cwd())).expanduser().resolve()
     try:
+        commands.upgraded(Root(folder))
         args.fn(Root(folder), args)
     except (RootError, HostError) as error:
         print(f"Error: {error}", file=sys.stderr)

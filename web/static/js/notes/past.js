@@ -1,4 +1,4 @@
-// The past of the knowledge base: the versions kept of one note, each with who it was and what it changed, and
+// The past of the notes: the versions kept of one note, each with who it was and what it changed, and
 // the notes that were removed. A note is put back to a version, a removed one is brought back; going back is a
 // version too, so nothing is lost by it. It is the element <notes-past>: what="note" for the versions of `note`,
 // what="removed" for the notes that are gone. It says "close" when it is left and "changed" after a note came back.
@@ -12,7 +12,7 @@ const WHO = { agent: "Agent of the workspace", outside: "Changed outside the wor
 // What a version did, from the words the command left with it.
 const KINDS = [[/ added: /, "Added"], [/ written: /, "Changed"], [/ is now called: /, "Renamed"], [/ lies in /, "Moved"], [/ put back to /, "Put back"],
   [/ is there again: /, "Brought back"], [/^Changed outside/, "Changed"], [/^Note removed: /, "Removed"]];
-// The first version of all is the knowledge base as it was when its past began: nobody changed anything in it.
+// The first version of all is the notes as they were when their past began: nobody changed anything in it.
 const kindOf = (entry) => t(entry.first ? "First version" : (KINDS.find(([pattern]) => pattern.test(entry.what)) || [0, "Changed"])[1]);
 const by = (entry) => [when.format(new Date(entry.time)), entry.first ? "" : WHO[entry.who] ? t(WHO[entry.who]) : entry.who].filter(Boolean).join(" · ");
 

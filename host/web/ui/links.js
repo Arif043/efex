@@ -1,4 +1,4 @@
-// Links to notes of the knowledge base, [[Title]], marked wherever text is written or shown, in every app alike.
+// Links to notes of the context, [[Title]], marked wherever text is written or shown, in every app alike.
 // The look is the design system's: the tokens --ui-link (the words) and --ui-link-ground (what lies under them),
 // set in tokens.js; an app changes them only by its accent.
 //

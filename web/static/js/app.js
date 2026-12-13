@@ -89,7 +89,7 @@ export class AiosApp extends LitElement {
     return this.path.split("/")[0];
   }
 
-  // What fills the stage: an app of the workspace, or its knowledge base, which is mounted like one.
+  // What fills the stage: an app of the workspace, or its context, which is mounted like one.
   get app() {
     if (this.place === NOTES.name) return this.data?.initialized ? NOTES : undefined;
     return this.data?.apps.find((app) => app.name === this.place);

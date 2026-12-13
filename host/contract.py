@@ -63,6 +63,7 @@ class App:
     on_tick: tuple = ()          # called every minute and when the app has something new: prints the runs it orders (orders.py)
     on_result: tuple = ()        # called with {id} when an ordered run ended; what came of it is on standard input
     webhooks: tuple = ()         # addresses anybody outside may call, each with the command that answers (hooks.py)
+    files_add: tuple = ()        # takes the file at {path} into {folder} under {name}: a page may add files (shelf.py)
 
 
 def _route(entry: dict) -> Route:
@@ -132,4 +133,4 @@ def load(folder: Path) -> App:
                {key: value for key, value in data.items() if key not in KNOWN},
                _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")),
                tuple(str(part) for part in lifecycle.get("onTick") or []), tuple(str(part) for part in lifecycle.get("onResult") or []),
-               _webhooks(path, data.get("webhooks")))
+               _webhooks(path, data.get("webhooks")), tuple(files.get("add") or []))

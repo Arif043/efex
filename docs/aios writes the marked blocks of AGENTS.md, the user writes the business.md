@@ -8,7 +8,7 @@ aios writes three marked blocks:
 
 | Block | In | Holds |
 |---|---|---|
-| `aios:knowledge` | `AGENTS.md` of the root | the knowledge base: where it lies, that an app's agent reads it and never writes it, that the workspace's agent keeps it |
+| `aios:knowledge` | `AGENTS.md` of the root | the context, under the heading "Context": where its notes and files lie, that an app's agent reads it and never writes it, that the workspace's agent keeps it |
 | `aios:apps` | `_agent/AGENTS.md` | the table of apps: name, title, what it is for, where it works |
 | `aios:work` | `_agent/AGENTS.md` | the rules of working here, e.g. what "done" means and that an app's folder and command line are the app's |
 

@@ -133,7 +133,7 @@ def _stop(host, mount, request: Request) -> Json:
 
 FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop, "chat/remove": _removed, "chat/join": _joined,
          "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached,
-         "files/open": shelf.opened}
+         "files/open": shelf.opened, "files/add": shelf.added}
 
 
 def handle(host, mount, request: Request):

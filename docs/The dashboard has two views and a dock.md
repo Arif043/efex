@@ -7,10 +7,11 @@ Part of: [[The dashboard]]
 **The app menu** is a grid of tiles like a phone's home screen: one tile per app, plus eight tiles of the
 workspace itself:
 
-- Knowledge base: all notes, one note read or written, the graph of its links
+- Context ("Kontext"): the notes (all notes, one note read or written, the graph of its links) and the files of
+  the context, switched by "Notizen | Dateien"
 - Inbox, with the number of what waits for a yes
 - Automation
-- Files: what the apps keep as files, one place per app that has any
+- Files: what the apps keep as files, one place per app that has any; the context's files are in Context
 - Vault: keys of providers and tokens, by name
 - Record: what the host saw of the apps, for administrators only
 - Users: who may sign in, for an administrator
@@ -37,7 +38,7 @@ comes up when the pointer meets the bottom edge, and on a device without a point
 - [[The workspace's agent starts in a folder of its own]] — the agent behind the chat
 - [[The inbox is where a person stays in the loop]] — the tile with the count
 - [[The host notes what nobody else sees in the record]] — the tile Record
-- [[Files are listed and opened only through the app]] — the tile Files
-- [[The knowledge base app keeps its own accent and a serif for notes]] — the tile Knowledge base
+- [[Files are listed, opened and added only through the app]] — the tile Files
+- [[The context app keeps its own accent and a serif for notes]] — the tile Context
 
 Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, dock.js, dock-menu.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md

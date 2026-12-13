@@ -1,4 +1,4 @@
-"""The commands of the knowledge base as the command line offers them: what each does, an example that runs
+"""The commands of the notes as the command line offers them: what each does, an example that runs
 as it stands, and its options."""
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ LINES = 'the content line by line, for a call that must stay on one line: --line
 
 # command: (summary, example, function)
 GUIDE = {
-    "note-list": ("every note of the knowledge base with how it is linked", "note-list --alone", notes.listed),
+    "note-list": ("every note of the context with how it is linked", "note-list --alone", notes.listed),
     "note-show": ("one note with its links and what links to it", 'note-show "Rechnungen werden nach 14 Tagen gemahnt"', notes.show),
     "note-search": ("notes that hold all the words", 'note-search --text "Mahnung Frist"', notes.search),
     "note-resolve": ("the notes a text links to as [[Title]], as JSON, read as they are now; for an app that hands them to its agent",
@@ -25,11 +25,11 @@ GUIDE = {
     "note-remove": ("remove a note; links to it lead to nothing afterwards", 'note-remove "Mahnwesen"', past.versioned(notes.remove)),
     "note-history": ("the versions kept of a note: when, by whom, what was done", 'note-history "Mahnwesen"', past.history),
     "note-restore": ("put a note back to an earlier version, or bring back a note that was removed", 'note-restore "Mahnwesen" --to 3f2a9c1d04be', past.versioned(past.restore)),
-    "note-check": ("what breaks the rules of the knowledge base; no app is looked at", "note-check", notes.check),
+    "note-check": ("what breaks the rules of the notes; no app is looked at", "note-check", notes.check),
     "note-review": ("input package for the independent reviewer of notes just written", 'note-review "Mahnwesen" "Zahlungsziel"', notes.review),
-    "folder-add": ("a new folder in the knowledge base, with the folders above it", 'folder-add --folder "Finanzen/Mahnwesen"', past.versioned(notes.folder_added)),
+    "folder-add": ("a new folder of the notes, with the folders above it", 'folder-add --folder "Finanzen/Mahnwesen"', past.versioned(notes.folder_added)),
     "folder-rename": ("another name or place for a folder; what is in it goes with it", 'folder-rename --folder "Finanzen" --to "Buchhaltung"', past.versioned(notes.folder_renamed)),
-    "folder-remove": ("remove a folder of the knowledge base with everything in it", 'folder-remove --folder "Finanzen/Alt"', past.versioned(notes.folder_removed)),
+    "folder-remove": ("remove a folder of the notes with everything in it", 'folder-remove --folder "Finanzen/Alt"', past.versioned(notes.folder_removed)),
 }
 
 

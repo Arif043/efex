@@ -1,5 +1,5 @@
 // <ui-spotlight>: one field that finds, on every page of the host, what the host's composer says (GET /spotlight):
-// in aios the notes of the knowledge base by their words, and the apps and pages by their name. ⌘K (Ctrl+K), or "/"
+// in aios the notes of the context by their words, and the apps and pages by their name. ⌘K (Ctrl+K), or "/"
 // where nothing is being typed, opens it; ↑ ↓ choose, ↩ opens, Esc closes. Opened while a text field has the cursor,
 // ↩ on a note writes the link [[Title]] into that field where the cursor was (⌘↩ opens the note instead); ⇧↩ copies
 // the link. The link is then marked like every other (links.js).

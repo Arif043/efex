@@ -12,7 +12,7 @@ root by `aios.json`.
 Three choices of aios follow from this rule:
 
 - **Every app works in a folder inside the root.** Its main agent starts in the app's folder and so reads
-  `AGENTS.md` of the root first (the business and the knowledge base), then the one of its own folder, which
+  `AGENTS.md` of the root first (the business and the context), then the one of its own folder, which
   the host writes from the app's contract, and its skill.
 - **The workspace's agent has a folder of its own beside the apps.** It starts in `_agent/` and reads
   `AGENTS.md` of the root and of `_agent/`. The apps' agents never see the second file.

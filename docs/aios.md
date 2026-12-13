@@ -1,8 +1,8 @@
 # aios
 
-> aios composes skills into one workspace, a root, and serves it as a dashboard where the apps, their agents and a shared knowledge base come together.
+> aios composes skills into one workspace, a root, and serves it as a dashboard where the apps, their agents and a shared context of notes and files come together.
 
-A root is a folder that lists skills as apps. Each app works only in its own subfolder and knows nothing of the others; what they share is the knowledge base of the root. aios is a program, not a skill: it holds no state of its own, everything of a root lies in the root. A host serves every app through its contract, `app.json`, and the workspace's own agent hands tasks to the agents of the apps.
+A root is a folder that lists skills as apps. Each app works only in its own subfolder and knows nothing of the others; what they share is the context of the root. aios is a program, not a skill: it holds no state of its own, everything of a root lies in the root. A host serves every app through its contract, `app.json`, and the workspace's own agent hands tasks to the agents of the apps.
 
 ## Start here
 
@@ -15,7 +15,7 @@ A root is a folder that lists skills as apps. Each app works only in its own sub
 
 - [[The root]] — the folder, its files and who works in it
 - [[The dashboard]] — the web app people use, the service and the vault
-- [[The knowledge base]] — the notes every app shares
+- [[The context]] — the notes and files every app shares
 
 ## Skills as apps
 

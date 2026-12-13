@@ -20,7 +20,7 @@ aios itself is a program, not a skill. It runs on the user's own computer as a s
 - a dashboard that shows every app,
 - an agent of the workspace that hands tasks to the agents of the apps and connects their results,
 - reactions to the events the apps report (automations),
-- the knowledge base every app shares.
+- the context every app shares: notes and files.
 
 The aim, as the product description puts it: the user reaches any app or the agent in one tap and never
 wonders what runs by itself.

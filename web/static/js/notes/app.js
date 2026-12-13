@@ -1,6 +1,7 @@
-// The knowledge base of the workspace as a module: mount(target, host) draws it into one element and keeps
-// to it. It is one element, <notes-app>, written with Lit: all notes at the side, one note in the middle
-// (written or read) with the graph of its neighbourhood beside it, or the graph of everything. The workspace
+// The context of the workspace as a module: mount(target, host) draws it into one element and keeps to it. It
+// is one element, <notes-app>, written with Lit. Its notes: all notes at the side, one note in the middle
+// (written or read) with the graph of its neighbourhood beside it, or the graph of everything. Its files
+// (shelf.js): one folder at the side, the file that is open in the middle. The workspace
 // mounts it like an app (home.js, NOTES); its calls go to the workspace's own server.
 import { watch } from "../../kit/changes.js";
 import { LitElement, html, nothing } from "../../kit/vendor/lit.js";
@@ -10,6 +11,7 @@ import "./past.js";
 import { chatPart, keep, wasOpen } from "./chat.js";
 import { Embeds } from "./embeds.js";
 import { main } from "./note.js";
+import { Shelf, browse, fileOf, inFiles, shelfMain } from "./shelf.js";
 import { sidebar } from "./sidebar.js";
 import { reading } from "./styles-reading.js";
 import { side } from "./styles-side.js";
@@ -25,18 +27,21 @@ export class NotesApp extends LitElement {
   static styles = [tokens, linkStyles, styles, reading, side];
   static properties = { host: { attribute: false }, ctx: STATE, notes: STATE, note: STATE, graph: STATE, path: STATE, problem: STATE,
     mode: STATE, query: STATE, found: STATE, adding: STATE, draft: STATE, offers: STATE, sought: STATE, alone: STATE, missing: STATE,
-    folders: STATE, closed: STATE, foldering: STATE, renaming: STATE, chatting: STATE, narrow: STATE, past: STATE };
+    folders: STATE, closed: STATE, foldering: STATE, renaming: STATE, chatting: STATE, narrow: STATE, past: STATE,
+    shelved: STATE, doc: STATE, at: STATE, adding: STATE, filing: STATE };
 
   constructor() {
     super();
     Object.assign(this, { ctx: null, notes: [], note: null, graph: { nodes: [], lines: [] }, path: "", problem: "", mode: "read",
       query: "", found: null, adding: null, draft: FRESH, offers: [], sought: "", alone: true, missing: true,
-      folders: [], closed: new Set(), foldering: false, renaming: "", chatting: wasOpen(), past: "" });
+      folders: [], closed: new Set(), foldering: false, renaming: "", chatting: wasOpen(), past: "",
+      shelved: null, doc: null, at: "", adding: null, filing: false });
   }
 
   connectedCallback() {
     super.connectedCallback();
     this.api = new Api(this.host.base);
+    this.shelf = new Shelf(this.host.base);
     this.embeds = new Embeds(this.api, () => this.requestUpdate());
     this.path = this.host.path();
     this.host.onPath(() => { this.leave(); Object.assign(this, { path: this.host.path(), problem: "", offers: [] }); this.load().catch(() => {}); });
@@ -67,6 +72,7 @@ export class NotesApp extends LitElement {
     this.embeds.clear();
     Object.assign(this, { notes: all.notes, folders: all.folders, graph });
     if (id === this.id) this.note = note;
+    if (inFiles(this)) await browse(this);
   }
 
   // A command of the workspace. Resolves to what it printed, or false; what went wrong is shown.
@@ -153,16 +159,16 @@ export class NotesApp extends LitElement {
   }
 
   welcome() {
-    return html`<ui-empty class="welcome" heading=${t("This workspace has no knowledge base yet.")} text=${this.ctx.root || ""}>
-      <ui-button kind="filled" @click=${() => this.run("link")}>${t("Create knowledge base")}</ui-button></ui-empty>`;
+    return html`<ui-empty class="welcome" heading=${t("This workspace has no context yet.")} text=${this.ctx.root || ""}>
+      <ui-button kind="filled" @click=${() => this.run("link")}>${t("Create context")}</ui-button></ui-empty>`;
   }
 
   render() {
     if (!this.ctx) return html`<div class="wissen">${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</div>`;
-    const at = this.id || this.mode === "graph" ? "note" : "list";
+    const at = inFiles(this) ? (fileOf(this) ? "note" : "list") : this.id || this.mode === "graph" ? "note" : "list";
     const note = this.problem ? html`<ui-note class="toast" kind="bad" role="alert">${this.problem}</ui-note>` : nothing;
     const chat = this.chatting && this.ctx.initialized ? chatPart(this) : nothing;
-    return html`<div class="wissen at-${at} ${this.chatting ? "chatting" : ""}" lang=${language}>${this.ctx.initialized ? [sidebar(this), main(this)] : this.welcome()}${chat}${note}
+    return html`<div class="wissen at-${at} ${this.chatting ? "chatting" : ""}" lang=${language}>${this.ctx.initialized ? [sidebar(this), inFiles(this) ? shelfMain(this) : main(this)] : this.welcome()}${chat}${note}
       <notes-past .api=${this.api} .note=${this.note} what=${this.past} @close=${() => { this.past = ""; }} @changed=${() => this.load().catch(() => {})}></notes-past></div>`;
   }
 }

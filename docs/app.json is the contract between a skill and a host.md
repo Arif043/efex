@@ -24,7 +24,7 @@ The host reads `app.json` instead of importing code ([[The host reaches a skill 
 | `worker` | a command started and ended with the host, e.g. `["listen"]`; must end on a plain kill | [[The lifecycle tells an app when it comes into a host and when it leaves]] |
 | `webhooks` | addresses anybody outside may call, each with the command that answers | [[Webhooks are served without a sign-in and checked by the app]] |
 | `connect` | other servers the app's pages may talk to (`https` or `wss` and a host) | [[The frontend of an app is a module that is mounted]] |
-| `files` | `list`, `open`: commands through which a page shows the app's files | [[Files are listed and opened only through the app]] |
+| `files` | `list`, `open`, optional `add`: commands through which a page shows the app's files and may add one | [[Files are listed, opened and added only through the app]] |
 
 `image` names a square picture below `static` for the app's tile, without rounded corners; `icon` names a drawing a host may use when there is no picture. Everything else (`icon`, `image`, `frontend`, pages) is passed on unread under `app` in `api/chat/info`, for a dashboard.
 

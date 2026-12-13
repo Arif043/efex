@@ -25,4 +25,4 @@ Part of: [[aios]]
 ## What an app may change
 
 - [[An app's own is its accent, nothing else]] — the one colour an app sets
-- [[The knowledge base app keeps its own accent and a serif for notes]] — the one app with a face of its own
+- [[The context app keeps its own accent and a serif for notes]] — the one app with a face of its own

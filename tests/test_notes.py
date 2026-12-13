@@ -1,4 +1,4 @@
-"""The knowledge base of a root: notes as Markdown files that link to each other, kept through the command line."""
+"""The notes of the context of a root: notes as Markdown files that link to each other, kept through the command line."""
 import io
 import json
 import unittest
@@ -11,7 +11,7 @@ class NotesBase(AiosBase):
     def setUp(self):
         super().setUp()
         self.run_cli("init")
-        self.base = self.root / "wissensbasis"
+        self.base = self.root / "context" / "notes"
 
     def note(self, title, text="", *more):
         """A new note; returns its id."""
@@ -101,7 +101,7 @@ class TestLinks(NotesBase):
     def test_a_link_to_nothing_becomes_a_link_once_the_note_is_written(self):
         self.note("Zahlungsziel", "Vierzehn Tage. Siehe [[Mahnwesen]].")
         self.assertEqual(self.view("note", self.detail)["missing"], [])
-        self.assertEqual(self.run_cli("check")[:2], (0, "wissensbasis: ok\n"))
+        self.assertEqual(self.run_cli("check")[:2], (0, "context: ok\n"))
 
     def test_a_new_title_renames_the_file_and_is_followed_by_every_link(self):
         out = self.run_cli("note-rename", self.overview, "--title", "Mahnungen")[1]

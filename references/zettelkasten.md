@@ -1,12 +1,15 @@
 # The rules of the Zettelkasten
 
-Every note of the workspace's knowledge base follows these rules, whoever writes it. `note-check` names what breaks
+Every note of the workspace's context follows these rules, whoever writes it. `note-check` names what breaks
 them, in lines that begin with `NOTE`; mend what you caused.
 
-A note is one file, `<title>.md`, in `wissensbasis/` of the root or in a folder below it. Write and change notes
+A note is one file, `<title>.md`, in `context/notes/` of the root or in a folder below it. Write and change notes
 through `aios.py note-…` only: the commands keep titles unique and let links follow a new title.
 Write with `note-add` and `note-write`, the content line by line: `--line="# Title" --line="" --line="Text"`. No
 pipes and no input redirection. Put single quotes around a line that holds a backtick or a `$`.
+
+The files of the context, in `context/files/`, are no notes: these rules are not about them. How they are kept
+stands in `dashboard.md` beside this file.
 
 ## Before anything
 
@@ -24,7 +27,7 @@ pipes and no input redirection. Put single quotes around a line that holds a bac
   independent reviewer judges: `review.md` beside this file.
 - **"Tidy up."** `note-check` and `note-list --alone`. Propose what to link, split or merge; do it on the user's yes.
 - **"Take in my vault" / notes from elsewhere:** the folder is plain Markdown. Copy the files into
-  `wissensbasis/` on the user's yes (a title that exists already is named by `note-check`), or open the folder as a
+  `context/notes/` on the user's yes (a title that exists already is named by `note-check`), or open the folder as a
   vault in Obsidian. Then `note-check`, and ask before mending many.
 
 ## One idea, one note
@@ -58,7 +61,7 @@ Mark what is not confirmed or not done yet as open or planned, in words. A note 
 
 ## Layout of a note
 
-Write the headings in the language of the knowledge base (German: "Gehört zu", "Siehe auch").
+Write the headings in the language of the notes (German: "Gehört zu", "Siehe auch").
 
 ```
 # Title

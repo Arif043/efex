@@ -45,5 +45,5 @@ If a round fixes nothing, stop and report. With the user present, they decide ab
 ## When the user corrects you
 
 "I did not say that", "that is two things", "that was there already": mend the note. A correction that should
-hold from now on becomes a rule in `AGENTS.md` of the root, in a section "Rules for the knowledge base", written
+hold from now on becomes a rule in `AGENTS.md` of the root, in a section "Rules for the context", written
 with the user: that file is read at the start of every run.

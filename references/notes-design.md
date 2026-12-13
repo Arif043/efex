@@ -1,8 +1,8 @@
 # Design
 
-The knowledge base looks and behaves like the workspace and every other app: it is built from the design
+The context app looks and behaves like the workspace and every other app: it is built from the design
 system of the host (`host/web/ui/`, documented in `host/README.md`). This file names only what is the
-knowledge base's own. Rewritten on 2026-11-30, when the app moved onto the design system; the look before
+context app's own. Rewritten on 2026-11-30, when the app moved onto the design system; the look before
 that (its own lists, buttons and colours) is gone.
 
 ## From the design system
@@ -13,7 +13,7 @@ that (its own lists, buttons and colours) is gone.
   `ui/tokens.js`. Light and dark follow the scheme in force.
 - A widget that is missing is added to the design system, not here.
 
-## The knowledge base's own
+## The context app's own
 
 | What | Value | Why |
 |---|---|---|
@@ -37,6 +37,11 @@ serif: no control, no list, no heading of the app.
 note in the middle. Without an open note the graph of everything is the page.
 
 ## Layout
+
+Under the large title "Kontext" a segmented control switches between the notes and the files ("Notizen |
+Dateien"). The files half has two columns: one folder at the side (its folders and files, a row back up, "+" to
+add, a place to drop files on) and the open file in the middle (a picture, a PDF, or the start of a text). What
+follows is the notes half.
 
 Three columns: all notes with their folders (300 px), the note, and what stands beside it (300 to 380 px).
 The app measures the place it is given, not the window (container queries), because a workspace mounts it

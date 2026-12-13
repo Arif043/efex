@@ -1,4 +1,4 @@
-"""The commands for the knowledge base of a root: read, search, write, rename, move and remove notes, arrange
+"""The commands for the notes of a root's context: read, search, write, rename, move and remove notes, arrange
 folders. A note is named by its exact title; a page names it by its id."""
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ SKILL = Path(__file__).resolve().parent.parent
 
 def files_of(root: Root) -> NoteFiles:
     root.title()  # a folder that is no root says so
-    return NoteFiles(shared.folder(root))
+    return NoteFiles(shared.notes(root))
 
 
 def _book(root: Root) -> Notebook:
@@ -142,17 +142,17 @@ def report(points: list[dict]) -> None:
 
 
 def check(root: Root, args) -> None:
-    """The knowledge base alone: what breaks its rules. No app is looked at."""
+    """The context alone: what breaks its rules. No app is looked at."""
     report([open_point(root)])
 
 
 def open_point(root: Root) -> dict:
-    """What is open in the knowledge base, in the form the check of an app has."""
+    """What is open in the context, in the form the check of an app has."""
     lines = [*shared.open_lines(root), *note_overview.open_lines(files_of(root))]
-    return {"name": shared.FOLDER, "title": "Knowledge base", "open": "\n".join(lines)}
+    return {"name": shared.FOLDER, "title": "Context", "open": "\n".join(lines)}
 
 
-VIEWS = {"notes": lambda root, args: {"initialized": shared.folder(root).is_dir(), "root": str(shared.folder(root)), **note_overview.notes(files_of(root))},
+VIEWS = {"notes": lambda root, args: {"initialized": shared.notes(root).is_dir(), "root": str(shared.folder(root)), **note_overview.notes(files_of(root))},
          "note": lambda root, args: note_overview.note(files_of(root), files_of(root).get(args.id or "")),
          "graph": lambda root, args: note_overview.graph(files_of(root)),
          "search": lambda root, args: note_overview.found(files_of(root), args.text or "")}

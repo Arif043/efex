@@ -6,7 +6,7 @@ import { css } from "../../kit/vendor/lit.js";
 
 export const styles = css`
 :host { display: block; height: 100%; container-type: size; }  /* the app measures the place it is given, not the window */
-/* The look is the design system's (ui/tokens.js). The knowledge base's own: its violet, the serif a note is
+/* The look is the design system's (ui/tokens.js). The context app's own: its violet, the serif a note is
    read in (asked for by its owner), and the colours of the graph. Its older names stand on the system's. */
 .wissen {
   --ui-accent: light-dark(#6b4ee6, #8b6cef); --ui-fill: #6b4ee6;

@@ -41,6 +41,13 @@ if args[2] == "file":
     kept = pathlib.Path(args[1]) / "plan.txt"
     if not kept.exists(): kept.write_text("the plan\\n")
     print(json.dumps({"path": str(kept if args[3] == "--name=plan.txt" else kept.with_name("none"))})); sys.exit(0)
+if args[2] == "take":
+    import pathlib, shutil
+    held, folder = pathlib.Path(args[3].split("=", 1)[1]), args[4].split("=", 1)[1]
+    kept = pathlib.Path(args[1]) / "taken" / folder / held.name
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(held, kept)
+    print(f"File added: {folder}/{held.name} from {held}"); sys.exit(0)
 if args[2] == "fail":
     print("ERROR broken\\nWARNING minor"); sys.exit(1)
 print(json.dumps({"args": args}))
@@ -49,7 +56,7 @@ CONTRACT = {"name": "notes", "title": "Notes", "cli": ["python", "notes.py"], "w
             "static": "pages", "icon": "note",
             "routes": [{"get": "items/{id}", "run": ["show", "{id}", "--last={last=5}"]},
                        {"post": "search", "run": ["find", "--text={text}"]}],
-            "commands": ["add"], "files": {"list": ["files", "--folder={folder=}"], "open": ["file", "--name={name}"]}, "events": {"read": ["events", "--since={cursor=0}"],
+            "commands": ["add"], "files": {"list": ["files", "--folder={folder=}"], "open": ["file", "--name={name}"], "add": ["take", "--from={path}", "--folder={folder=}"]}, "events": {"read": ["events", "--since={cursor=0}"],
                                           "types": {"note.added": {"title": "Note added", "args": {"title": "text", "words": "number"}}}}, "check": {"run": ["fail"], "lines": "^ERROR", "advice": "Fix it."}}
 
 
@@ -312,6 +319,15 @@ class TestMounted(SkillBase):
         self.assertEqual(self.call("/apps/notes/api/files/open", {"name": "plan.txt"}), (200, "the plan\n"))
         self.assertEqual(self.call("/apps/notes/api/files/open", {"name": "other.txt"})[0], 404)
         self.assertEqual(self.call("/apps/notes/api/files/save", {"name": "plan.txt", "text": "a new plan"})[0], 404)  # nothing is changed here
+
+    def test_a_page_adds_a_file_through_the_apps_command_and_the_host_keeps_nothing(self):
+        status, text, _ = self.caller.call("/apps/notes/api/files/add", raw=b"%PDF-1.4 a lease",
+                                           headers={"x-name": "Lease%202027.pdf", "x-folder": "Contracts"})
+        said = json.loads(text)["output"]
+        self.assertEqual((status, said.startswith("File added: Contracts/Lease 2027.pdf from ")), (200, True))
+        self.assertEqual((self.skill / "taken" / "Contracts" / "Lease 2027.pdf").read_bytes(), b"%PDF-1.4 a lease")
+        self.assertFalse(Path(said.split(" from ", 1)[1]).exists())  # what the host held is gone
+        self.assertEqual(self.caller.call("/apps/notes/api/files/add", raw=b"", headers={"x-name": "empty.txt"})[0], 400)
 
     def test_an_app_without_files_says_so(self):
         contract = {key: value for key, value in CONTRACT.items() if key != "files"}

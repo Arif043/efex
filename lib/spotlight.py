@@ -1,5 +1,5 @@
 """What Spotlight finds on every page the host serves (GET /spotlight): the workspace's own pages and its apps by
-their name, the notes of the knowledge base by their words. Each item says where it opens: an address of the
+their name, the notes of the context by their words. Each item says where it opens: an address of the
 workspace's page, so a page of an app opened alone leads there too."""
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from root import Root, RootError
 MOST_APPS = 5
 MOST_NOTES = 8
 # The workspace's own pages: place in the address, picture, title in English and German (as on their tiles).
-OWN = [("_notes/", "knowledge", "Knowledge base", "Wissensbasis"), ("_inbox", "inbox", "Inbox", "Eingang"),
+OWN = [("_notes/", "knowledge", "Context", "Kontext"), ("_inbox", "inbox", "Inbox", "Eingang"),
        ("_automations", "automations", "Automation", "Automatisierung"), ("_files", "files", "Files", "Dateien"),
        ("_vault", "vault", "Vault", "Tresor"), ("_record", "record", "Record", "Protokoll"),
        ("_users", "users", "Users", "Benutzer"), ("_settings", "settings", "Settings", "Einstellungen")]

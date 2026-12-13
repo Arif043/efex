@@ -1,4 +1,4 @@
-"""The contract of the workspace names what its command line really has for the knowledge base, and the
+"""The contract of the workspace names what its command line really has for the notes of the context, and the
 reviewer of notes is there in both forms."""
 import unittest
 

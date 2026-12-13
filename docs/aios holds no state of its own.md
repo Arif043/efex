@@ -5,8 +5,8 @@
 Part of: [[The root]]
 
 aios is a program, not a skill. It keeps nothing about a workspace in its own folder. The apps, the
-automations, the inbox, the vault entries, the accounts and the knowledge base all lie in the root
-(`aios.json`, `aios.sqlite`, `accounts.sqlite`, `wissensbasis/`).
+automations, the inbox, the vault entries, the accounts and the context all lie in the root
+(`aios.json`, `aios.sqlite`, `accounts.sqlite`, `context/`).
 
 The same holds for the skills: a skill holds no state either, which is why one skill may work in more than
 one folder of a root.
@@ -18,8 +18,9 @@ What this means in practice:
 - **A new version reaches every root.** At every start the host writes its blocks of `AGENTS.md` and the
   subagents again, so a root follows the version of aios that serves it. After a new version of aios:
   `service install` again.
-- **`link` writes again what aios keeps in a root:** its blocks of `AGENTS.md` and the links to the
-  knowledge base in every app's folder, where they are missing.
+- **`link` writes again what aios keeps in a root:** its blocks of `AGENTS.md`, the context and the
+  links to it in every app's folder, where they are missing. A root of an older aios has its notes moved from
+  `wissensbasis/` to `context/notes/`.
 - **One service per root.** Each root gets its own service, named after the root's folder.
 
 ## See also

@@ -10,7 +10,7 @@ followed by the motif of one icon. Generate each as its own image and save it un
 | Inbox | `web/static/img/icons/inbox.png` (aios) | app menu, dock |
 | Settings | `web/static/img/icons/settings.png` (aios) | app menu, dock |
 | CRM | `web/static/img/icon.png` (crm skill) | app menu, dock, settings |
-| Knowledge base | `web/static/img/icons/knowledge.png` (aios) | app menu, dock |
+| Context | `web/static/img/icons/knowledge.png` (aios) | app menu, dock |
 | Files | `web/static/img/icons/files.png` (aios) | app menu, dock |
 | Vault | `web/static/img/icons/vault.png` (aios) | app menu, dock |
 | Users | `web/static/img/icons/users.png` (aios) | app menu, dock |
@@ -74,7 +74,7 @@ Motif: the head and shoulders of two people side by side, the one in front sligh
 overlapping the one behind, both as simple rounded silhouettes.
 ```
 
-### Knowledge base (`knowledge.png`)
+### Context (`knowledge.png`)
 
 ```
 Ground: violet, from #B18CFF at the top to #6A2FD1 at the bottom.

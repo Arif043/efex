@@ -15,9 +15,9 @@ to give the workspace's agent a task, and to approve what automations want to do
 ## Product Purpose
 
 aios composes skills into one workspace. Each skill is an app that works only in its own folder. What the
-apps share is the knowledge base of the workspace: notes in Markdown, linked into every app's folder. The
-workspace shows the apps, lets its own agent hand tasks to the apps' agents, and reacts to the events the
-apps report. Success: the user reaches any app or the agent in one tap and never wonders what runs by itself.
+apps share is the context of the workspace: notes in Markdown and files as they came, linked into every app's
+folder. The workspace shows the apps, lets its own agent hand tasks to the apps' agents, and reacts to the events
+the apps report. Success: the user reaches any app or the agent in one tap and never wonders what runs by itself.
 
 ## Positioning
 
@@ -39,11 +39,15 @@ control comes from the host's design system (`host/web/ui/`).
   meets the bottom edge; on a device without a pointer it stays. Settings offer "Always in sight" and "Always
   hidden".
 - The app menu is a grid of tiles like a phone's home screen: one per app, with the number of points its check
-  reports, plus eight tiles of the workspace: Knowledge base ("Wissensbasis"), Inbox (with a count of what
+  reports, plus eight tiles of the workspace: Context ("Kontext"), Inbox (with a count of what
   waits), Automation, Files, Vault, Record (administrators only), Users and Settings. Tiles can be dragged and
   put into folders; an app's tile has a menu with "Clone", "Name and purpose" and "Remove".
-- The knowledge base has a tile of its own: all notes at the side, one note read or written, the graph of its
-  links. It keeps its own accent (violet) and sets a note in a serif.
+- The context has a tile of its own, with a segmented control "Notes | Files" ("Notizen | Dateien") under its
+  title. Notes: all notes at the side, one note read or written, the graph of its links. Files: one folder at the
+  side, the open file in the middle (a picture, a PDF, the start of a text); files are added with "+" or dropped
+  onto the list, moved to another folder, and removed only after a question, since they keep no versions. The
+  app keeps its own accent (violet) and sets a note in a serif.
+- The tile Files shows the files the apps keep; the files of the context are shown in the context app.
 - Spotlight on every page that is signed in (⌘K, Ctrl+K, or "/"): notes by their words, apps and pages by their
   name; with a text field focused it writes the link `[[Title]]` into it. Links to notes are marked wherever they
   are written.

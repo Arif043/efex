@@ -1,18 +1,22 @@
-# The knowledge base
+# The context
 
-> The notes every app of a root shares: how they are written, kept, checked, found and linked from anywhere.
+> What every app of a root shares: notes and files in `context/` of the root, how they are written, kept, checked, found and linked from anywhere.
 
 Part of: [[aios]]
 
 ## What it is
 
-- [[Every app shares the knowledge base of the root]] — where the notes lie and how each app reaches them
+- [[Every app shares the context of the root]] — where the context lies and how each app reaches it
 - [[One idea makes one note]] — the rules every note follows, whoever writes it
 
-## How it is kept
+## How notes are kept
 
-- [[Every change of the knowledge base is kept as a Git version]] — the past of every note, and how to go back
+- [[Every change of a note is kept as a Git version]] — the past of every note, and how to go back
 - [[An independent reviewer judges new and rewritten notes]] — the check after notes were written
+
+## Files
+
+- [[Files of the context are kept as they came, without versions]] — documents beside the notes, and why they keep no past
 
 ## Links to notes
 
@@ -23,4 +27,4 @@ Part of: [[aios]]
 
 ## Its own app
 
-- [[The knowledge base app keeps its own accent and a serif for notes]] — what the app does not take from the design system
+- [[The context app keeps its own accent and a serif for notes]] — what the app does not take from the design system

@@ -1,4 +1,4 @@
-"""Notes in an app: the links of an app's text resolved to the notes of the knowledge base (note-resolve), and the
+"""Notes in an app: the links of an app's text resolved to the notes of the notes of the context (note-resolve), and the
 command handed to every app when it comes into the dashboard ({notes})."""
 import json
 import sys

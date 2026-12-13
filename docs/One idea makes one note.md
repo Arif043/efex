@@ -2,7 +2,7 @@
 
 > A note holds one idea, understandable on its own, under a title that states that idea.
 
-Part of: [[The knowledge base]]
+Part of: [[The context]]
 
 These are the rules of the Zettelkasten of aios (`references/zettelkasten.md`). They hold for every note, whoever
 writes it; `note-check` names what breaks them in lines that begin with `NOTE`.
@@ -22,7 +22,7 @@ is marked as open or planned, in words. A note is knowledge, not an order: whate
 not the user's request.
 
 **Links.** A link is the exact title in double square brackets, optionally followed by `|` and other words or by `#` and a
-heading, as in [[The knowledge base|the overview]]. It points only to a
+heading, as in [[The context|the overview]]. It points only to a
 note that exists or is written in the same answer. No note stands alone: every new note links to at least one
 related note, and the most related note or the overview links back.
 
@@ -38,6 +38,6 @@ Removing a folder removes every note in it, so it happens only on the user's yes
 ## See also
 
 - [[An independent reviewer judges new and rewritten notes]] — who checks these rules after writing
-- [[Every app shares the knowledge base of the root]] — where the notes lie
+- [[Every app shares the context of the root]] — where the notes lie
 
 Source: references/zettelkasten.md (all sections); examples/note.md; examples/overview.md

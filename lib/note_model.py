@@ -1,6 +1,6 @@
-"""What the knowledge base of a root holds: notes in Markdown that point to each other by their titles.
+"""What the notes of a root's context hold: notes in Markdown that point to each other by their titles.
 
-A note is one file, <title>.md, in the folder of the knowledge base or in a folder below it. Nothing else is
+A note is one file, <title>.md, in the folder of the notes or in a folder below it. Nothing else is
 kept: what links where is read from the notes whenever it is asked for."""
 from __future__ import annotations
 

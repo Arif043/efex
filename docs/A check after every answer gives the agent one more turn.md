@@ -20,8 +20,8 @@ The host runs the app's `check` after each answer of the agent, and open work go
 does the same: inside a running host or not, it runs the app's check after the answer and gives the agent one round
 to fix what is open.
 
-From the command line, `check` runs every app's own check and that of the knowledge base; `check <app>` looks at
-one app alone (`wissensbasis` for the knowledge base). It exits with code 1 if anything is open.
+From the command line, `check` runs every app's own check and that of the context; `check <app>` looks at
+one app alone (`check context` at the context alone). It exits with code 1 if anything is open.
 
 ## See also
 

@@ -32,8 +32,8 @@ class TestClones(AiosBase):
         first, new = self.apps()
         self.assertEqual((first["purpose"], new), ("Die Firma.", {"name": "notizen-privat", "skill": str(self.skill), "workdir": "notizen-privat",
                                                                  "title": "Notizen Privat", "purpose": "Private Dinge."}))
-        self.assertTrue((self.root / "notizen-privat" / "wissensbasis").is_symlink())
-        self.assertEqual(self.run_cli("check")[:2], (0, "wissensbasis: ok\nnotes: ok\nnotizen-privat: ok\n"))
+        self.assertTrue((self.root / "notizen-privat" / "context").is_symlink())
+        self.assertEqual(self.run_cli("check")[:2], (0, "context: ok\nnotes: ok\nnotizen-privat: ok\n"))
 
     def test_whoever_has_two_of_a_kind_says_what_each_is_for(self):
         self.assertIn("--original-purpose", self.clone()[2])

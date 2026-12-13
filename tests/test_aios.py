@@ -54,7 +54,7 @@ class TestRoot(AiosBase):
         for folder in (self.root, self.root / "_agent"):
             self.assertEqual(((folder / "CLAUDE.md").is_symlink(), (folder / "CLAUDE.md").read_text()), (True, (folder / "AGENTS.md").read_text()))
         shared, own = (self.root / "AGENTS.md").read_text(), (self.root / "_agent" / "AGENTS.md").read_text()
-        self.assertEqual(("## Knowledge base" in shared, "## Working here" in shared, "aios:apps" in shared), (True, False, False))
+        self.assertEqual(("## Context" in shared, "## Working here" in shared, "aios:apps" in shared), (True, False, False))
         self.assertEqual(("## Working here" in own, "aios:apps" in own, "## Flows between apps" in own), (True, True, False))
         # the agent's instructions are there before any host started, and the file names one command line
         self.assertEqual((own.count("<!-- host:instructions"), own.count("# The agent of this workspace")), (1, 1))
@@ -124,20 +124,20 @@ class TestRoot(AiosBase):
         self.run_cli("init")
         self.run_cli("add", str(self.skill), "a")
         self.assertEqual(self.run_cli("check", "notes")[:2], (0, "notes: ok\n"))
-        self.assertEqual(self.run_cli("check", "wissensbasis")[:2], (0, "wissensbasis: ok\n"))
-        self.assertEqual(self.run_cli("note-check")[:2], (0, "wissensbasis: ok\n"))  # the knowledge base, and no app
+        self.assertEqual(self.run_cli("check", "context")[:2], (0, "context: ok\n"))
+        self.assertEqual(self.run_cli("note-check")[:2], (0, "context: ok\n"))  # the context, and no app
         for title in ("Alone", "Other"):
             self.run_cli("note-add", "--title", title, "--text", "x")
         code, out, _ = self.run_cli("note-check")
         self.assertEqual((code, "notes:" in out, "NOTE Alone" in out), (1, False, True))
-        self.assertEqual(self.run_cli("check", "wissensbasis")[1], out)
+        self.assertEqual(self.run_cli("check", "context")[1], out)
         code, _, err = self.run_cli("check", "nothing")
-        self.assertEqual((code, "No app 'nothing'. Known: wissensbasis, notes" in err), (2, True))
+        self.assertEqual((code, "No app 'nothing'. Known: context, notes" in err), (2, True))
 
     def test_check_runs_the_check_of_every_app(self):
         self.run_cli("init")
         self.run_cli("add", str(self.skill), "a")
-        self.assertEqual(self.run_cli("check")[:2], (0, "wissensbasis: ok\nnotes: ok\n"))
+        self.assertEqual(self.run_cli("check")[:2], (0, "context: ok\nnotes: ok\n"))
         (self.skill / "notes.py").write_text(SCRIPT.replace("#\n", "# --broken\n").replace("sys.exit(1)", "(print('line 3 is wrong'), sys.exit(1))"))
         code, out, _ = self.run_cli("check")
         self.assertEqual((code, "notes: open" in out, "line 3 is wrong" in out), (1, True, True))

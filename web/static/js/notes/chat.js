@@ -1,6 +1,6 @@
-// The chat beside the notes. It is the agent of the workspace, which keeps the knowledge base, in a
+// The chat beside the notes. It is the agent of the workspace, which keeps the context, in a
 // conversation of its own. The chat itself comes from the kit (agentkit/web, served below kit/); here stands
-// only what is the knowledge base's own: its look as design tokens, its words, and the note
+// only what is the context's own: its look as design tokens, its words, and the note
 // that is open, which goes along with a message unless the user unticks it.
 import "../../kit/chat.js";
 import { html } from "../../kit/vendor/lit.js";
@@ -29,5 +29,5 @@ export const chatButton = (shell) => html`<ui-button icon class="talk" label=${t
 // One element for as long as the chat is open, whatever note is shown: an answer that is on its way goes on.
 export const chatPart = (shell) => html`<aside class="chat" aria-label=${t("Chat with the agent")}><agent-chat closable .base=${shell.host.base} .storage=${`${shell.host.base}notes-`}
   .tokens=${TOKENS} .context=${() => openNote(shell)} .starters=${STARTERS.map(t)} .placeholder=${t("Message to the agent, e.g. something to note")}
-  .welcome=${{ title: t("What should the knowledge base know?"), text: t("Ask what is known, or say what to write down. The agent keeps the rules of the Zettelkasten.") }}
+  .welcome=${{ title: t("What should the context know?"), text: t("Ask what is known, or say what to write down. The agent keeps the rules of the Zettelkasten.") }}
   @done=${() => shell.load().catch(() => {})} @close=${() => shell.talk(false)}></agent-chat></aside>`;

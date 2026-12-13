@@ -29,7 +29,7 @@ Part of: [[aios]]
 
 ## Files
 
-- [[Files are listed and opened only through the app]] — `files.list` and `files.open`
+- [[Files are listed, opened and added only through the app]] — `files.list`, `files.open` and the optional `files.add`
 
 ## Who reads it
 

@@ -16,8 +16,8 @@ rules that always apply and the exact command line. Every command explains itsel
   app that holds it) and answer with `ask <app> --talk <name> "…"`. The app's agent still knows everything
   said. A conversation nobody goes on with closes by itself after a while. Without a running host every `ask`
   stands alone.
-- **"What is open?":** `check`. It runs every app's own check and that of the knowledge base. Asked about one
-  app: `check <app>`, which looks at that one alone.
+- **"What is open?":** `check`. It runs every app's own check and that of the context. Asked about one
+  app: `check <app>`, which looks at that one alone; `check context` looks at the context alone.
 - **"Hook this skill in":** `add <skill folder> <working directory>`. A skill without `app.json` is refused; do
   not write a contract for a foreign skill without the user.
 - **Two apps of one skill** (one for companies, one for private customers): the first sentence of each in
@@ -32,8 +32,8 @@ rules that always apply and the exact command line. Every command explains itsel
 
 | Level | Who | Knows |
 |---|---|---|
-| Root | the agent of the workspace, in the dashboard or in a terminal opened in the root | every app by one sentence, the business; keeps the knowledge base |
-| App | the main agent of a skill, started by `ask` or by the app's own chat | its `SKILL.md`, its working directory, and where the knowledge base is, to read |
+| Root | the agent of the workspace, in the dashboard or in a terminal opened in the root | every app by one sentence, the business; keeps the context |
+| App | the main agent of a skill, started by `ask` or by the app's own chat | its `SKILL.md`, its working directory, and where the context is, to read |
 | Below | subagents the skill itself defines | one part of the skill's work |
 
 `ask` inside a running host goes through that host. Otherwise it starts the app's agent itself. Both run the

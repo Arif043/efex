@@ -1,4 +1,4 @@
-// The calls of the knowledge base to the server of the workspace. Where it lies comes from the host; who calls, the browser says with its session.
+// The calls of the context app to the server of the workspace. Where it lies comes from the host; who calls, the browser says with its session.
 import { checked } from "../../kit/session.js";
 
 export class Api {

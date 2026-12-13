@@ -1,13 +1,13 @@
-"""The past of a knowledge base: every change of a note is kept as a version, so it can be seen and taken back.
+"""The past of the notes: every change of a note is kept as a version, so it can be seen and taken back.
 
-The knowledge base is a Git repository of its own, made the first time something is kept. Nothing leaves this
+The folder of the notes is a Git repository of its own, made the first time something is kept. Nothing leaves this
 computer: it has no remote. Whoever changes a note through aios leaves a version with who it was and what was
 done; what somebody changed with an editor is kept as a version of its own the next time aios looks.
 Typing in the dashboard saves again and again: saves of one note by one person are one version for as long as
 they follow each other within a minute, and for five minutes at the most. A pause, or a long stretch of writing,
 begins a new version.
 
-Without Git on this computer the knowledge base works as before and has no past."""
+Without Git on this computer the notes work as before and has no past."""
 from __future__ import annotations
 
 import shutil
@@ -95,4 +95,4 @@ def _version(entry: str) -> dict:
     path = paths[0] if paths else ""
     folder, _, name = path.rpartition("/")
     return {"version": version, "time": time[:19], "who": who, "what": what, "path": path, "title": name.removesuffix(".md"), "folder": folder,
-            "first": not before.strip()}  # the knowledge base as it was when its past began
+            "first": not before.strip()}  # the notes as they were when their past began

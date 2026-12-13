@@ -5,6 +5,7 @@ import { idIn } from "./api.js";
 import { chatButton } from "./chat.js";
 import { dragged, dropped, foldering, inside, left, over, places } from "./folders.js";
 import { icon } from "./icons.js";
+import { addButton, filing, inFiles, shelfSide } from "./shelf.js";
 import { t } from "./texts.js";
 import { tree } from "./tree.js";
 
@@ -42,11 +43,27 @@ function listed(shell) {
 
 const button = (name, drawing, run) => html`<ui-button icon label=${t(name)} @click=${run}>${icon(drawing)}</ui-button>`;
 
+// Notes or files: the two halves of the context, one at a time.
+const HALVES = [["notes", "Notes", "read"], ["files", "Files", "file"]];
+
+function halves(shell) {
+  const options = HALVES.map(([half, text, drawing]) => [half, t(text), icon(drawing)]);
+  return html`<ui-segmented class="halves" label=${t("Context")} .options=${options} .value=${inFiles(shell) ? "files" : "notes"}
+    @change=${(event) => shell.host.go(event.target.value === "files" ? "f" : "")}></ui-segmented>`;
+}
+
+function files(shell) {
+  return html`<aside class="side" aria-label=${t("Files")}>
+    <header><h1>${t("Context")}</h1><span>${chatButton(shell)}${button("New folder", "folder-plus", () => { shell.filing = true; })}${addButton(shell)}</span></header>
+    ${halves(shell)}${filing(shell)}${shelfSide(shell)}</aside>`;
+}
+
 export function sidebar(shell) {
+  if (inFiles(shell)) return files(shell);
   const here = shell.note && shell.note.id === shell.id ? shell.note.folder : "";
   return html`<aside class="side" aria-label=${t("Notes")}>
-    <header><h1>${t("Notes")}</h1><span>${chatButton(shell)}${button("Removed notes", "history", () => { shell.past = "removed"; })}${button("New folder", "folder-plus", () => { shell.foldering = true; })}${button("New note", "plus", () => { shell.adding = { folder: here }; })}</span></header>
-    ${adding(shell)}${foldering(shell)}
+    <header><h1>${t("Context")}</h1><span>${chatButton(shell)}${button("Removed notes", "history", () => { shell.past = "removed"; })}${button("New folder", "folder-plus", () => { shell.foldering = true; })}${button("New note", "plus", () => { shell.adding = { folder: here }; })}</span></header>
+    ${halves(shell)}${adding(shell)}${foldering(shell)}
     <ui-input class="search" type="search" label=${t("Search")} placeholder=${t("Search")} .value=${shell.query} @input=${(event) => shell.search(event.target.value)}>
       <span slot="lead">${icon("search")}</span></ui-input>
     <div class="scroll" @dragover=${over} @dragleave=${left} @drop=${(event) => dropped(shell, event, "")}>${listed(shell)}</div></aside>`;

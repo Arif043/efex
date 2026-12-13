@@ -1,5 +1,5 @@
 // The app menu: one tile per app, as on a phone's home screen. Eight tiles are the workspace's own:
-// the knowledge base every app shares, the inbox, with the number of what waits, the automations, the files
+// the context every app shares (notes and files), the inbox, with the number of what waits, the automations, the files
 // of the apps, the vault, the record, the users and the settings. A tile is dragged to another place, or onto
 // another tile to make a folder of the two (drag.js, folders.js); this browser keeps how they are arranged
 // (layout.js). It is the element <aios-home>.
@@ -16,8 +16,8 @@ import { iconStyles, pageStyles } from "./styles-page.js";
 import { t } from "./texts.js";
 import "./tile-menu.js";
 
-// The knowledge base is drawn by a module of the workspace itself, mounted like the module of an app.
-export const NOTES = { name: "_notes", title: "Knowledge base", icon: "notes", colour: "#8b5cf6", picture: picture("knowledge"), base: "", module: "js/notes/app.js" };
+// The context is drawn by a module of the workspace itself, mounted like the module of an app.
+export const NOTES = { name: "_notes", title: "Context", icon: "notes", colour: "#8b5cf6", picture: picture("knowledge"), base: "", module: "js/notes/app.js" };
 export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#ff453a", picture: picture("inbox") };
 export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#f76707", picture: picture("users") };
 export const VAULT = { name: "_vault", title: "Vault", icon: "lock", colour: "#b07a45", picture: picture("vault") };

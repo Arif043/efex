@@ -1,23 +1,28 @@
 # aios
 
 aios composes skills into one workspace and serves it. A **root** is a folder that lists skills as apps: each
-works only in its own subfolder and knows nothing of the others. What they share is the knowledge base of the
-root. aios is a program, not a skill: it holds no state, everything of a root lies in the root.
+works only in its own subfolder and knows nothing of the others. What they share is the context of the root:
+notes and files. aios is a program, not a skill: it holds no state, everything of a root lies in the root.
 
 The documentation is a Zettelkasten in [docs/](docs/): one idea per note, linked by `[[Title]]`, entered from
-[docs/aios.md](docs/aios.md). Open the folder as a vault in Obsidian, or check it with the knowledge base's own
+[docs/aios.md](docs/aios.md). Open the folder as a vault in Obsidian, or check it with the context's own
 `note-check`.
 
 | In the root | What |
 |---|---|
 | `aios.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by aios |
-| `AGENTS.md` | for every agent that works in the root, the apps' agents too: the knowledge base (a marked block aios writes) and the business (written with the user by the workspace's agent). `CLAUDE.md` is a link to it |
+| `AGENTS.md` | for every agent that works in the root, the apps' agents too: the context (a marked block aios writes) and the business (written with the user by the workspace's agent). `CLAUDE.md` is a link to it |
 | `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks aios writes) |
-| `wissensbasis/.git` | the past of the knowledge base: one version for every change. Written only by aios; made the first time a note changes, if Git is on this computer |
 | `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by aios |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
-| `wissensbasis/` | the knowledge base: one Markdown file per note, in folders. Written through aios and by people |
-| `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `wissensbasis` to the knowledge base |
+| `context/notes/` | the notes of the context: one Markdown file per note, in folders. Written through aios and by people |
+| `context/notes/.git` | the past of the notes: one version for every change. Written only by aios; made the first time a note changes, if Git is on this computer |
+| `context/files/` | the files of the context as they came: PDFs, pictures, tables, in folders. Kept without versions. Written through aios and by people |
+| `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `context` to `context/` of the root |
+
+A root made by an older aios kept its notes in `wissensbasis/`. The first command run on it moves that folder, with
+its past, to `context/notes/` and writes again what aios keeps in the root. If notes were written to
+`context/notes/` in between, both are left as they are and `check` names it.
 
 Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 
@@ -28,7 +33,7 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder.
 | The agent of the workspace, in the dashboard | the chat of the dashboard, started in `_agent/` | `AGENTS.md` of the root and of `_agent/` |
 | The agent of the workspace, in a terminal | Claude Code or Codex opened in `_agent/` of the root | the same two files |
 | The main agent of an app | started by `ask` or by the app's own chat, in the app's folder | `AGENTS.md` of the root, then the one of its own folder, which the host writes from the app's contract, and its skill |
-| A person | the dashboard, or an editor in `wissensbasis/` | |
+| A person | the dashboard, or an editor in `context/` | |
 
 An agent reads the `AGENTS.md` (Claude Code: `CLAUDE.md`, a link to it) of the folder it starts in and of every
 folder above. That is why every app works in a folder inside the root, why the workspace's agent has a folder of
@@ -66,21 +71,22 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | A second app of the same skill, with an empty folder of its own | `clone <name> --title … --purpose … [--original-purpose …] [--setup '{…}']` |
 | What an app is called and what it is for | `describe <name> [--title …] [--purpose …]` |
 | Unhook an app (its data stays) | `remove <name>` |
-| Write again what aios keeps in a root: its blocks of `AGENTS.md`, the links to the knowledge base | `link` |
+| Write again what aios keeps in a root: its blocks of `AGENTS.md`, the context and the links to it | `link` |
 | Name the workspace | `rename --title …` |
 | Keep the dashboard running | `service install [--port 8400]`, `service status`, `service remove` |
 | Serve the dashboard until the command ends | `web [--port 8400] [--open]` |
 | Who may sign in | `users add <name> [--admin]`, `users list`, `users remove <name>` |
 | What is there, how to hand over | `context` |
 | Hand a task to an app | `ask <app> "<task>" [--agent auto\|claude\|codex\|pi]`, go on with `--talk <name>` |
-| What is open in every app | `check` |
+| What is open in every app | `check`; `check <app>` for one app alone, `check context` for the context alone |
 | What waits for the user | `inbox`, `answer <number> yes\|no [--prompt …]` |
 | Automations | `automations`, `automation-add` (started by events of apps with `--on`, by the clock with `--cron "0 9 * * 1-5"`, or only by hand; `--agent` and `--model` name who does it), `automation-run <name>`, `automation-pause <name>`, `automation-resume <name>`, `automation-remove <name>`, `runs` |
 | Calling the user | `call --reason … --text …` rings the dashboard like a phone, the agent speaks and the user answers by voice; `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]` says when; `pushes` lists the devices that ring also with the dashboard closed (see "Calls on a closed phone") |
 | The record | `log [--last N] [--app <name>] [--level warning\|error]` shows what the host saw of the apps that nobody would see otherwise: a command that broke, an event that was not taken, what a worker printed, a run that began and how it ended. In the dashboard it is the tile "Record", for administrators only |
 | The vault | `vault` lists the names of what is kept sealed, `vault-set <name>` asks for a value and seals it, `vault-remove <name>` removes an entry nothing uses. No command shows a value. The key of the vault lies in the keychain (macOS) or in `~/.config/aios/keys` (`AIOS_KEYS` names another folder); needs `requirements.txt` |
 | The agent's voice in a call | `voice --provider gemini --key <entry>` chooses the provider and the entry of the vault that holds its key; `voice --off` takes the voice away. Without one the browser reads aloud and this computer writes down what the user says |
-| The knowledge base | `note-search`, `note-list`, `note-show`, `note-resolve`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove`. Every change is kept as a version, with who it was: the knowledge base is a Git repository of its own, without a remote. `note-history <note>` lists a note's versions, `note-restore <note> --to <version>` puts it back to one, and `note-restore <note>` brings back a note that was removed |
+| The notes of the context | `note-search`, `note-list`, `note-show`, `note-resolve`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `folder-add`, `folder-rename`, `folder-remove`. Every change is kept as a version, with who it was: `context/notes/` is a Git repository of its own, without a remote. `note-history <note>` lists a note's versions, `note-restore <note> --to <version>` puts it back to one, and `note-restore <note>` brings back a note that was removed |
+| The files of the context | `file-list [--text …]`, `file-add --from <path> [--folder …] [--name …]` (copies; a name that is taken gets a number), `file-move <file> [--to <folder>] [--name …]`, `file-remove <file>`, `file-path <file>`. A file is named by its path below `context/files/`, e.g. `Verträge/Mietvertrag.pdf`, bare or as `--file=<name>`. Files keep no versions: a removed file is gone |
 
 ## Calls on a closed phone
 
@@ -122,7 +128,7 @@ private customers. In the dashboard a tile's menu (right mouse button, the menu 
 
 ## Notes in an app
 
-An app's own texts may name notes of the knowledge base as `[[Title]]`, e.g. the description of a product.
+An app's own texts may name notes of the context as `[[Title]]`, e.g. the description of a product.
 aios hands every app, when it comes into the dashboard, the command that resolves such links:
 `"onMounted": ["subscribe", "--notes={notes=}"]`. `{notes}` is a JSON list of the parts of
 `aios.py --root <root> note-resolve`; the app runs it with its text on the input and gets
@@ -171,7 +177,7 @@ or over HTTPS, and the app works only while the host runs and can be reached: no
 | Folder | What |
 |---|---|
 | `scripts/aios.py` | the command line. Python standard library only |
-| `lib/` | the root, its apps, `AGENTS.md`, the knowledge base (`note_*.py`, `notebook.py`), handing over (`delegate.py`), inbox and automations, the service |
+| `lib/` | the root, its apps, `AGENTS.md`, the context (notes: `note_*.py`, `notebook.py`; files: `context_files.py`, `file_commands.py`), handing over (`delegate.py`), inbox and automations, the service |
 | `app.json` | the contract of the dashboard itself: its routes, the commands its pages may run, the instructions of the workspace's agent and the folder it starts in |
 | `web/static/` | the dashboard: HTML, CSS and ES modules with Lit, no build |
 | `agents/` | the subagents of the workspace's agent, as Claude Code and as Codex read them |

@@ -1,4 +1,4 @@
-"""What a person or a frontend sees of the knowledge base. It reads and changes nothing."""
+"""What a person or a frontend sees of the notes of the context. It reads and changes nothing."""
 from __future__ import annotations
 
 from note_files import NoteFiles
@@ -23,7 +23,7 @@ def _counts(links: list[Link]) -> tuple[dict, dict, dict]:
 
 
 def notes(files: NoteFiles) -> dict:
-    """The whole knowledge base without contents. A note nothing links to and that links to nothing stands alone."""
+    """All the notes without contents. A note nothing links to and that links to nothing stands alone."""
     found = files.all()
     out, back, _ = _counts(between(found))
     listed = [{"id": n.id.value, "title": n.title, "links": out.get(n.id.value, 0), "backlinks": back.get(n.id.value, 0),

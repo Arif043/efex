@@ -1,5 +1,5 @@
 """Spotlight: the host answers on every page what its composer finds (GET /spotlight), only to who is signed in;
-aios finds its own pages and apps by their name and the notes of the knowledge base by their words."""
+aios finds its own pages and apps by their name and the notes of the context by their words."""
 import sys
 from pathlib import Path as _Path
 

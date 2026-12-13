@@ -1,7 +1,7 @@
 // The words of the app, in English and German. The language follows the browser.
 const GERMAN = {
   "Chat with the agent": "Chat mit dem Agenten", "About": "Zu", "Message to the agent, e.g. something to note": "Nachricht an den Agenten",
-  "What should the knowledge base know?": "Was soll die Wissensbasis wissen?",
+  "What should the context know?": "Was soll der Kontext wissen?",
   "Ask what is known, or say what to write down. The agent keeps the rules of the Zettelkasten.": "Frag, was bekannt ist, oder sag, was notiert werden soll. Der Agent hält die Regeln des Zettelkastens ein.",
   "What do we know about ": "Was wissen wir über ", "Note that ": "Notier dir: ", "Which notes stand alone?": "Welche Notizen stehen allein?",
   "Tidy up: what is missing, what is there twice?": "Räum auf: Was fehlt, was ist doppelt?",
@@ -12,7 +12,13 @@ const GERMAN = {
   "Picture": "Bild", "Footnote": "Fußnote", "Footnotes": "Fußnoten", "Done": "Erledigt", "Open": "Offen", "Note": "Hinweis", "Tip": "Tipp",
   "Warning": "Warnung", "Important": "Wichtig", "Example": "Beispiel", "Question": "Frage", "Caution": "Vorsicht", "Danger": "Gefahr", "Quote": "Zitat",
   "Notes": "Notizen", "Search": "Suchen", "New note": "Neue Notiz", "Title of the new note": "Titel der neuen Notiz", "Add": "Anlegen", "Cancel": "Abbrechen", "Remove": "Entfernen",
-  "This workspace has no knowledge base yet.": "Dieser Arbeitsbereich hat noch keine Wissensbasis.", "Create knowledge base": "Wissensbasis anlegen",
+  "This workspace has no context yet.": "Dieser Arbeitsbereich hat noch keinen Kontext.", "Create context": "Kontext anlegen",
+  "Context": "Kontext", "Files": "Dateien", "All files": "Alle Dateien", "Nothing here.": "Hier liegt nichts.", "No file yet.": "Noch keine Datei.",
+  "Drop files here or add them with +.": "Zieh Dateien hierher oder füge sie mit + hinzu.", "Adding": "Füge hinzu:", "Drop to add": "Zum Hinzufügen loslassen",
+  "Add files": "Dateien hinzufügen", "This file cannot be shown here.": "Diese Datei kann hier nicht angezeigt werden.", "Agents can still read it.": "Agenten können sie trotzdem lesen.",
+  "Only the beginning is shown.": "Nur der Anfang wird gezeigt.", "Remove this file?": "Diese Datei entfernen?", "Remove file": "Datei entfernen",
+  "Files keep no versions: it is gone afterwards.": "Dateien haben keine Versionen: Sie ist danach weg.", "Choose a file or add one.": "Wähle eine Datei oder füge eine hinzu.",
+  "Files are the context as it came: contracts, price lists, pictures. Every app's agent reads them.": "Dateien sind Kontext, wie er kam: Verträge, Preislisten, Bilder. Die Agenten aller Apps lesen sie.",
   "No note yet.": "Noch keine Notiz.", "Nothing found.": "Nichts gefunden.", "Choose a note or write a new one.": "Wähle eine Notiz oder schreib eine neue.",
   "Write": "Schreiben", "Read": "Lesen", "Graph": "Graph", "View": "Ansicht", "Back": "Zurück", "Title": "Titel",
   "Write in Markdown. Link another note with [[Title]].": "Schreib in Markdown. Verlinke eine andere Notiz mit [[Titel]].",

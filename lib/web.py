@@ -63,7 +63,7 @@ def serve_root(root: Root, args) -> None:
 
 def told(root: Root) -> dict:
     """What every app is handed when it comes in, beside what the host gives: {notes}, the command that resolves
-    the [[links]] of a text to the notes of the knowledge base (note-resolve), as a JSON list of its parts. The app
+    the [[links]] of a text to the notes of the context (note-resolve), as a JSON list of its parts. The app
     runs it with the text on its input; it imports nothing of aios."""
     return {"notes": json.dumps([sys.executable or "python3", str(HOME / "scripts" / "aios.py"), "--root", str(root.folder), "note-resolve"])}
 

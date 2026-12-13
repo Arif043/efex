@@ -2,7 +2,7 @@
 
 > Opened while a text field has the cursor, ↩ on a note writes the link to it into that field where the cursor was.
 
-Part of: [[The knowledge base]]
+Part of: [[The context]]
 
 A link is the note's title in double square brackets. Linking a note should not mean leaving the field one is typing in. So Spotlight remembers that field when it
 opens and can write a link back into it.

@@ -5,7 +5,7 @@
 Part of: [[The root]]
 
 The agent of the workspace is the main agent one level above the apps. It knows every app, hands tasks to
-their agents and keeps the knowledge base. It starts in `<root>/_agent/`, the folder named `chat.folder` in
+their agents and keeps the context. It starts in `<root>/_agent/`, the folder named `chat.folder` in
 aios's own `app.json`.
 
 It is the same role wherever it runs:
