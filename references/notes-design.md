@@ -38,8 +38,9 @@ note in the middle. Without an open note the graph of everything is the page.
 
 ## Layout
 
-Under the large title "Kontext" a segmented control switches between the notes and the files ("Notizen |
-Dateien"). The files half has two columns: one folder at the side (its folders and files, a row back up, "+" to
+Under the large title "Kontext" a segmented control switches between the notes, the files and the agent ("Notizen |
+Dateien | Agent"). The tab Agent shows the chat with the workspace's agent across the middle (`agent-chat wide`),
+the same conversation as the chat beside the notes, whose button is then not shown. The files half has two columns: one folder at the side (its folders and files, a row back up, "+" to
 add, a place to drop files on) and the open file in the middle (a picture, a PDF, or the start of a text). What
 follows is the notes half.
 

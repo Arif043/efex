@@ -8,7 +8,7 @@ import { LitElement, html, nothing } from "../../kit/vendor/lit.js";
 import { linkStyles, tokens } from "../../ui/all.js";
 import { Api, idIn } from "./api.js";
 import "./past.js";
-import { chatPart, keep, wasOpen } from "./chat.js";
+import { agentMain, chatPart, inAgent, keep, wasOpen } from "./chat.js";
 import { Embeds } from "./embeds.js";
 import { main } from "./note.js";
 import { Shelf, browse, fileOf, inFiles, shelfMain } from "./shelf.js";
@@ -165,10 +165,11 @@ export class NotesApp extends LitElement {
 
   render() {
     if (!this.ctx) return html`<div class="wissen">${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</div>`;
-    const at = inFiles(this) ? (fileOf(this) ? "note" : "list") : this.id || this.mode === "graph" ? "note" : "list";
+    const at = inAgent(this) ? "note" : inFiles(this) ? (fileOf(this) ? "note" : "list") : this.id || this.mode === "graph" ? "note" : "list";
     const note = this.problem ? html`<ui-note class="toast" kind="bad" role="alert">${this.problem}</ui-note>` : nothing;
-    const chat = this.chatting && this.ctx.initialized ? chatPart(this) : nothing;
-    return html`<div class="wissen at-${at} ${this.chatting ? "chatting" : ""}" lang=${language}>${this.ctx.initialized ? [sidebar(this), inFiles(this) ? shelfMain(this) : main(this)] : this.welcome()}${chat}${note}
+    const beside = this.chatting && this.ctx.initialized && !inAgent(this);
+    const middle = inAgent(this) ? agentMain(this) : inFiles(this) ? shelfMain(this) : main(this);
+    return html`<div class="wissen at-${at} ${beside ? "chatting" : ""}" lang=${language}>${this.ctx.initialized ? [sidebar(this), middle] : this.welcome()}${beside ? chatPart(this) : nothing}${note}
       <notes-past .api=${this.api} .note=${this.note} what=${this.past} @close=${() => { this.past = ""; }} @changed=${() => this.load().catch(() => {})}></notes-past></div>`;
   }
 }

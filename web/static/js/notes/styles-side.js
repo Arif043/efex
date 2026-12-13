@@ -21,6 +21,11 @@ export const side = css`
 }
 @container (max-width: 700px) { .side .talk { display: inline-flex; } .chat { width: 100%; } }
 .side > header span { display: flex; gap: 6px; }
+/* The tab "Agent": the chat fills the middle, a line at the side says what it is for. */
+.main.agent agent-chat { flex: 1; min-height: 0; }
+.main.agent .bar { display: none; }
+@container (max-width: 700px) { .main.agent .bar { display: flex; padding-bottom: 0; } }
+.side .about { padding: 4px 8px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
 /* Notes or files, and the files of one folder with the one that is open. */
 .side .halves { display: flex; margin-bottom: 12px; }
 .side ui-drop.scroll { display: grid; gap: 12px; align-content: start; }

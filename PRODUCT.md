@@ -42,8 +42,9 @@ control comes from the host's design system (`host/web/ui/`).
   reports, plus eight tiles of the workspace: Context ("Kontext"), Inbox (with a count of what
   waits), Automation, Files, Vault, Record (administrators only), Users and Settings. Tiles can be dragged and
   put into folders; an app's tile has a menu with "Clone", "Name and purpose" and "Remove".
-- The context has a tile of its own, with a segmented control "Notes | Files" ("Notizen | Dateien") under its
-  title. Notes: all notes at the side, one note read or written, the graph of its links. Files: one folder at the
+- The context has a tile of its own, with a segmented control "Notes | Files | Agent" ("Notizen | Dateien | Agent")
+  under its title. Agent: the chat with the workspace's agent fills the middle; it is the same conversation as the
+  chat that can stand beside the notes. Notes: all notes at the side, one note read or written, the graph of its links. Files: one folder at the
   side, the open file in the middle (a picture, a PDF, the start of a text); files are added with "+" or dropped
   onto the list, moved to another folder, and removed only after a question, since they keep no versions. The
   app keeps its own accent (violet) and sets a note in a serif.
