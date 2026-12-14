@@ -5,13 +5,14 @@
 // (layout.js). Beside the tiles lie the widgets chosen in this browser (widget.js): the right mouse button or a
 // long touch beside the tiles opens their gallery (widget-menu.js). The menu has pages, as on a phone (pages.js):
 // each as large as the screen, swiped through, or turned with the arrow keys and the dots under them. A tile
-// carried to the side of the screen turns the page, and beyond the last one it begins a new one. It is the
-// element <aios-home>.
+// carried to the side of the screen turns the page, and beyond the last one it begins a new one: while a tile is
+// carried, the edges of the pages beside this one stand at the sides, and the one it rests at lights up. It is
+// the element <aios-home>.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
 import { arrive, fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
-import { appIcon, picture } from "./icons.js";
+import { appIcon, icon, picture } from "./icons.js";
 import { arranged, idOf, isFolder, isWidget, joined, keep, kept, moved, renamed, resized, toPage, withWidget, withoutWidget } from "./layout.js";
 import { grid, paged } from "./pages.js";
 import { entered } from "./lead.js";
@@ -182,6 +183,7 @@ export class AiosHome extends Page {
     if (toward === this.toward) return;
     this.toward = toward;
     clearTimeout(this.resting);
+    for (const edge of this.renderRoot.querySelectorAll(".edge")) edge.classList.toggle("near", edge.dataset.toward === String(toward));
     const rest = () => {
       this.resting = setTimeout(() => {
         this.turn(this.at + this.toward);
@@ -309,7 +311,11 @@ export class AiosHome extends Page {
       aria-label=${`${t("Page")} ${number + 1}`} aria-current=${number === at ? "page" : nothing} @click=${() => this.turn(number)}></button>`)}</div>` : nothing;
     return html`<div class="menu" @pointerdown=${(event) => drag.down(event)} @pointermove=${(event) => drag.move(event)} @pointerup=${() => drag.up()} @pointercancel=${() => drag.end()}
         @touchmove=${this.staying}>
-        <div class="pager" style=${height} @scroll=${() => this.scrolled()}>${this.pages.map((one, number) => page(one.entries, number))}${page([], this.pages.length, true)}</div>
+        <div class="pages">
+          <div class="pager" style=${height} @scroll=${() => this.scrolled()}>${this.pages.map((one, number) => page(one.entries, number))}${page([], this.pages.length, true)}</div>
+          ${at > 0 ? html`<i class="edge" data-toward="-1" aria-hidden="true">${icon("back")}</i>` : nothing}
+          <i class="edge" data-toward="1" aria-hidden="true">${icon("chevron")}</i>
+        </div>
         ${dots}
         ${opened ? folderOpened(this, opened, tiles) : nothing}
       </div>${this.empty}${this.note}

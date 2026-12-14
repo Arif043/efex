@@ -12,6 +12,26 @@ export const homeStyles = css`
 .pager::-webkit-scrollbar { display: none; }
 .tiles.paged { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; align-content: start; }
 .menu:not(.arranging) .spare { display: none; }
+/* While a tile is carried, the edges of the pages beside this one stand at the sides of the screen, as panes of
+   glass with an arrow: carried there the tile turns the page. The one it rests at grows and lights up while the
+   page is about to turn (home.js TURN_MS). The edge on the right leads to a new page after the last. */
+.pages { position: relative; }
+.edge { position: absolute; top: 8px; bottom: 0; width: 22px; display: grid; place-items: center; border-radius: 14px; pointer-events: none; opacity: 0;
+  color: var(--ink); background: radial-gradient(120% 60% at 50% 0%, var(--glass-light) 0%, transparent 70%), linear-gradient(180deg, var(--glass) 0%, var(--glass-shade) 100%);
+  backdrop-filter: blur(14px) saturate(1.8); -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18), inset 0 0 0 0.5px var(--glass-edge), inset 0 1.5px 1px -0.5px var(--glass-shine); }
+.edge[data-toward="-1"] { left: -12px; transform: translateX(-70%); transform-origin: left; }  /* grows inward */
+.edge[data-toward="1"] { right: -12px; transform: translateX(70%); transform-origin: right; }
+.edge svg.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.menu.arranging .edge { opacity: 1; transform: none; }
+.menu.arranging .edge.near { background: var(--accent-soft); transform: scaleX(1.35); }
+.menu.arranging .edge.near svg.icon { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .edge { transition: opacity 200ms ease-out, transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1), background 200ms; }
+  .menu.arranging .edge.near svg.icon { animation: nudge 600ms ease-in-out infinite alternate; }
+  .edge[data-toward="-1"].near svg.icon { animation-direction: alternate-reverse; }
+  @keyframes nudge { from { translate: -2px 0; } to { translate: 2px 0; } }
+}
 .dots { display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
 .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .dots button::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.35; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
@@ -61,6 +81,9 @@ export const homeStyles = css`
   :host { gap: 40px; }
   .stack { width: 72px; }
   .aim-before::before, .aim-after::after { height: 72px; }
+  .edge { width: 26px; }
+  .edge[data-toward="-1"] { left: -16px; }
+  .edge[data-toward="1"] { right: -16px; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 34px 12px; }
   .tile-name { font-size: 0.82rem; }
 }

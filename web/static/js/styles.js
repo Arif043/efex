@@ -55,7 +55,7 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 .page.agent { display: flex; flex-direction: column; background: var(--bg); padding-bottom: var(--dock-room); }
 /* The wallpaper lies behind this page (styles-wall.js): by default hills under a low sun, whose sky is the
    wall the tiles stand on, so their names stay readable. */
-.page.home { padding: 44px 18px calc(32px + var(--dock-room)); background: var(--wall); display: grid; gap: 30px; align-content: start; }
+.page.home { padding: 44px 18px calc(32px + var(--dock-room)); background: var(--wall); display: grid; gap: 30px; align-content: start; overflow-x: hidden; }  /* the edges of the pages beside (styles-home.js) stand past the sides */
 .page.home > ui-note { width: 100%; max-width: 760px; margin-inline: auto; }
 
 /* The pages are built from the design system (ui/): its accent is the workspace's. Each page is an element
