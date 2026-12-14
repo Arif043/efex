@@ -1,7 +1,9 @@
 // Dragging a tile of the app menu, as on a phone's home screen. A tile that is moved a little way is lifted: a
 // picture of it follows the pointer. On the pages it goes where its picture is held: the cell under the
-// picture's top left corner, as near as the order allows (home.js, pages.js nearest). A tile held with the
-// pointer over the middle of another tile goes into a folder with it instead. In an open folder it stands
+// picture's top left corner, as near as the order allows (home.js, pages.js nearest). A tile whose picture
+// rests on the picture of another tile goes into a folder with it instead. Where it would go is taken only
+// once it has rested there a moment (SETTLE_MS), so the others do not slip away from under a tile that is
+// only passing, and a folder is made only by holding it there a little longer (JOIN_MS). In an open folder it stands
 // before or after the tile it is held over, and outside the folder it leaves it. Carried to the side of the
 // pages it turns them (home.js), and the page beyond the last one is new.
 //
@@ -11,7 +13,9 @@
 // move whose gesture it is. Every element with `data-id` is a tile.
 const LIFT = 8;        // pixels a pointer moves before a tile is lifted
 const REST_MS = 220;   // how long a finger rests on a tile before it lifts it
-const MIDDLE = [0.3, 0.7];  // the part of a tile's width that means "into"
+const ON = 0.4;         // how near the middles of two pictures are, as a part of the picture's width, for "into"
+const SETTLE_MS = 150;  // how long a place is held before the others make room for it
+const JOIN_MS = 420;    // how long a picture rests on another before they make a folder
 
 export class Drag {
   // root: () => the shadow root the tiles lie in. dropped: (id, aim, where), where: the place on the screen the
@@ -22,7 +26,7 @@ export class Drag {
   // put down without going anywhere; the page shows that place. spot: ({ left, top }, id) => the cell of the
   // page in sight a picture with this top left corner is held over.
   constructor(root, dropped, side = () => {}, aimed = () => {}, spot = () => null) {
-    Object.assign(this, { root, dropped, side, aimed, spot, from: null, ghost: null, aim: null, last: null, done: false });
+    Object.assign(this, { root, dropped, side, aimed, spot, from: null, ghost: null, aim: null, pending: null, settling: 0, last: null, done: false });
   }
 
   down(event) {
@@ -78,9 +82,9 @@ export class Drag {
     const panel = this.from.tile.closest(".panel");
     const whole = (tile) => tile.classList.contains("is-folder") || tile.classList.contains("is-widget");
     if (hit && !whole(this.from.tile) && !hit.classList.contains("is-widget") && !hit.closest(".opened")) {  // nothing goes into a widget, neither a folder nor a widget into a folder
-      const picture = (hit.querySelector(".tile-icon") || hit).getBoundingClientRect();
-      const [across, down] = [(x - picture.left) / picture.width, (y - picture.top) / picture.height];
-      if (across > MIDDLE[0] && across < MIDDLE[1] && down > MIDDLE[0] && down < MIDDLE[1]) return { into: hit.dataset.id, tile: hit };
+      const [picture, carried] = [(hit.querySelector(".tile-icon") || hit).getBoundingClientRect(), this.ghost.querySelector(".tile-icon").getBoundingClientRect()];
+      const apart = Math.hypot(picture.left + picture.width / 2 - (carried.left + carried.width / 2), picture.top + picture.height / 2 - (carried.top + carried.height / 2));
+      if (apart < picture.width * ON) return { into: hit.dataset.id, tile: hit };
     }
     if (!panel || !this.within(x, y)) {  // on the pages: where its picture is held. Out of an open folder too.
       const [width, height] = this.from.size;
@@ -102,11 +106,20 @@ export class Drag {
     this.last = { clientX: event.clientX, clientY: event.clientY };
     if (!this.from.tile.closest(".panel")) this.side(event.clientX);
     this.ghost.style.transform = `translate(${event.clientX - this.from.x}px, ${event.clientY - this.from.y}px) scale(1.08)`;
-    const was = this.aim;
-    this.aim = this.aimAt(event.clientX, event.clientY);
+    const seen = this.aimAt(event.clientX, event.clientY);
+    if (key(seen) === key(this.pending ?? this.aim)) return;  // still the same place: its moment goes on
+    clearTimeout(this.settling);
+    this.pending = key(seen) === key(this.aim) ? null : seen;
+    if (this.pending) this.settling = setTimeout(() => this.settle(), seen && "into" in seen ? JOIN_MS : SETTLE_MS);
+  }
+
+  // A place held for its moment becomes where the tile goes: the page shows it.
+  settle() {
+    if (!this.ghost) return;
+    this.aim = this.pending;
+    this.pending = null;
     this.mark(this.aim);
-    const key = (aim) => JSON.stringify(aim, (name, value) => (name === "tile" ? undefined : value));
-    if (key(was) !== key(this.aim)) this.aimed(this.from, this.aim);
+    this.aimed(this.from, this.aim);
   }
 
   // The page under a carried tile turned: what it aims at is looked for again where it is.
@@ -123,6 +136,7 @@ export class Drag {
   }
 
   up() {
+    if (this.pending && !("into" in this.pending)) this.aim = this.pending;  // let go at once: that place; a folder needs its moment
     const { from, aim, ghost } = this;
     const where = ghost?.querySelector(".tile-icon").getBoundingClientRect();  // where its picture was let go
     this.end(Boolean(ghost && aim));  // what makes room stays where it is till the page is drawn anew
@@ -139,7 +153,10 @@ export class Drag {
     this.ghost?.remove();
     this.root().querySelector(".menu")?.classList.remove("arranging");
     clearTimeout(this.from?.rested);
+    clearTimeout(this.settling);
     this.from?.tile.classList.remove("lifted", "held");
-    Object.assign(this, { from: null, ghost: null, aim: null });
+    Object.assign(this, { from: null, ghost: null, aim: null, pending: null });
   }
 }
+
+const key = (aim) => JSON.stringify(aim ?? null, (name, value) => (name === "tile" ? undefined : value));

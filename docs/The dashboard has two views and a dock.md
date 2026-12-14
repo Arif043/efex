@@ -21,7 +21,8 @@ An app's tile carries the number of points its check reports. A tile is dragged 
 another tile to make a folder of the two; the browser keeps how they are arranged. A tile or widget goes where
 it is held: into the cell under the top left corner of its picture, or as near to it as the order of the menu
 allows. While one is carried, the others move to where they would stand, and a pane of glass as large as it
-shows the place it would take. Held with the pointer over the middle of another tile, a tile makes a folder. An app's tile also has a
+shows the place it would take; they move only once it has rested a moment, so nothing slips away from under a
+tile that is passing. A tile whose picture rests on another tile's picture a little longer makes a folder with it. An app's tile also has a
 menu (right mouse button, the menu key, or a long touch) with "Clone", "Name and purpose" and "Remove".
 
 Beside the tiles stand the widgets chosen in this browser: the right mouse button or a long touch beside the
