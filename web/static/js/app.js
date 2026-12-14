@@ -23,6 +23,7 @@ import { lens } from "./lens.js";
 import { Look } from "./look.js";
 import "./record.js";
 import "./settings.js";
+import { smooth } from "./smooth.js";
 import { grown, slide, under } from "./slide.js";
 import { dockStyles } from "./styles-dock.js";
 import { iconStyles } from "./styles-page.js";
@@ -32,6 +33,8 @@ import { styles } from "./styles.js";
 import "./users.js";
 import "./vault.js";
 import { language, t } from "./texts.js";
+
+smooth();  // the wheel glides everywhere in the workspace, its apps too (smooth.js)
 
 const STATE = { state: true };
 // The pages of the workspace itself, by their place in the address: the class of the section that shows each.

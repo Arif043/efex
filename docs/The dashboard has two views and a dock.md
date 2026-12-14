@@ -40,6 +40,10 @@ empty is gone. A new app comes at the end, a new widget first on the page in sig
 
 **The chat** is the conversation with the workspace's agent, which starts in `_agent/` of the root.
 
+What scrolls glides under the wheel and the trackpad, as with Lenis: a turn of the wheel sets where it goes and
+it eases there, its apps too. A finger and the keys scroll as the browser does, and so does everything for
+whoever asked the system for less motion.
+
 **The dock**, as on a phone or a tablet, holds the two views and beside them every app that was started. A
 dot under an icon says the app runs; one bar marks the place you are in. An app opened from the menu fills the
 screen above the dock. Quitting an app from the dock takes its page down; what the app keeps, and what the
@@ -59,4 +63,4 @@ comes up when the pointer meets the bottom edge, and on a device without a point
 - [[The context app keeps its own accent and a serif for notes]] — the tile Context
 - [[A widget shows an app on the home screen after a template]] — the widgets beside the tiles
 
-Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, pages.js, layout.js, drag.js, widget.js, widget-menu.js, dock.js, dock-menu.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md
+Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, pages.js, layout.js, drag.js, widget.js, widget-menu.js, dock.js, dock-menu.js, smooth.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md
