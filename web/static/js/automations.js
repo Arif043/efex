@@ -18,7 +18,7 @@ const own = css`
 export class AiosAutomations extends Page {
   // desk: automations, the events the apps declare, runs, events. sheet: the sheet is open, for a new one or to
   // change the chosen one. chosen: the name of the automation that is shown by itself.
-  static properties = { ...Page.properties, desk: { attribute: false }, sheet: { state: true }, chosen: { state: true } };
+  static properties = { ...Page.properties, desk: { attribute: false }, apps: { attribute: false }, sheet: { state: true }, chosen: { state: true } };
   static styles = [pageStyles, own];
 
   constructor() {
@@ -60,7 +60,7 @@ export class AiosAutomations extends Page {
     const detail = entry && html`<aios-automation-detail .run=${this.run} .desk=${desk} .entry=${entry}
       @back=${() => { this.chosen = ""; }} @edit=${() => { this.sheet = "edit"; }}></aios-automation-detail>`;
     return html`${detail || this.list}
-      <aios-automation .host=${this.host} .desk=${desk} .run=${this.run} .editing=${this.sheet === "edit" ? entry : null} ?open=${Boolean(this.sheet)}
+      <aios-automation .host=${this.host} .desk=${desk} .apps=${this.apps} .run=${this.run} .editing=${this.sheet === "edit" ? entry : null} ?open=${Boolean(this.sheet)}
         @close=${() => { this.sheet = ""; }}></aios-automation>`;
   }
 }

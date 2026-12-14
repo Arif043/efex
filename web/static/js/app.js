@@ -168,7 +168,7 @@ export class AiosApp extends LitElement {
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
       <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<aios-inbox .run=${run} .desk=${desk}></aios-inbox>` : nothing}</section>
-      <section class="page automations" ?hidden=${at !== "automations"}>${desk ? html`<aios-automations .host=${host} .run=${run} .desk=${desk} @chat=${(event) => { this.renderRoot.querySelector("agent-chat").show(event.detail); host.go(AGENT); }}></aios-automations>` : nothing}</section>
+      <section class="page automations" ?hidden=${at !== "automations"}>${desk ? html`<aios-automations .host=${host} .run=${run} .desk=${desk} .apps=${data?.apps || []} @chat=${(event) => { this.renderRoot.querySelector("agent-chat").show(event.detail); host.go(AGENT); }}></aios-automations>` : nothing}</section>
       <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<aios-settings .host=${host} .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
         .dockMode=${this.dockMode} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></aios-settings>` : nothing}</section>
       <section class="page users" ?hidden=${at !== "users"}><aios-users .host=${host} ?active=${at === "users"}></aios-users></section>

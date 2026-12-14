@@ -51,10 +51,10 @@ function driver(sheet) {
 }
 
 export class AiosAutomation extends Page {
-  // desk: the events the apps declare. open: the sheet is shown. editing: the automation that is changed, none for a new one.
+  // desk: the events the apps declare. apps: the apps of the root, for their icons. open: the sheet is shown. editing: the automation that is changed, none for a new one.
   // agents: the agents installed on this computer, with their models. agent: the one chosen, or "auto".
   // triggers: what starts it, as it stands in the sheet now.
-  static properties = { ...Page.properties, desk: { attribute: false }, open: { type: Boolean }, editing: { attribute: false },
+  static properties = { ...Page.properties, desk: { attribute: false }, apps: { attribute: false }, open: { type: Boolean }, editing: { attribute: false },
     agents: { state: true }, agent: { state: true }, triggers: { state: true } };
   static styles = [pageStyles, css`:host { display: contents; }`];  // it lies over the page and takes no place in it
 
@@ -101,7 +101,7 @@ export class AiosAutomation extends Page {
         <ui-row label=${t("Name")}><ui-input class="long" name="title" label=${t("Name")} .value=${editing?.title || editing?.name || ""} placeholder=${t("e.g. Morning briefing")} required></ui-input></ui-row>
         <ui-row wide label=${t("Prompt")}><ui-text name="prompt" rows="4" label=${t("Prompt")} .value=${editing?.prompt || ""} placeholder=${t("Task for the agent of the workspace")} required></ui-text></ui-row>
       </ui-group>
-      <aios-trigger .desk=${this.desk} .triggers=${this.triggers} kind=${editing && !this.triggers.length ? "manual" : "schedule"} @triggers=${(event) => { this.triggers = event.detail; }}></aios-trigger>
+      <aios-trigger .desk=${this.desk} .apps=${this.apps} .triggers=${this.triggers} kind=${editing && !this.triggers.length ? "manual" : "schedule"} @triggers=${(event) => { this.triggers = event.detail; }}></aios-trigger>
       <ui-group>${driver(this)}
         <ui-row label=${t("Mode")}><ui-segmented name="mode" label=${t("Mode")} .options=${MODES.map((mode) => [mode, t(mode)])} .value=${editing?.mode || "confirm"}></ui-segmented></ui-row>
         ${byEvent ? queue : nothing}
