@@ -16,7 +16,7 @@ aios.py update ~/Downloads/shop-2.zip
   reaches it only with `update`. Apps of one skill (clones) share one copy.
 - **Looked at before it comes in.** `add --look` prints as JSON what the skill brings beside its pages:
   commands, webhooks, servers it talks to, a worker, secrets. In the dashboard an administrator sees this before
-  "Add"; the same sheet updates a skill that is there.
+  "Add", in Settings, Apps; "Update" in the row of an app takes only a new version of that app's skill.
 - **Checked.** One `app.json`, at the top or in the one folder there; no path out of a ZIP, no link in one, no
   link out of a skill; at most 1 GB and 50,000 files unpacked. Nothing of the root changes before all of it held.
 - **A new version replaces the folder as a whole**, and the working directories of its apps, with their data,

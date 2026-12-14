@@ -1,7 +1,10 @@
 // The settings of the workspace, as grouped lists: its name, how it looks on this device, its apps, when the
-// agent may call and whose voice it has. It is the element <aios-settings>.
+// agent may call and whose voice it has. An administrator adds an app there and updates one (install.js). It is
+// the element <aios-settings>.
 import { css, html, nothing } from "../kit/vendor/lit.js";
+import { myself } from "./accounts.js";
 import { calling } from "./calling.js";
+import "./install.js";
 import { voicing } from "./voicing.js";
 import { display } from "./display.js";
 import { appIcon } from "./icons.js";
@@ -20,8 +23,17 @@ export class AiosSettings extends Page {
   // data: the root and its apps. desk: when the agent may call and its voice. worn: the look that is worn, look:
   // who changes it (look.js). dockMode: how the dock behaves; another one is asked for with the event "dock".
   static properties = { ...Page.properties, data: { attribute: false }, desk: { attribute: false }, worn: { attribute: false },
-    look: { attribute: false }, dockMode: {} };
+    look: { attribute: false }, dockMode: {}, admin: { state: true } };
   static styles = [pageStyles, iconStyles, wallPicture, own];
+
+  connectedCallback() {
+    super.connectedCallback();
+    myself().then((me) => { this.admin = Boolean(me.admin); }, () => {});  // only an administrator takes apps in
+  }
+
+  installing(app = null) {
+    this.renderRoot.querySelector("aios-install").start(app);
+  }
 
   get workspace() {
     const save = (event) => this.act("rename", [], { title: event.currentTarget.closest("ui-row").querySelector("ui-input").value.trim() });
@@ -29,15 +41,20 @@ export class AiosSettings extends Page {
     return group("Workspace", [cell(nothing, t("Name"), "", name), cell(nothing, t("Folder"), this.data.root, nothing)]);
   }
 
+  // For an administrator first a new app, then every app with its folder and a new version of each.
   get apps() {
     const { apps } = this.data;
-    const rows = apps.length ? apps.map((app) => cell(appIcon(app, "small"), app.title, [app.purpose, app.folder].filter(Boolean).join(" · "), nothing))
+    const update = (app) => (this.admin ? html`<ui-button @click=${() => this.installing(app)}>${t("Update")}</ui-button>` : nothing);
+    const rows = apps.length ? apps.map((app) => cell(appIcon(app, "small"), app.title, [app.purpose, app.folder].filter(Boolean).join(" · "), update(app)))
       : cell(nothing, t("No app yet."), "", nothing);
-    return group("Apps", rows, html`${t("Add one in a terminal:")} <code>aios.py add &lt;skill&gt; &lt;folder&gt;</code>`);
+    const adding = this.admin ? html`<ui-row press label=${t("Add app …")} @click=${() => this.installing()}></ui-row>` : nothing;
+    const foot = this.admin ? "From a ZIP file or a Git repository. Clones of one skill share it: an update reaches all of them." : "An administrator adds and updates apps.";
+    return group("Apps", html`${adding}${rows}`, t(foot));
   }
 
   render() {
-    return html`<h1>${t("Settings")}</h1>${this.workspace}${display(this)}${this.apps}${calling(this)}${voicing(this)}${this.note}`;
+    return html`<h1>${t("Settings")}</h1>${this.workspace}${display(this)}${this.apps}${calling(this)}${voicing(this)}${this.note}
+      <aios-install base=${this.host.base}></aios-install>`;
   }
 }
 

@@ -136,10 +136,11 @@ repository (`.git`, `__pycache__` and the like are left out), and the host serve
 So a workspace is whole in its folder, and a change to the folder a skill came from reaches it only with
 `update`.
 
-- **In the dashboard** an administrator adds an app under the tiles ("Add app"): a ZIP file or a Git address.
-  Nothing is added before the page has shown what the skill brings: its commands, the addresses anybody outside
-  may call, the servers its pages talk to, a command that keeps running, the keys it needs. An app runs on this
-  computer with the rights of the workspace. If the skill is there already, the same sheet updates it.
+- **In the dashboard** an administrator adds an app in Settings, Apps ("Add app …"), from a ZIP file or a Git
+  address, and updates one with "Update" in its row. Nothing changes before the page has shown what the skill
+  brings: its commands, the addresses anybody outside may call, the servers its pages talk to, a command that
+  keeps running, the keys it needs. An app runs on this computer with the rights of the workspace. An update
+  takes only a new version of that app's skill, and reaches every clone of it.
 - **What is checked:** one `app.json`, at the top or in the one folder there; no path out of the ZIP, no link in
   it, and in no skill a link out of the skill; at most 1 GB and 50,000 files unpacked.
 - **A root of an older aios** named skills anywhere on the computer. The first command run on it copies each into

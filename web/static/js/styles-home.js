@@ -41,7 +41,6 @@ export const homeStyles = css`
 .name:focus-visible { outline: 3px solid var(--accent-soft); }
 .tile-name { font-size: 0.75rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .badge { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--badge); color: #fff; font-style: normal; font-size: 0.8rem; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
-.adding { display: flex; justify-content: center; }
 .hint { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--material); border-radius: var(--radius); color: var(--muted); text-shadow: none; }
 @media (min-width: 720px) {
   :host { gap: 40px; }

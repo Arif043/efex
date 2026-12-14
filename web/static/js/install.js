@@ -1,8 +1,9 @@
-// Taking a new app into the workspace from a page: a ZIP file or the address of a Git repository. First the
-// skill is looked at and nothing changes: who it is and what it may do beside its pages (commands, addresses
-// anybody outside may call, servers it talks to, a command that keeps running, keys it needs). Then it is added,
-// or, if the skill is here already, its new version replaces the old one and its apps keep their data. Only an
-// administrator sees this: an app brings code that runs on this computer. It is the element <aios-install>.
+// Taking an app into the workspace from a page, or a new version of one: a ZIP file or the address of a Git
+// repository. First the skill is looked at and nothing changes: who it is and what it may do beside its pages
+// (commands, addresses anybody outside may call, servers it talks to, a command that keeps running, keys it
+// needs). Then it is added, or, if the skill is here already, its new version replaces the old one and its apps
+// keep their data. Only an administrator is offered this (Settings, Apps): an app brings code that runs on this
+// computer. It is the element <aios-install>, a sheet that start() opens.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { checked } from "../kit/session.js";
 import { Page, say } from "./page.js";
@@ -37,16 +38,22 @@ function brought(seen) {
 }
 
 export class AiosInstall extends Page {
-  static properties = { ...Page.properties, base: {}, open: { state: true }, way: { state: true }, file: { state: true }, address: { state: true }, seen: { state: true }, busy: { state: true } };
+  // target: the app whose new version is taken, or null for a new app.
+  static properties = { ...Page.properties, base: {}, open: { state: true }, target: { state: true }, way: { state: true }, file: { state: true }, address: { state: true }, seen: { state: true }, busy: { state: true } };
   static styles = [pageStyles, menuStyles];
 
   constructor() {
     super();
-    Object.assign(this, { open: false, way: "zip", file: null, address: "", seen: null, busy: false });
+    Object.assign(this, { open: false, target: null, way: "zip", file: null, address: "", seen: null, busy: false });
+  }
+
+  // Opens the sheet: for a new app, or with an app of the workspace ({title, skill}) for its new version.
+  start(target = null) {
+    Object.assign(this, { open: true, target, way: "zip", file: null, address: "", seen: null, busy: false, problem: "" });
   }
 
   reset() {
-    Object.assign(this, { open: false, way: "zip", file: null, address: "", seen: null, busy: false, problem: "" });
+    Object.assign(this, { open: false, target: null, way: "zip", file: null, address: "", seen: null, busy: false, problem: "" });
   }
 
   get source() {
@@ -68,7 +75,13 @@ export class AiosInstall extends Page {
 
   async look() {
     if (this.way === "zip" ? !this.file : !this.address.trim()) return;
-    this.seen = await this.step("look");
+    const seen = await this.step("look");
+    const wanted = this.target?.skill.split("/").pop();
+    if (seen && wanted && seen.name !== wanted) {  // another skill than the app's: nothing to update with
+      this.problem = t("This is “{found}”, not a new version of “{app}”.").replace("{found}", seen.title).replace("{app}", this.target.title);
+      return;
+    }
+    this.seen = seen;
   }
 
   async take() {
@@ -96,8 +109,8 @@ export class AiosInstall extends Page {
 
   get shown() {
     const { seen } = this;
-    const here = seen.here
-      ? html`<ui-note>${t("This app is here already. Its new version replaces the old one; its data stays.")}${seen.apps.length ? ` (${seen.apps.join(", ")})` : ""}</ui-note>` : nothing;
+    const said = this.target ? "Its new version replaces the old one; the data of its apps stays." : "This app is here already. Its new version replaces the old one; its data stays.";
+    const here = seen.here ? html`<ui-note>${t(said)}${seen.apps.length ? ` (${seen.apps.join(", ")})` : ""}</ui-note>` : nothing;
     return html`<ui-group heading=${seen.title}>${seen.description ? html`<ui-row wide label=${seen.description}></ui-row>` : nothing}</ui-group>${here}${brought(seen)}`;
   }
 
@@ -106,12 +119,13 @@ export class AiosInstall extends Page {
     const act = this.seen
       ? html`<ui-button slot="end" kind="filled" ?disabled=${this.busy} @click=${() => this.take()}>${t(this.seen.here ? "Update" : "Add")}</ui-button>`
       : html`<ui-button slot="end" kind="filled" ?disabled=${!ready || this.busy} @click=${() => this.look()}>${t(this.busy ? "Looking …" : "Look at it")}</ui-button>`;
-    return html`<ui-sheet open heading=${t("Add app")} @close=${() => this.reset()}>${this.note}${this.asking}${this.seen ? this.shown : nothing}
+    const heading = this.target ? `${t("Update")}: ${this.target.title}` : t("Add app");
+    return html`<ui-sheet open heading=${heading} @close=${() => this.reset()}>${this.note}${this.asking}${this.seen ? this.shown : nothing}
       <ui-button slot="start" @click=${() => this.reset()}>${t("Cancel")}</ui-button>${act}</ui-sheet>`;
   }
 
   render() {
-    return html`<ui-button kind="quiet" @click=${() => { this.open = true; }}>${t("Add app")}</ui-button>${this.open ? this.sheet : nothing}`;
+    return this.open ? this.sheet : nothing;
   }
 }
 

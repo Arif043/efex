@@ -12,8 +12,9 @@ rules that always apply and the exact command line. Every command explains itsel
   adds.
 - **"Add a user" / "who may sign in":** the app Users in the dashboard, for an administrator, or
   `users add <name>`. Never type a password for the user and never ask for one in the chat.
-- **"Add an app" / "install this ZIP":** an administrator does it in the dashboard, "Add app" under the tiles,
-  from a ZIP file or a Git address, and sees there first what the app brings. From the command line: see
+- **"Add an app" / "install this ZIP":** an administrator does it in the dashboard, Settings, Apps
+  ("Add app …", or "Update" in the row of an app), from a ZIP file or a Git address, and sees there first what the
+  app brings. From the command line: see
   `delegating.md`, "Hook this skill in".
 - **Starting, stopping, moving the dashboard:** `README.md` of aios, "The service".
 

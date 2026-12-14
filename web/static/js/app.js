@@ -161,7 +161,7 @@ export class AiosApp extends LitElement {
     const { host, run, data, desk } = this;
     const left = (event) => { this.running = this.running.filter((name) => name !== event.detail); };
     return html`<section class="page home" ?hidden=${at !== "home"}>${data ? html`<aios-home .host=${host} .run=${run} .data=${data} .open=${this.open} waiting=${desk?.items.length || 0}
-          @origin=${(event) => { this.origin = event.detail; }} @removed=${left} @installed=${() => this.load().catch(() => {})}></aios-home>` : nothing}
+          @origin=${(event) => { this.origin = event.detail; }} @removed=${left}></aios-home>` : nothing}
         ${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</section>
       <section class="page agent" ?hidden=${at !== "agent"}>
         <agent-chat wide .base=${host.base} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title} @done=${() => this.glance()}
@@ -170,7 +170,7 @@ export class AiosApp extends LitElement {
       <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<aios-inbox .run=${run} .desk=${desk}></aios-inbox>` : nothing}</section>
       <section class="page automations" ?hidden=${at !== "automations"}>${desk ? html`<aios-automations .host=${host} .run=${run} .desk=${desk} .apps=${data?.apps || []} @chat=${(event) => { this.renderRoot.querySelector("agent-chat").show(event.detail); host.go(AGENT); }}></aios-automations>` : nothing}</section>
       <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<aios-settings .host=${host} .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
-        .dockMode=${this.dockMode} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></aios-settings>` : nothing}</section>
+        .dockMode=${this.dockMode} @installed=${() => this.load().catch(() => {})} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></aios-settings>` : nothing}</section>
       <section class="page users" ?hidden=${at !== "users"}><aios-users .host=${host} ?active=${at === "users"}></aios-users></section>
       <section class="page vault" ?hidden=${at !== "vault"}><aios-vault .host=${host} .run=${run} ?active=${at === "vault"}></aios-vault></section>
       <section class="page record" ?hidden=${at !== "record"}><aios-record .host=${host} .changed=${desk} ?active=${at === "record"}></aios-record></section>

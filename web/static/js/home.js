@@ -14,8 +14,6 @@ import { Page, say } from "./page.js";
 import { homeStyles } from "./styles-home.js";
 import { iconStyles, pageStyles } from "./styles-page.js";
 import { t } from "./texts.js";
-import { myself } from "./accounts.js";
-import "./install.js";
 import "./tile-menu.js";
 
 // The context is drawn by a module of the workspace itself, mounted like the module of an app.
@@ -35,7 +33,7 @@ export class AiosHome extends Page {
   // data: the root and its apps. open: name -> how many points an app's check reports, the number on its tile. waiting: how much waits in the inbox.
   // layout: how the tiles are arranged, as this browser keeps it. opened: the folder that is open, or "".
   static properties = { ...Page.properties, data: { attribute: false }, open: { attribute: false }, waiting: { type: Number },
-    layout: { state: true }, opened: { state: true }, admin: { state: true } };
+    layout: { state: true }, opened: { state: true } };
   static styles = [pageStyles, iconStyles, homeStyles];
 
   constructor() {
@@ -87,7 +85,6 @@ export class AiosHome extends Page {
 
   firstUpdated() {
     arrive(this.renderRoot);
-    myself().then((me) => { this.admin = Boolean(me.admin); }, () => {});  // only an administrator takes new apps in
   }
 
   updated(changed) {
@@ -122,7 +119,6 @@ export class AiosHome extends Page {
   }
 
   // own: a tile of the workspace itself. An app's tile has a menu besides: clone, name and purpose, remove.
-  // Below the tiles an administrator adds an app (install.js).
   tile(id, { app, target, title, badge, own }) {
     const on = own ? { click: (event) => { if (!this.drag.done) this.start(event.currentTarget, target); } } : this.menuOf(app, target);
     return html`<li data-id=${id}><a class="tile" draggable="false" role="link" tabindex="0" title=${app.purpose || nothing} aria-haspopup=${own ? nothing : "menu"} @click=${on.click} @keydown=${entered}
@@ -135,7 +131,7 @@ export class AiosHome extends Page {
     const { data } = this;
     if (data.initialized && data.apps.length) return nothing;
     return data.initialized
-      ? html`<p class="hint">${t(this.admin ? "No app yet. Add one from a ZIP file or a Git repository." : "No app yet. An administrator adds them.")}</p>`
+      ? html`<p class="hint">${t("No app yet. An administrator adds one under Settings, Apps.")}</p>`
       : html`<p class="hint">${t("This folder is no workspace yet.")}<code>${data.root}</code>
           <ui-button kind="filled" @click=${() => this.act("init")}>${t("Create workspace")}</ui-button></p>`;
   }
@@ -150,7 +146,6 @@ export class AiosHome extends Page {
         <ul class="tiles">${layout.map((entry) => (isFolder(entry) ? folderTile(this, entry, tiles) : this.tile(entry, tiles.get(entry))))}</ul>
         ${opened ? folderOpened(this, opened, tiles) : nothing}
       </div>${this.empty}${this.note}
-      ${this.admin && data.initialized ? html`<div class="adding"><aios-install base=${this.host.base}></aios-install></div>` : nothing}
       <aios-app-actions .run=${this.run}></aios-app-actions>`;
   }
 }
