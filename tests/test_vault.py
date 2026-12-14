@@ -16,7 +16,7 @@ from test_desk import DeskBase
 import vault_commands  # noqa: E402
 from desk import Desk  # noqa: E402
 from key_rings import KeyFile, Keychain, key_ring  # noqa: E402
-from root import RootError  # noqa: E402
+from root import Mount, RootError  # noqa: E402
 from vault import EntryName, Vault  # noqa: E402
 
 SEALS = unittest.skipUnless(importlib.util.find_spec("cryptography"), "needs requirements.txt")
@@ -95,6 +95,40 @@ class TestVault(VaultBase):
         self.assertEqual(vault_commands.view(self.root)["entries"], [])
         with self.assertRaises(RootError):
             self.run_command(vault_commands.vault_remove, name="google-ai")
+
+
+@SEALS
+class TestAppSecrets(VaultBase):
+    """An app that names a secret in its contract gets the entry <app>.<secret> from the host."""
+    def setUp(self):
+        super().setUp()
+        skill = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (skill / "app.json").write_text(json.dumps({"name": "vizyon-blog", "title": "Blog", "cli": ["python", "blog.py"], "static": "web",
+                                                    "secrets": {"key": {"env": "VIZYON_BLOG_KEY", "title": "API key of the website"}}}))
+        self.root.save("Agency", [Mount("blog", str(skill), "blog"), Mount("news", str(skill), "news", "News")])
+
+    def test_an_app_gets_its_own_entry_once_it_is_in_the_vault(self):
+        given = vault_commands.kept(self.root)
+        self.assertEqual(given("blog", "key"), "")
+        self.put("blog.key", "blog-secret")
+        self.assertEqual((given("blog", "key"), given("news", "key")), ("blog-secret", ""))
+
+    def test_the_vault_names_what_apps_need_and_do_not_have_and_never_a_value(self):
+        self.put("blog.key", "blog-secret")
+        shown = vault_commands.view(self.root)
+        self.assertEqual([(entry["name"], entry["app"], entry["title"]) for entry in shown["missing"]], [("news.key", "News", "API key of the website")])
+        self.assertEqual(shown["entries"][0]["used"], ["Blog"])
+        said = self.run_command(vault_commands.vault)
+        self.assertIn("missing: news.key", said)
+        self.assertNotIn("blog-secret", said + json.dumps(shown))
+        with self.assertRaisesRegex(RootError, "used by: Blog"):
+            self.run_command(vault_commands.vault_remove, name="blog.key")
+
+    def test_a_vault_that_cannot_be_opened_here_gives_nothing(self):
+        self.put("blog.key", "blog-secret")
+        for key in self.keys.glob("*.key"):
+            key.unlink()
+        self.assertEqual(vault_commands.kept(self.root)("blog", "key"), "")
 
 
 class TestKeyRings(unittest.TestCase):

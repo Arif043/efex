@@ -22,7 +22,7 @@ from typing import Iterator
 
 from host import mounted
 
-
+import vault_commands
 from apps import contract
 from desk import Desk, Inbox
 from root import MARKERS, Root, RootError
@@ -66,7 +66,8 @@ def _through_host(inbox: Inbox, url: str, token: str, name: str, task: str, agen
 def _here(inbox: Inbox, root: Root, name: str, task: str, agent: str) -> Iterator[dict]:
     mount = root.mount(name)
     with tempfile.TemporaryDirectory(prefix="aios-ask-") as files:
-        app = mounted(root.skill_of(mount), root.workdir_of(mount), Path(files), markers=MARKERS)
+        app = mounted(root.skill_of(mount), root.workdir_of(mount), Path(files), name=mount.name, markers=MARKERS,
+                      secrets=vault_commands.kept(root))
         try:
             for event in app.chat.stream(agent, task):
                 allowed = event.kind == "ask" and permitted(inbox, name, event.text)

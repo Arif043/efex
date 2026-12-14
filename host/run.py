@@ -38,12 +38,14 @@ LOOK_SECONDS = 60
 
 
 def mounted(skill: Path, workdir: Path, files: Path, idle_seconds: float = 900, address: dict | None = None,
-            name: str = "", markers: tuple = ()) -> Mounted:
+            name: str = "", markers: tuple = (), secrets=None) -> Mounted:
     """The app of a skill for one working directory. files: where its chats keep attached files.
-    markers: names of files that mark the folder the apps are composed in (chat.py)."""
+    markers: names of files that mark the folder the apps are composed in (chat.py).
+    secrets: (app, name) -> value, what the composer keeps for the secrets an app's contract names (cli.py)."""
     app = load(skill)
     logs = Spool(files / "_logs" / f"{name or app.name}.jsonl")
-    cli = Cli(app, workdir, env=logs.env)
+    kept = (lambda secret: secrets(name or app.name, secret)) if secrets and app.secrets else None
+    cli = Cli(app, workdir, env=logs.env, secrets=kept)
     chat = agent_chat(app, cli, workdir, Pool(idle_seconds), address, markers)
     helper = lambda subagent: helper_chat(app, workdir, Pool(idle_seconds), subagent, markers)  # noqa: E731
     return Mounted(app, cli, chat, Attachments(files / (name or app.name), app.attached), name or app.name, helper, logs)
@@ -118,7 +120,7 @@ def _remembering(host: Host, mount) -> None:
 def _mounting(host: Host, apps, address: str, files: Path, idle_seconds: float) -> Mounting:
     """Who keeps the apps of this host as 'apps' names them: a dict, or a function that gives one."""
     reach = {"HOST_URL": address, "HOST_TOKEN": host.token}
-    make = lambda prefix, entry: mounted(entry[0], entry[1], files, idle_seconds, reach, prefix.rsplit("/", 1)[-1], *entry[2:])  # noqa: E731
+    make = lambda prefix, entry: mounted(entry[0], entry[1], files, idle_seconds, reach, prefix.rsplit("/", 1)[-1], *entry[2:], secrets=host.secrets)  # noqa: E731
     joined = lambda prefix, mount: (_heard(host, mount), _remembering(host, mount), _subscribed(host, address, prefix, mount, True), host.workers.start(prefix, mount),  # noqa: E731
                                     lent(mount.app.folder, mount.app.subagents))
     broken = lambda prefix, error: host.note(prefix.rsplit("/", 1)[-1], "error", "mount", f"The app could not be mounted: {error}")  # noqa: E731
@@ -154,18 +156,20 @@ def _announced(title: str, address: str, listen: Listen, people: list, open_brow
 
 
 def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_browser: bool = False,
-          subscriber=None, cursors=None, keeper=None, told: dict | None = None, finder=None) -> int:
+          subscriber=None, cursors=None, keeper=None, told: dict | None = None, finder=None, secrets=None) -> int:
     """Serves until Ctrl+C or a kill. apps: as host_of takes them, or a function that gives them: it is asked
     again while the host runs, and the apps follow what it names. listen: where, and the accounts of who may
     sign in. subscriber: a function host -> events.Subscriber; with one, the apps' events are fetched and delivered.
     keeper: a keeping.Keeper; with one, the chats of the apps it names are kept. told: further values for the
     placeholders of lifecycle.onMounted, the same for every app, e.g. {"notes": …} of aios. finder: (words, language)
-    -> [{"kind", "title", "detail", "open"}], what Spotlight finds on every page (GET /spotlight); without one, nothing."""
+    -> [{"kind", "title", "detail", "open"}], what Spotlight finds on every page (GET /spotlight); without one, nothing.
+    secrets: (app, name) -> value of a secret an app's contract names, e.g. from a vault; without one, apps keep
+    their secrets themselves."""
     server = Server(listen.checked())
     address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
     host = replace(host_of({}, files, idle_seconds, address), public=f"https://{listen.names[0]}" if listen.names else address,
-                   keeper=keeper, answers=Answers(), told=dict(told or {}), finder=finder)
+                   keeper=keeper, answers=Answers(), told=dict(told or {}), finder=finder, secrets=secrets)
     host = _started(replace(host, access=server.access(host.token)), apps, address, files, idle_seconds, subscriber, cursors)
     _announced(title, address, listen, server.accounts.names(), open_browser)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told

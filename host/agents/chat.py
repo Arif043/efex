@@ -22,11 +22,11 @@ from .router import AUTO, RoundRobin, handover
 
 class AgentChat:
     def __init__(self, agents: list[Agent], pool: Pool, cwd: Path, *, preamble: Callable[[], str] = str,
-                 env: dict | None = None, tidy: Callable[[Event], Event] = lambda event: event,
+                 env: dict | Callable[[], dict] | None = None, tidy: Callable[[Event], Event] = lambda event: event,
                  gate: Callable[[], str] = str, before: Callable[[], object] = lambda: None,
                  router: RoundRobin | None = None, spawn=subprocess.Popen) -> None:
         """preamble: text put before the first message of a conversation (what the agent is here for).
-        env: variables added to the agent's environment. tidy: last word on every event shown.
+        env: variables added to the agent's environment, or a function that gives them when an agent starts. tidy: last word on every event shown.
         gate: asked after every answer; if it returns text, that is open work and the agent gets
         one more turn for it. It works like a stop hook, for every agent and without their hooks.
         before: called when a message of the user comes, before the agent sees it, e.g. so that the gate
@@ -52,7 +52,7 @@ class AgentChat:
         """chat: told to the agent's commands as HOST_CHAT, so what they start can say whom it works for."""
         cwd = self._cwd if self._cwd.is_dir() else Path.home()
         process = self._spawn(talk.agent.command(talk.session, talk.model), cwd=cwd,
-                              env={**os.environ, **self._env, "HOST_CHAT": chat}, text=True, stdin=subprocess.PIPE,
+                              env={**os.environ, **(self._env() if callable(self._env) else self._env), "HOST_CHAT": chat}, text=True, stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         return Running(talk.agent, process)
 

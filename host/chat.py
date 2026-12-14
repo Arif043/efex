@@ -88,7 +88,8 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
     markers: names of files that mark the folder the apps are composed in: what stands in the instruction files
     from there down reaches the agent."""
     call, helpers = cli.quoted(), subagents(app.folder, app.subagents)
-    env = {**cli.env, **({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, helpers)}
+    fixed = {**({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, helpers)}
+    env = lambda: {**cli.environment(), **fixed}  # noqa: E731  the secrets as they are when an agent starts
 
     def tidy(event: Event) -> Event:  # tool lines without the long paths of command and skill
         if event.kind != TOOL:

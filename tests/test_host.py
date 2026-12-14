@@ -93,6 +93,27 @@ class TestContract(SkillBase):
             with self.assertRaisesRegex(HostError, word):
                 load(self.skill)
 
+    def test_secrets_are_given_to_every_call_as_they_are_now_and_named_also_while_missing(self):
+        self.write({**CONTRACT, "secrets": {"key": {"env": "NOTES_KEY", "title": {"en": "API key", "de": "API-Schlüssel"}}}})
+        app, held, seen = load(self.skill), {}, []
+        self.assertEqual((app.secrets["key"].env, app.secrets["key"].title["de"]), ("NOTES_KEY", "API-Schlüssel"))
+        run = lambda command, **given: seen.append(given["env"]) or type("Done", (), {"returncode": 0, "stdout": "{}", "stderr": ""})()  # noqa: E731
+        cli = Cli(app, self.skill, run=run, secrets=lambda name: held.get(name, ""))
+        cli.call(["show"])
+        held["key"] = "sealed-value"
+        cli.call(["show"])
+        self.assertEqual([env["NOTES_KEY"] for env in seen], ["", "sealed-value"])
+        self.assertNotIn("sealed-value", cli.quoted())
+        chat = agent_chat(app, cli, self.skill, Pool(60))
+        self.assertEqual(chat._env()["NOTES_KEY"], "sealed-value")  # an agent that starts gets it, never its arguments
+        self.assertNotIn("NOTES_KEY", Cli(app, self.skill, run=run).environment())  # without a composer that keeps it: nothing
+
+    def test_a_secret_needs_a_plain_name_and_a_variable(self):
+        for bad in ({"Key": {"env": "A"}}, {"key": {"env": "lower"}}, {"key": "A"}, ["key"]):
+            self.write({**CONTRACT, "secrets": bad})
+            with self.assertRaisesRegex(HostError, "secrets"):
+                load(self.skill)
+
     @unittest.skipUnless(testing, "needs requirements.txt")
     def test_a_page_may_talk_to_the_servers_the_contract_names_and_to_no_other(self):
         from types import SimpleNamespace

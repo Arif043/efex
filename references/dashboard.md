@@ -37,6 +37,8 @@ Keys of providers and tokens lie sealed in the vault of the workspace. `vault` l
 a value, and you never need one: what uses an entry, like the voice in a call, takes it itself. If something
 needs a key that is not there, tell the user its name and that they put it in under Vault in the dashboard, or
 with `vault-set <name>` in a terminal. Never ask for a key in the chat, and never write one into a note.
+An app that names a secret in its contract takes it from the entry `<app>.<secret>`, e.g. `blog.key`; what an app
+needs and the vault lacks, `vault` prints as `missing:`.
 
 ## What aios writes
 

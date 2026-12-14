@@ -66,6 +66,7 @@ const GERMAN = {
   "The agent calls for what cannot wait. Outside these times, and switched off, what it says goes to the inbox.": "Der Agent ruft an, wenn etwas nicht warten kann. In der Ruhezeit und ausgeschaltet landet, was er sagt, im Eingang.",
   "Vault": "Tresor", "Entries": "Einträge", "New entry": "Neuer Eintrag", "Value": "Wert", "New value": "Neuer Wert", "Replace": "Ersetzen", "The vault is empty.": "Der Tresor ist leer.",
   "changed": "geändert", "used by": "genutzt von", "Remove this entry?": "Diesen Eintrag entfernen?", "Kept in the vault.": "Im Tresor gesichert.",
+  "Needed by apps": "Von Apps benötigt", "An app takes its key from the vault under this name.": "Eine App nimmt ihren Schlüssel unter diesem Namen aus dem Tresor.",
   "A name in lower case, e.g. google-ai. The value is sealed and never shown again.": "Ein Name in Kleinbuchstaben, z. B. google-ai. Der Wert wird verschlüsselt und nie wieder angezeigt.",
   "The key of the vault lies in the keychain of this computer, not in the workspace.": "Der Schlüssel des Tresors liegt im Schlüsselbund dieses Computers, nicht im Arbeitsbereich.",
   "The key of the vault lies in a file of this computer's user, not in the workspace.": "Der Schlüssel des Tresors liegt in einer Datei des Benutzers dieses Computers, nicht im Arbeitsbereich.",

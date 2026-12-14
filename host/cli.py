@@ -8,6 +8,7 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
+from typing import Callable
 
 from .contract import App, HostError
 
@@ -36,13 +37,18 @@ def positional(value) -> str:
 
 
 class Cli:
-    def __init__(self, app: App, workdir: Path, run=subprocess.run, env: dict | None = None) -> None:
-        """env: variables added to the environment of every call, e.g. where the app logs to (logs.py)."""
+    def __init__(self, app: App, workdir: Path, run=subprocess.run, env: dict | None = None,
+                 secrets: Callable[[str], str] | None = None) -> None:
+        """env: variables added to the environment of every call, e.g. where the app logs to (logs.py).
+        secrets: name -> value of a secret the contract names, asked at every call, so a value put in while
+        the host runs is there at once. Its variable is given also when the value is missing, empty: the
+        app learns that its composer keeps it."""
         program = [sys.executable or "python3" if part == "python" else part for part in app.cli]
         program = [str(app.folder / part) if (app.folder / part).is_file() else part for part in program]
         self._head = program + ([app.workdir_option, str(workdir)] if app.workdir_option else [])
         self._app, self._run = app, run
         self.env = dict(env or {})
+        self._secrets = secrets
         self.after = lambda: None  # called after every call, e.g. to take what the command logged
 
     def quoted(self) -> str:
@@ -53,9 +59,16 @@ class Cli:
         """The whole call, for whoever starts it as a process of its own."""
         return [*self._head, *args]
 
+    def environment(self) -> dict:
+        """What every call adds to the environment: env, and the secrets with their values as they are now."""
+        if not self._secrets:
+            return dict(self.env)
+        return {**self.env, **{secret.env: self._secrets(name) or "" for name, secret in self._app.secrets.items()}}
+
     def call(self, args: list[str], stdin: str = "", env: dict | None = None) -> subprocess.CompletedProcess:
         """env: variables for this one call, besides those of every call."""
-        given = {"env": {**os.environ, **self.env, **(env or {})}} if self.env or env else {}
+        added = {**self.environment(), **(env or {})}
+        given = {"env": {**os.environ, **added}} if added else {}
         try:
             return self._run([*self._head, *args], input=stdin, capture_output=True, text=True,
                              timeout=TIMEOUT_SECONDS, check=False, **given)

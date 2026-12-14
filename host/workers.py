@@ -43,7 +43,7 @@ class Workers:
         if not mount.app.worker:
             return
         heard = {"stdin": subprocess.DEVNULL, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True,
-                 "env": {**os.environ, **mount.cli.env, RECORDED: "1"}}
+                 "env": {**os.environ, **mount.cli.environment(), RECORDED: "1"}}
         try:
             self._running[prefix] = self._start(mount.cli.command(list(mount.app.worker)), **heard)
         except OSError as error:

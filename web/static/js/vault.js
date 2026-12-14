@@ -1,6 +1,7 @@
 // The app "Vault": what the workspace keeps sealed, by name: keys of providers, tokens. A value is typed here and
 // goes to the workspace; it is never shown again, only replaced or removed. What uses an entry names it in the
-// settings. It is the element <aios-vault>, which asks the workspace for the names whenever it comes into sight.
+// settings; an app names its own in its contract, and what it needs and the vault lacks stands on top.
+// It is the element <aios-vault>, which asks the workspace for the names whenever it comes into sight.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Page } from "./page.js";
@@ -51,6 +52,14 @@ export class AiosVault extends Page {
     if (await sure(this, `${t("Remove this entry?")} ${name}`, { yes: t("Remove"), no: t("Cancel"), bad: true }) && await this.act("vault-remove", [name])) await this.look();
   }
 
+  // What an app needs and the vault does not hold yet: put in under the name the app takes it from.
+  wanted(entry) {
+    const title = typeof entry.title === "object" ? entry.title[language.slice(0, 2)] || entry.title.en || "" : entry.title;
+    const put = (event) => this.keep(event, entry.name);
+    return html`<ui-fold label=${entry.name} detail=${[entry.app, title].filter(Boolean).join(" · ")} open @enter=${put}>
+      ${field("Value", "value", "password")}<ui-row>${act("Add", put, "filled")}</ui-row></ui-fold>`;
+  }
+
   entry(held) {
     const users = held.used.map((user) => t(USERS[user] || user)).join(", ");
     const replace = (event) => this.keep(event, held.name);
@@ -67,9 +76,10 @@ export class AiosVault extends Page {
 
   render() {
     if (!this.held) return html`<h1>${t("Vault")}</h1>${this.note}`;
-    const { entries, kept } = this.held;
+    const { entries, kept, missing = [] } = this.held;
     const rows = entries.length ? entries.map((held) => this.entry(held)) : html`<ui-row label=${t("The vault is empty.")}></ui-row>`;
-    return html`<h1>${t("Vault")}</h1>${this.notice ? html`<ui-note role="status">${t(this.notice)}</ui-note>` : nothing}
+    const needed = missing.length ? html`<ui-group heading=${t("Needed by apps")} foot=${t("An app takes its key from the vault under this name.")}>${missing.map((entry) => this.wanted(entry))}</ui-group>` : nothing;
+    return html`<h1>${t("Vault")}</h1>${this.notice ? html`<ui-note role="status">${t(this.notice)}</ui-note>` : nothing}${needed}
       <ui-group heading=${t("Entries")} foot=${t(KEPT[kept] || "")}>${rows}</ui-group>${this.adding}${this.note}`;
   }
 }

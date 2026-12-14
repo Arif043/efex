@@ -11,9 +11,10 @@ from pathlib import Path
 
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
-KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle", "webhooks")
+KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle", "webhooks", "secrets")
 FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}")  # one folder below the working directory
 ORIGIN = re.compile(r"(https|wss)://[a-z0-9.-]+(:\d+)?")  # another server a page may talk to: no path, no wildcard
+ENV = re.compile(r"[A-Z][A-Z0-9_]{0,60}")  # a variable of the environment a secret is given in
 KINDS = ("run", "file")  # run: the command prints JSON. file: it prints {"path": …}, the file is handed back
 
 
@@ -28,6 +29,12 @@ class Route:
     args: tuple        # command and arguments, with {placeholders}
     kind: str          # one of KINDS
     admin: bool = False  # only an administrator may ask it, e.g. for what may hold other people's data
+
+
+@dataclass(frozen=True)
+class Secret:
+    env: str           # the variable its commands find the value in, e.g. VIZYON_BLOG_KEY
+    title: object = ""  # what it is, for people: a text, or one per language
 
 
 @dataclass(frozen=True)
@@ -64,6 +71,7 @@ class App:
     on_result: tuple = ()        # called with {id} when an ordered run ended; what came of it is on standard input
     webhooks: tuple = ()         # addresses anybody outside may call, each with the command that answers (hooks.py)
     files_add: tuple = ()        # takes the file at {path} into {folder} under {name}: a page may add files (shelf.py)
+    secrets: dict = field(default_factory=dict)  # name -> Secret: values the composer keeps for the app, e.g. a key (cli.py)
 
 
 def _route(entry: dict) -> Route:
@@ -85,6 +93,16 @@ def _origins(path: Path, given) -> tuple:
     if wrong:
         raise HostError(f"{path}: 'connect' takes addresses like https://example.com or wss://example.com, not {wrong}")
     return tuple(given or [])
+
+
+def _secrets(path: Path, given) -> dict:
+    """name -> Secret. A name is lower case, as an app's; the variable upper case."""
+    found = {}
+    for name, entry in (given or {}).items() if isinstance(given or {}, dict) else [("", None)]:
+        if not NAME.fullmatch(str(name)) or not isinstance(entry, dict) or not ENV.fullmatch(str(entry.get("env", ""))):
+            raise HostError(f"{path}: 'secrets' maps a name in lower case to {{\"env\": \"A_VARIABLE\", \"title\": …}}, not {name!r}")
+        found[name] = Secret(entry["env"], entry.get("title") or name)
+    return found
 
 
 def _folder(path: Path, given) -> str:
@@ -133,4 +151,4 @@ def load(folder: Path) -> App:
                {key: value for key, value in data.items() if key not in KNOWN},
                _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")),
                tuple(str(part) for part in lifecycle.get("onTick") or []), tuple(str(part) for part in lifecycle.get("onResult") or []),
-               _webhooks(path, data.get("webhooks")), tuple(files.get("add") or []))
+               _webhooks(path, data.get("webhooks")), tuple(files.get("add") or []), _secrets(path, data.get("secrets")))

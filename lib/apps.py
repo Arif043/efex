@@ -38,6 +38,13 @@ def event_types(root: Root) -> dict:
             for mount in root.mounts() for kind, entry in contract(root, mount).event_types.items()}
 
 
+def _kept(root: Root, name: str):
+    """The secrets of the app of this name, as the host gives them (vault_commands.kept)."""
+    from vault_commands import kept  # it reads the contracts through this module
+    found = kept(root)
+    return lambda secret: found(name, secret)
+
+
 def open_points(root: Root, only: str = "") -> list[dict]:
     """The check of every app, as its own contract defines it; only: of the app of this name alone.
     Empty text: nothing is open."""
@@ -45,7 +52,7 @@ def open_points(root: Root, only: str = "") -> list[dict]:
     for mount in (mount for mount in root.mounts() if not only or mount.name == only):
         app = contract(root, mount)
         missing = "" if root.workdir_of(mount).is_dir() else f"Working directory {root.workdir_of(mount)} is missing"
-        cli = Cli(app, root.workdir_of(mount))
+        cli = Cli(app, root.workdir_of(mount), secrets=_kept(root, mount.name))
         points.append({"name": mount.name, "title": mount.title or app.title, "open": missing or open_work(app, cli),
                        "count": 1 if missing else len(open_lines(app, cli))})  # how many points: the number on the app's tile
     return points

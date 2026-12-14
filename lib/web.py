@@ -12,6 +12,7 @@ from host import team
 import commands
 import push_commands
 import spotlight
+import vault_commands
 from chats import Chats
 from desk import Desk, Inbox, StoredCursors
 from receiver import Receiver
@@ -58,7 +59,7 @@ def serve_root(root: Root, args) -> None:
     _keyed(root)
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
           subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk), told=told(root),
-          finder=lambda words, language: spotlight.found(root, words, language))
+          finder=lambda words, language: spotlight.found(root, words, language), secrets=vault_commands.kept(root))
 
 
 def told(root: Root) -> dict:
