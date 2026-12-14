@@ -22,7 +22,9 @@ another tile to make a folder of the two; the browser keeps how they are arrange
 it is held: into the cell under the top left corner of its picture, or as near to it as the order of the menu
 allows. While one is carried, the others move to where they would stand, and a pane of glass as large as it
 shows the place it would take; they move only once it has rested a moment, so nothing slips away from under a
-tile that is passing. A tile whose picture rests on another tile's picture a little longer makes a folder with it. An app's tile also has a
+tile that is passing. A tile whose picture rests on another tile's picture a little longer makes a folder with it.
+In an open folder a tile takes the place its picture is held nearest to, and the others make room the same way;
+carried out of the folder it leaves it, the folder closes, and it is placed on the pages like any tile. An app's tile also has a
 menu (right mouse button, the menu key, or a long touch) with "Clone", "Name and purpose" and "Remove".
 
 Beside the tiles stand the widgets chosen in this browser: the right mouse button or a long touch beside the

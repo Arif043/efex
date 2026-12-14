@@ -53,7 +53,7 @@ export class AiosHome extends Page {
     super();
     Object.assign(this, { layout: kept(), opened: "", stood: null, fit: null, at: 0, pages: [],
       drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where), (x) => this.side(x), (from, aim) => this.preview(from, aim),
-        (corner, id) => this.spot(corner, id)) });
+        (corner, id) => this.spot(corner, id), (id) => this.leave(id)) });
     this.sized = new ResizeObserver(() => this.measure());
     this.staying = { handleEvent: (event) => this.drag.hold(event), passive: false };  // may keep the page from scrolling
   }
@@ -241,7 +241,8 @@ export class AiosHome extends Page {
   // open folder moves nothing.
   preview(from, aim) {
     if (aim && "into" in aim) return from.tile.classList.remove("footprint");  // the others stay where they made room, or the tile aimed at would slip away
-    const next = from && aim && !from.tile.closest(".panel") ? this.placed(from.id, aim) : null;
+    if (from?.slots) return this.inFolder(from, aim);
+    const next = from && aim ? this.placed(from.id, aim) : null;
     if (!next || !this.fit) return this.unpreview(true);
     const { columns, rows } = this.fit;
     const { row, gapX, gapY } = cells();
@@ -263,9 +264,37 @@ export class AiosHome extends Page {
     });
   }
 
+  // In an open folder: its tiles move to the places they would take, the carried one among them as its footprint.
+  inFolder(from, aim) {
+    if (!aim) return this.unpreview(true);
+    const others = from.slots.map((one) => one.id).filter((id) => id !== from.id);
+    const order = [...others];
+    order.splice(others.indexOf(aim.beside) + (aim.after ? 1 : 0), 0, from.id);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1)";
+    from.slots.forEach(({ id, box }) => {
+      const tile = this.renderRoot.querySelector(`.panel [data-id="${id}"]`);
+      const to = from.slots[order.indexOf(id)].box;
+      if (!tile) return;
+      const [x, y] = [to.left - box.left, to.top - box.top].map(Math.round);
+      Object.assign(tile.style, { transition: motion, transform: x || y ? `translate(${x}px, ${y}px)` : "" });
+      tile.classList.toggle("footprint", id === from.id);
+    });
+  }
+
+  // A tile carried out of the open folder leaves it: the folder closes, and the tile stands at the end of the menu
+  // till it is let go where it is carried to. Its tile on the pages, which goes on being carried.
+  async leave(id) {
+    const now = arranged(this.layout, [...this.tiles.keys()], this.sizes);
+    vanish(this.renderRoot.querySelector(".opened"));
+    this.opened = "";
+    this.kept(moved(now, id, null));
+    await this.updateComplete;
+    return this.renderRoot.querySelector(`.pager > .tiles > [data-id="${id}"]`);
+  }
+
   unpreview(smooth) {
     const motion = smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1)" : "";
-    for (const tile of this.renderRoot.querySelectorAll(".pager > .tiles > [data-id]")) {
+    for (const tile of this.renderRoot.querySelectorAll(".pager > .tiles > [data-id], .panel [data-id]")) {
       Object.assign(tile.style, { transition: motion, transform: "" });
       tile.classList.remove("footprint");
     }

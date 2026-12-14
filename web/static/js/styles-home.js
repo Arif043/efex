@@ -64,9 +64,6 @@ export const homeStyles = css`
 .ghost .tile-name, .ghost .badge { visibility: hidden; }
 .aim-into .tile-icon { transform: scale(1.16); }
 .aim-into .app-icon, .aim-into .stack { outline: 3px solid var(--accent-soft); outline-offset: 4px; }
-.aim-before::before, .aim-after::after { content: ""; position: absolute; top: 6px; width: 4px; height: 62px; border-radius: 2px; background: var(--accent); }
-.aim-before::before { left: -5px; }
-.aim-after::after { right: -5px; }
 /* A folder (folders.js): on its tile small pictures of what it holds, on a pane of glass. Opened it lies over the menu. */
 .stack { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 9%; padding: 14%; width: 62px; aspect-ratio: 1; border-radius: 22.5%; }
 /* Glass, as the dock is (styles-dock.js): what lies behind stays in sight, softened; light catches the upper rim. */
@@ -91,7 +88,6 @@ export const homeStyles = css`
 .hint { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--material); border-radius: var(--radius); color: var(--muted); text-shadow: none; }
 @media (min-width: 720px) {
   .stack { width: 72px; }
-  .aim-before::before, .aim-after::after { height: 72px; }
   :host { --top: 72px; --side: max(40px, (100% - 1180px) / 2); }  /* on a very wide screen the tiles keep to a measure */
   .edge { width: 24px; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 34px 12px; }
