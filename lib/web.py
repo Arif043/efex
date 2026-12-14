@@ -59,6 +59,7 @@ def serve_root(root: Root, args) -> None:
     title = f"aios for {root.folder}"
     if not root.exists():  # nothing to receive yet: the page only offers to create the root
         return serve(apps, listen, title, open_browser=args.open)
+    commands.hosted(root)  # the agents are told the command line this host lets them run
     commands.refresh(root)  # what aios keeps in the root is as this version of aios writes it
     desk = Desk(root.folder)
     Inbox(desk).orphaned()  # a permission an agent of the last host asked for: that agent is gone

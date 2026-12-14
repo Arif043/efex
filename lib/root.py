@@ -73,7 +73,7 @@ class Root:
         return list(self._data().get("automations", []))
 
     def setting(self, name: str) -> dict:
-        """One of the settings kept beside the apps, as stored: "calls" (calls.py), "voice" (voices.py)."""
+        """One of the settings kept beside the apps, as stored: "calls" (calls.py), "voice" (voices.py), "host" (commands.hosted)."""
         return dict(self._data().get(name, {}))
 
     def _write(self, data: dict) -> None:

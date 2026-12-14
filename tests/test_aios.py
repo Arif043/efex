@@ -16,7 +16,7 @@ import aios  # noqa: E402
 import delegate  # noqa: E402
 from delegate import report  # noqa: E402
 from host import load  # noqa: E402
-from root import RootError  # noqa: E402
+from root import Root, RootError  # noqa: E402
 
 SCRIPT = '''import sys
 sys.exit(1) if "check" in sys.argv and "--broken" in open(__file__).read().split("#")[-1] else print("ok")
@@ -47,6 +47,26 @@ class AiosBase(unittest.TestCase):
 
 
 class TestRoot(AiosBase):
+    def test_a_command_run_with_another_python_keeps_the_line_the_host_lets_its_agents_run(self):
+        import commands
+        host, other = self.root.parent / "host-python", self.root.parent / "other-python"
+        for python in (host, other):
+            python.write_text("")
+        self.assertEqual(self.run_cli("init", "--title", "Agency")[0], 0)
+        with mock.patch.object(sys, "executable", str(host)):  # the host starts and keeps its Python
+            commands.hosted(Root(self.root))
+            self.assertEqual(self.run_cli("add", str(self.skill))[0], 0)
+        line = f"{host} {HOME / 'scripts' / 'aios.py'} --root {self.root}"
+        with mock.patch.object(sys, "executable", str(other)):  # update by hand with python3 of Homebrew
+            self.assertEqual(self.run_cli("update", str(self.skill))[0], 0)
+        self.assertIn(line, (self.root / "_agent" / "AGENTS.md").read_text())
+        for text in ((self.root / "AGENTS.md").read_text(), (self.root / "_agent" / "AGENTS.md").read_text()):
+            self.assertNotIn(str(other), text)
+        host.unlink()  # the host's Python is gone: the one that runs the command takes its place
+        with mock.patch.object(sys, "executable", str(other)):
+            self.assertEqual(self.run_cli("update", str(self.skill))[0], 0)
+        self.assertIn(f"{other} {HOME / 'scripts' / 'aios.py'}", (self.root / "_agent" / "AGENTS.md").read_text())
+
     def test_init_writes_the_root_and_the_files_for_agents(self):
         self.assertEqual(self.run_cli("init", "--title", "Agency")[0], 0)
         self.assertEqual(json.loads((self.root / "aios.json").read_text()), {"title": "Agency", "apps": [], "automations": []})

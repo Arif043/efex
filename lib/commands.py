@@ -31,10 +31,27 @@ HOME = Path(__file__).resolve().parent.parent  # the folder of aios itself
 SCRIPT = HOME / "scripts" / "aios.py"
 
 
+HOST = "host"  # the setting in aios.json the running host keeps its Python in
+
+
+def hosted(root: Root) -> None:
+    """The host keeps the Python it runs with in the root before it writes the text for agents: its agents may
+    run only that command line without a question (host/cli.py, host/agents)."""
+    if sys.executable and root.setting(HOST).get("python") != sys.executable:
+        root.keep(HOST, {**root.setting(HOST), "python": sys.executable})
+
+
+def python(root: Root) -> str:
+    """The Python an agent of this root is told to run aios with: the host's, as it kept it, so that a command
+    run by hand with another Python (python3 of Homebrew, say) does not write a line the host refuses.
+    Without a host, or when its Python is gone, the one that runs this very command."""
+    kept = root.setting(HOST).get("python") if root.exists() else None
+    return kept if kept and Path(kept).is_file() else sys.executable or "python3"
+
+
 def call(root: Root) -> str:
-    """This command line as an agent has to type it for this root, with the Python that runs this very command:
-    inside a host that is the host's own, the one its agent may run without a question (host/cli.py)."""
-    return " ".join(shlex.quote(part) for part in (sys.executable or "python3", str(SCRIPT), "--root", str(root.folder)))
+    """This command line as an agent has to type it for this root."""
+    return " ".join(shlex.quote(part) for part in (python(root), str(SCRIPT), "--root", str(root.folder)))
 
 
 def written(root: Root, title: str, mounts: list[Mount]) -> None:
