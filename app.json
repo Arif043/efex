@@ -219,7 +219,8 @@
     "push-remove",
     "voice",
     "vault-set",
-    "vault-remove"
+    "vault-remove",
+    "home"
   ],
   "chat": {
     "delegates": true,

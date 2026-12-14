@@ -13,7 +13,8 @@ import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
 import { arrive, fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
 import { appIcon, icon, picture } from "./icons.js";
-import { arranged, idOf, isFolder, isWidget, joined, keep, keepSpots, kept, keptSpots, moved, renamed, resized, withWidget, withoutWidget } from "./layout.js";
+import { Api } from "./api.js";
+import { arranged, idOf, isFolder, isWidget, joined, keep, keepSpots, kept, keptSpots, kindOf, moved, renamed, resized, withWidget, withoutWidget } from "./layout.js";
 import { cellsOf, grid, laid, put, roomOn, spotsOf } from "./pages.js";
 import { entered } from "./lead.js";
 import { Page, say } from "./page.js";
@@ -51,7 +52,8 @@ export class AiosHome extends Page {
 
   constructor() {
     super();
-    Object.assign(this, { layout: kept(), spots: keptSpots(), opened: "", stood: null, fit: null, at: 0, pages: [],
+    const kind = kindOf();
+    Object.assign(this, { kind, layout: kept(kind), spots: keptSpots(kind), opened: "", stood: null, fit: null, at: 0, pages: [],
       drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where), (x) => this.side(x), (from, aim) => this.preview(from, aim),
         (corner, id) => this.spot(corner, id), (id) => this.leave(id)) });
     this.sized = new ResizeObserver(() => this.measure());
@@ -147,6 +149,39 @@ export class AiosHome extends Page {
     this.turning = (event) => this.keyed(event);
     addEventListener("keydown", this.turning);
     this.sized.observe(this.area);
+    this.looked = () => { if (document.visibilityState === "visible") this.fetched(); };
+    document.addEventListener("visibilitychange", this.looked);
+    this.fetched();
+  }
+
+  // The arrangement of this kind of device as the workspace keeps it for the person signed in. One it does not
+  // keep yet begins as this browser's and is kept from then on.
+  async fetched() {
+    const { kind } = this;
+    const api = new Api(this.host.base);
+    try {
+      const kept = JSON.parse(await api.said("home", [kind]) || "{}");
+      if (kind !== this.kind || this.drag.ghost || this.saving) return;  // changed meanwhile: what is here now counts
+      if (!kept.layout) return this.save();
+      this.layout = kept.layout;
+      this.spots = kept.spots || {};
+      keep(this.layout, kind);
+      keepSpots(this.spots, kind);
+    } catch {
+      // the workspace cannot be asked now: this browser's copy stands
+    }
+  }
+
+  // Keeps the arrangement in the workspace, a moment after the last change.
+  save() {
+    clearTimeout(this.saving);
+    const { kind } = this;
+    this.saving = setTimeout(() => {
+      this.saving = 0;
+      if (!this.data?.initialized) return;
+      const layout = arranged(this.layout, [...this.tiles.keys()], this.sizes);
+      new Api(this.host.base).said("home", [kind], { set: true }, JSON.stringify({ layout, spots: this.spots })).catch(() => {});
+    }, 400);
   }
 
   disconnectedCallback() {
@@ -155,6 +190,7 @@ export class AiosHome extends Page {
     clearTimeout(this.resting);
     for (const [name, handler] of this.listening) this.area.removeEventListener(name, handler);
     removeEventListener("keydown", this.turning);
+    document.removeEventListener("visibilitychange", this.looked);
     this.sized.disconnect();
   }
 
@@ -167,6 +203,13 @@ export class AiosHome extends Page {
   measure() {
     const page = this.renderRoot.querySelector(".tiles.paged");
     if (!page?.clientWidth) return;  // the menu is not in sight
+    const kind = kindOf();
+    if (kind !== this.kind) {  // another kind of device: its own arrangement
+      clearTimeout(this.saving);
+      this.saving = 0;
+      Object.assign(this, { kind, layout: kept(kind), spots: keptSpots(kind), opened: "" });
+      this.fetched();
+    }
     const room = getComputedStyle(page);
     const [top, right, bottom, left] = [room.paddingTop, room.paddingRight, room.paddingBottom, room.paddingLeft].map(parseFloat);
     const fit = grid(page.clientWidth - left - right, page.clientHeight - top - bottom, cells());
@@ -329,8 +372,9 @@ export class AiosHome extends Page {
 
   kept(layout, spots = this.spots) {
     this.layout = layout;
-    keep(layout);
-    if (spots !== this.spots) keepSpots(this.spots = spots);
+    keep(layout, this.kind);
+    if (spots !== this.spots) keepSpots(this.spots = spots, this.kind);
+    this.save();
     if (this.opened && !layout.some((entry) => idOf(entry) === this.opened)) {  // the open folder is given up
       vanish(this.renderRoot.querySelector(".opened"));
       this.opened = "";

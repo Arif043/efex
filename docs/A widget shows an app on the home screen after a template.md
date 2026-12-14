@@ -30,8 +30,8 @@ gallery that opens shows every widget of the workspace and its apps as it is now
 widget the same gesture offers its other sizes and "Remove widget". A widget is dragged like a tile. Nothing goes
 into a widget, and a widget goes into no folder. A new widget takes the first free place on the page in sight; one made larger stays where it is and the others
 make room; one higher than a
-page is cut to its height. The browser keeps which widgets stand where, as it keeps the
-tiles. A widget whose app is gone disappears. A widget looks again whenever its app says it has something new,
+page is cut to its height. Which widgets stand where belongs to the arrangement of
+the person and the kind of device, as the tiles do. A widget whose app is gone disappears. A widget looks again whenever its app says it has something new,
 never in a rhythm.
 
 The workspace offers its own widget: **Inbox** ("Eingang"), the newest of what waits, with the app each came from.

@@ -18,7 +18,10 @@ workspace itself:
 - Settings: the workspace's name, how it looks on this device, its apps, when the agent may call and its voice
 
 An app's tile carries the number of points its check reports. A tile is dragged to another place, or onto
-another tile to make a folder of the two; the browser keeps how they are arranged. Tiles and widgets are placed freely,
+another tile to make a folder of the two. Each person has an arrangement of their own for each kind of device,
+by the width of the window: mobile (below 720 pixels), tablet (below 1280) and desktop; its positions, folders
+and widgets are its own. The workspace keeps them (`home`), so every device of a kind shows the same; a kind
+with none yet begins as the browser's. Tiles and widgets are placed freely,
 as on Android: one goes to the cell under the top left corner of its picture and stays there, gaps beside it
 and all; what stood there moves to the free cell nearest to where it stood, or to a later page when this one
 is full. While one is carried, the others move to where they would stand, and a pane of glass as large as it

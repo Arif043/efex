@@ -1,7 +1,7 @@
 """What a root keeps while it runs: <root>/aios.sqlite.
 
 The inbox (what waits for the user), the runs of automations, the calls of the agent (calls.py), the events
-that arrived, how far each app was read, the record (record.py), the chats with the workspace's agent (chats.py), the sealed entries of the vault (vault.py) and the devices that get pushes (pushes.py). Several processes use it at once: the server, and command lines that ask or answer."""
+that arrived, how far each app was read, the record (record.py), the chats with the workspace's agent (chats.py), the sealed entries of the vault (vault.py), the devices that get pushes (pushes.py) and each person's home screen (home_commands.py). Several processes use it at once: the server, and command lines that ask or answer."""
 from __future__ import annotations
 
 import json
@@ -33,6 +33,8 @@ create table if not exists chat_turns (id integer primary key autoincrement, cha
 create table if not exists schedules (name text primary key, last text not null);
 create table if not exists vault (name text primary key, sealed text not null, changed text not null);
 create table if not exists vault_ring (id text not null);
+create table if not exists homes (user text not null, kind text not null, arrangement text not null, changed text not null,
+    primary key (user, kind));
 create table if not exists devices (endpoint text primary key, p256dh text not null, auth text not null, label text not null, added text not null);
 """
 now = lambda: datetime.now().isoformat(timespec="seconds")

@@ -1,5 +1,6 @@
-// How the tiles of the app menu are arranged: in which order, and which of them lie in a folder. As on a
-// phone the arrangement belongs to the device: this browser keeps it, like the wallpaper and the dock.
+// How the tiles of the app menu are arranged: in which order, and which of them lie in a folder. Each person has
+// one arrangement per kind of device (kindOf: desktop, tablet, mobile), kept in the workspace (home.js, `home`
+// command); this browser keeps a copy of each to show at once.
 //
 // An arrangement is a list. An entry is the name of a tile, a folder, or a widget (widget.js):
 //
@@ -83,23 +84,21 @@ export const withoutWidget = (layout, id) => layout.filter((entry) => !(isWidget
 
 export const renamed = (layout, id, name) => layout.map((entry) => (isFolder(entry) && entry.id === id ? { ...entry, name } : entry));
 
-export function kept() {
+// The kind of device by the width of the window: below 720 pixels mobile, below 1280 a tablet, else a desktop.
+export const kindOf = (width = innerWidth) => (width < 720 ? "mobile" : width < 1280 ? "tablet" : "desktop");
+
+const read = (key) => {
   try {
-    return JSON.parse(localStorage.getItem(KEY));
+    return JSON.parse(localStorage.getItem(key));
   } catch {
     return null;
   }
-}
-
-export const keep = (layout) => localStorage.setItem(KEY, JSON.stringify(layout));
+};
+// This browser's copy for a kind; before there was one, the arrangement it kept for all of them.
+export const kept = (kind) => read(`${KEY}.${kind}`) ?? read(KEY);
+export const keep = (layout, kind) => localStorage.setItem(`${KEY}.${kind}`, JSON.stringify(layout));
 
 // Where a person placed each tile, folder and widget on the pages (pages.js): { id: { page, column, row } }.
 const SPOTS = "aios.spots";
-export function keptSpots() {
-  try {
-    return JSON.parse(localStorage.getItem(SPOTS)) || {};
-  } catch {
-    return {};
-  }
-}
-export const keepSpots = (spots) => localStorage.setItem(SPOTS, JSON.stringify(spots));
+export const keptSpots = (kind) => read(`${SPOTS}.${kind}`) ?? read(SPOTS) ?? {};
+export const keepSpots = (spots, kind) => localStorage.setItem(`${SPOTS}.${kind}`, JSON.stringify(spots));
