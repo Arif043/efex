@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { arranged, joined, moved, renamed, resized, toPage, withWidget, withoutWidget } from "../../web/static/js/layout.js";
-import { grid, paged } from "../../web/static/js/pages.js";
+import { grid, nearest, paged } from "../../web/static/js/pages.js";
 
 const TILES = ["crm", "kanban", "_inbox", "_settings"];
 const folder = (items, name = "Work") => ({ id: "f-1", name, items });
@@ -110,4 +110,21 @@ test("a phone has four columns, a wider window as many as fit", () => {
   assert.deepEqual(grid(760, 456, measure), { columns: 6, rows: 3 });
   assert.deepEqual(grid(760, 50, measure), { columns: 6, rows: 2 });
   assert.deepEqual(grid(343, 700, { ...measure, wide: false, row: 88, gapY: 26 }), { columns: 4, rows: 6 });
+});
+
+test("a carried entry goes as near as it can to the cell it is held over, moving the fewest of the others", () => {
+  const tiles = ["a", "b", "c", "d", "e", "f"];
+  const widget = { id: "w", widget: "x", size: "small" };
+  const first = (layout) => where(paged(layout, 4, 3));
+  // a widget held over the right half of the first row goes there, the tiles flow around it
+  assert.deepEqual(first(nearest([widget, ...tiles], "w", { page: 0, column: 2, row: 0 }, 4, 3)),
+    [["a@0,0", "b@1,0", "w@2,0", "c@0,1", "d@1,1", "e@0,2", "f@1,2"]]);
+  // held over the third row it goes as low as it can: rows 1 and 2
+  assert.deepEqual(first(nearest([widget, ...tiles], "w", { page: 0, column: 0, row: 2 }, 4, 3))[0].find((one) => one.startsWith("w")), "w@0,1");
+  // a tile goes to the cell it is held over
+  assert.deepEqual(first(nearest(tiles, "a", { page: 0, column: 2, row: 1 }, 4, 3)), [["b@0,0", "c@1,0", "d@2,0", "e@3,0", "f@0,1", "a@1,1"]]);
+  // held where it stands, nothing moves
+  assert.deepEqual(nearest(tiles, "c", { page: 0, column: 2, row: 0 }, 4, 3), tiles);
+  // beyond the last page it begins a new one
+  assert.deepEqual(nearest(tiles, "a", { page: 1, column: 0, row: 0 }, 4, 3, "b-1").slice(-1), ["a"]);
 });

@@ -1,8 +1,9 @@
 // Dragging a tile of the app menu, as on a phone's home screen. A tile that is moved a little way is lifted: a
-// picture of it follows the pointer. Over the middle of another tile it will go into a folder with it, over
-// its side it will stand before or after it, on the free part of a page below the tiles it goes to the end of
-// that page, and anywhere else to the end of the menu, which also takes it out of an open folder. Carried to the
-// side of the pages it turns them (home.js), and the page beyond the last one is new.
+// picture of it follows the pointer. On the pages it goes where its picture is held: the cell under the
+// picture's top left corner, as near as the order allows (home.js, pages.js nearest). A tile held with the
+// pointer over the middle of another tile goes into a folder with it instead. In an open folder it stands
+// before or after the tile it is held over, and outside the folder it leaves it. Carried to the side of the
+// pages it turns them (home.js), and the page beyond the last one is new.
 //
 // It is done with pointer events, so mouse, pen and finger work alike. A finger must rest a moment first:
 // a quick stroke is the page being scrolled. Once it has rested, the tile grows a little to say it is held,
@@ -14,12 +15,14 @@ const MIDDLE = [0.3, 0.7];  // the part of a tile's width that means "into"
 
 export class Drag {
   // root: () => the shadow root the tiles lie in. dropped: (id, aim, where), where: the place on the screen the
-  // tile was let go at. aim: { into: id }, or { beside: id, after } for a place before or after that tile,
-  // { page: number } for the end of that page, or { beside: null } for the end of the menu. side: (x) told where
-  // a carried tile is across the screen, null when it is let go. aimed: (from, aim) told whenever the place it
-  // would go changes, (null, null) when it is put down without going anywhere; the page shows that place.
-  constructor(root, dropped, side = () => {}, aimed = () => {}) {
-    Object.assign(this, { root, dropped, side, aimed, from: null, ghost: null, aim: null, last: null, done: false });
+  // tile was let go at. aim: { into: id }; on the pages { page, column, row }, the cell its top left is held
+  // over, as spot gives it; in an open folder { beside: id, after } for a place before or after that tile, or
+  // { beside: null } for the end of the menu. side: (x) told where a carried tile is across the screen, null
+  // when it is let go. aimed: (from, aim) told whenever the place it would go changes, (null, null) when it is
+  // put down without going anywhere; the page shows that place. spot: ({ left, top }, id) => the cell of the
+  // page in sight a picture with this top left corner is held over.
+  constructor(root, dropped, side = () => {}, aimed = () => {}, spot = () => null) {
+    Object.assign(this, { root, dropped, side, aimed, spot, from: null, ghost: null, aim: null, last: null, done: false });
   }
 
   down(event) {
@@ -54,6 +57,7 @@ export class Drag {
   lift(event) {
     const { tile } = this.from;
     const box = tile.getBoundingClientRect();
+    this.from.size = [box.width, box.height];
     this.ghost = tile.cloneNode(true);
     Object.assign(this.ghost.style, { position: "fixed", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`,
       margin: 0, zIndex: 50, pointerEvents: "none", listStyle: "none", gridArea: "auto" });
@@ -70,30 +74,22 @@ export class Drag {
 
   // Where the tile would go if it were let go here.
   aimAt(x, y) {
-    const under = this.root().elementsFromPoint(x, y);
-    const hit = under.map((element) => element.closest?.("[data-id]")).find((tile) => tile && tile !== this.ghost);
-    if (!hit) {
-      const page = under.find((element) => element.dataset?.page !== undefined);
-      const panel = this.from.tile.closest(".panel");  // out of an open folder: onto the page it lies over
-      if (page && (panel ? !this.within(x, y) : this.free(page, x, y))) return { page: Number(page.dataset.page) };
-      return this.within(x, y) ? this.aim : { beside: null };  // between two tiles nothing changes; outside, it goes to the end
-    }
-    if (hit === this.from.tile) return this.aim;  // over the place it would take: it stays aimed there
-    const box = hit.getBoundingClientRect();
-    const across = (x - box.left) / box.width;
+    const hit = this.root().elementsFromPoint(x, y).map((element) => element.closest?.("[data-id]")).find((tile) => tile && tile !== this.ghost && tile !== this.from.tile);
+    const panel = this.from.tile.closest(".panel");
     const whole = (tile) => tile.classList.contains("is-folder") || tile.classList.contains("is-widget");
-    const folder = whole(this.from.tile) || hit.classList.contains("is-widget") || hit.closest(".opened");  // nothing goes into a widget, neither a folder nor a widget into a folder
-    if (!folder && across > MIDDLE[0] && across < MIDDLE[1]) return { into: hit.dataset.id, tile: hit };
-    return { beside: hit.dataset.id, after: across >= 0.5, tile: hit };
-  }
-
-  // Whether the point lies below the tiles of a page, or beside the last of them: what the page has free.
-  free(page, x, y) {
-    const boxes = [...page.querySelectorAll(":scope > [data-id]")].filter((tile) => tile !== this.from.tile).map((tile) => tile.getBoundingClientRect());
-    if (!boxes.length) return true;
-    const bottom = Math.max(...boxes.map((box) => box.bottom));
-    const lowest = boxes.filter((box) => box.bottom === bottom);
-    return y > bottom || (y > Math.min(...lowest.map((box) => box.top)) && x > Math.max(...lowest.map((box) => box.right)));
+    if (hit && !whole(this.from.tile) && !hit.classList.contains("is-widget") && !hit.closest(".opened")) {  // nothing goes into a widget, neither a folder nor a widget into a folder
+      const picture = (hit.querySelector(".tile-icon") || hit).getBoundingClientRect();
+      const [across, down] = [(x - picture.left) / picture.width, (y - picture.top) / picture.height];
+      if (across > MIDDLE[0] && across < MIDDLE[1] && down > MIDDLE[0] && down < MIDDLE[1]) return { into: hit.dataset.id, tile: hit };
+    }
+    if (!panel || !this.within(x, y)) {  // on the pages: where its picture is held. Out of an open folder too.
+      const [width, height] = this.from.size;
+      const ghost = this.ghost.getBoundingClientRect();
+      return this.spot({ left: ghost.left + ghost.width / 2 - width / 2, top: ghost.top + ghost.height / 2 - height / 2 }, this.from.id) || this.aim;
+    }
+    if (!hit) return this.aim;  // between two tiles of the folder nothing changes
+    const box = hit.getBoundingClientRect();
+    return { beside: hit.dataset.id, after: (x - box.left) / box.width >= 0.5, tile: hit };
   }
 
   // Whether the point lies in what the tile was taken from: the pages of the menu, or the panel of an open folder.
@@ -133,7 +129,7 @@ export class Drag {
     if (!ghost) return;
     this.done = true;  // the click that follows a drag opens nothing
     setTimeout(() => { this.done = false; });
-    if (aim) this.dropped(from.id, "into" in aim ? { into: aim.into } : "page" in aim ? { page: aim.page } : { beside: aim.beside, after: Boolean(aim.after) }, where);
+    if (aim) this.dropped(from.id, "into" in aim ? { into: aim.into } : "page" in aim ? { page: aim.page, column: aim.column, row: aim.row } : { beside: aim.beside, after: Boolean(aim.after) }, where);
   }
 
   end(dropping = false) {

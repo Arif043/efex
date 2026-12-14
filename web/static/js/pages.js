@@ -2,7 +2,7 @@
 // to the next one. The arrangement (layout.js) is one list; here it is laid out on pages of a grid of cells. A
 // tile or a folder takes one cell, a widget 2×2, 4×2 or 4×4. Each entry takes the first place on its page that is
 // free, from the top left, so tiles fill the gaps beside a widget. A break begins a new page.
-import { isBreak, isWidget } from "./layout.js";
+import { idOf, isBreak, isFolder, isWidget, tidy, toPage } from "./layout.js";
 
 const CELLS = { small: [2, 2], medium: [4, 2], large: [4, 4] };
 
@@ -54,4 +54,27 @@ export function grid(width, height, measure) {
   const columns = wide ? Math.max(4, Math.floor((width + gapX) / (cell + gapX))) : 4;
   const rows = Math.max(2, Math.floor((height + gapY) / (row + gapY)));
   return { columns, rows };
+}
+
+// Where a carried tile or widget goes: as near as it can to the cell it is held over (target: { page, column, row },
+// its top left). The order stays one list, so every place in it is tried and the one that puts it nearest that
+// cell wins: first on the page, then in rows, then in columns; between equals the one that moves the fewest of
+// the others. Held over the page beyond the last one, it begins a new page.
+export function nearest(layout, id, target, columns, rows) {
+  const before = paged(layout, columns, rows);
+  if (target.page >= before.length) return toPage(layout, id, null);
+  const entry = layout.find((held) => idOf(held) === id) || id;
+  const rest = layout.filter((held) => idOf(held) !== id).map((held) => (isFolder(held) ? { ...held, items: held.items.filter((one) => one !== id) } : held));
+  const stood = new Map(before.flatMap((page, number) => page.entries.map((one) => [idOf(one.entry), `${number}:${one.column}:${one.row}`])));
+  let best = null;
+  for (let at = 0; at <= rest.length; at += 1) {
+    const tried = tidy([...rest.slice(0, at), entry, ...rest.slice(at)]);
+    const pages = paged(tried, columns, rows);
+    const number = pages.findIndex((page) => page.entries.some((one) => idOf(one.entry) === id));
+    const { column, row } = pages[number].entries.find((one) => idOf(one.entry) === id);
+    const moved = pages.flatMap((page, n) => page.entries.filter((one) => idOf(one.entry) !== id && stood.get(idOf(one.entry)) !== `${n}:${one.column}:${one.row}`)).length;
+    const score = Math.abs(number - target.page) * 1e6 + Math.abs(row - target.row) * 1e4 + Math.abs(column - target.column) * 1e2 + moved;
+    if (!best || score < best.score) best = { score, tried };
+  }
+  return best.tried;
 }

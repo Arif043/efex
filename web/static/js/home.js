@@ -13,8 +13,8 @@ import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
 import { arrive, fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
 import { appIcon, icon, picture } from "./icons.js";
-import { arranged, idOf, isFolder, isWidget, joined, keep, kept, moved, renamed, resized, toPage, withWidget, withoutWidget } from "./layout.js";
-import { grid, paged } from "./pages.js";
+import { arranged, idOf, isFolder, isWidget, joined, keep, kept, moved, renamed, resized, withWidget, withoutWidget } from "./layout.js";
+import { cellsOf, grid, nearest, paged } from "./pages.js";
 import { entered } from "./lead.js";
 import { Page, say } from "./page.js";
 import { homeStyles } from "./styles-home.js";
@@ -52,7 +52,8 @@ export class AiosHome extends Page {
   constructor() {
     super();
     Object.assign(this, { layout: kept(), opened: "", stood: null, fit: null, at: 0, pages: [],
-      drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where), (x) => this.side(x), (from, aim) => this.preview(from, aim)) });
+      drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where), (x) => this.side(x), (from, aim) => this.preview(from, aim),
+        (corner, id) => this.spot(corner, id)) });
     this.sized = new ResizeObserver(() => this.measure());
     this.staying = { handleEvent: (event) => this.drag.hold(event), passive: false };  // may keep the page from scrolling
   }
@@ -208,23 +209,39 @@ export class AiosHome extends Page {
     if ("page" in aim && !this.pages[aim.page]) this.updateComplete.then(() => this.turn(this.pages.length - 1));  // the new page stays in sight
   }
 
-  // The arrangement with the tile put where it aims, or null if nothing would change.
+  // The cell of the page in sight that a carried picture with this top left corner is held over: the nearest one
+  // it fits in with its size.
+  spot(corner, id) {
+    const sheet = this.renderRoot.querySelectorAll(".tiles.paged")[this.at];
+    if (!sheet || !this.fit) return null;
+    const { columns, rows } = this.fit;
+    const { row, gapX, gapY } = cells();
+    const room = getComputedStyle(sheet);
+    const [top, left] = [parseFloat(room.paddingTop), parseFloat(room.paddingLeft)];
+    const width = (sheet.clientWidth - left - parseFloat(room.paddingRight) - (columns - 1) * gapX) / columns;
+    const box = sheet.getBoundingClientRect();
+    const entry = arranged(this.layout, [...this.tiles.keys()], this.sizes).find((held) => idOf(held) === id) || id;
+    const [wide, high] = cellsOf(entry, columns, rows);
+    const within = (value, most) => Math.max(0, Math.min(most, Math.round(value)));
+    return { page: this.at, column: within((corner.left - box.left - left) / (width + gapX), columns - wide),
+      row: within((corner.top - box.top - top) / (row + gapY), rows - high) };
+  }
+
+  // The arrangement with the tile put where it aims: into a folder, before or after a tile of an open folder, or
+  // as near as it can be to the cell of a page it is held over.
   placed(id, aim) {
     const now = arranged(this.layout, [...this.tiles.keys()], this.sizes);
-    if ("page" in aim) {
-      const page = this.pages[aim.page];
-      const others = page?.entries.map((held) => idOf(held.entry)).filter((held) => held !== id) || [];
-      return page && !others.length ? null : toPage(now, id, others.at(-1) || null);  // alone on its page already: nothing
-    }
+    if ("page" in aim) return this.fit ? nearest(now, id, aim, this.fit.columns, this.fit.rows) : null;
     return "into" in aim ? joined(now, id, aim.into, t("Folder")) : moved(now, id, aim.beside, aim.after);
   }
 
   // While a tile is carried, the menu shows where it would go: the tiles move to the places they would take, the
   // one that is carried among them as a pane of glass as large as what it takes (its footprint). They move, they
-  // are not drawn anew, so what the pointer is over stays what it is. A tile that would go into a folder, or one
-  // taken out of an open folder, moves nothing.
+  // are not drawn anew. A tile that would go into a folder leaves the others where they are; one taken out of an
+  // open folder moves nothing.
   preview(from, aim) {
-    const next = from && aim && !("into" in aim) && !from.tile.closest(".panel") ? this.placed(from.id, aim) : null;
+    if (aim && "into" in aim) return from.tile.classList.remove("footprint");  // the others stay where they made room, or the tile aimed at would slip away
+    const next = from && aim && !from.tile.closest(".panel") ? this.placed(from.id, aim) : null;
     if (!next || !this.fit) return this.unpreview(true);
     const { columns, rows } = this.fit;
     const { row, gapX, gapY } = cells();

@@ -17,7 +17,7 @@ export const isWidget = (entry) => typeof entry === "object" && entry !== null &
 export const isBreak = (entry) => typeof entry === "object" && entry !== null && entry.break === true;
 export const idOf = (entry) => (typeof entry === "object" && entry !== null ? entry.id : entry);
 // Folders of one tile give it back, and a break that begins no page is dropped: at the start, at the end, after another.
-const tidy = (layout) => layout.flatMap((entry) => (isFolder(entry) && entry.items.length < 2 ? entry.items : [entry]))
+export const tidy = (layout) => layout.flatMap((entry) => (isFolder(entry) && entry.items.length < 2 ? entry.items : [entry]))
   .filter((entry, at, all) => !isBreak(entry) || (at > 0 && at < all.length - 1 && !isBreak(all[at - 1])));
 // The arrangement without the tile or the folder of this name, wherever it lies.
 const without = (layout, id) => layout.filter((entry) => idOf(entry) !== id)
