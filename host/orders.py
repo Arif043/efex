@@ -4,9 +4,11 @@ does it and tells the app what came of it.
 An app never calls the host to start anything. It keeps what it wants done, and the host asks for it: every
 minute, and at once whenever the app has something new (lifecycle.onTick of the contract). The command prints
 
-    {"runs": [{"id": "card-3", "agent": "", "prompt": "…"}]}
+    {"runs": [{"id": "card-3", "agent": "", "prompt": "…", "by": "codex", "model": "…"}]}
 
-agent: "" is the app's main agent, else the name of one of its subagents, which then works on its own. The
+agent: "" is the app's main agent, else the name of one of its subagents, which then works on its own. by and
+model are the driver: which agent of this computer does the run (claude, codex …) and with which of its models.
+Without by the host takes the agents in turn, with the model each starts with. The
 host takes each id once, lets one run of an app work at a time, and calls lifecycle.onResult with
 
     {"id": "card-3", "state": "done" | "failed", "answer": "…"}
@@ -21,6 +23,7 @@ import threading
 import time
 
 from .agents import ASK, ERROR, TEXT
+from .agents.router import AUTO
 from .contract import HostError
 from .routes import fill
 
@@ -33,7 +36,9 @@ def _order(raw) -> dict | None:
     """What the host needs of an order, or None for one it cannot do."""
     if not isinstance(raw, dict) or not str(raw.get("id") or "").strip() or not str(raw.get("prompt") or "").strip():
         return None
-    return {"id": str(raw["id"]).strip(), "agent": str(raw.get("agent") or "").strip(), "prompt": str(raw["prompt"])}
+    order = {"id": str(raw["id"]).strip(), "agent": str(raw.get("agent") or "").strip(), "prompt": str(raw["prompt"])}
+    driver = {key: str(raw.get(key) or "").strip() for key in ("by", "model")}
+    return {**order, **{key: value for key, value in driver.items() if value}}
 
 
 class Orders:
@@ -86,7 +91,8 @@ class Orders:
         name, said = f"order-{order['id']}"[:64], []
         try:
             chat = self._chat(prefix, mount, order["agent"])
-            for event in chat.stream("auto", order["prompt"], name):
+            by = order.get("by") or AUTO  # a model without an agent is no driver: the agents in turn take their own
+            for event in chat.stream(by, order["prompt"], name, *([order["model"]] if by != AUTO and order.get("model") else [])):
                 if event.kind == ASK:
                     chat.answer(name, event.id, False)
                 said += [event.text] if event.kind == TEXT else [f"\n[{event.text}]\n"] if event.kind == ERROR else []
@@ -107,7 +113,7 @@ class Orders:
         return done.returncode == 0
 
     def _run(self, host, prefix: str, mount, order: dict) -> None:
-        who = order["agent"] or "its agent"
+        who = (order["agent"] or "its agent") + (f" ({order['by']}{' ' + order['model'] if order.get('model') else ''})" if order.get("by") else "")
         host.note(mount.name, "info", "run", f"{order['id']}: {who} begins")
         state, answer = self._worked(prefix, mount, order)
         host.note(mount.name, "info" if state == "done" else "error", "run", f"{order['id']}: {who} {state}" + ("" if state == "done" else f": {answer}"))

@@ -153,6 +153,8 @@ it, is done by the app's *own* agents, and the app orders it through its lifecyc
   every minute and whenever the app wakes it, and begins each run it has not begun yet.
 - One run of an app works at a time, at most 20 an hour. A permission a run asks for is refused: nobody watches.
 - The app lists a run until `lifecycle.onResult` told it what came of it. After a host that fell it is done again.
+- An order may name its driver: `"by": "codex", "model": "…"`, an agent of this computer and one of its models
+  (the page finds them under `api/chat/info`). Without `by` the agents take runs in turn.
 - A subagent named in an order works without the app's main agent in between. It may read, and use what the
   contract (`chat.tools`) and its own head name, but never the app's command line: the app puts its report where
   it belongs.

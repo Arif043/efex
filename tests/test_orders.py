@@ -20,8 +20,8 @@ class FakeChat:
     def __init__(self, says="done it", breaks=False):
         self.says, self.breaks, self.tasks, self.refused, self.ended = says, breaks, [], [], []
 
-    def stream(self, agent, task, chat):
-        self.tasks.append((agent, task, chat))
+    def stream(self, agent, task, chat, *model):
+        self.tasks.append((agent, task, chat, *model))
         if self.breaks:
             raise RuntimeError("the agent fell")
         yield Event("ask", "may I?", "q1")
@@ -77,6 +77,13 @@ class TestOrders(OrdersBase):
         self.assertEqual(self.cli.results[0][1]["answer"], "worker did it")
         self.orders.forget("apps/board")
         self.assertEqual(self.helpers["worker"].ended[-1], "closed")
+
+    def test_an_order_may_name_its_driver_and_a_model_needs_an_agent(self):
+        self.app([{"id": "a", "agent": "worker", "prompt": "One.", "by": "codex", "model": "gpt-5"},
+                  {"id": "b", "prompt": "Two.", "by": "claude"}, {"id": "c", "prompt": "Three.", "model": "gpt-5"}]).look(self.host, "apps/board", self.mount)
+        self.assertEqual(self.helpers["worker"].tasks, [("codex", "One.", "order-a", "gpt-5")])
+        self.assertEqual(self.chat.tasks, [("claude", "Two.", "order-b"), ("auto", "Three.", "order-c")])
+        self.assertIn(("board", "info", "run", "a: worker (codex gpt-5) begins"), self.notes)
 
     def test_a_run_that_breaks_is_told_to_the_app_as_failed(self):
         self.app([{"id": "a", "prompt": "x"}], FakeChat(breaks=True)).look(self.host, "apps/board", self.mount)

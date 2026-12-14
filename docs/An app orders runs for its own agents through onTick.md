@@ -11,10 +11,10 @@ Two kinds of automation meet in a host. What whoever composes the apps sets up s
 The host calls `lifecycle.onTick` every minute and at once when the app wakes it. The command prints:
 
 ```json
-{"runs": [{"id": "card-3", "agent": "", "prompt": "…"}]}
+{"runs": [{"id": "card-3", "agent": "", "prompt": "…", "by": "codex", "model": "…"}]}
 ```
 
-`agent` is empty for the app's main agent, else the name of one of its subagents. The app never calls the host to start anything: the host begins each run it has not begun yet.
+`agent` is empty for the app's main agent, else the name of one of its subagents. `by` and `model` are optional and name the driver: which agent of this computer does the run (`claude`, `codex` …) and with which of its models. Without `by` the host takes the agents in turn, each with the model it starts with; a model without `by` is left out. The agents and their models an app's page may offer come from `api/chat/info`; an agent that is not installed, or a model it does not have, makes the run fail, and the app hears so through `onResult`. The app never calls the host to start anything: the host begins each run it has not begun yet.
 
 ## The result
 
