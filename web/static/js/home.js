@@ -35,8 +35,7 @@ export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings"
 const HOLD_MS = 520;
 const TURN_MS = 600;  // how long a tile that is carried rests at the side of the screen before the page turns
 const SIDE = 36;      // pixels at each side of the pages where a tile that is carried turns the page
-const DOTS = 30;      // the room of the dots under the pages
-const INSET = [8, 10];  // the room around the tiles of a page, top and sides, for a badge and a tile that grows
+
 // The cells of the menu: a phone's, and a wider window's (styles-home.js draws the same).
 const CELLS = { narrow: { row: 92, gapX: 6, gapY: 26, wide: false }, wide: { cell: 112, row: 104, gapX: 12, gapY: 34, wide: true } };
 const cells = () => CELLS[matchMedia("(min-width: 720px)").matches ? "wide" : "narrow"];
@@ -146,12 +145,14 @@ export class AiosHome extends Page {
     return this.renderRoot.querySelector(".pager");
   }
 
-  // How many cells fit on a page: as many columns as the width holds, as many rows as fit above the dock.
+  // How many cells fit on a page: as many columns as its width holds, as many rows as fit above the dots and the
+  // dock. A page fills the screen; its padding (styles-home.js) is the room around its tiles.
   measure() {
-    const { pager, area } = this;
-    if (!pager || !area.clientWidth) return;  // the menu is not in sight
-    const room = area.getBoundingClientRect().bottom - parseFloat(getComputedStyle(area).paddingBottom) - pager.getBoundingClientRect().top - DOTS - INSET[0];
-    const fit = grid(pager.clientWidth - 2 * INSET[1], room, cells());
+    const page = this.renderRoot.querySelector(".tiles.paged");
+    if (!page?.clientWidth) return;  // the menu is not in sight
+    const room = getComputedStyle(page);
+    const [top, right, bottom, left] = [room.paddingTop, room.paddingRight, room.paddingBottom, room.paddingLeft].map(parseFloat);
+    const fit = grid(page.clientWidth - left - right, page.clientHeight - top - bottom, cells());
     if (fit.columns !== this.fit?.columns || fit.rows !== this.fit?.rows) this.fit = fit;
   }
 
@@ -295,7 +296,7 @@ export class AiosHome extends Page {
     const { drag, tiles, widgets } = this;
     const layout = arranged(this.layout, [...tiles.keys()], this.sizes);
     const opened = layout.find((entry) => isFolder(entry) && entry.id === this.opened);
-    const { row, gapY } = cells();
+    const { row } = cells();
     const { columns, rows } = this.fit || { columns: 4, rows: 99 };  // till the menu is measured: one long page
     this.pages = paged(layout, columns, rows);
     const at = Math.min(this.at, this.pages.length - 1);
@@ -304,21 +305,20 @@ export class AiosHome extends Page {
       return isWidget(entry) ? this.widget(entry, widgets.get(entry.widget), area) : isFolder(entry) ? folderTile(this, entry, tiles, area) : this.tile(entry, tiles.get(entry), area);
     };
     const page = (entries, number, spare = false) => html`<ul class="tiles paged ${spare ? "spare" : ""}" data-page=${number}
-      style="grid-template-columns: repeat(${columns}, minmax(0, 1fr)); grid-template-rows: repeat(${this.fit ? rows : 1}, ${row}px); padding: ${INSET[0]}px ${INSET[1]}px 0"
+      style="grid-template-columns: repeat(${columns}, minmax(0, 1fr)); grid-template-rows: repeat(${this.fit ? rows : 1}, ${row}px)"
       aria-label=${`${t("Page")} ${number + 1}`}>${entries.map(shown)}</ul>`;
-    const height = this.fit ? `height: ${rows * row + (rows - 1) * gapY + INSET[0]}px` : "";
     const dots = this.pages.length > 1 ? html`<div class="dots">${this.pages.map((_, number) => html`<button class=${number === at ? "here" : ""}
       aria-label=${`${t("Page")} ${number + 1}`} aria-current=${number === at ? "page" : nothing} @click=${() => this.turn(number)}></button>`)}</div>` : nothing;
     return html`<div class="menu" @pointerdown=${(event) => drag.down(event)} @pointermove=${(event) => drag.move(event)} @pointerup=${() => drag.up()} @pointercancel=${() => drag.end()}
         @touchmove=${this.staying}>
         <div class="pages">
-          <div class="pager" style=${height} @scroll=${() => this.scrolled()}>${this.pages.map((one, number) => page(one.entries, number))}${page([], this.pages.length, true)}</div>
+          <div class="pager" @scroll=${() => this.scrolled()}>${this.pages.map((one, number) => page(one.entries, number))}${page([], this.pages.length, true)}</div>
           ${at > 0 ? html`<i class="edge" data-toward="-1" aria-hidden="true">${icon("back")}</i>` : nothing}
           <i class="edge" data-toward="1" aria-hidden="true">${icon("chevron")}</i>
         </div>
         ${dots}
         ${opened ? folderOpened(this, opened, tiles) : nothing}
-      </div>${this.empty}${this.note}
+      </div>${this.empty === nothing && !this.note ? nothing : html`<div class="said">${this.empty}${this.note}</div>`}
       <aios-app-actions .run=${this.run}></aios-app-actions>
       <aios-widget-menu .catalog=${widgets} .chose=${(asked) => this.chose(asked)}></aios-widget-menu>`;
   }

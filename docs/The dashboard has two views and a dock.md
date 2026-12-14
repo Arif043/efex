@@ -24,11 +24,11 @@ menu (right mouse button, the menu key, or a long touch) with "Clone", "Name and
 Beside the tiles stand the widgets chosen in this browser: the right mouse button or a long touch beside the
 tiles offers "Add widgets …", a gallery of every widget the workspace and its apps have.
 
-The menu has pages, as on a phone. A page is as large as the screen above the dock: as many columns as the width
-holds (four on a phone) and as many rows as fit. What does not fit goes on to the next page, and a tile after a
+The menu has pages, as on a phone. A page fills the screen to its edges, its tiles above the dots and the dock:
+as many columns as the width holds (four on a phone) and as many rows as fit. What does not fit goes on to the next page, and a tile after a
 widget that went on fills the gap it left. Pages are swiped through, turned with the arrow keys or with the dots
 under them. While a tile or widget is carried, the edges of the pages beside this one stand at the sides of the
-screen as panes of glass with an arrow; resting at one, it lights up and turns the page; beyond the last
+screen, at its very edges, as panes of glass with an arrow; resting at one, it lights up and turns the page; beyond the last
 page it begins a new one, and let go on the free part of a page it goes to the end of that page. A page left
 empty is gone. A new app comes at the end, a new widget first on the page in sight.
 

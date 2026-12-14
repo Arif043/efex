@@ -3,28 +3,33 @@
 import { css } from "../kit/vendor/lit.js";
 
 export const homeStyles = css`
-:host { max-width: 760px; gap: 30px; }
+/* The menu fills the screen to its edges, so its pages slide across all of it and nothing that moves in it is cut
+   short of the screen's edge. The room around the tiles of a page is its padding: home.js measures what is left. */
+:host { display: block; position: absolute; inset: 0; max-width: none; margin: 0; --top: 44px; --side: 18px; --bottom: calc(var(--dock-room) + 44px); }
+.menu { position: absolute; inset: 0; }
+.said { position: absolute; left: var(--side); right: var(--side); bottom: var(--bottom); display: grid; gap: 10px; justify-items: center; }
+.said > * { width: min(560px, 100%); }
 .tiles { list-style: none; padding: 0; margin: 0 auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; }
 /* The pages of the menu (pages.js), side by side: a swipe moves to the next and it snaps into place. Each page
    places its tiles itself, by their cells; rows are as high as home.js counts with (CELLS). The page beyond
    the last one is there only while a tile is carried, to put it onto a new page. */
-.pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -10px; }
+.pages, .pager { position: absolute; inset: 0; }
+.pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .pager::-webkit-scrollbar { display: none; }
-.tiles.paged { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; align-content: start; }
+.tiles.paged { flex: 0 0 100%; box-sizing: border-box; padding: var(--top) var(--side) var(--bottom); scroll-snap-align: start; scroll-snap-stop: always; align-content: start; }
 .menu:not(.arranging) .spare { display: none; }
 /* While a tile is carried, the edges of the pages beside this one stand at the sides of the screen, as panes of
    glass with an arrow: carried there the tile turns the page. The one it rests at grows and lights up while the
    page is about to turn (home.js TURN_MS). The edge on the right leads to a new page after the last. */
-.pages { position: relative; }
-.edge { position: absolute; top: 8px; bottom: 0; width: 22px; display: grid; place-items: center; border-radius: 14px; pointer-events: none; opacity: 0;
+.edge { position: absolute; top: var(--top); bottom: var(--bottom); width: 18px; display: grid; place-items: center; pointer-events: none; opacity: 0;
   color: var(--ink); background: radial-gradient(120% 60% at 50% 0%, var(--glass-light) 0%, transparent 70%), linear-gradient(180deg, var(--glass) 0%, var(--glass-shade) 100%);
   backdrop-filter: blur(14px) saturate(1.8); -webkit-backdrop-filter: blur(14px) saturate(1.8);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.18), inset 0 0 0 0.5px var(--glass-edge), inset 0 1.5px 1px -0.5px var(--glass-shine); }
-.edge[data-toward="-1"] { left: -12px; transform: translateX(-70%); transform-origin: left; }  /* grows inward */
-.edge[data-toward="1"] { right: -12px; transform: translateX(70%); transform-origin: right; }
+.edge[data-toward="-1"] { left: 0; border-radius: 0 14px 14px 0; transform: translateX(-100%); transform-origin: left; }  /* comes in from the side, grows inward */
+.edge[data-toward="1"] { right: 0; border-radius: 14px 0 0 14px; transform: translateX(100%); transform-origin: right; }
 .edge svg.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
 .menu.arranging .edge { opacity: 1; transform: none; }
-.menu.arranging .edge.near { background: var(--accent-soft); transform: scaleX(1.35); }
+.menu.arranging .edge.near { background: var(--accent-soft); transform: scaleX(1.5); }
 .menu.arranging .edge.near svg.icon { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .edge { transition: opacity 200ms ease-out, transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1), background 200ms; }
@@ -32,7 +37,7 @@ export const homeStyles = css`
   .edge[data-toward="-1"].near svg.icon { animation-direction: alternate-reverse; }
   @keyframes nudge { from { translate: -2px 0; } to { translate: 2px 0; } }
 }
-.dots { display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
+.dots { position: absolute; left: 0; right: 0; bottom: calc(var(--dock-room) + 12px); display: flex; justify-content: center; gap: 2px; }
 .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .dots button::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.35; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
 .dots button.here::after { opacity: 1; }
@@ -78,12 +83,10 @@ export const homeStyles = css`
 .badge { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--badge); color: #fff; font-style: normal; font-size: 0.8rem; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
 .hint { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--material); border-radius: var(--radius); color: var(--muted); text-shadow: none; }
 @media (min-width: 720px) {
-  :host { gap: 40px; }
   .stack { width: 72px; }
   .aim-before::before, .aim-after::after { height: 72px; }
-  .edge { width: 26px; }
-  .edge[data-toward="-1"] { left: -16px; }
-  .edge[data-toward="1"] { right: -16px; }
+  :host { --top: 72px; --side: max(40px, (100% - 1180px) / 2); }  /* on a very wide screen the tiles keep to a measure */
+  .edge { width: 24px; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 34px 12px; }
   .tile-name { font-size: 0.82rem; }
 }
