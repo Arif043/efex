@@ -18,9 +18,10 @@ workspace itself:
 - Settings: the workspace's name, how it looks on this device, its apps, when the agent may call and its voice
 
 An app's tile carries the number of points its check reports. A tile is dragged to another place, or onto
-another tile to make a folder of the two; the browser keeps how they are arranged. A tile or widget goes where
-it is held: into the cell under the top left corner of its picture, or as near to it as the order of the menu
-allows. While one is carried, the others move to where they would stand, and a pane of glass as large as it
+another tile to make a folder of the two; the browser keeps how they are arranged. Tiles and widgets are placed freely,
+as on Android: one goes to the cell under the top left corner of its picture and stays there, gaps beside it
+and all; what stood there moves to the free cell nearest to where it stood, or to a later page when this one
+is full. While one is carried, the others move to where they would stand, and a pane of glass as large as it
 shows the place it would take; they move only once it has rested a moment, so nothing slips away from under a
 tile that is passing. A tile whose picture rests on another tile's picture a little longer makes a folder with it.
 In an open folder a tile takes the place its picture is held nearest to, and the others make room the same way;
@@ -31,12 +32,12 @@ Beside the tiles stand the widgets chosen in this browser: the right mouse butto
 tiles offers "Add widgets …", a gallery of every widget the workspace and its apps have.
 
 The menu has pages, as on a phone. A page fills the screen to its edges, its tiles above the dots and the dock:
-as many columns as the width holds (four on a phone) and as many rows as fit. What does not fit goes on to the next page, and a tile after a
-widget that went on fills the gap it left. Pages are swiped through, turned with the arrow keys or with the dots
+as many columns as the width holds (four on a phone) and as many rows as fit. A new app takes the first free cell; a place that does not fit a
+narrower window is taken by a free cell there, and kept for a wider one. Pages are swiped through, turned with the arrow keys or with the dots
 under them. While a tile or widget is carried, the edges of the pages beside this one stand at the sides of the
 screen, at its very edges, as panes of glass with an arrow; resting at one, it lights up and turns the page; beyond the last
-page it begins a new one, and let go on the free part of a page it goes to the end of that page. A page left
-empty is gone. A new app comes at the end, a new widget first on the page in sight.
+page it begins a new one. A page left
+empty is gone. A new widget takes the first free place on the page in sight.
 
 **The chat** is the conversation with the workspace's agent, which starts in `_agent/` of the root.
 

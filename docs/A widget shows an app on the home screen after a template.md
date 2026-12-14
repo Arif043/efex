@@ -28,7 +28,8 @@ lines that have a title. A command that fails or prints no object gives an error
 **On the home screen** the right mouse button, or a long touch, beside the tiles offers "Add widgets …". The
 gallery that opens shows every widget of the workspace and its apps as it is now, in the size chosen. On a
 widget the same gesture offers its other sizes and "Remove widget". A widget is dragged like a tile. Nothing goes
-into a widget, and a widget goes into no folder. A new widget comes first on the page in sight; one higher than a
+into a widget, and a widget goes into no folder. A new widget takes the first free place on the page in sight; one made larger stays where it is and the others
+make room; one higher than a
 page is cut to its height. The browser keeps which widgets stand where, as it keeps the
 tiles. A widget whose app is gone disappears. A widget looks again whenever its app says it has something new,
 never in a rhythm.

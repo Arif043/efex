@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { arranged, joined, moved, renamed, resized, toPage, withWidget, withoutWidget } from "../../web/static/js/layout.js";
-import { grid, nearest, paged } from "../../web/static/js/pages.js";
+import { grid, laid, paged, put } from "../../web/static/js/pages.js";
 
 const TILES = ["crm", "kanban", "_inbox", "_settings"];
 const folder = (items, name = "Work") => ({ id: "f-1", name, items });
@@ -112,19 +112,30 @@ test("a phone has four columns, a wider window as many as fit", () => {
   assert.deepEqual(grid(343, 700, { ...measure, wide: false, row: 88, gapY: 26 }), { columns: 4, rows: 6 });
 });
 
-test("a carried entry goes as near as it can to the cell it is held over, moving the fewest of the others", () => {
-  const tiles = ["a", "b", "c", "d", "e", "f"];
+test("an entry stays where it was placed, gaps and all; what was never placed takes the first free place", () => {
   const widget = { id: "w", widget: "x", size: "small" };
-  const first = (layout) => where(paged(layout, 4, 3));
-  // a widget held over the right half of the first row goes there, the tiles flow around it
-  assert.deepEqual(first(nearest([widget, ...tiles], "w", { page: 0, column: 2, row: 0 }, 4, 3)),
-    [["a@0,0", "b@1,0", "w@2,0", "c@0,1", "d@1,1", "e@0,2", "f@1,2"]]);
-  // held over the third row it goes as low as it can: rows 1 and 2
-  assert.deepEqual(first(nearest([widget, ...tiles], "w", { page: 0, column: 0, row: 2 }, 4, 3))[0].find((one) => one.startsWith("w")), "w@0,1");
-  // a tile goes to the cell it is held over
-  assert.deepEqual(first(nearest(tiles, "a", { page: 0, column: 2, row: 1 }, 4, 3)), [["b@0,0", "c@1,0", "d@2,0", "e@3,0", "f@0,1", "a@1,1"]]);
-  // held where it stands, nothing moves
-  assert.deepEqual(nearest(tiles, "c", { page: 0, column: 2, row: 0 }, 4, 3), tiles);
-  // beyond the last page it begins a new one
-  assert.deepEqual(nearest(tiles, "a", { page: 1, column: 0, row: 0 }, 4, 3, "b-1").slice(-1), ["a"]);
+  const spots = { a: { page: 0, column: 3, row: 2 }, w: { page: 1, column: 2, row: 0 } };
+  assert.deepEqual(where(laid([widget, "a", "b", "c"], spots, 4, 3)), [["a@3,2", "b@0,0", "c@1,0"], ["w@2,0"]]);
+  // a spot beyond the grid, or one taken already, is not kept here: it takes a free place
+  assert.deepEqual(where(laid(["a", "b"], { a: { page: 0, column: 5, row: 0 }, b: { page: 0, column: 0, row: 0 } }, 4, 3)), [["b@0,0", "a@1,0"]]);
+  // a page left empty is gone
+  assert.deepEqual(where(laid(["a"], { a: { page: 2, column: 1, row: 1 } }, 4, 3)), [["a@1,1"]]);
+});
+
+test("put sets an entry where it is held and what was there makes room nearby", () => {
+  const widget = { id: "w", widget: "x", size: "small" };
+  const tiles = ["a", "b", "c", "d"];
+  // into a gap: nothing else moves
+  assert.deepEqual(where(laid(tiles, put(tiles, {}, "a", { page: 0, column: 2, row: 2 }, 4, 3), 4, 3)), [["a@2,2", "b@1,0", "c@2,0", "d@3,0"]]);
+  // a widget over tiles: they go to the free places nearest where they stood
+  const spots = put([widget, ...tiles], { w: { page: 0, column: 0, row: 1 }, a: { page: 0, column: 0, row: 0 }, b: { page: 0, column: 1, row: 0 },
+    c: { page: 0, column: 2, row: 0 }, d: { page: 0, column: 3, row: 0 } }, "w", { page: 0, column: 2, row: 0 }, 4, 3);
+  assert.deepEqual(spots.w, { page: 0, column: 2, row: 0 });
+  assert.deepEqual([spots.c, spots.d].map((at) => at.page), [0, 0]);
+  assert.ok([spots.c, spots.d].every((at) => !(at.column >= 2 && at.row <= 1)));
+  // a full page sends what is pushed on to the next one
+  const full = ["a", "b", "c", "d", "e", "f"];
+  assert.deepEqual(put([...full, widget], {}, "w", { page: 0, column: 0, row: 0 }, 2, 3).a, { page: 1, column: 0, row: 0 });
+  // to the page beyond the last one
+  assert.deepEqual(put(tiles, {}, "a", { page: 1, column: 1, row: 1 }, 4, 3).a, { page: 1, column: 1, row: 1 });
 });

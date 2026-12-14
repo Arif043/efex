@@ -92,3 +92,14 @@ export function kept() {
 }
 
 export const keep = (layout) => localStorage.setItem(KEY, JSON.stringify(layout));
+
+// Where a person placed each tile, folder and widget on the pages (pages.js): { id: { page, column, row } }.
+const SPOTS = "aios.spots";
+export function keptSpots() {
+  try {
+    return JSON.parse(localStorage.getItem(SPOTS)) || {};
+  } catch {
+    return {};
+  }
+}
+export const keepSpots = (spots) => localStorage.setItem(SPOTS, JSON.stringify(spots));

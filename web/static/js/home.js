@@ -13,8 +13,8 @@ import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
 import { arrive, fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
 import { appIcon, icon, picture } from "./icons.js";
-import { arranged, idOf, isFolder, isWidget, joined, keep, kept, moved, renamed, resized, withWidget, withoutWidget } from "./layout.js";
-import { cellsOf, grid, nearest, paged } from "./pages.js";
+import { arranged, idOf, isFolder, isWidget, joined, keep, keepSpots, kept, keptSpots, moved, renamed, resized, withWidget, withoutWidget } from "./layout.js";
+import { cellsOf, grid, laid, put, roomOn, spotsOf } from "./pages.js";
 import { entered } from "./lead.js";
 import { Page, say } from "./page.js";
 import { homeStyles } from "./styles-home.js";
@@ -51,7 +51,7 @@ export class AiosHome extends Page {
 
   constructor() {
     super();
-    Object.assign(this, { layout: kept(), opened: "", stood: null, fit: null, at: 0, pages: [],
+    Object.assign(this, { layout: kept(), spots: keptSpots(), opened: "", stood: null, fit: null, at: 0, pages: [],
       drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where), (x) => this.side(x), (from, aim) => this.preview(from, aim),
         (corner, id) => this.spot(corner, id), (id) => this.leave(id)) });
     this.sized = new ResizeObserver(() => this.measure());
@@ -77,10 +77,26 @@ export class AiosHome extends Page {
   }
 
   // What the widget menu was asked: a widget added, another size, one taken away (widget-menu.js).
+  // A new widget takes the first free place of the page in sight, or its top left with the others making room; a
+  // widget made larger stays where it is and the others make room.
   chose({ add, resize, remove, size }) {
     const now = arranged(this.layout, [...this.tiles.keys()], this.sizes);
-    const first = this.pages[this.at]?.entries[0]?.entry;
-    this.kept(add ? withWidget(now, add, size, first ? idOf(first) : null) : resize ? resized(now, resize, size) : withoutWidget(now, remove));
+    if (remove) return this.kept(withoutWidget(now, remove));
+    const spots = this.placedNow;
+    const { columns, rows } = this.fit || { columns: 4, rows: 4 };
+    if (resize) {
+      const next = resized(now, resize, size);
+      return this.kept(next, put(next, spots, resize, spots[resize] || { page: this.at, column: 0, row: 0 }, columns, rows));
+    }
+    const id = `w-${Date.now().toString(36)}`;
+    const next = withWidget(now, add, size, null, id);
+    const free = roomOn(now, spots, this.at, next.find((entry) => idOf(entry) === id), columns, rows);
+    this.kept(next, put(next, spots, id, { page: this.at, column: free?.[0] || 0, row: free?.[1] || 0 }, columns, rows));
+  }
+
+  // Where everything was placed; before anything was, where it stands now.
+  get placedNow() {
+    return Object.keys(this.spots).length ? this.spots : spotsOf(this.pages);
   }
 
   get sizes() {
@@ -198,13 +214,13 @@ export class AiosHome extends Page {
 
   // A tile was let go: onto another one, or beside one (drag.js). What comes of it is kept by this browser. The
   // tiles glide to their new places, the one that was dragged from where it was let go.
-  // A tile let go on the free part of a page goes to the end of that page; beyond the last page it begins a new one.
+  // A tile goes to the cell it is let go over, what stood there making room; beyond the last page it begins a new one.
   arrange(id, aim, where) {
     this.side(null);
     this.stood = places(this.renderRoot).set(id, where);  // where the tiles stand now: in the places they made room in
     this.previewed = true;
     const next = this.placed(id, aim);
-    if (next) this.kept(next);
+    if (next) this.kept(next.layout, next.spots);
     this.requestUpdate();
     if ("page" in aim && !this.pages[aim.page]) this.updateComplete.then(() => this.turn(this.pages.length - 1));  // the new page stays in sight
   }
@@ -227,12 +243,19 @@ export class AiosHome extends Page {
       row: within((corner.top - box.top - top) / (row + gapY), rows - high) };
   }
 
-  // The arrangement with the tile put where it aims: into a folder, before or after a tile of an open folder, or
-  // as near as it can be to the cell of a page it is held over.
+  // The arrangement and the spots with the tile put where it aims: at the cell of a page it is held over, the
+  // others making room; into a folder, which stands where the tile it was made on stood; or before or after a
+  // tile of an open folder.
   placed(id, aim) {
     const now = arranged(this.layout, [...this.tiles.keys()], this.sizes);
-    if ("page" in aim) return this.fit ? nearest(now, id, aim, this.fit.columns, this.fit.rows) : null;
-    return "into" in aim ? joined(now, id, aim.into, t("Folder")) : moved(now, id, aim.beside, aim.after);
+    if ("page" in aim) return this.fit ? { layout: now, spots: put(now, this.placedNow, id, aim, this.fit.columns, this.fit.rows) } : null;
+    if (!("into" in aim)) return { layout: moved(now, id, aim.beside, aim.after), spots: this.spots };
+    const folder = `f-${Date.now().toString(36)}`;
+    const layout = joined(now, id, aim.into, t("Folder"), folder);
+    const spots = { ...this.placedNow };
+    if (layout.some((entry) => idOf(entry) === folder)) spots[folder] = spots[aim.into];
+    delete spots[id];
+    return { layout, spots };
   }
 
   // While a tile is carried, the menu shows where it would go: the tiles move to the places they would take, the
@@ -248,7 +271,7 @@ export class AiosHome extends Page {
     const { row, gapX, gapY } = cells();
     const sheets = [...this.renderRoot.querySelectorAll(".tiles.paged")];  // the spare page beyond the last one too
     const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1)";
-    paged(next, columns, rows).forEach((page, number) => {
+    laid(next.layout, next.spots, columns, rows).forEach((page, number) => {
       const sheet = sheets[number];
       if (!sheet) return;
       const room = getComputedStyle(sheet);
@@ -287,7 +310,11 @@ export class AiosHome extends Page {
     const now = arranged(this.layout, [...this.tiles.keys()], this.sizes);
     vanish(this.renderRoot.querySelector(".opened"));
     this.opened = "";
-    this.kept(moved(now, id, null));
+    const folder = now.find((entry) => isFolder(entry) && entry.items.includes(id));
+    const next = moved(now, id, null);
+    const spot = folder && !next.some((entry) => idOf(entry) === folder.id) && this.placedNow[folder.id];
+    // a folder of two is given up: the tile left in it stands where the folder stood
+    this.kept(next, spot ? { ...this.placedNow, [folder.items.find((one) => one !== id)]: spot } : this.spots);
     await this.updateComplete;
     return this.renderRoot.querySelector(`.pager > .tiles > [data-id="${id}"]`);
   }
@@ -300,9 +327,10 @@ export class AiosHome extends Page {
     }
   }
 
-  kept(layout) {
+  kept(layout, spots = this.spots) {
     this.layout = layout;
     keep(layout);
+    if (spots !== this.spots) keepSpots(this.spots = spots);
     if (this.opened && !layout.some((entry) => idOf(entry) === this.opened)) {  // the open folder is given up
       vanish(this.renderRoot.querySelector(".opened"));
       this.opened = "";
@@ -387,7 +415,7 @@ export class AiosHome extends Page {
     const opened = layout.find((entry) => isFolder(entry) && entry.id === this.opened);
     const { row } = cells();
     const { columns, rows } = this.fit || { columns: 4, rows: 99 };  // till the menu is measured: one long page
-    this.pages = paged(layout, columns, rows);
+    this.pages = laid(layout, this.spots, columns, rows);
     const at = Math.min(this.at, this.pages.length - 1);
     const shown = ({ entry, column, row: top, wide, high }) => {
       const area = `grid-area: ${top + 1} / ${column + 1} / span ${high} / span ${wide}`;
