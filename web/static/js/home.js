@@ -35,7 +35,7 @@ export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "
 export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
 const HOLD_MS = 520;
 const TURN_MS = 600;  // how long a tile that is carried rests at the side of the screen before the page turns
-const SIDE = 36;      // pixels at each side of the pages where a tile that is carried turns the page
+const SIDE = 44;      // pixels at each side of the pages where a tile that is carried turns the page
 
 // The cells of the menu: a phone's, and a wider window's (styles-home.js draws the same).
 const CELLS = { narrow: { row: 92, gapX: 6, gapY: 26, wide: false }, wide: { cell: 112, row: 104, gapX: 12, gapY: 34, wide: true } };

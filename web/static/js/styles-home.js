@@ -21,13 +21,13 @@ export const homeStyles = css`
 /* While a tile is carried, the edges of the pages beside this one stand at the sides of the screen, as panes of
    glass with an arrow: carried there the tile turns the page. The one it rests at grows and lights up while the
    page is about to turn (home.js TURN_MS). The edge on the right leads to a new page after the last. */
-.edge { position: absolute; top: var(--top); bottom: var(--bottom); width: 18px; display: grid; place-items: center; pointer-events: none; opacity: 0;
+.edge { position: absolute; top: var(--top); bottom: var(--bottom); width: 28px; display: grid; place-items: center; pointer-events: none; opacity: 0;
   color: var(--ink); background: radial-gradient(120% 60% at 50% 0%, var(--glass-light) 0%, transparent 70%), linear-gradient(180deg, var(--glass) 0%, var(--glass-shade) 100%);
   backdrop-filter: blur(14px) saturate(1.8); -webkit-backdrop-filter: blur(14px) saturate(1.8);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.18), inset 0 0 0 0.5px var(--glass-edge), inset 0 1.5px 1px -0.5px var(--glass-shine); }
-.edge[data-toward="-1"] { left: 0; border-radius: 0 14px 14px 0; transform: translateX(-100%); transform-origin: left; }  /* comes in from the side, grows inward */
-.edge[data-toward="1"] { right: 0; border-radius: 14px 0 0 14px; transform: translateX(100%); transform-origin: right; }
-.edge svg.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.edge[data-toward="-1"] { left: 0; border-radius: 0 18px 18px 0; transform: translateX(-100%); transform-origin: left; }  /* comes in from the side, grows inward */
+.edge[data-toward="1"] { right: 0; border-radius: 18px 0 0 18px; transform: translateX(100%); transform-origin: right; }
+.edge svg.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
 .menu.arranging .edge { opacity: 1; transform: none; }
 .menu.arranging .edge.near { background: var(--accent-soft); transform: scaleX(1.5); }
 .menu.arranging .edge.near svg.icon { opacity: 1; }
@@ -89,7 +89,7 @@ export const homeStyles = css`
 @media (min-width: 720px) {
   .stack { width: 72px; }
   :host { --top: 72px; --side: max(40px, (100% - 1180px) / 2); }  /* on a very wide screen the tiles keep to a measure */
-  .edge { width: 24px; }
+  .edge { width: 38px; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 34px 12px; }
   .tile-name { font-size: 0.82rem; }
 }
