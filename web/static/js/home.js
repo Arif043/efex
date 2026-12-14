@@ -290,7 +290,7 @@ export class AiosHome extends Page {
   }
 
   render() {
-    const { data, drag, tiles, widgets } = this;
+    const { drag, tiles, widgets } = this;
     const layout = arranged(this.layout, [...tiles.keys()], this.sizes);
     const opened = layout.find((entry) => isFolder(entry) && entry.id === this.opened);
     const { row, gapY } = cells();
@@ -307,8 +307,7 @@ export class AiosHome extends Page {
     const height = this.fit ? `height: ${rows * row + (rows - 1) * gapY + INSET[0]}px` : "";
     const dots = this.pages.length > 1 ? html`<div class="dots">${this.pages.map((_, number) => html`<button class=${number === at ? "here" : ""}
       aria-label=${`${t("Page")} ${number + 1}`} aria-current=${number === at ? "page" : nothing} @click=${() => this.turn(number)}></button>`)}</div>` : nothing;
-    return html`<h1>${data.title || "aios"}</h1>
-      <div class="menu" @pointerdown=${(event) => drag.down(event)} @pointermove=${(event) => drag.move(event)} @pointerup=${() => drag.up()} @pointercancel=${() => drag.end()}
+    return html`<div class="menu" @pointerdown=${(event) => drag.down(event)} @pointermove=${(event) => drag.move(event)} @pointerup=${() => drag.up()} @pointercancel=${() => drag.end()}
         @touchmove=${this.staying}>
         <div class="pager" style=${height} @scroll=${() => this.scrolled()}>${this.pages.map((one, number) => page(one.entries, number))}${page([], this.pages.length, true)}</div>
         ${dots}

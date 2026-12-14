@@ -79,7 +79,7 @@ export function fold(panel, tile) {
 }
 
 // The first sight of the menu: every tile comes in from further out and a little larger, those in the middle
-// first, and the title fades in. A menu that is not in sight stays as it is.
+// first. A menu that is not in sight stays as it is.
 export function arrive(root) {
   const menu = root.querySelector(".menu")?.getBoundingClientRect();
   if (calm() || !menu?.width) return;
@@ -90,7 +90,6 @@ export function arrive(root) {
     tile.animate([{ transform: `translate(${(x - mx) * SPREAD}px, ${(y - my) * SPREAD}px) scale(1.25)`, opacity: 0 }, { transform: "none", opacity: 1 }],
       { duration: ARRIVE_MS, delay: 80 + far * 0.35, easing: EASE, fill: "backwards" });
   }
-  root.querySelector("h1")?.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: ARRIVE_MS, easing: "ease-out" });
 }
 
 // The first sight of the dashboard around the menu: the dock rises from below, the wallpaper settles from a little nearer.
