@@ -5,15 +5,20 @@
 //
 //   [{ id: "w-k3y", widget: "_:inbox", size: "small" }, "shop", { id: "f-k3x", name: "Work", items: ["board", "mail"] }, "_inbox", …]
 //
-// A widget names its app and itself ("_" is the workspace) and the size it is shown in. Every function gives
-// back a new arrangement. A folder holds tiles only, and at least two: one that is left with a single tile gives
-// it back to the menu. Nothing goes into a widget, and a widget into no folder.
+// A widget names its app and itself ("_" is the workspace) and the size it is shown in. A break, { id: "b-k3z",
+// break: true }, begins a new page of the menu where a person put something onto a page of its own; what does
+// not fit on a page goes on to the next by itself (pages.js). Every function gives back a new arrangement. A
+// folder holds tiles only, and at least two: one that is left with a single tile gives it back to the menu.
+// Nothing goes into a widget, and a widget into no folder. A page left empty is gone.
 const KEY = "aios.home";
 
 export const isFolder = (entry) => typeof entry === "object" && entry !== null && Array.isArray(entry.items);
 export const isWidget = (entry) => typeof entry === "object" && entry !== null && typeof entry.widget === "string";
-export const idOf = (entry) => (isFolder(entry) || isWidget(entry) ? entry.id : entry);
-const tidy = (layout) => layout.flatMap((entry) => (isFolder(entry) && entry.items.length < 2 ? entry.items : [entry]));
+export const isBreak = (entry) => typeof entry === "object" && entry !== null && entry.break === true;
+export const idOf = (entry) => (typeof entry === "object" && entry !== null ? entry.id : entry);
+// Folders of one tile give it back, and a break that begins no page is dropped: at the start, at the end, after another.
+const tidy = (layout) => layout.flatMap((entry) => (isFolder(entry) && entry.items.length < 2 ? entry.items : [entry]))
+  .filter((entry, at, all) => !isBreak(entry) || (at > 0 && at < all.length - 1 && !isBreak(all[at - 1])));
 // The arrangement without the tile or the folder of this name, wherever it lies.
 const without = (layout, id) => layout.filter((entry) => idOf(entry) !== id)
   .map((entry) => (isFolder(entry) ? { ...entry, items: entry.items.filter((held) => held !== id) } : entry));
@@ -28,9 +33,10 @@ export function arranged(stored, ids, widgets = new Map()) {
   const once = (id) => typeof id === "string" && known.has(id) && !seen.has(id) && Boolean(seen.add(id));
   const sized = (entry) => ({ ...entry, size: widgets.get(entry.widget).includes(entry.size) ? entry.size : widgets.get(entry.widget)[0] });
   const kept = (Array.isArray(stored) ? stored : [])
-    .filter((entry) => sound(entry) || typeof entry === "string" || (isWidget(entry) && typeof entry.id === "string" && widgets.has(entry.widget)))
+    .filter((entry) => sound(entry) || typeof entry === "string" || (isBreak(entry) && typeof entry.id === "string")
+      || (isWidget(entry) && typeof entry.id === "string" && widgets.has(entry.widget)))
     .map((entry) => (isWidget(entry) ? sized(entry) : isFolder(entry) ? { id: entry.id, name: String(entry.name || ""), items: entry.items.filter(once) } : entry))
-    .filter((entry) => isFolder(entry) || isWidget(entry) || once(entry));
+    .filter((entry) => isFolder(entry) || isWidget(entry) || isBreak(entry) || once(entry));
   return tidy([...kept, ...ids.filter((id) => !seen.has(id))]);
 }
 
@@ -58,8 +64,20 @@ export function joined(layout, id, onto, name, folderId = `f-${Date.now().toStri
   return tidy(without(layout, id).map((entry) => (idOf(entry) === onto ? into(entry) : entry)));
 }
 
-// A widget a person chose goes first, as on a phone; another size, or taken away.
-export const withWidget = (layout, widget, size, id = `w-${Date.now().toString(36)}`) => [{ id, widget, size }, ...layout];
+// Puts a tile, a folder or a widget at the end of a page: after `last`, the last entry there. Without one it goes
+// onto a page of its own after all the others.
+export function toPage(layout, id, last, breakId = `b-${Date.now().toString(36)}`) {
+  if (last) return moved(layout, id, last, true);
+  const entry = layout.find((held) => idOf(held) === id) || id;
+  return tidy([...without(layout, id), { id: breakId, break: true }, entry]);
+}
+
+// A widget a person chose goes first on the page in sight: before `first`, the first entry there. Then another
+// size, or taken away.
+export function withWidget(layout, widget, size, first = null, id = `w-${Date.now().toString(36)}`) {
+  const at = Math.max(0, layout.findIndex((entry) => idOf(entry) === first));
+  return [...layout.slice(0, at), { id, widget, size }, ...layout.slice(at)];
+}
 export const resized = (layout, id, size) => layout.map((entry) => (isWidget(entry) && entry.id === id ? { ...entry, size } : entry));
 export const withoutWidget = (layout, id) => layout.filter((entry) => !(isWidget(entry) && entry.id === id));
 

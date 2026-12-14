@@ -24,6 +24,13 @@ menu (right mouse button, the menu key, or a long touch) with "Clone", "Name and
 Beside the tiles stand the widgets chosen in this browser: the right mouse button or a long touch beside the
 tiles offers "Add widgets …", a gallery of every widget the workspace and its apps have.
 
+The menu has pages, as on a phone. A page is as large as the screen above the dock: as many columns as the width
+holds (four on a phone) and as many rows as fit. What does not fit goes on to the next page, and a tile after a
+widget that went on fills the gap it left. Pages are swiped through, turned with the arrow keys or with the dots
+under them. A tile or widget that is carried and rests at the side of the screen turns the page; beyond the last
+page it begins a new one, and let go on the free part of a page it goes to the end of that page. A page left
+empty is gone. A new app comes at the end, a new widget first on the page in sight.
+
 **The chat** is the conversation with the workspace's agent, which starts in `_agent/` of the root.
 
 **The dock**, as on a phone or a tablet, holds the two views and beside them every app that was started. A
@@ -45,4 +52,4 @@ comes up when the pointer meets the bottom edge, and on a device without a point
 - [[The context app keeps its own accent and a serif for notes]] — the tile Context
 - [[A widget shows an app on the home screen after a template]] — the widgets beside the tiles
 
-Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, widget.js, widget-menu.js, dock.js, dock-menu.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md
+Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, pages.js, layout.js, drag.js, widget.js, widget-menu.js, dock.js, dock-menu.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md

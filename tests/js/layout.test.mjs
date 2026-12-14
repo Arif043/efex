@@ -1,7 +1,8 @@
 // The arrangement of the app menu: order, folders, and what is kept when the tiles change.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arranged, joined, moved, renamed, resized, withWidget, withoutWidget } from "../../web/static/js/layout.js";
+import { arranged, joined, moved, renamed, resized, toPage, withWidget, withoutWidget } from "../../web/static/js/layout.js";
+import { grid, paged } from "../../web/static/js/pages.js";
 
 const TILES = ["crm", "kanban", "_inbox", "_settings"];
 const folder = (items, name = "Work") => ({ id: "f-1", name, items });
@@ -66,11 +67,47 @@ test("a widget stays where it was put while it is there, in a size it has", () =
 });
 
 test("a widget is added first, resized and taken away, and nothing goes into it or it into a folder", () => {
-  const layout = withWidget(TILES, "_:inbox", "small", "w-1");
+  const layout = withWidget(TILES, "_:inbox", "small", null, "w-1");
   assert.deepEqual(layout[0], { id: "w-1", widget: "_:inbox", size: "small" });
   assert.equal(resized(layout, "w-1", "medium")[0].size, "medium");
   assert.deepEqual(joined(layout, "crm", "w-1", "Work"), layout);
   assert.deepEqual(joined(layout, "w-1", "crm", "Work"), layout);
   assert.deepEqual(moved(layout, "w-1", "_inbox"), ["crm", "kanban", { id: "w-1", widget: "_:inbox", size: "small" }, "_inbox", "_settings"]);
   assert.deepEqual(withoutWidget(layout, "w-1"), TILES);
+});
+
+test("a widget a person chose goes first on the page in sight", () => {
+  assert.deepEqual(withWidget(TILES, "_:inbox", "small", "_inbox", "w-1"), ["crm", "kanban", { id: "w-1", widget: "_:inbox", size: "small" }, "_inbox", "_settings"]);
+});
+
+const gap = { id: "b-1", break: true };
+
+test("a page of its own begins with a break, and an empty page is gone", () => {
+  assert.deepEqual(toPage(TILES, "crm", null, "b-1"), ["kanban", "_inbox", "_settings", gap, "crm"]);
+  assert.deepEqual(toPage([...TILES.slice(1), gap, "crm"], "crm", "kanban"), ["kanban", "crm", "_inbox", "_settings"]);
+  const other = { id: "b-2", break: true };
+  assert.deepEqual(arranged([gap, "crm", other, { id: "b-3", break: true }, "kanban", "_inbox", "_settings"], TILES), ["crm", other, "kanban", "_inbox", "_settings"]);
+});
+
+const where = (pages) => pages.map((page) => page.entries.map(({ entry, column, row }) => `${typeof entry === "string" ? entry : entry.id}@${column},${row}`));
+
+test("entries are laid out on pages, tiles filling the gaps beside a widget, and what does not fit goes on", () => {
+  const tiles = Array.from({ length: 9 }, (_, n) => `t${n}`);
+  const widget = { id: "w", widget: "_:inbox", size: "small" };
+  assert.deepEqual(where(paged([widget, ...tiles], 4, 3)), [
+    ["w@0,0", "t0@2,0", "t1@3,0", "t2@2,1", "t3@3,1", "t4@0,2", "t5@1,2", "t6@2,2", "t7@3,2"], ["t8@0,0"]]);
+  assert.deepEqual(where(paged(["a", gap, "b"], 4, 3)), [["a@0,0"], ["b@0,0"]]);
+  const medium = (id) => ({ id, widget: "x", size: "medium" });
+  assert.deepEqual(where(paged([medium("m1"), "k", medium("m2"), "a", "b", gap, "c"], 6, 3)), [["m1@0,0", "k@4,0", "a@5,0", "b@4,1"], ["m2@0,0"], ["c@0,0"]]);
+  assert.deepEqual(where(paged([], 4, 3)), [[]]);
+  const large = paged([{ id: "l", widget: "x", size: "large" }], 4, 3)[0].entries[0];
+  assert.deepEqual([large.wide, large.high], [4, 3]);  // never larger than a page
+});
+
+test("a phone has four columns, a wider window as many as fit", () => {
+  const measure = { cell: 112, row: 100, gapX: 12, gapY: 34, wide: true };
+  assert.deepEqual(grid(760, 600, measure), { columns: 6, rows: 4 });
+  assert.deepEqual(grid(760, 456, measure), { columns: 6, rows: 3 });
+  assert.deepEqual(grid(760, 50, measure), { columns: 6, rows: 2 });
+  assert.deepEqual(grid(343, 700, { ...measure, wide: false, row: 88, gapY: 26 }), { columns: 4, rows: 6 });
 });

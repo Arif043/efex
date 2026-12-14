@@ -1,7 +1,8 @@
 // Dragging a tile of the app menu, as on a phone's home screen. A tile that is moved a little way is lifted: a
 // picture of it follows the pointer. Over the middle of another tile it will go into a folder with it, over
-// its side it will stand before or after it, and anywhere else it goes to the end of the menu, which also
-// takes it out of an open folder.
+// its side it will stand before or after it, on the free part of a page below the tiles it goes to the end of
+// that page, and anywhere else to the end of the menu, which also takes it out of an open folder. Carried to the
+// side of the pages it turns them (home.js), and the page beyond the last one is new.
 //
 // It is done with pointer events, so mouse, pen and finger work alike. A finger must rest a moment first:
 // a quick stroke is the page being scrolled. Once it has rested, the tile grows a little to say it is held,
@@ -13,10 +14,11 @@ const MIDDLE = [0.3, 0.7];  // the part of a tile's width that means "into"
 
 export class Drag {
   // root: () => the shadow root the tiles lie in. dropped: (id, aim, where), where: the place on the screen the
-  // tile was let go at. aim: { into: id }, or { beside: id, after } for a
-  // place before or after that tile, or { beside: null } for the end of the menu.
-  constructor(root, dropped) {
-    Object.assign(this, { root, dropped, from: null, ghost: null, aim: null, done: false });
+  // tile was let go at. aim: { into: id }, or { beside: id, after } for a place before or after that tile,
+  // { page: number } for the end of that page, or { beside: null } for the end of the menu. side: (x) told where
+  // a carried tile is across the screen, null when it is let go.
+  constructor(root, dropped, side = () => {}) {
+    Object.assign(this, { root, dropped, side, from: null, ghost: null, aim: null, last: null, done: false });
   }
 
   down(event) {
@@ -52,7 +54,8 @@ export class Drag {
     const { tile } = this.from;
     const box = tile.getBoundingClientRect();
     this.ghost = tile.cloneNode(true);
-    Object.assign(this.ghost.style, { position: "fixed", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, margin: 0, zIndex: 50, pointerEvents: "none", listStyle: "none" });
+    Object.assign(this.ghost.style, { position: "fixed", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`,
+      margin: 0, zIndex: 50, pointerEvents: "none", listStyle: "none", gridArea: "auto" });
     this.ghost.classList.add("ghost");
     this.root().append(this.ghost);
     this.root().querySelector(".menu")?.classList.add("arranging");  // the other tiles jiggle while one is carried (styles-home.js)
@@ -66,8 +69,14 @@ export class Drag {
 
   // Where the tile would go if it were let go here.
   aimAt(x, y) {
-    const hit = this.root().elementsFromPoint(x, y).map((element) => element.closest?.("[data-id]")).find((tile) => tile && tile !== this.ghost);
-    if (!hit) return this.within(x, y) ? this.aim : { beside: null };  // between two tiles nothing changes; outside, it goes to the end
+    const under = this.root().elementsFromPoint(x, y);
+    const hit = under.map((element) => element.closest?.("[data-id]")).find((tile) => tile && tile !== this.ghost);
+    if (!hit) {
+      const page = under.find((element) => element.dataset?.page !== undefined);
+      const panel = this.from.tile.closest(".panel");  // out of an open folder: onto the page it lies over
+      if (page && (panel ? !this.within(x, y) : this.free(page, x, y))) return { page: Number(page.dataset.page) };
+      return this.within(x, y) ? this.aim : { beside: null };  // between two tiles nothing changes; outside, it goes to the end
+    }
     if (hit === this.from.tile) return null;
     const box = hit.getBoundingClientRect();
     const across = (x - box.left) / box.width;
@@ -77,17 +86,33 @@ export class Drag {
     return { beside: hit.dataset.id, after: across >= 0.5, tile: hit };
   }
 
-  // Whether the point lies in the list the tile was taken from: the menu, or the panel of an open folder.
+  // Whether the point lies below the tiles of a page, or beside the last of them: what the page has free.
+  free(page, x, y) {
+    const boxes = [...page.querySelectorAll(":scope > [data-id]")].filter((tile) => tile !== this.from.tile).map((tile) => tile.getBoundingClientRect());
+    if (!boxes.length) return true;
+    const bottom = Math.max(...boxes.map((box) => box.bottom));
+    const lowest = boxes.filter((box) => box.bottom === bottom);
+    return y > bottom || (y > Math.min(...lowest.map((box) => box.top)) && x > Math.max(...lowest.map((box) => box.right)));
+  }
+
+  // Whether the point lies in what the tile was taken from: the pages of the menu, or the panel of an open folder.
   within(x, y) {
-    const box = this.from.tile.closest(".panel, .tiles").getBoundingClientRect();
+    const box = this.from.tile.closest(".panel, .pager").getBoundingClientRect();
     return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
   }
 
   follow(event) {
+    this.last = { clientX: event.clientX, clientY: event.clientY };
+    if (!this.from.tile.closest(".panel")) this.side(event.clientX);
     this.ghost.style.transform = `translate(${event.clientX - this.from.x}px, ${event.clientY - this.from.y}px) scale(1.08)`;
     this.mark(null);
     this.aim = this.aimAt(event.clientX, event.clientY);
     this.mark(this.aim);
+  }
+
+  // The page under a carried tile turned: what it aims at is looked for again where it is.
+  again() {
+    if (this.ghost && this.last) this.follow(this.last);
   }
 
   mark(aim) {
@@ -102,10 +127,11 @@ export class Drag {
     if (!ghost) return;
     this.done = true;  // the click that follows a drag opens nothing
     setTimeout(() => { this.done = false; });
-    if (aim) this.dropped(from.id, "into" in aim ? { into: aim.into } : { beside: aim.beside, after: Boolean(aim.after) }, where);
+    if (aim) this.dropped(from.id, "into" in aim ? { into: aim.into } : "page" in aim ? { page: aim.page } : { beside: aim.beside, after: Boolean(aim.after) }, where);
   }
 
   end() {
+    this.side(null);
     this.mark(null);
     this.ghost?.remove();
     this.root().querySelector(".menu")?.classList.remove("arranging");

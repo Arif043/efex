@@ -33,11 +33,12 @@ export class AiosWidget extends LitElement {
       font: inherit; color: inherit; background: none; border: 0; width: 100%; cursor: pointer; }
     .head { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
     .head .app-icon.small { width: 20px; border-radius: 6px; font-size: 0.7rem; }
-    .head span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .head .more { margin-left: auto; flex: none; font-weight: 500; }
     .value { font-size: 2.6rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .number { display: grid; align-content: end; gap: 4px; min-height: 0; }
     .label { font-weight: 600; }
-    .detail, .empty, .more { color: var(--muted); font-size: 0.8rem; }
+    .detail, .empty { color: var(--muted); font-size: 0.8rem; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 2px; min-height: 0; overflow: hidden; }
     li button { display: grid; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 5px 7px; margin: 0 -7px; border-radius: 9px; cursor: pointer; min-width: 0; }
     li button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -104,10 +105,15 @@ export class AiosWidget extends LitElement {
     const { items = [], more = 0, empty } = this.data;
     const shown = items.slice(0, LINES[this.spec.size] || 3);
     if (!shown.length) return html`<span class="empty">${t(empty || "Nothing here.")}</span>`;
-    const left = more + items.length - shown.length;
     return html`<ul>${shown.map((item) => html`<li><button @click=${(event) => this.open(event, item.open || this.data.open)}>
-        <span class="title">${item.title}</span>${item.detail ? html`<span class="detail">${item.detail}</span>` : nothing}</button></li>`)}
-      ${left ? html`<li class="more">${t("{n} more").replace("{n}", left)}</li>` : nothing}</ul>`;
+        <span class="title">${item.title}</span>${item.detail ? html`<span class="detail">${item.detail}</span>` : nothing}</button></li>`)}</ul>`;
+  }
+
+  // How many lines of a list are not in sight: said beside its title, where it always fits.
+  get left() {
+    if (this.spec.template !== "list" || !this.data?.items) return 0;
+    const { items, more = 0 } = this.data;
+    return more + items.length - Math.min(items.length, LINES[this.spec.size] || 3);
   }
 
   render() {
@@ -116,7 +122,8 @@ export class AiosWidget extends LitElement {
     const body = this.failed ? html`<span class="empty">${t("Not available right now.")}</span>`
       : !this.data ? nothing : this.spec.template === "number" ? this.number : this.list;
     return html`<div class="face" role="link" tabindex="-1" @click=${(event) => this.open(event, this.data?.open)}>
-      <div class="head">${appIcon(app, "small")}<span>${spoken(title)}</span></div>${body}</div>`;
+      <div class="head">${appIcon(app, "small")}<span>${spoken(title)}</span>
+        ${this.left ? html`<span class="more">${t("{n} more").replace("{n}", this.left)}</span>` : nothing}</div>${body}</div>`;
   }
 }
 

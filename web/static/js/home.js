@@ -3,13 +3,17 @@
 // of the apps, the vault, the record, the users and the settings. A tile is dragged to another place, or onto
 // another tile to make a folder of the two (drag.js, folders.js); this browser keeps how they are arranged
 // (layout.js). Beside the tiles lie the widgets chosen in this browser (widget.js): the right mouse button or a
-// long touch beside the tiles opens their gallery (widget-menu.js). It is the element <aios-home>.
+// long touch beside the tiles opens their gallery (widget-menu.js). The menu has pages, as on a phone (pages.js):
+// each as large as the screen, swiped through, or turned with the arrow keys and the dots under them. A tile
+// carried to the side of the screen turns the page, and beyond the last one it begins a new one. It is the
+// element <aios-home>.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
 import { arrive, fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
 import { appIcon, picture } from "./icons.js";
-import { arranged, idOf, isFolder, isWidget, joined, keep, kept, moved, renamed, resized, withWidget, withoutWidget } from "./layout.js";
+import { arranged, idOf, isFolder, isWidget, joined, keep, kept, moved, renamed, resized, toPage, withWidget, withoutWidget } from "./layout.js";
+import { grid, paged } from "./pages.js";
 import { entered } from "./lead.js";
 import { Page, say } from "./page.js";
 import { homeStyles } from "./styles-home.js";
@@ -28,6 +32,13 @@ export const RECORD = { name: "_record", title: "Record", icon: "list", colour: 
 export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "#f5b014", picture: picture("files") };
 export const SETTINGS = { name: "_settings", title: "Settings", icon: "settings", colour: "#8e8e93", picture: picture("settings") };
 const HOLD_MS = 520;
+const TURN_MS = 600;  // how long a tile that is carried rests at the side of the screen before the page turns
+const SIDE = 36;      // pixels at each side of the pages where a tile that is carried turns the page
+const DOTS = 30;      // the room of the dots under the pages
+const INSET = [8, 10];  // the room around the tiles of a page, top and sides, for a badge and a tile that grows
+// The cells of the menu: a phone's, and a wider window's (styles-home.js draws the same).
+const CELLS = { narrow: { row: 92, gapX: 6, gapY: 26, wide: false }, wide: { cell: 112, row: 104, gapX: 12, gapY: 34, wide: true } };
+const cells = () => CELLS[matchMedia("(min-width: 720px)").matches ? "wide" : "narrow"];
 // The workspace's own tiles, each with where it leads.
 const OWN = [[NOTES, `${NOTES.name}/`], [INBOX, INBOX.name], [AUTOMATIONS, AUTOMATIONS.name], [FILES, FILES.name], [VAULT, VAULT.name], [RECORD, RECORD.name], [USERS, USERS.name], [SETTINGS, SETTINGS.name]];
 
@@ -35,12 +46,14 @@ export class AiosHome extends Page {
   // data: the root and its apps. open: name -> how many points an app's check reports, the number on its tile. waiting: how much waits in the inbox.
   // layout: how the tiles are arranged, as this browser keeps it. opened: the folder that is open, or "".
   static properties = { ...Page.properties, data: { attribute: false }, open: { attribute: false }, waiting: { type: Number },
-    layout: { state: true }, opened: { state: true } };
+    layout: { state: true }, opened: { state: true }, fit: { state: true }, at: { state: true } };
   static styles = [pageStyles, iconStyles, homeStyles];
 
   constructor() {
     super();
-    Object.assign(this, { layout: kept(), opened: "", stood: null, drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where)) });
+    Object.assign(this, { layout: kept(), opened: "", stood: null, fit: null, at: 0, pages: [],
+      drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where), (x) => this.side(x)) });
+    this.sized = new ResizeObserver(() => this.measure());
     this.staying = { handleEvent: (event) => this.drag.hold(event), passive: false };  // may keep the page from scrolling
   }
 
@@ -65,7 +78,8 @@ export class AiosHome extends Page {
   // What the widget menu was asked: a widget added, another size, one taken away (widget-menu.js).
   chose({ add, resize, remove, size }) {
     const now = arranged(this.layout, [...this.tiles.keys()], this.sizes);
-    this.kept(add ? withWidget(now, add, size) : resize ? resized(now, resize, size) : withoutWidget(now, remove));
+    const first = this.pages[this.at]?.entries[0]?.entry;
+    this.kept(add ? withWidget(now, add, size, first ? idOf(first) : null) : resize ? resized(now, resize, size) : withoutWidget(now, remove));
   }
 
   get sizes() {
@@ -89,7 +103,7 @@ export class AiosHome extends Page {
   }
 
   // A widget in the menu: dragged like a tile, a long touch or the right mouse button opens its menu.
-  widget(entry, spec) {
+  widget(entry, spec, area = "") {
     let timer = 0;
     const stop = () => clearTimeout(timer);
     const down = (event) => {
@@ -97,7 +111,7 @@ export class AiosHome extends Page {
       if (event.pointerType !== "mouse") timer = setTimeout(() => this.widgetMenu(null, entry, element), HOLD_MS);
     };
     const menu = (event) => { event.stopPropagation(); this.widgetMenu(event, entry, event.currentTarget); };
-    return html`<li data-id=${entry.id} class="is-widget ${entry.size}" @contextmenu=${menu} @pointerdown=${down} @pointerup=${stop} @pointermove=${stop} @pointercancel=${stop}>
+    return html`<li data-id=${entry.id} class="is-widget ${entry.size}" style=${area} @contextmenu=${menu} @pointerdown=${down} @pointerup=${stop} @pointermove=${stop} @pointercancel=${stop}>
       <div class="tile-icon"><aios-widget .spec=${{ ...spec, size: entry.size }} .go=${this.goTo(spec)}></aios-widget></div></li>`;
   }
 
@@ -113,19 +127,86 @@ export class AiosHome extends Page {
     this.area = this.parentElement || this;
     this.listening = Object.entries(on);
     for (const [name, handler] of this.listening) this.area.addEventListener(name, handler);
+    this.turning = (event) => this.keyed(event);
+    addEventListener("keydown", this.turning);
+    this.sized.observe(this.area);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     clearTimeout(this.waited);
+    clearTimeout(this.resting);
     for (const [name, handler] of this.listening) this.area.removeEventListener(name, handler);
+    removeEventListener("keydown", this.turning);
+    this.sized.disconnect();
+  }
+
+  get pager() {
+    return this.renderRoot.querySelector(".pager");
+  }
+
+  // How many cells fit on a page: as many columns as the width holds, as many rows as fit above the dock.
+  measure() {
+    const { pager, area } = this;
+    if (!pager || !area.clientWidth) return;  // the menu is not in sight
+    const room = area.getBoundingClientRect().bottom - parseFloat(getComputedStyle(area).paddingBottom) - pager.getBoundingClientRect().top - DOTS - INSET[0];
+    const fit = grid(pager.clientWidth - 2 * INSET[1], room, cells());
+    if (fit.columns !== this.fit?.columns || fit.rows !== this.fit?.rows) this.fit = fit;
+  }
+
+  // Turns to a page: the one before or after, or the one of this number.
+  turn(page) {
+    const { pager } = this;
+    const to = Math.max(0, Math.min(page, pager.children.length - 1));
+    pager.scrollTo({ left: to * pager.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  scrolled() {
+    const at = Math.round(this.pager.scrollLeft / this.pager.clientWidth);
+    if (at !== this.at) this.at = at;
+  }
+
+  // The arrow keys turn the pages while the menu is in sight and nothing else takes them.
+  keyed(event) {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const taken = event.composedPath().some((element) => element.matches?.("input, textarea, [contenteditable], ui-sheet, .opened, .menu-back"));
+    if (!step || taken || !this.area.clientWidth || this.area.hidden || this.pages.length < 2) return;
+    event.preventDefault();
+    this.turn(this.at + step);
+  }
+
+  // A tile that is carried is at x (drag.js): resting at a side of the pages it turns the page, again and again.
+  side(x) {
+    const box = this.pager?.getBoundingClientRect();
+    const toward = !box || x === null ? 0 : x < box.left + SIDE ? -1 : x > box.right - SIDE ? 1 : 0;
+    if (toward === this.toward) return;
+    this.toward = toward;
+    clearTimeout(this.resting);
+    const rest = () => {
+      this.resting = setTimeout(() => {
+        this.turn(this.at + this.toward);
+        setTimeout(() => this.drag.again(), 380);  // what lies under the tile now is another page
+        rest();
+      }, TURN_MS);
+    };
+    if (toward) rest();
   }
 
   // A tile was let go: onto another one, or beside one (drag.js). What comes of it is kept by this browser. The
   // tiles glide to their new places, the one that was dragged from where it was let go.
+  // A tile let go on the free part of a page goes to the end of that page; beyond the last page it begins a new one.
   arrange(id, aim, where) {
+    this.side(null);
     this.stood = places(this.renderRoot).set(id, where);
     const now = arranged(this.layout, [...this.tiles.keys()], this.sizes);
+    if ("page" in aim) {
+      const page = this.pages[aim.page];
+      const others = page?.entries.map((placed) => idOf(placed.entry)).filter((held) => held !== id) || [];
+      if (page && !others.length) return;  // alone on its page already
+      this.kept(toPage(now, id, others.at(-1) || null));
+      if (!page) this.updateComplete.then(() => this.turn(this.pages.length - 1));  // the new page stays in sight
+      return;
+    }
     this.kept("into" in aim ? joined(now, id, aim.into, t("Folder")) : moved(now, id, aim.beside, aim.after));
   }
 
@@ -144,7 +225,7 @@ export class AiosHome extends Page {
 
   // Where the tile of a folder stands in the menu, for the folder to open out of it and close into it.
   tileOf(folder) {
-    return this.renderRoot.querySelector(`.menu > .tiles > [data-id="${folder}"] .tile-icon`)?.getBoundingClientRect();
+    return this.renderRoot.querySelector(`.pager > .tiles > [data-id="${folder}"] .tile-icon`)?.getBoundingClientRect();
   }
 
   // Opens the folder, or with "" closes the one that is open.
@@ -155,7 +236,8 @@ export class AiosHome extends Page {
   }
 
   firstUpdated() {
-    arrive(this.renderRoot);
+    this.measure();
+    this.updateComplete.then(() => arrive(this.renderRoot));
   }
 
   updated(changed) {
@@ -190,9 +272,9 @@ export class AiosHome extends Page {
   }
 
   // own: a tile of the workspace itself. An app's tile has a menu besides: clone, name and purpose, remove.
-  tile(id, { app, target, title, badge, own }) {
+  tile(id, { app, target, title, badge, own }, area = "") {
     const on = own ? { click: (event) => { if (!this.drag.done) this.start(event.currentTarget, target); } } : this.menuOf(app, target);
-    return html`<li data-id=${id}><a class="tile" draggable="false" role="link" tabindex="0" title=${app.purpose || nothing} aria-haspopup=${own ? nothing : "menu"} @click=${on.click} @keydown=${entered}
+    return html`<li data-id=${id} style=${area}><a class="tile" draggable="false" role="link" tabindex="0" title=${app.purpose || nothing} aria-haspopup=${own ? nothing : "menu"} @click=${on.click} @keydown=${entered}
       @contextmenu=${on.contextmenu} @pointerdown=${on.pointerdown} @pointerup=${on.stop} @pointermove=${on.stop} @pointercancel=${on.stop}>
       <span class="tile-icon">${appIcon(app)}${badge ? html`<i class="badge" aria-label=${`${badge} ${t("open")}`}>${badge}</i>` : nothing}</span>
       <span class="tile-name">${title}</span></a></li>`;
@@ -211,11 +293,25 @@ export class AiosHome extends Page {
     const { data, drag, tiles, widgets } = this;
     const layout = arranged(this.layout, [...tiles.keys()], this.sizes);
     const opened = layout.find((entry) => isFolder(entry) && entry.id === this.opened);
-    const shown = (entry) => (isWidget(entry) ? this.widget(entry, widgets.get(entry.widget)) : isFolder(entry) ? folderTile(this, entry, tiles) : this.tile(entry, tiles.get(entry)));
+    const { row, gapY } = cells();
+    const { columns, rows } = this.fit || { columns: 4, rows: 99 };  // till the menu is measured: one long page
+    this.pages = paged(layout, columns, rows);
+    const at = Math.min(this.at, this.pages.length - 1);
+    const shown = ({ entry, column, row: top, wide, high }) => {
+      const area = `grid-area: ${top + 1} / ${column + 1} / span ${high} / span ${wide}`;
+      return isWidget(entry) ? this.widget(entry, widgets.get(entry.widget), area) : isFolder(entry) ? folderTile(this, entry, tiles, area) : this.tile(entry, tiles.get(entry), area);
+    };
+    const page = (entries, number, spare = false) => html`<ul class="tiles paged ${spare ? "spare" : ""}" data-page=${number}
+      style="grid-template-columns: repeat(${columns}, minmax(0, 1fr)); grid-template-rows: repeat(${this.fit ? rows : 1}, ${row}px); padding: ${INSET[0]}px ${INSET[1]}px 0"
+      aria-label=${`${t("Page")} ${number + 1}`}>${entries.map(shown)}</ul>`;
+    const height = this.fit ? `height: ${rows * row + (rows - 1) * gapY + INSET[0]}px` : "";
+    const dots = this.pages.length > 1 ? html`<div class="dots">${this.pages.map((_, number) => html`<button class=${number === at ? "here" : ""}
+      aria-label=${`${t("Page")} ${number + 1}`} aria-current=${number === at ? "page" : nothing} @click=${() => this.turn(number)}></button>`)}</div>` : nothing;
     return html`<h1>${data.title || "aios"}</h1>
       <div class="menu" @pointerdown=${(event) => drag.down(event)} @pointermove=${(event) => drag.move(event)} @pointerup=${() => drag.up()} @pointercancel=${() => drag.end()}
         @touchmove=${this.staying}>
-        <ul class="tiles">${layout.map(shown)}</ul>
+        <div class="pager" style=${height} @scroll=${() => this.scrolled()}>${this.pages.map((one, number) => page(one.entries, number))}${page([], this.pages.length, true)}</div>
+        ${dots}
         ${opened ? folderOpened(this, opened, tiles) : nothing}
       </div>${this.empty}${this.note}
       <aios-app-actions .run=${this.run}></aios-app-actions>

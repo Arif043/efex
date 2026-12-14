@@ -38,7 +38,7 @@ export function glide(root, before) {
 // the folder's tile, and a folder that is new forms around what it holds.
 export function gather(root, before) {
   if (calm()) return;
-  for (const folder of root.querySelectorAll(".menu > .tiles > .is-folder")) {
+  for (const folder of root.querySelectorAll(".pager > .tiles > .is-folder")) {
     if (!before.has(folder.dataset.id)) folder.querySelector(".stack").animate([{ transform: "scale(0.82)" }, { transform: "none" }], { duration: GLIDE_MS, easing: EASE });
     for (const small of folder.querySelectorAll("[data-held]")) {
       const was = before.get(small.dataset.held);

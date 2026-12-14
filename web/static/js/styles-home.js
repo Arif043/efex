@@ -4,15 +4,23 @@ import { css } from "../kit/vendor/lit.js";
 
 export const homeStyles = css`
 :host { max-width: 760px; gap: 30px; }
-.tiles { list-style: none; padding: 0; margin: 0 auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; grid-auto-flow: dense; }
-/* A widget (widget.js) takes the place of tiles: small 2×2, medium 4×2, large 4×4. Tiles fill the gaps beside it. */
-.is-widget { grid-column: span 2; grid-row: span 2; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.is-widget.medium, .is-widget.large { grid-column: span 4; }
-.is-widget.large { grid-row: span 4; }
-.is-widget .tile-icon { display: block; aspect-ratio: 1; }
-.is-widget.medium .tile-icon { aspect-ratio: 2.12; }
-.ghost.is-widget .tile-icon { width: 100%; }
-.tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; cursor: pointer;
+.tiles { list-style: none; padding: 0; margin: 0 auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; }
+/* The pages of the menu (pages.js), side by side: a swipe moves to the next and it snaps into place. Each page
+   places its tiles itself, by their cells; rows are as high as home.js counts with (CELLS). The page beyond
+   the last one is there only while a tile is carried, to put it onto a new page. */
+.pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -10px; }
+.pager::-webkit-scrollbar { display: none; }
+.tiles.paged { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; align-content: start; }
+.menu:not(.arranging) .spare { display: none; }
+.dots { display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
+.dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dots button::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.35; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
+.dots button.here::after { opacity: 1; }
+.dots button { color: var(--ink); }
+/* A widget (widget.js) takes the cells of tiles: small 2×2, medium 4×2, large 4×4. */
+.is-widget { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.is-widget .tile-icon { display: block; height: 100%; }
+.tile { display: grid; justify-items: center; align-content: start; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; cursor: pointer;
   -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }  /* a touch marks nothing, and a long one opens the menu of the workspace, not the browser's */
 .tile-icon { position: relative; }
 /* Dragging (drag.js): the tile that is lifted fades where it stood and follows the pointer as a picture of itself.

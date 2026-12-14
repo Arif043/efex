@@ -93,7 +93,7 @@ const GERMAN = {
   "What the apps and the workspace logged, and what the host saw of the apps: commands that broke, events it did not take, runs. What repeats is one entry. The newest 300.": "Was die Apps und aios protokolliert haben und was der Host von den Apps gesehen hat: gescheiterte Befehle, nicht angenommene Ereignisse, Läufe. Wiederholungen stehen als ein Eintrag. Die neuesten 300.",
   "since": "seit", "debug": "Debug",
   "Folder": "Ordner", "Name of the folder": "Name des Ordners",
-  "Widgets": "Widgets", "Add widgets …": "Widgets hinzufügen …", "Remove widget": "Widget entfernen", "Small": "Klein", "Medium": "Mittel", "Large": "Groß",
+  "Page": "Seite", "Widgets": "Widgets", "Add widgets …": "Widgets hinzufügen …", "Remove widget": "Widget entfernen", "Small": "Klein", "Medium": "Mittel", "Large": "Groß",
   "No app offers a widget yet. An app names its widgets in its app.json.": "Noch keine App bietet ein Widget an. Eine App nennt ihre Widgets in ihrer app.json.",
   "Nothing waits.": "Nichts wartet.", "Nothing here.": "Hier ist nichts.", "{n} more": "{n} weitere", "Not available right now.": "Gerade nicht verfügbar.",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
