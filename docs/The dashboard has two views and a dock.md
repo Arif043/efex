@@ -21,6 +21,9 @@ An app's tile carries the number of points its check reports. A tile is dragged 
 another tile to make a folder of the two; the browser keeps how they are arranged. An app's tile also has a
 menu (right mouse button, the menu key, or a long touch) with "Clone", "Name and purpose" and "Remove".
 
+Beside the tiles stand the widgets chosen in this browser: the right mouse button or a long touch beside the
+tiles offers "Add widgets …", a gallery of every widget the workspace and its apps have.
+
 **The chat** is the conversation with the workspace's agent, which starts in `_agent/` of the root.
 
 **The dock**, as on a phone or a tablet, holds the two views and beside them every app that was started. A
@@ -40,5 +43,6 @@ comes up when the pointer meets the bottom edge, and on a device without a point
 - [[The host notes what nobody else sees in the record]] — the tile Record
 - [[Files are listed, opened and added only through the app]] — the tile Files
 - [[The context app keeps its own accent and a serif for notes]] — the tile Context
+- [[A widget shows an app on the home screen after a template]] — the widgets beside the tiles
 
-Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, dock.js, dock-menu.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md
+Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, widget.js, widget-menu.js, dock.js, dock-menu.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md

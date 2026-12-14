@@ -1,7 +1,7 @@
 // The arrangement of the app menu: order, folders, and what is kept when the tiles change.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arranged, joined, moved, renamed } from "../../web/static/js/layout.js";
+import { arranged, joined, moved, renamed, resized, withWidget, withoutWidget } from "../../web/static/js/layout.js";
 
 const TILES = ["crm", "kanban", "_inbox", "_settings"];
 const folder = (items, name = "Work") => ({ id: "f-1", name, items });
@@ -56,4 +56,21 @@ test("a tile changes its folder, and a folder goes into no folder", () => {
 
 test("a folder takes another name", () => {
   assert.deepEqual(renamed([folder(["crm", "kanban"]), "_inbox"], "f-1", "Sales"), [folder(["crm", "kanban"], "Sales"), "_inbox"]);
+});
+
+test("a widget stays where it was put while it is there, in a size it has", () => {
+  const widgets = new Map([["_:inbox", ["small", "medium"]], ["crm:due", ["medium"]]]);
+  const kept = [{ id: "w-1", widget: "_:inbox", size: "medium" }, "crm", { id: "w-2", widget: "gone:x", size: "small" }, { id: "w-3", widget: "crm:due", size: "large" }];
+  assert.deepEqual(arranged(kept, TILES, widgets), [{ id: "w-1", widget: "_:inbox", size: "medium" }, "crm", { id: "w-3", widget: "crm:due", size: "medium" }, "kanban", "_inbox", "_settings"]);
+  assert.deepEqual(arranged(kept, TILES).filter((entry) => typeof entry !== "string"), []);  // no widget there: none is shown
+});
+
+test("a widget is added first, resized and taken away, and nothing goes into it or it into a folder", () => {
+  const layout = withWidget(TILES, "_:inbox", "small", "w-1");
+  assert.deepEqual(layout[0], { id: "w-1", widget: "_:inbox", size: "small" });
+  assert.equal(resized(layout, "w-1", "medium")[0].size, "medium");
+  assert.deepEqual(joined(layout, "crm", "w-1", "Work"), layout);
+  assert.deepEqual(joined(layout, "w-1", "crm", "Work"), layout);
+  assert.deepEqual(moved(layout, "w-1", "_inbox"), ["crm", "kanban", { id: "w-1", widget: "_:inbox", size: "small" }, "_inbox", "_settings"]);
+  assert.deepEqual(withoutWidget(layout, "w-1"), TILES);
 });

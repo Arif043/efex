@@ -11,10 +11,12 @@ from pathlib import Path
 
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
-KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle", "webhooks", "secrets")
+KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle", "webhooks", "secrets", "widgets")
 FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}")  # one folder below the working directory
 ORIGIN = re.compile(r"(https|wss)://[a-z0-9.-]+(:\d+)?")  # another server a page may talk to: no path, no wildcard
 ENV = re.compile(r"[A-Z][A-Z0-9_]{0,60}")  # a variable of the environment a secret is given in
+TEMPLATES = ("number", "list")  # how a host draws a widget from what its command prints (widgets.py)
+SIZES = ("small", "medium", "large")  # 2×2, 4×2 and 4×4 tiles of a home screen
 KINDS = ("run", "file")  # run: the command prints JSON. file: it prints {"path": …}, the file is handed back
 
 
@@ -36,6 +38,16 @@ class Route:
 class Secret:
     env: str           # the variable its commands find the value in, e.g. VIZYON_BLOG_KEY
     title: object = ""  # what it is, for people: a text, or one per language
+
+
+@dataclass(frozen=True)
+class Widget:
+    """A small view of an app on a home screen: the host draws it after a template from what its command prints."""
+    name: str          # lower case, as an app's
+    title: object      # what it shows, for people: a text, or one per language
+    template: str      # one of TEMPLATES
+    sizes: tuple       # some of SIZES, the first is where it begins
+    run: tuple         # the command; it prints JSON as the template asks
 
 
 @dataclass(frozen=True)
@@ -73,6 +85,7 @@ class App:
     webhooks: tuple = ()         # addresses anybody outside may call, each with the command that answers (hooks.py)
     files_add: tuple = ()        # takes the file at {path} into {folder} under {name}: a page may add files (shelf.py)
     secrets: dict = field(default_factory=dict)  # name -> Secret: values the composer keeps for the app, e.g. a key (cli.py)
+    widgets: tuple = ()          # Widget: small views of the app a home screen may show (widgets.py)
 
 
 def _route(entry: dict) -> Route:
@@ -107,6 +120,21 @@ def _secrets(path: Path, given) -> dict:
             raise HostError(f"{path}: 'secrets' maps a name in lower case to {{\"env\": \"A_VARIABLE\", \"title\": …}}, not {name!r}")
         found[name] = Secret(entry["env"], entry.get("title") or name)
     return found
+
+
+def _widgets(path: Path, given) -> tuple:
+    found = []
+    for entry in given or []:
+        if not isinstance(entry, dict) or not NAME.fullmatch(str(entry.get("name", ""))) or entry.get("template") not in TEMPLATES \
+                or not isinstance(entry.get("run"), list) or not entry["run"]:
+            raise HostError(f"{path}: a widget needs a 'name' in lower case, a 'template' ({', '.join(TEMPLATES)}) and the command under 'run', not {entry!r}")
+        sizes = tuple(entry.get("sizes") or SIZES[:1])
+        if not set(sizes) <= set(SIZES):
+            raise HostError(f"{path}: the sizes of the widget '{entry['name']}' are some of {', '.join(SIZES)}, not {list(sizes)}")
+        found.append(Widget(entry["name"], entry.get("title") or entry["name"], entry["template"], sizes, tuple(str(part) for part in entry["run"])))
+    if len({widget.name for widget in found}) < len(found):
+        raise HostError(f"{path}: two widgets have one name")
+    return tuple(found)
 
 
 def _folder(path: Path, given) -> str:
@@ -155,4 +183,5 @@ def load(folder: Path) -> App:
                {key: value for key, value in data.items() if key not in KNOWN},
                _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")),
                tuple(str(part) for part in lifecycle.get("onTick") or []), tuple(str(part) for part in lifecycle.get("onResult") or []),
-               _webhooks(path, data.get("webhooks")), tuple(files.get("add") or []), _secrets(path, data.get("secrets")))
+               _webhooks(path, data.get("webhooks")), tuple(files.get("add") or []), _secrets(path, data.get("secrets")),
+               _widgets(path, data.get("widgets")))

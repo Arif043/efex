@@ -48,6 +48,8 @@ if args[2] == "take":
     kept.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(held, kept)
     print(f"File added: {folder}/{held.name} from {held}"); sys.exit(0)
+if args[2] == "due":
+    print(json.dumps({"items": [{"title": "Call Anna", "open": "c/1", "secret": "x"}], "more": int(args[3].split("=")[1]), "extra": 1})); sys.exit(0)
 if args[2] == "fail":
     print("ERROR broken\\nWARNING minor"); sys.exit(1)
 print(json.dumps({"args": args}))
@@ -58,7 +60,8 @@ CONTRACT = {"name": "notes", "title": "Notes", "cli": ["python", "notes.py"], "w
                        {"post": "search", "run": ["find", "--text={text}"]},
                        {"post": "import", "upload": True, "admin": True, "run": ["take", "--from={path}", "--folder={folder=}"]}],
             "commands": ["add"], "files": {"list": ["files", "--folder={folder=}"], "open": ["file", "--name={name}"], "add": ["take", "--from={path}", "--folder={folder=}"]}, "events": {"read": ["events", "--since={cursor=0}"],
-                                          "types": {"note.added": {"title": "Note added", "args": {"title": "text", "words": "number"}}}}, "check": {"run": ["fail"], "lines": "^ERROR", "advice": "Fix it."}}
+                                          "types": {"note.added": {"title": "Note added", "args": {"title": "text", "words": "number"}}}}, "check": {"run": ["fail"], "lines": "^ERROR", "advice": "Fix it."},
+            "widgets": [{"name": "due", "template": "list", "run": ["due", "--n={n=3}"]}, {"name": "broken", "template": "number", "run": ["fail"]}]}
 
 
 def load_from(test, contract):
@@ -316,6 +319,13 @@ class TestMounted(SkillBase):
         manifest = self.caller.call("/apps/notes/app.webmanifest")
         self.assertEqual((manifest[0], manifest[2].getheader("Content-Type")), (200, "application/manifest+json; charset=utf-8"))
         self.assertEqual(self.call("/api/items/n-1")[0], 404)
+
+    def test_a_widget_shows_what_its_command_prints_as_far_as_its_template_knows(self):
+        status, text = self.call("/apps/notes/api/widgets/due?n=4")
+        self.assertEqual((status, json.loads(text)), (200, {"items": [{"title": "Call Anna", "detail": "", "open": "c/1"}], "more": 4, "empty": "", "open": ""}))
+        self.assertEqual(self.call("/apps/notes/api/widgets/none")[0], 404)
+        status, text = self.call("/apps/notes/api/widgets/broken")
+        self.assertEqual((status >= 400, "could not be read" in text), (True, True))
 
     def test_every_app_serves_the_chat_of_the_kit(self):
         status, text = self.call("/apps/notes/kit/chat.js")

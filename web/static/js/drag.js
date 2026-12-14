@@ -71,7 +71,8 @@ export class Drag {
     if (hit === this.from.tile) return null;
     const box = hit.getBoundingClientRect();
     const across = (x - box.left) / box.width;
-    const folder = this.from.tile.classList.contains("is-folder") || hit.closest(".opened");  // neither goes into a folder
+    const whole = (tile) => tile.classList.contains("is-folder") || tile.classList.contains("is-widget");
+    const folder = whole(this.from.tile) || hit.classList.contains("is-widget") || hit.closest(".opened");  // nothing goes into a widget, neither a folder nor a widget into a folder
     if (!folder && across > MIDDLE[0] && across < MIDDLE[1]) return { into: hit.dataset.id, tile: hit };
     return { beside: hit.dataset.id, after: across >= 0.5, tile: hit };
   }

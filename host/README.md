@@ -357,6 +357,27 @@ its database and is no file. The host never reads or writes an app's folders its
 added only through the app's commands, and what the app does with an added file is its own. aios names `files`
 for the files of its context.
 
+## Widgets: an app on the home screen
+
+An app may name small views of itself, which a dashboard draws beside its tiles, as macOS does. The app says
+what is in one, the host draws it after a fixed template, so no code of the app runs on the home screen:
+
+```json
+"widgets": [{ "name": "due", "title": {"en": "Due today", "de": "Fällig heute"}, "template": "list",
+              "sizes": ["medium", "large"], "run": ["view", "due", "--limit={limit=8}"] }]
+```
+
+- `template`: `number` prints `{"value", "label", "detail", "open"}`, `list` prints
+  `{"items": [{"title", "detail", "open"}], "more", "empty", "open"}`.
+- `sizes`: some of `small` (2×2 tiles), `medium` (4×2), `large` (4×4); the first is where it begins, `small`
+  without any.
+- `open`: a place in the app, its address after the app's name; a tap opens it. One that leads out of the app is
+  dropped.
+
+`GET <app>/api/widgets/<name>` runs the command, with values of the query as a route's, and answers with only
+the fields its template knows, each as text; a list keeps at most eight lines with a title. A command that fails
+or prints no object is an error the record notes. `widgets.listed(app)` gives a page the widgets an app offers.
+
 ## Pages hear of changes, they do not ask
 
 No page asks in a rhythm. A page opens one stream for the whole host, `GET /changes` (server-sent events, needs
@@ -458,6 +479,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `web/`, `deploy/` | the sign-in page; examples for a reverse proxy and a service |
 | `chat.py` | the agent of an app and the check after its answers |
 | `shelf.py` | the files an app keeps: listed, opened and added through its commands |
+| `widgets.py` | an app's widgets: what one shows now, as far as its template knows |
 | `events.py` | `Event`, `Subscriber`, `Cursors`, `Pump`: fetching, checking and delivering events |
 | `changes.py` | `Changes`: tells open pages where something changed |
 | `attachments.py`, `speech.py` | files of a chat, speech to text |

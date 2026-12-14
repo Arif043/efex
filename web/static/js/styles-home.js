@@ -4,7 +4,14 @@ import { css } from "../kit/vendor/lit.js";
 
 export const homeStyles = css`
 :host { max-width: 760px; gap: 30px; }
-.tiles { list-style: none; padding: 0; margin: 0 auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; }
+.tiles { list-style: none; padding: 0; margin: 0 auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 6px; grid-auto-flow: dense; }
+/* A widget (widget.js) takes the place of tiles: small 2×2, medium 4×2, large 4×4. Tiles fill the gaps beside it. */
+.is-widget { grid-column: span 2; grid-row: span 2; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.is-widget.medium, .is-widget.large { grid-column: span 4; }
+.is-widget.large { grid-row: span 4; }
+.is-widget .tile-icon { display: block; aspect-ratio: 1; }
+.is-widget.medium .tile-icon { aspect-ratio: 2.12; }
+.ghost.is-widget .tile-icon { width: 100%; }
 .tile { display: grid; justify-items: center; gap: 7px; color: var(--ink); text-decoration: none; border-radius: 18px; padding: 2px; cursor: pointer;
   -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }  /* a touch marks nothing, and a long one opens the menu of the workspace, not the browser's */
 .tile-icon { position: relative; }
@@ -53,9 +60,9 @@ export const homeStyles = css`
    second one is half a beat behind and a little slower, so they do not sway as one. The picture itself jiggles,
    not the tile around it, which may be growing because it is aimed at. */
 @media (prefers-reduced-motion: no-preference) {
-  .arranging .tiles > li:not(.lifted) :is(.app-icon, .stack) { animation: jiggle 130ms ease-in-out infinite alternate; }
-  .arranging .tiles > li:nth-child(2n):not(.lifted) :is(.app-icon, .stack) { animation-duration: 150ms; animation-delay: -75ms; }
-  .ghost :is(.app-icon, .stack) { animation: jiggle 140ms ease-in-out infinite alternate; }  /* the one that is carried jiggles too */
+  .arranging .tiles > li:not(.lifted) :is(.app-icon, .stack, aios-widget) { animation: jiggle 130ms ease-in-out infinite alternate; }
+  .arranging .tiles > li:nth-child(2n):not(.lifted) :is(.app-icon, .stack, aios-widget) { animation-duration: 150ms; animation-delay: -75ms; }
+  .ghost :is(.app-icon, .stack, aios-widget) { animation: jiggle 140ms ease-in-out infinite alternate; }  /* the one that is carried jiggles too */
   .arranging .stack .app-icon, .ghost .stack .app-icon { animation: none; }
   @keyframes jiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 }

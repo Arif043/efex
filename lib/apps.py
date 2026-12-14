@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from host import App, Cli, HostError, load
 from host.chat import open_lines, open_work
+from host.widgets import listed
 
 from root import Mount, Root, RootError
 
@@ -23,7 +24,7 @@ def described(root: Root) -> list[dict]:
                       "description": app.extra.get("description", ""), "setup": (app.extra.get("setup") or {}).get("ask", {}),
                       "icon": app.extra.get("icon", ""), "image": app.extra.get("image", ""), "module": (app.extra.get("frontend") or {}).get("module", ""),
                       "base": f"apps/{mount.name}/", "skill": str(app.folder), "folder": mount.workdir,
-                      "workdir": str(root.workdir_of(mount)), "files": bool(app.files_list)})
+                      "workdir": str(root.workdir_of(mount)), "files": bool(app.files_list), "widgets": listed(app)})
     return found
 
 

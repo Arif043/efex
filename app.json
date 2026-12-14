@@ -229,5 +229,23 @@
   },
   "connect": [
     "wss://generativelanguage.googleapis.com"
+  ],
+  "widgets": [
+    {
+      "name": "inbox",
+      "title": {
+        "en": "Inbox",
+        "de": "Eingang"
+      },
+      "template": "list",
+      "sizes": [
+        "small",
+        "medium"
+      ],
+      "run": [
+        "view",
+        "widget-inbox"
+      ]
+    }
   ]
 }

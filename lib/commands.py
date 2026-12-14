@@ -23,6 +23,7 @@ import vault_commands
 import voice_commands
 from apps import contract, described, open_points
 from host import load
+from host.widgets import listed
 from host.instructions import placed
 from root import Mount, Root, RootError
 
@@ -221,7 +222,18 @@ def view(root: Root, args) -> None:
     print(json.dumps(VIEWS[args.what](root, args), ensure_ascii=False))
 
 
-VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folder), "title": root.title(), "apps": described(root)},
+def inbox_widget(root: Root) -> dict:
+    """The widget "Inbox" of the workspace (template list, host/widgets.py): what waits for the user, newest first."""
+    waiting = inbox_commands.Inbox(inbox_commands.Desk(root.folder)).open()
+    titles = {app["name"]: app["title"] for app in described(root)}
+    return {"items": [{"title": item["title"], "detail": titles.get(item["source"], item["source"]), "open": "_inbox"} for item in waiting[:SHOWN]],
+            "more": max(0, len(waiting) - SHOWN), "empty": "Nothing waits.", "open": "_inbox"}
+
+
+SHOWN = 5  # lines of a list widget of the workspace
+VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folder), "title": root.title(), "apps": described(root),
+                                     "widgets": listed(load(HOME))},
+         "widget-inbox": lambda root, args: inbox_widget(root),
          "check": lambda root, args: {"apps": open_points(root), "knowledge": note_commands.open_point(root)["open"].splitlines()},
          "inbox": lambda root, args: inbox_commands.view_inbox(root),
          "log": lambda root, args: record_commands.view(root),

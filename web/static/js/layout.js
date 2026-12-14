@@ -1,30 +1,36 @@
 // How the tiles of the app menu are arranged: in which order, and which of them lie in a folder. As on a
 // phone the arrangement belongs to the device: this browser keeps it, like the wallpaper and the dock.
 //
-// An arrangement is a list. An entry is the name of a tile, or a folder:
+// An arrangement is a list. An entry is the name of a tile, a folder, or a widget (widget.js):
 //
-//   ["shop", { id: "f-k3x", name: "Work", items: ["board", "mail"] }, "_inbox", …]
+//   [{ id: "w-k3y", widget: "_:inbox", size: "small" }, "shop", { id: "f-k3x", name: "Work", items: ["board", "mail"] }, "_inbox", …]
 //
-// Every function gives back a new arrangement. A folder holds tiles only, and at least two: one that is
-// left with a single tile gives it back to the menu.
+// A widget names its app and itself ("_" is the workspace) and the size it is shown in. Every function gives
+// back a new arrangement. A folder holds tiles only, and at least two: one that is left with a single tile gives
+// it back to the menu. Nothing goes into a widget, and a widget into no folder.
 const KEY = "aios.home";
 
-export const isFolder = (entry) => typeof entry === "object" && entry !== null;
-export const idOf = (entry) => (isFolder(entry) ? entry.id : entry);
+export const isFolder = (entry) => typeof entry === "object" && entry !== null && Array.isArray(entry.items);
+export const isWidget = (entry) => typeof entry === "object" && entry !== null && typeof entry.widget === "string";
+export const idOf = (entry) => (isFolder(entry) || isWidget(entry) ? entry.id : entry);
 const tidy = (layout) => layout.flatMap((entry) => (isFolder(entry) && entry.items.length < 2 ? entry.items : [entry]));
 // The arrangement without the tile or the folder of this name, wherever it lies.
 const without = (layout, id) => layout.filter((entry) => idOf(entry) !== id)
   .map((entry) => (isFolder(entry) ? { ...entry, items: entry.items.filter((held) => held !== id) } : entry));
-const sound = (entry) => isFolder(entry) && typeof entry.id === "string" && Array.isArray(entry.items);
+const sound = (entry) => isFolder(entry) && typeof entry.id === "string";
 
 // What was kept, brought up to the tiles there are now: each of them once, a new one at the end, what is gone left out.
-export function arranged(stored, ids) {
+// widgets: the widgets there are now, as "app:name" with their sizes; one whose app or itself is gone is left out,
+// one in a size it no longer has takes its first. A widget is never added by itself: a person chooses it.
+export function arranged(stored, ids, widgets = new Map()) {
   const known = new Set(ids);
   const seen = new Set();
   const once = (id) => typeof id === "string" && known.has(id) && !seen.has(id) && Boolean(seen.add(id));
-  const kept = (Array.isArray(stored) ? stored : []).filter((entry) => sound(entry) || typeof entry === "string")
-    .map((entry) => (isFolder(entry) ? { id: entry.id, name: String(entry.name || ""), items: entry.items.filter(once) } : entry))
-    .filter((entry) => isFolder(entry) || once(entry));
+  const sized = (entry) => ({ ...entry, size: widgets.get(entry.widget).includes(entry.size) ? entry.size : widgets.get(entry.widget)[0] });
+  const kept = (Array.isArray(stored) ? stored : [])
+    .filter((entry) => sound(entry) || typeof entry === "string" || (isWidget(entry) && typeof entry.id === "string" && widgets.has(entry.widget)))
+    .map((entry) => (isWidget(entry) ? sized(entry) : isFolder(entry) ? { id: entry.id, name: String(entry.name || ""), items: entry.items.filter(once) } : entry))
+    .filter((entry) => isFolder(entry) || isWidget(entry) || once(entry));
   return tidy([...kept, ...ids.filter((id) => !seen.has(id))]);
 }
 
@@ -46,10 +52,16 @@ export function moved(layout, id, beside = null, after = false) {
 // Puts a tile onto another entry of the menu: into that folder, or with that tile into a new folder called `name`.
 export function joined(layout, id, onto, name, folderId = `f-${Date.now().toString(36)}`) {
   const target = layout.find((entry) => idOf(entry) === onto);
-  if (id === onto || target === undefined || isFolder(layout.find((entry) => idOf(entry) === id))) return layout;
+  const carried = layout.find((entry) => idOf(entry) === id);
+  if (id === onto || target === undefined || isWidget(target) || isFolder(carried) || isWidget(carried)) return layout;
   const into = (entry) => (isFolder(entry) ? { ...entry, items: [...entry.items, id] } : { id: folderId, name, items: [entry, id] });
   return tidy(without(layout, id).map((entry) => (idOf(entry) === onto ? into(entry) : entry)));
 }
+
+// A widget a person chose goes first, as on a phone; another size, or taken away.
+export const withWidget = (layout, widget, size, id = `w-${Date.now().toString(36)}`) => [{ id, widget, size }, ...layout];
+export const resized = (layout, id, size) => layout.map((entry) => (isWidget(entry) && entry.id === id ? { ...entry, size } : entry));
+export const withoutWidget = (layout, id) => layout.filter((entry) => !(isWidget(entry) && entry.id === id));
 
 export const renamed = (layout, id, name) => layout.map((entry) => (isFolder(entry) && entry.id === id ? { ...entry, name } : entry));
 

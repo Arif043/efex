@@ -31,6 +31,10 @@ Part of: [[aios]]
 
 - [[Files are listed, opened and added only through the app]] — `files.list`, `files.open` and the optional `files.add`
 
+## The home screen
+
+- [[A widget shows an app on the home screen after a template]] — `widgets`: a command, a template and its sizes
+
 ## Who reads it
 
 - [[The host]] — how the host serves what the contract names

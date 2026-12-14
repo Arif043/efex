@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import files, shelf
+from . import files, shelf, widgets
 from .contract import HostError
 from .core import NOT_FOUND, Events, Json, Request
 from .keeping import recorded
@@ -142,6 +142,8 @@ def handle(host, mount, request: Request):
     """The reply to a request under an app's api/."""
     if request.method == "GET":
         own = {"chat/info": _info, "chat/list": _chats, "chat/turns": _turns, "files": shelf.listed}.get(request.path)
+        if request.path.startswith("widgets/"):
+            own = widgets.shown
         return own(host, mount, request) if own else _contract(host, mount, "get", request.path, request.query, request.admin)
     if request.path in FIXED:
         return FIXED[request.path](host, mount, request)
