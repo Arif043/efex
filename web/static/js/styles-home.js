@@ -53,6 +53,13 @@ export const homeStyles = css`
 .tiles li { position: relative; }
 .lifted { opacity: 0.25; }
 .held .tile-icon { transform: scale(1.12); }  /* a finger has rested on it: it can be dragged now */
+/* Where the carried tile would go (home.js preview): a pane of glass as large as what it takes, its picture and
+   name left out. */
+.lifted.footprint { opacity: 1; }
+.footprint .tile-icon > *, .footprint .tile-name { visibility: hidden; }
+.footprint .tile-icon { border-radius: 22.5%; background: linear-gradient(180deg, var(--glass) 0%, var(--glass-shade) 100%);
+  box-shadow: inset 0 0 0 1.5px var(--glass-edge), inset 0 0 14px var(--glass-glow); }
+.footprint.is-widget .tile-icon { border-radius: 22px; }
 .ghost { filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.35)); }
 .ghost .tile-name, .ghost .badge { visibility: hidden; }
 .aim-into .tile-icon { transform: scale(1.16); }

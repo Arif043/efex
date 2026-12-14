@@ -16,9 +16,10 @@ export class Drag {
   // root: () => the shadow root the tiles lie in. dropped: (id, aim, where), where: the place on the screen the
   // tile was let go at. aim: { into: id }, or { beside: id, after } for a place before or after that tile,
   // { page: number } for the end of that page, or { beside: null } for the end of the menu. side: (x) told where
-  // a carried tile is across the screen, null when it is let go.
-  constructor(root, dropped, side = () => {}) {
-    Object.assign(this, { root, dropped, side, from: null, ghost: null, aim: null, last: null, done: false });
+  // a carried tile is across the screen, null when it is let go. aimed: (from, aim) told whenever the place it
+  // would go changes, (null, null) when it is put down without going anywhere; the page shows that place.
+  constructor(root, dropped, side = () => {}, aimed = () => {}) {
+    Object.assign(this, { root, dropped, side, aimed, from: null, ghost: null, aim: null, last: null, done: false });
   }
 
   down(event) {
@@ -77,7 +78,7 @@ export class Drag {
       if (page && (panel ? !this.within(x, y) : this.free(page, x, y))) return { page: Number(page.dataset.page) };
       return this.within(x, y) ? this.aim : { beside: null };  // between two tiles nothing changes; outside, it goes to the end
     }
-    if (hit === this.from.tile) return null;
+    if (hit === this.from.tile) return this.aim;  // over the place it would take: it stays aimed there
     const box = hit.getBoundingClientRect();
     const across = (x - box.left) / box.width;
     const whole = (tile) => tile.classList.contains("is-folder") || tile.classList.contains("is-widget");
@@ -105,9 +106,11 @@ export class Drag {
     this.last = { clientX: event.clientX, clientY: event.clientY };
     if (!this.from.tile.closest(".panel")) this.side(event.clientX);
     this.ghost.style.transform = `translate(${event.clientX - this.from.x}px, ${event.clientY - this.from.y}px) scale(1.08)`;
-    this.mark(null);
+    const was = this.aim;
     this.aim = this.aimAt(event.clientX, event.clientY);
     this.mark(this.aim);
+    const key = (aim) => JSON.stringify(aim, (name, value) => (name === "tile" ? undefined : value));
+    if (key(was) !== key(this.aim)) this.aimed(this.from, this.aim);
   }
 
   // The page under a carried tile turned: what it aims at is looked for again where it is.
@@ -115,22 +118,26 @@ export class Drag {
     if (this.ghost && this.last) this.follow(this.last);
   }
 
+  // The tile it would go into grows. On the pages every other place is shown by the page, where the tiles make
+  // room (aimed); in an open folder a bar marks the side of the tile it would stand at.
   mark(aim) {
     for (const tile of this.root().querySelectorAll(".aim-into, .aim-before, .aim-after")) tile.classList.remove("aim-into", "aim-before", "aim-after");
-    if (aim?.tile) aim.tile.classList.add("into" in aim ? "aim-into" : aim.after ? "aim-after" : "aim-before");
+    if (aim && "into" in aim) aim.tile.classList.add("aim-into");
+    else if (aim?.tile && this.from?.tile.closest(".panel")) aim.tile.classList.add(aim.after ? "aim-after" : "aim-before");
   }
 
   up() {
     const { from, aim, ghost } = this;
     const where = ghost?.querySelector(".tile-icon").getBoundingClientRect();  // where its picture was let go
-    this.end();
+    this.end(Boolean(ghost && aim));  // what makes room stays where it is till the page is drawn anew
     if (!ghost) return;
     this.done = true;  // the click that follows a drag opens nothing
     setTimeout(() => { this.done = false; });
     if (aim) this.dropped(from.id, "into" in aim ? { into: aim.into } : "page" in aim ? { page: aim.page } : { beside: aim.beside, after: Boolean(aim.after) }, where);
   }
 
-  end() {
+  end(dropping = false) {
+    if (!dropping && this.ghost) this.aimed(null, null);
     this.side(null);
     this.mark(null);
     this.ghost?.remove();

@@ -18,7 +18,8 @@ workspace itself:
 - Settings: the workspace's name, how it looks on this device, its apps, when the agent may call and its voice
 
 An app's tile carries the number of points its check reports. A tile is dragged to another place, or onto
-another tile to make a folder of the two; the browser keeps how they are arranged. An app's tile also has a
+another tile to make a folder of the two; the browser keeps how they are arranged. While one is carried, the
+others move to where they would stand, and where it would go a pane of glass as large as it shows its place. An app's tile also has a
 menu (right mouse button, the menu key, or a long touch) with "Clone", "Name and purpose" and "Remove".
 
 Beside the tiles stand the widgets chosen in this browser: the right mouse button or a long touch beside the

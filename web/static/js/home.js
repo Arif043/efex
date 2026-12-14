@@ -52,7 +52,7 @@ export class AiosHome extends Page {
   constructor() {
     super();
     Object.assign(this, { layout: kept(), opened: "", stood: null, fit: null, at: 0, pages: [],
-      drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where), (x) => this.side(x)) });
+      drag: new Drag(() => this.renderRoot, (id, aim, where) => this.arrange(id, aim, where), (x) => this.side(x), (from, aim) => this.preview(from, aim)) });
     this.sized = new ResizeObserver(() => this.measure());
     this.staying = { handleEvent: (event) => this.drag.hold(event), passive: false };  // may keep the page from scrolling
   }
@@ -200,17 +200,58 @@ export class AiosHome extends Page {
   // A tile let go on the free part of a page goes to the end of that page; beyond the last page it begins a new one.
   arrange(id, aim, where) {
     this.side(null);
-    this.stood = places(this.renderRoot).set(id, where);
+    this.stood = places(this.renderRoot).set(id, where);  // where the tiles stand now: in the places they made room in
+    this.previewed = true;
+    const next = this.placed(id, aim);
+    if (next) this.kept(next);
+    this.requestUpdate();
+    if ("page" in aim && !this.pages[aim.page]) this.updateComplete.then(() => this.turn(this.pages.length - 1));  // the new page stays in sight
+  }
+
+  // The arrangement with the tile put where it aims, or null if nothing would change.
+  placed(id, aim) {
     const now = arranged(this.layout, [...this.tiles.keys()], this.sizes);
     if ("page" in aim) {
       const page = this.pages[aim.page];
-      const others = page?.entries.map((placed) => idOf(placed.entry)).filter((held) => held !== id) || [];
-      if (page && !others.length) return;  // alone on its page already
-      this.kept(toPage(now, id, others.at(-1) || null));
-      if (!page) this.updateComplete.then(() => this.turn(this.pages.length - 1));  // the new page stays in sight
-      return;
+      const others = page?.entries.map((held) => idOf(held.entry)).filter((held) => held !== id) || [];
+      return page && !others.length ? null : toPage(now, id, others.at(-1) || null);  // alone on its page already: nothing
     }
-    this.kept("into" in aim ? joined(now, id, aim.into, t("Folder")) : moved(now, id, aim.beside, aim.after));
+    return "into" in aim ? joined(now, id, aim.into, t("Folder")) : moved(now, id, aim.beside, aim.after);
+  }
+
+  // While a tile is carried, the menu shows where it would go: the tiles move to the places they would take, the
+  // one that is carried among them as a pane of glass as large as what it takes (its footprint). They move, they
+  // are not drawn anew, so what the pointer is over stays what it is. A tile that would go into a folder, or one
+  // taken out of an open folder, moves nothing.
+  preview(from, aim) {
+    const next = from && aim && !("into" in aim) && !from.tile.closest(".panel") ? this.placed(from.id, aim) : null;
+    if (!next || !this.fit) return this.unpreview(true);
+    const { columns, rows } = this.fit;
+    const { row, gapX, gapY } = cells();
+    const sheets = [...this.renderRoot.querySelectorAll(".tiles.paged")];  // the spare page beyond the last one too
+    const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1)";
+    paged(next, columns, rows).forEach((page, number) => {
+      const sheet = sheets[number];
+      if (!sheet) return;
+      const room = getComputedStyle(sheet);
+      const [top, left] = [parseFloat(room.paddingTop), parseFloat(room.paddingLeft)];
+      const width = (sheet.clientWidth - left - parseFloat(room.paddingRight) - (columns - 1) * gapX) / columns;
+      for (const { entry, column, row: line } of page.entries) {
+        const tile = this.renderRoot.querySelector(`.pager > .tiles > [data-id="${idOf(entry)}"]`);
+        if (!tile) continue;
+        const [x, y] = [sheet.offsetLeft + left + column * (width + gapX) - tile.offsetLeft, sheet.offsetTop + top + line * (row + gapY) - tile.offsetTop].map(Math.round);
+        Object.assign(tile.style, { transition: motion, transform: x || y ? `translate(${x}px, ${y}px)` : "" });
+        tile.classList.toggle("footprint", tile === from.tile);
+      }
+    });
+  }
+
+  unpreview(smooth) {
+    const motion = smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1)" : "";
+    for (const tile of this.renderRoot.querySelectorAll(".pager > .tiles > [data-id]")) {
+      Object.assign(tile.style, { transition: motion, transform: "" });
+      tile.classList.remove("footprint");
+    }
   }
 
   kept(layout) {
@@ -244,6 +285,8 @@ export class AiosHome extends Page {
   }
 
   updated(changed) {
+    if (this.previewed) this.unpreview(false);  // drawn anew where they made room: the tiles stand there now
+    this.previewed = false;
     if (changed.has("layout") && this.stood) {
       glide(this.renderRoot, this.stood);
       gather(this.renderRoot, this.stood);
