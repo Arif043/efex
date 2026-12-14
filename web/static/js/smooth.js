@@ -5,7 +5,8 @@
 //
 // It listens to the wheel on the whole window, so the dashboard's pages and every app mounted in it glide alike,
 // in and out of shadow roots. What it scrolls is the nearest element under the pointer that can still scroll the
-// way the wheel turns; at its end the wheel goes on to the one around it, as the browser's would. It leaves
+// way the wheel turns; at its end the wheel goes on to the one around it. Where none can, the wheel is kept all
+// the same: at an end it stops softly, without the browser's jump or bounce, as Lenis does. It leaves
 // alone: a wheel with ctrl (a pinch, zooming), one an element took for itself (preventDefault), anything that
 // snaps (the pages of the home screen), fields to write in, and every element marked `data-native-scroll`.
 // Whoever asked the system for less motion scrolls as the browser does.
@@ -61,8 +62,13 @@ function wheeled(event) {
   if (!raw) return;
   const path = event.composedPath();
   if (path.some((element) => element instanceof Element && element.matches("textarea, select, [data-native-scroll]"))) return;
-  const element = path.find((one) => scrolls(one, axis) && room(one, axis, raw));
-  if (!element) return;  // nothing here scrolls this way: the browser does what it would
+  const able = path.filter((one) => scrolls(one, axis));
+  if (!able.length) return;  // nothing here scrolls this way: the browser does what it would
+  const element = able.find((one) => room(one, axis, raw));
+  if (!element) {  // at the end of all of them: kept, so nothing jumps or bounces
+    if (!able.some((one) => getComputedStyle(one).scrollSnapType !== "none" && getComputedStyle(one).scrollSnapType)) event.preventDefault();
+    return;
+  }
   // a snapping element further in keeps the wheel: the home screen's pages
   const inner = path.slice(0, path.indexOf(element));
   if (inner.some((one) => one instanceof Element && getComputedStyle(one).scrollSnapType !== "none" && getComputedStyle(one).scrollSnapType)) return;
