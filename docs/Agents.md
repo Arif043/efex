@@ -21,4 +21,5 @@ Part of: [[aios]]
 ## Chats
 
 - [[Every app has the same chat in its page]] — the one chat element every app shows
+- [[An app sets up its chat with its agent as the CRM does]] — every app has the chat; how the CRM sets it up
 - [[Kept chats go on without a reader]] — chats that survive a new start of the host and a closed page

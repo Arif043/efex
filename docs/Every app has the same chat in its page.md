@@ -35,6 +35,7 @@ files and recordings (the memo is written down by whisper.cpp and ffmpeg on this
 
 ## See also
 
+- [[An app sets up its chat with its agent as the CRM does]] — every app has this chat; the CRM as the example
 - [[The chat takes its look as design tokens]] — how the chat follows the page's look
 - [[The host adds the chat and run addresses to every app]] — the addresses the chat uses
 - [[Kept chats go on without a reader]] — the list of chats in a kept chat
