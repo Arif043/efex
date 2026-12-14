@@ -29,6 +29,7 @@ class Route:
     args: tuple        # command and arguments, with {placeholders}
     kind: str          # one of KINDS
     admin: bool = False  # only an administrator may ask it, e.g. for what may hold other people's data
+    upload: bool = False  # the body is a file: the host holds it while the command runs and names it {path} and {name}
 
 
 @dataclass(frozen=True)
@@ -79,7 +80,10 @@ def _route(entry: dict) -> Route:
     kind = next((k for k in KINDS if k in entry), None)
     if not method or not kind or not isinstance(entry[kind], list):
         raise HostError(f"Route {entry!r} needs 'get' or 'post' and a list under 'run' or 'file'")
-    return Route(method, str(entry[method]).strip("/"), tuple(str(part) for part in entry[kind]), kind, entry.get("admin") is True)
+    if entry.get("upload") is True and (method != "post" or kind != "run"):
+        raise HostError(f"Route {entry!r}: only a 'post' that runs a command takes an upload")
+    return Route(method, str(entry[method]).strip("/"), tuple(str(part) for part in entry[kind]), kind, entry.get("admin") is True,
+                 entry.get("upload") is True)
 
 
 def _webhooks(path: Path, given) -> tuple:

@@ -102,10 +102,11 @@ class TestAppSecrets(VaultBase):
     """An app that names a secret in its contract gets the entry <app>.<secret> from the host."""
     def setUp(self):
         super().setUp()
-        skill = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        skill = self.root.folder / "_skills" / "vizyon-blog"  # a root serves only skills in its own folder
+        skill.mkdir(parents=True)
         (skill / "app.json").write_text(json.dumps({"name": "vizyon-blog", "title": "Blog", "cli": ["python", "blog.py"], "static": "web",
                                                     "secrets": {"key": {"env": "VIZYON_BLOG_KEY", "title": "API key of the website"}}}))
-        self.root.save("Agency", [Mount("blog", str(skill), "blog"), Mount("news", str(skill), "news", "News")])
+        self.root.save("Agency", [Mount("blog", "_skills/vizyon-blog", "blog"), Mount("news", "_skills/vizyon-blog", "news", "News")])
 
     def test_an_app_gets_its_own_entry_once_it_is_in_the_vault(self):
         given = vault_commands.kept(self.root)

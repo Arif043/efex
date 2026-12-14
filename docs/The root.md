@@ -12,6 +12,7 @@ Part of: [[aios]]
 ## The folder and its apps
 
 - [[A root is a folder that lists skills as apps]] — `aios.json` and the files beside it
+- [[A root keeps the skills of its apps in _skills]] — copies from a folder, a ZIP or Git; `add` and `update`
 - [[Every app works only in its own folder]] — why apps cannot disturb each other
 - [[One skill can run as several apps that each say what they are for]] — `clone` and `describe`
 - [[A running host follows the apps the root names]] — no restart after `add`, `clone` or `remove`

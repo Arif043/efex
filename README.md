@@ -18,6 +18,7 @@ The documentation is a Zettelkasten in [docs/](docs/): one idea per note, linked
 | `context/notes/` | the notes of the context: one Markdown file per note, in folders. Written through aios and by people |
 | `context/notes/.git` | the past of the notes: one version for every change. Written only by aios; made the first time a note changes, if Git is on this computer |
 | `context/files/` | the files of the context as they came: PDFs, pictures, tables, in folders. Kept without versions. Written through aios and by people |
+| `_skills/<name>/` | the skills of the apps, one copy each, as they came from a folder, a ZIP or a Git repository. A root serves no skill that lies outside it. Written only by `add` and `update` |
 | `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `context` to `context/` of the root |
 
 A root made by an older aios kept its notes in `wissensbasis/`. The first command run on it moves that folder, with
@@ -53,8 +54,9 @@ read only when its topic comes up: [delegating.md](references/delegating.md),
 For a coding agent or a person. Every command explains itself: `python3 scripts/aios.py <command> --help`.
 
 1. Ask where the workspace lies and for what business. Then `aios.py --root <folder> init --title "<name>"`.
-2. Per skill: `aios.py --root <folder> add <skill folder> <working directory>`. A skill is an app only with a
-   contract: `add` refuses a folder without `app.json`. Do not write one for a foreign skill without the user:
+2. Per skill: `aios.py --root <folder> add <skill> [<working directory>]`, the skill as a folder, a `.zip` file
+   or the address of a Git repository. It is copied into `_skills/` of the root. A skill is an app only with a
+   contract: `add` refuses one without `app.json`. Do not write one for a foreign skill without the user:
    it decides what that skill shows and what its pages may run ([host/README.md](host/README.md)).
 3. Write the section "The business" in `AGENTS.md` with the user. That text is theirs: change
    it only with them. The three marked blocks are written by aios, never by hand.
@@ -67,10 +69,11 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
 | Task | Command |
 |---|---|
 | Create a root | `init [--title …]` |
-| Hook a skill in | `add <skill folder> <working directory> [--name …]` |
+| Take a skill in as an app (a copy goes to `_skills/`) | `add <folder, .zip or Git address> [<working directory>] [--name …] [--look]`; `--look` only says as JSON what it brings |
+| A new version of a skill that is here (its apps keep their folders) | `update <folder, .zip or Git address>` |
 | A second app of the same skill, with an empty folder of its own | `clone <name> --title … --purpose … [--original-purpose …] [--setup '{…}']` |
 | What an app is called and what it is for | `describe <name> [--title …] [--purpose …]` |
-| Unhook an app (its data stays) | `remove <name>` |
+| Unhook an app (its data stays; its skill goes with the last app of it) | `remove <name>` |
 | Write again what aios keeps in a root: its blocks of `AGENTS.md`, the context and the links to it | `link` |
 | Name the workspace | `rename --title …` |
 | Keep the dashboard running | `service install [--port 8400]`, `service status`, `service remove` |
@@ -123,8 +126,26 @@ private customers. In the dashboard a tile's menu (right mouse button, the menu 
   `"setup": {"run": ["init", "--kind={kind}"], "ask": {"kind": {"title": {"en": "Kind", "de": "Art"}, "choices": ["private", "business"]}}}`.
   aios runs it for a clone with the answers given (`--setup`, or the choices in the dashboard). Without `setup`
   the folder stays empty.
-- **A running host follows.** An app that is added, cloned or removed is there, or gone, without a new start:
-  at once after a command of the dashboard, within a few seconds after one from a terminal.
+- **A running host follows.** An app that is added, cloned, updated or removed is there, or gone, without a new
+  start: at once after a command of the dashboard, within a few seconds after one from a terminal.
+
+## Skills in the root
+
+Every skill a root uses lies in it, in `_skills/<name>/`: `add` copies it there from a folder, a ZIP or a Git
+repository (`.git`, `__pycache__` and the like are left out), and the host serves no skill from anywhere else.
+So a workspace is whole in its folder, and a change to the folder a skill came from reaches it only with
+`update`.
+
+- **In the dashboard** an administrator adds an app under the tiles ("Add app"): a ZIP file or a Git address.
+  Nothing is added before the page has shown what the skill brings: its commands, the addresses anybody outside
+  may call, the servers its pages talk to, a command that keeps running, the keys it needs. An app runs on this
+  computer with the rights of the workspace. If the skill is there already, the same sheet updates it.
+- **What is checked:** one `app.json`, at the top or in the one folder there; no path out of the ZIP, no link in
+  it, and in no skill a link out of the skill; at most 1 GB and 50,000 files unpacked.
+- **A root of an older aios** named skills anywhere on the computer. The first command run on it copies each into
+  `_skills/` once (apps of one skill share one copy) and says so; the folders they came from stay as they are.
+- **Python packages** a skill needs beyond the standard library are not installed: `"python"` in its contract is
+  the host's interpreter.
 
 ## Notes in an app
 

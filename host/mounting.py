@@ -1,13 +1,24 @@
 """The apps of a running host follow what its starter names: one that is new is mounted, one that is gone or
-works elsewhere now is taken out, without the host being started again."""
+works elsewhere now is taken out, without the host being started again. One whose skill was replaced by a new
+version, so that its app.json is another file now, is mounted anew."""
 from __future__ import annotations
 
 import threading
+from pathlib import Path
 from typing import Callable
 
 from .contract import HostError
 
 BROKEN = (HostError, OSError, ValueError)  # an app that cannot be mounted: its contract, its folder
+
+
+def _version(skill) -> tuple | None:
+    """Which file app.json of the skill is: a new version, even with the same text, is a new file."""
+    try:
+        found = (Path(skill) / "app.json").stat()
+    except (OSError, TypeError, ValueError):
+        return None
+    return found.st_ino, found.st_mtime_ns
 
 
 class Mounting:
@@ -26,7 +37,7 @@ class Mounting:
     def _put_in(self, mounts: dict, wanted: dict, strict: bool) -> None:
         for prefix in [prefix for prefix in wanted if prefix not in mounts]:
             try:
-                mount = self._make(prefix, wanted[prefix])
+                mount = self._make(prefix, wanted[prefix][:-1])
             except BROKEN as error:
                 if strict:
                     raise
@@ -39,6 +50,6 @@ class Mounting:
         """Brings the mounts to what is named now. strict: an app that cannot be mounted is an error, as at the
         start of a host; otherwise it is left out."""
         with self._lock:
-            wanted = {prefix.strip("/"): tuple(entry) for prefix, entry in self._apps().items()}
+            wanted = {prefix.strip("/"): (*entry, _version(entry[0])) for prefix, entry in self._apps().items()}
             self._taken_out(mounts, wanted)
             self._put_in(mounts, wanted, strict)

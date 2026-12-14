@@ -3,6 +3,7 @@ import sys
 from pathlib import Path as _Path
 
 sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of aios: host
+import tempfile
 import unittest
 
 from host import HostError
@@ -50,6 +51,18 @@ class TestMounting(unittest.TestCase):
         self.named = {"apps/x": ("mended", "a"), "apps/crm": ("crm", "a")}
         self.mounting.settle(self.mounts)
         self.assertEqual(self.mounts["apps/x"], "mended in a")
+
+    def test_an_app_whose_skill_is_a_new_version_is_mounted_anew(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (_Path(folder) / "app.json").write_text("{}")
+            self.named = {"apps/crm": (folder, "a")}
+            self.mounting.settle(self.mounts, strict=True)
+            self.mounting.settle(self.mounts)
+            self.assertEqual(self.seen, [("joined", "apps/crm")])
+            (_Path(folder) / "new.json").write_text("{}")
+            (_Path(folder) / "new.json").replace(_Path(folder) / "app.json")
+            self.mounting.settle(self.mounts)
+            self.assertEqual(self.seen, [("joined", "apps/crm"), ("left", "apps/crm"), ("joined", "apps/crm")])
 
 
 if __name__ == "__main__":

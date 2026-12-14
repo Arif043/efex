@@ -19,6 +19,8 @@ What the host does with the answer:
 - An app that is named now is mounted.
 - An app that is named no more, or works in another folder now, is taken out: its agents and its worker are
   ended.
+- An app whose `app.json` is another file now, because `update` replaced its skill, is taken out and mounted
+  anew with the new contract.
 - An app that cannot be mounted while the host runs is left out and tried again. At the start of the host the
   same is an error.
 

@@ -18,8 +18,10 @@ rules that always apply and the exact command line. Every command explains itsel
   stands alone.
 - **"What is open?":** `check`. It runs every app's own check and that of the context. Asked about one
   app: `check <app>`, which looks at that one alone; `check context` looks at the context alone.
-- **"Hook this skill in":** `add <skill folder> <working directory>`. A skill without `app.json` is refused; do
-  not write a contract for a foreign skill without the user.
+- **"Hook this skill in":** `add <skill> [<working directory>]`, the skill as a folder, a `.zip` file or a Git
+  address; it is copied into `_skills/` of the workspace. First `add <skill> --look` and tell the user what it
+  brings. A new version: `update <skill>`. A skill without `app.json` is refused; do not write a contract for a
+  foreign skill without the user.
 - **Two apps of one skill** (one for companies, one for private customers): the first sentence of each in
   the table of `AGENTS.md`, in bold, says what it is for. Choose by it; if it does not settle which app a task
   belongs to, ask the user. "A second one for …": `clone <app> --title … --purpose … --original-purpose …`;

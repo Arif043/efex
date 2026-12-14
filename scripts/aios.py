@@ -37,7 +37,8 @@ from root import Root, RootError  # noqa: E402
 # command: (summary, example, function)
 GUIDE = {
     "init": ("create a root in the folder", 'init --title "Agency Winkler"', commands.init),
-    "add": ("hook a skill in as an app", "add ~/.agents/skills/shop orders", commands.add),
+    "add": ("take a skill into the workspace as an app: a copy of a folder, a ZIP or a Git repository goes to _skills/", "add ~/Downloads/shop.zip orders", commands.add),
+    "update": ("a new version of a skill that is here, from a folder, a ZIP or a Git repository; its apps keep their folders", "update https://github.com/someone/shop.git", commands.update),
     "clone": ("a second app of the same skill beside one that is there, with an empty folder of its own",
               'clone shop --title "Shop Wholesale" --purpose "Wholesale customers." --original-purpose "Private customers."', clones.clone),
     "describe": ("what an app is called and what it is for", 'describe shop --purpose "Private customers, no wholesale."', clones.describe),
@@ -70,12 +71,25 @@ def _init_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--title", help="name of the workspace, default the folder's name")
 
 
+def _source_options(p: argparse.ArgumentParser, what: str) -> None:
+    p.add_argument("source", nargs="?", help=f"{what}: a folder, a .zip file or the address of a Git repository; it must hold an app.json")
+    p.add_argument("--from", dest="given", help="the same, as an option")
+    p.add_argument("--git", help="the address of a Git repository, and nothing else")
+    p.add_argument("--json", action="store_true", help="say what was done as JSON, for a page")
+
+
 def _add_options(p: argparse.ArgumentParser) -> None:
-    p.add_argument("skill", help="folder of the skill; it must hold an app.json")
-    p.add_argument("workdir", help="folder the skill works in, relative to the root; created if missing")
+    _source_options(p, "the skill")
+    p.add_argument("--workdir", dest="folder", help="the same as workdir, as an option")
+    p.add_argument("workdir", nargs="?", help="folder the app works in, relative to the root; default its name. Created if missing")
     p.add_argument("--name", help="name of the app here, default the name in its app.json")
     p.add_argument("--title", default="", help="what people read on its tile, default the title of the skill")
     p.add_argument("--purpose", default="", help="one sentence: what this app is for, beside others of the same skill")
+    p.add_argument("--look", action="store_true", help="add nothing: print as JSON what the skill brings and whether it is here already")
+
+
+def _update_options(p: argparse.ArgumentParser) -> None:
+    _source_options(p, "the new version")
 
 
 def _clone_options(p: argparse.ArgumentParser) -> None:
@@ -147,7 +161,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
+OPTIONS = {"init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:

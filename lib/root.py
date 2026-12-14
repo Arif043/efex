@@ -7,11 +7,13 @@ state of aios; AGENTS.md beside it is text for agents and people."""
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 FILE = "aios.json"
+FOLDER = "_skills"  # the skills of the root, one folder each (skills.py): nothing outside it is served
 MARKERS = (FILE,)  # what marks a root for an agent that looks for the folder its instructions begin in
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
 
@@ -24,7 +26,7 @@ class RootError(Exception):
 class Mount:
     """One app of the root: a skill and the folder it works in."""
     name: str
-    skill: str     # folder of the skill, as given: absolute or beginning with ~
+    skill: str     # folder of the skill, relative to the root: _skills/<name>
     workdir: str   # the skill's working directory, relative to the root or absolute
     title: str = ""    # what people read on its tile; empty: the title of the skill
     purpose: str = ""  # one sentence: what this app is for, beside others of the same skill
@@ -75,8 +77,12 @@ class Root:
         return dict(self._data().get(name, {}))
 
     def _write(self, data: dict) -> None:
+        """Written beside and then put in place: a command that reads at the same moment finds the old file or
+        the new one, never half of one."""
         self.folder.mkdir(parents=True, exist_ok=True)
-        (self.folder / FILE).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        held = self.folder / f".{FILE}.{os.getpid()}"
+        held.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(held, self.folder / FILE)
 
     def save(self, title: str, mounts: list[Mount], automations: list[dict] | None = None) -> None:
         """automations: None keeps what is there."""
@@ -88,7 +94,12 @@ class Root:
         self._write({**self._data(), name: setting})
 
     def skill_of(self, mount: Mount) -> Path:
-        return Path(mount.skill).expanduser().resolve()
+        """Only a folder in <root>/_skills: a root serves no skill that lies outside it."""
+        found = (self.folder / Path(mount.skill).expanduser()).resolve()
+        if found.parent != (self.folder / FOLDER).resolve():
+            raise RootError(f"The skill of '{mount.name}' lies outside {self.folder / FOLDER}: {found}. "
+                            f"Take it in with: install {found} --replace")
+        return found
 
     def workdir_of(self, mount: Mount) -> Path:
         return (self.folder / Path(mount.workdir).expanduser()).resolve()

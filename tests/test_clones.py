@@ -30,7 +30,7 @@ class TestClones(AiosBase):
     def test_a_clone_stands_beside_its_original_with_a_folder_of_its_own(self):
         self.assertEqual(self.clone("--original-purpose", "Die Firma.")[0], 0)
         first, new = self.apps()
-        self.assertEqual((first["purpose"], new), ("Die Firma.", {"name": "notizen-privat", "skill": str(self.skill), "workdir": "notizen-privat",
+        self.assertEqual((first["purpose"], new), ("Die Firma.", {"name": "notizen-privat", "skill": "_skills/notes", "workdir": "notizen-privat",
                                                                  "title": "Notizen Privat", "purpose": "Private Dinge."}))
         self.assertTrue((self.root / "notizen-privat" / "context").is_symlink())
         self.assertEqual(self.run_cli("check")[:2], (0, "context: ok\nnotes: ok\nnotizen-privat: ok\n"))
@@ -52,7 +52,10 @@ class TestClones(AiosBase):
     def test_no_two_apps_share_a_name_a_title_or_a_folder(self):
         self.clone("--original-purpose", "Die Firma.")
         self.assertIn("is called 'notizen privat' already", self.run_cli("clone", "notes", "--title", "notizen privat", "--purpose", "x")[2])
-        self.assertIn("Two apps never share a folder", self.run_cli("add", str(self.skill), "a", "--name", "second")[2])
+        other = self.skill.parent / "other"
+        other.mkdir()
+        (other / "app.json").write_text(json.dumps({**CONTRACT, "name": "other"}))
+        self.assertIn("Two apps never share a folder", self.run_cli("add", str(other), "a")[2])
         (self.root / "voll").mkdir()
         (self.root / "voll" / "x").write_text("held")
         self.assertIn("not empty", self.run_cli("clone", "notes", "--title", "Voll", "--purpose", "x")[2])
@@ -65,9 +68,10 @@ class TestClones(AiosBase):
         self.assertLessEqual(len(clones.name_of("x" * 80, {"x" * 28})), 31)
 
     def test_the_skill_sets_up_the_empty_folder_as_its_contract_says(self):
-        (self.skill / "notes.py").write_text(SETUP)
+        skill = self.root / "_skills" / "notes"
+        (skill / "notes.py").write_text(SETUP)
         ask = {"kind": {"title": {"en": "Kind", "de": "Art"}, "choices": ["plain", "broken"]}}
-        (self.skill / "app.json").write_text(json.dumps({**CONTRACT, "setup": {"run": ["init", "--kind={kind}"], "ask": ask}}))
+        (skill / "app.json").write_text(json.dumps({**CONTRACT, "setup": {"run": ["init", "--kind={kind}"], "ask": ask}}))
         self.assertIn("'kind' must be one of: plain, broken", self.clone("--original-purpose", "x")[2])
         self.assertIn("could not set up its folder: no such kind", self.clone("--original-purpose", "x", "--setup", '{"kind": "broken"}')[2])
         self.assertEqual(((self.root / "notizen-privat").exists(), len(self.apps())), (False, 1))
@@ -80,7 +84,7 @@ class TestClones(AiosBase):
         shown = json.loads(self.run_cli("view", "apps")[1])["apps"][0]
         self.assertEqual((shown["title"], shown["kind"], shown["purpose"]), ("Firma", "Notes", "Die Firma."))
         self.run_cli("describe", "notes", "--title", "")
-        self.assertEqual(self.apps()[0], {"name": "notes", "skill": str(self.skill), "workdir": "a", "purpose": "Die Firma."})
+        self.assertEqual(self.apps()[0], {"name": "notes", "skill": "_skills/notes", "workdir": "a", "purpose": "Die Firma."})
         self.assertEqual(self.run_cli("describe", "notes")[0], 2)
 
     def test_a_running_host_is_named_the_apps_as_they_are_now(self):

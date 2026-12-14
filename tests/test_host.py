@@ -55,7 +55,8 @@ print(json.dumps({"args": args}))
 CONTRACT = {"name": "notes", "title": "Notes", "cli": ["python", "notes.py"], "workdir": {"option": "--dir"},
             "static": "pages", "icon": "note",
             "routes": [{"get": "items/{id}", "run": ["show", "{id}", "--last={last=5}"]},
-                       {"post": "search", "run": ["find", "--text={text}"]}],
+                       {"post": "search", "run": ["find", "--text={text}"]},
+                       {"post": "import", "upload": True, "admin": True, "run": ["take", "--from={path}", "--folder={folder=}"]}],
             "commands": ["add"], "files": {"list": ["files", "--folder={folder=}"], "open": ["file", "--name={name}"], "add": ["take", "--from={path}", "--folder={folder=}"]}, "events": {"read": ["events", "--since={cursor=0}"],
                                           "types": {"note.added": {"title": "Note added", "args": {"title": "text", "words": "number"}}}}, "check": {"run": ["fail"], "lines": "^ERROR", "advice": "Fix it."}}
 
@@ -84,7 +85,7 @@ class SkillBase(unittest.TestCase):
 class TestContract(SkillBase):
     def test_contract_is_read_with_its_routes_and_the_rest_kept(self):
         app = load(self.skill)
-        self.assertEqual((app.name, app.title, app.workdir_option, len(app.routes)), ("notes", "Notes", "--dir", 2))
+        self.assertEqual((app.name, app.title, app.workdir_option, len(app.routes)), ("notes", "Notes", "--dir", 3))
         self.assertEqual((app.routes[0].method, app.routes[0].kind, app.extra), ("get", "run", {"icon": "note"}))
 
     def test_defects_are_named(self):
@@ -302,6 +303,7 @@ class TestMounted(SkillBase):
                     changes=Changes())
         self.caller = testing.served(self, host, accounts)
         self.caller.sign_in()
+        self.accounts = accounts
 
     def call(self, path, body=None):
         return self.caller.call(path, body)[:2]
@@ -349,6 +351,19 @@ class TestMounted(SkillBase):
         self.assertEqual((self.skill / "taken" / "Contracts" / "Lease 2027.pdf").read_bytes(), b"%PDF-1.4 a lease")
         self.assertFalse(Path(said.split(" from ", 1)[1]).exists())  # what the host held is gone
         self.assertEqual(self.caller.call("/apps/notes/api/files/add", raw=b"", headers={"x-name": "empty.txt"})[0], 400)
+
+    def test_a_route_that_takes_a_file_holds_it_while_its_command_runs_and_only_for_an_administrator(self):
+        status, text, _ = self.caller.call("/apps/notes/api/import?folder=In", raw=b"PK zip", headers={"x-name": "shop.zip"})
+        said = json.loads(text)["output"]
+        self.assertEqual((status, said.startswith("File added: In/shop.zip from ")), (200, True))
+        self.assertFalse(Path(said.split(" from ", 1)[1]).exists())
+        status, text = self.call("/apps/notes/api/import", {"path": "/etc/passwd"})  # {path} is always the file the host holds
+        self.assertEqual((status, "/etc/passwd" in text, "from /" in text), (200, False, True))
+        self.accounts.add("bob", testing.PASSWORD)
+        other = testing.Caller(self.caller.port)
+        self.addCleanup(other.close)
+        other.sign_in("bob")
+        self.assertIn("Only an administrator", other.call("/apps/notes/api/import", raw=b"PK zip", headers={"x-name": "shop.zip"})[1])
 
     def test_an_app_without_files_says_so(self):
         contract = {key: value for key, value in CONTRACT.items() if key != "files"}

@@ -113,6 +113,63 @@
         "voice",
         "{id}"
       ]
+    },
+    {
+      "post": "skills/look",
+      "upload": true,
+      "admin": true,
+      "run": [
+        "add",
+        "--from={path}",
+        "--look"
+      ]
+    },
+    {
+      "post": "skills/add",
+      "upload": true,
+      "admin": true,
+      "run": [
+        "add",
+        "--from={path}",
+        "--json"
+      ]
+    },
+    {
+      "post": "skills/update",
+      "upload": true,
+      "admin": true,
+      "run": [
+        "update",
+        "--from={path}",
+        "--json"
+      ]
+    },
+    {
+      "post": "skills/look-git",
+      "admin": true,
+      "run": [
+        "add",
+        "--git={address}",
+        "--look"
+      ]
+    },
+    {
+      "post": "skills/add-git",
+      "admin": true,
+      "run": [
+        "add",
+        "--git={address}",
+        "--json"
+      ]
+    },
+    {
+      "post": "skills/update-git",
+      "admin": true,
+      "run": [
+        "update",
+        "--git={address}",
+        "--json"
+      ]
     }
   ],
   "files": {

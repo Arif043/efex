@@ -5,7 +5,10 @@ from __future__ import annotations
 import contextlib
 import json
 import shlex
+import shutil
 import sys
+import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import agents_file
@@ -15,6 +18,7 @@ import inbox_commands
 import note_commands
 import record_commands
 import shared
+import skills
 import vault_commands
 import voice_commands
 from apps import contract, described, open_points
@@ -57,27 +61,90 @@ def _stored(root: Root, folder: Path) -> str:
     return str(folder.relative_to(base)) if folder.is_relative_to(base) else str(folder)
 
 
-def add(root: Root, args) -> None:
-    skill = Path(args.skill).expanduser().resolve()
-    workdir = (root.folder / Path(args.workdir).expanduser()).resolve()
+def _workdir(root: Root, given: str, mounts: list[Mount]) -> Path:
+    """The folder a new app works in, checked before anything is written."""
+    workdir = (root.folder / Path(given).expanduser()).resolve()
     if not workdir.is_relative_to(root.folder.resolve()) or workdir == root.folder.resolve():
         raise RootError(f"An app works in a folder of its own inside the workspace, not in {workdir}: "
                         "its agent reads what the workspace tells every agent only there.")
-    # a skill without a readable contract is refused here, before anything is written
-    name = args.name or contract(root, Mount("skill", str(skill), ".")).name
-    mount, mounts = Mount(name, str(skill), _stored(root, workdir), args.title.strip(), args.purpose.strip()), root.mounts()
-    contract(root, mount)
-    if any(other.name == mount.name for other in mounts):
-        raise RootError(f"An app '{mount.name}' is there already. Give this one another --name, and say with --title and "
-                        "--purpose what it is called and what it is for beside the other.")
     taken = next((other for other in mounts if root.workdir_of(other) == workdir), None)
     if taken:
         raise RootError(f"The app '{taken.name}' works in {workdir} already. Two apps never share a folder.")
     if workdir == shared.folder(root) or shared.folder(root) in workdir.parents:
         raise RootError(f"{shared.folder(root)} is the context of the workspace. Give the app a folder of its own.")
-    workdir.mkdir(parents=True, exist_ok=True)
-    written(root, root.title(), [*mounts, mount])
-    print(f"App '{mount.name}' added: {skill} works in {workdir}")
+    if workdir == skills.folder(root).resolve() or skills.folder(root).resolve() in workdir.parents:
+        raise RootError(f"{skills.folder(root)} holds the skills of the workspace. Give the app a folder of its own.")
+    return workdir
+
+
+def _users(root: Root, name: str) -> list[str]:
+    """The apps that use the skill <root>/_skills/<name>."""
+    return [mount.name for mount in root.mounts() if mount.skill == f"{skills.FOLDER}/{name}"]
+
+
+def add(root: Root, args) -> None:
+    """A skill comes in as a copy in <root>/_skills/<name> and becomes an app with a folder of its own."""
+    with skills.locked(root), tempfile.TemporaryDirectory(prefix="aios-skill-") as at:
+        taken = skills.staged(root, skills.source_of(args), Path(at))
+        app, mounts = load(taken), root.mounts()
+        here = (skills.folder(root) / app.name).exists()
+        if args.look:
+            return print(json.dumps({**skills.brings(taken), "here": here, "apps": _users(root, app.name)}, ensure_ascii=False))
+        if here:
+            raise RootError(f"The skill '{app.name}' is in this workspace already (apps: {', '.join(_users(root, app.name)) or 'none'}). "
+                            f"A new version comes in with 'update', a second app of it with 'clone'.")
+        name = args.name or app.name
+        if any(other.name == name for other in mounts):
+            raise RootError(f"An app '{name}' is there already. Give this one another --name, and say with --title and "
+                            "--purpose what it is called and what it is for beside the other.")
+        workdir = _workdir(root, args.workdir or args.folder or name, mounts)
+        mount = Mount(name, f"{skills.FOLDER}/{app.name}", _stored(root, workdir), args.title.strip(), args.purpose.strip())
+        skills.placed(root, taken, app.name)
+        workdir.mkdir(parents=True, exist_ok=True)
+        written(root, root.title(), [*mounts, mount])
+    if args.json:
+        return print(json.dumps({"app": mount.name, "title": mount.title or app.title, "skill": mount.skill}, ensure_ascii=False))
+    print(f"App '{mount.name}' added: {app.title} works in {workdir}, its skill lies in {root.folder / mount.skill}")
+
+
+def update(root: Root, args) -> None:
+    """A new version of a skill that is here: its folder in _skills is replaced, the folders of its apps stay."""
+    with skills.locked(root), tempfile.TemporaryDirectory(prefix="aios-skill-") as at:
+        taken = skills.staged(root, skills.source_of(args), Path(at))
+        app = load(taken)
+        if not (skills.folder(root) / app.name).exists():
+            raise RootError(f"No skill '{app.name}' in this workspace yet. Take it in with 'add'.")
+        skills.placed(root, taken, app.name)
+        refresh(root)
+    users = _users(root, app.name)
+    if args.json:
+        return print(json.dumps({"skill": app.name, "title": app.title, "apps": users}, ensure_ascii=False))
+    print(f"Skill '{app.name}' updated" + (f"; its apps {', '.join(users)} keep their folders and data" if users else ""))
+
+
+def taken_in(root: Root) -> None:
+    """The skills of an older root lay anywhere on the computer: each is copied into <root>/_skills once. Apps of
+    one skill share one copy. A skill whose folder is gone stays as it was and is not served."""
+    mounts, copies, moved = root.mounts(), {}, []
+    for mount in [mount for mount in mounts if skills.outside(root, mount.skill)]:
+        source = Path(mount.skill).expanduser().resolve()
+        if source not in copies and source.is_dir():
+            try:
+                with tempfile.TemporaryDirectory(prefix="aios-skill-") as at:
+                    taken = skills.staged(root, str(source), Path(at))
+                    name = load(taken).name
+                    name = next(name for name in (name, *(f"{name}-{count}" for count in range(2, 99)))
+                                if not (skills.folder(root) / name).exists())
+                    copies[source] = skills.placed(root, taken, name)
+            except RootError as error:
+                print(f"The skill of '{mount.name}' could not be taken into the workspace: {error}", file=sys.stderr)
+        if source in copies:
+            moved.append(mount.name)
+    if moved:
+        root.save(root.title(), [replace(mount, skill=copies[Path(mount.skill).expanduser().resolve()])
+                                 if mount.name in moved else mount for mount in mounts])
+        print(f"Skills copied into {skills.folder(root)} for the apps {', '.join(moved)}. Changes to the folders they came from "
+              "reach the workspace only with 'update'.", file=sys.stderr)
 
 
 def refresh(root: Root) -> None:
@@ -89,7 +156,14 @@ def upgraded(root: Root) -> None:
     """A root of an older aios is brought up to this one before any command uses it: its notes move into the
     context, and what aios keeps in the root is written again. What that says goes to the error output, so a
     command that prints JSON still prints only JSON."""
-    if root.exists() and shared.moved(root):
+    if not root.exists():
+        return
+    outside = any(skills.outside(root, mount.skill) for mount in root.mounts())
+    if outside:
+        with skills.locked(root):
+            if any(skills.outside(root, mount.skill) for mount in root.mounts()):  # not done meanwhile by another command
+                taken_in(root)
+    if shared.moved(root) or outside:
         with contextlib.redirect_stdout(sys.stderr):
             refresh(root)
 
@@ -108,9 +182,15 @@ def rename(root: Root, args) -> None:
 
 
 def remove(root: Root, args) -> None:
-    shared.unlinked(root, root.mount(args.name))
-    written(root, root.title(), [mount for mount in root.mounts() if mount.name != args.name])
-    print(f"App '{args.name}' removed. Its folder and its data stay where they are.")
+    """The copy of the skill goes with its last app; it can be taken in again. The folder and data of the app stay."""
+    gone = root.mount(args.name)
+    shared.unlinked(root, gone)
+    left = [mount for mount in root.mounts() if mount.name != args.name]
+    written(root, root.title(), left)
+    alone = not skills.outside(root, gone.skill) and all(mount.skill != gone.skill for mount in left)
+    if alone:
+        shutil.rmtree(root.folder / gone.skill, ignore_errors=True)
+    print(f"App '{args.name}' removed. Its folder and its data stay where they are" + (f"; its skill {gone.skill} is gone with it." if alone else "."))
 
 
 def context(root: Root, args) -> None:

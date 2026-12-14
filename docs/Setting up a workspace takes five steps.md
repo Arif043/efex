@@ -9,8 +9,9 @@ The steps are written for a coding agent or a person. Every command explains its
 
 1. **Create the root.** Ask where the workspace lies and for what business, then
    `aios.py --root <folder> init --title "<name>"`.
-2. **Hook in each skill.** `aios.py --root <folder> add <skill folder> <working directory>`. A skill is an app
-   only with a contract: `add` refuses a folder without `app.json`. Do not write one for a foreign skill
+2. **Take in each skill.** `aios.py --root <folder> add <skill> [<working directory>]`, the skill as a folder,
+   a ZIP or a Git address; it is copied into `_skills/`. A skill is an app only with a contract: `add` refuses
+   one without `app.json`. Do not write one for a foreign skill
    without the user, since it decides what that skill shows and what its pages may run.
 3. **Write the business.** The section "The business" in `AGENTS.md`, with the user. The text is theirs and
    is changed only with them; the three marked blocks are aios's and never written by hand.

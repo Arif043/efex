@@ -18,6 +18,8 @@ def _contract(host, mount, method: str, path: str, values: dict, admin: bool = F
     route, from_path = found
     if route.admin and not admin:
         raise HostError("Only an administrator may see this.")
+    if route.upload:
+        raise HostError("This address takes a file")
     command = filled(route, {**values, **from_path})
     try:
         data = mount.cli.json(command)
@@ -143,7 +145,15 @@ def handle(host, mount, request: Request):
         return own(host, mount, request) if own else _contract(host, mount, "get", request.path, request.query, request.admin)
     if request.path in FIXED:
         return FIXED[request.path](host, mount, request)
+    found = find(mount.app, "post", request.path)
+    if found and found[0].upload:
+        if found[0].admin and not request.admin:
+            raise HostError("Only an administrator may do this.")
+        return shelf.uploaded(host, mount, request, *found)
     body = request.json()
     if not all(isinstance(value, (str, int, float)) for value in body.values()):
         raise HostError("Values of a request must be plain")
-    return _contract(host, mount, "post", request.path, body, request.admin)
+    try:
+        return _contract(host, mount, "post", request.path, body, request.admin)
+    finally:
+        host.settled()  # the command may have added an app or taken one out

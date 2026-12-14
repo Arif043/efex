@@ -15,7 +15,9 @@ class TestContract(NotesBase):
         self.assertLessEqual(app.commands, known)
         self.assertLessEqual({route.args[0] for route in app.routes}, known)
         self.assertEqual(app.check, ())  # the workspace's agent is handed no open points after its answer: an app's are that app's
-        self.assertLessEqual({route.args[1] for route in app.routes}, set(aios.commands.VIEWS))
+        self.assertLessEqual({route.args[1] for route in app.routes if route.args[0] == "view"}, set(aios.commands.VIEWS))
+        skills = [route for route in app.routes if route.args[0] in ("add", "update")]
+        self.assertEqual((len(skills), all(route.admin and route.method == "post" for route in skills)), (6, True))  # only an administrator takes apps in
 
     def test_the_review_package_names_every_note_with_the_root_in_the_command(self):
         self.note("A", "[[B]]")

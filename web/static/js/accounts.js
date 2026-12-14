@@ -16,6 +16,7 @@ export async function people() {
   return { me, users: me.admin ? (await call("users")).users : [] };
 }
 
+export const myself = () => call("me");
 export const addUser = (name, password, admin) => call("users", { name, password, admin });
 export const removeUser = (name) => call(`users/${name}/remove`, {});
 export const setRole = (name, admin) => call(`users/${name}/role`, { admin });

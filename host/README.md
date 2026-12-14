@@ -141,7 +141,11 @@ prints otherwise as info. An exception no script caught is logged as an error wi
 command of a page that fails is noted with what it printed: the page is told, and so is the record.
 
 A route of the contract with `"admin": true` is answered to administrators only, for what may hold other people's
-data.
+data. A `post` route with `"upload": true` takes a file as its body (its name in the header `x-name`, further
+values in the query): the host holds it in a folder of its own while the command runs and names it `{path}` and
+`{name}`; a `{path}` the request gives is never used. The command's output is the answer, as JSON if it is JSON.
+An app whose `app.json` is another file than when it was mounted, because a new version of its skill replaced the
+old one, is mounted anew.
 
 ## Work an app orders for its own agents
 

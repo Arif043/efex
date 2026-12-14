@@ -67,7 +67,8 @@ class TestRoot(AiosBase):
         self.run_cli("init")
         self.assertEqual(self.run_cli("add", str(self.skill), "my-notes")[0], 0)
         self.assertEqual(json.loads((self.root / "aios.json").read_text())["apps"],
-                         [{"name": "notes", "skill": str(self.skill), "workdir": "my-notes"}])
+                         [{"name": "notes", "skill": "_skills/notes", "workdir": "my-notes"}])
+        self.assertTrue((self.root / "_skills" / "notes" / "notes.py").is_file())  # a copy: the folder it came from may go
         self.assertTrue((self.root / "my-notes").is_dir())
         self.assertIn("| `notes` | Notes | Keeps notes. | `my-notes` |", (self.root / "_agent" / "AGENTS.md").read_text())
         self.assertNotIn("`notes`", (self.root / "AGENTS.md").read_text())
@@ -77,18 +78,24 @@ class TestRoot(AiosBase):
         path = self.root / "_agent" / "AGENTS.md"
         path.write_text(path.read_text() + "\n## Mine\n\n1. Notes first, then the letter.\n")
         self.run_cli("add", str(self.skill), "a")
-        self.run_cli("add", str(self.skill), "b", "--name", "second")
+        self.run_cli("clone", "notes", "--title", "Second", "--purpose", "The other.", "--original-purpose", "The one.")
         text = path.read_text()
         self.assertIn("1. Notes first, then the letter.", text)
-        self.assertEqual((text.count("| `notes` |"), text.count("| `second` |")), (1, 1))
+        self.assertEqual((text.count("| `notes` |"), text.count("| `second` | Second |")), (1, 1))
+        self.assertTrue((self.root / "_skills" / "notes").is_dir())
         self.run_cli("remove", "notes")
         self.assertEqual((path.read_text().count("| `notes` |"), (self.root / "a").is_dir()), (0, True))
 
     def test_a_folder_without_a_contract_and_a_second_app_of_one_name_are_refused(self):
         self.run_cli("init")
-        self.assertIn("cannot be an app", self.run_cli("add", str(self.root), "x")[2])
+        self.assertIn("it is no app", self.run_cli("add", str(self.root), "x")[2])
         self.run_cli("add", str(self.skill), "a")
-        self.assertIn("--name", self.run_cli("add", str(self.skill), "b")[2])
+        self.assertIn("with 'clone'", self.run_cli("add", str(self.skill), "b")[2])
+        other = self.skill.parent / "other"
+        other.mkdir()
+        (other / "app.json").write_text(json.dumps({**CONTRACT, "name": "other"}))
+        self.assertIn("--name", self.run_cli("add", str(other), "b", "--name", "notes")[2])
+        self.assertEqual((self.root / "_skills" / "other").exists(), False)  # nothing comes in when the app is refused
         self.assertIn("No app 'other'", self.run_cli("ask", "other", "Do it")[2])
 
     def test_context_and_view_describe_the_apps(self):
@@ -138,7 +145,7 @@ class TestRoot(AiosBase):
         self.run_cli("init")
         self.run_cli("add", str(self.skill), "a")
         self.assertEqual(self.run_cli("check")[:2], (0, "context: ok\nnotes: ok\n"))
-        (self.skill / "notes.py").write_text(SCRIPT.replace("#\n", "# --broken\n").replace("sys.exit(1)", "(print('line 3 is wrong'), sys.exit(1))"))
+        (self.root / "_skills" / "notes" / "notes.py").write_text(SCRIPT.replace("#\n", "# --broken\n").replace("sys.exit(1)", "(print('line 3 is wrong'), sys.exit(1))"))
         code, out, _ = self.run_cli("check")
         self.assertEqual((code, "notes: open" in out, "line 3 is wrong" in out), (1, True, True))
 

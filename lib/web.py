@@ -30,7 +30,13 @@ def _named(root: Root, own: dict) -> dict:
         mounts = root.mounts()
     except RootError:  # the file is being written, or broken: the root's own pages still answer
         mounts = []
-    return {**own, **{f"apps/{mount.name}": (root.skill_of(mount), root.workdir_of(mount), MARKERS) for mount in mounts}}
+    named = dict(own)
+    for mount in mounts:
+        try:
+            named[f"apps/{mount.name}"] = (root.skill_of(mount), root.workdir_of(mount), MARKERS)
+        except RootError:  # a skill outside the root is not served
+            continue
+    return named
 
 
 def _received(root: Root, desk: Desk, host) -> Receiver:
