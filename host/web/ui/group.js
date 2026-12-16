@@ -77,7 +77,7 @@ export class UiRow extends LitElement {
 }
 
 export class UiFold extends LitElement {
-  static properties = { label: {}, detail: {}, meta: {}, open: { type: Boolean, reflect: true } };
+  static properties = { label: {}, detail: {}, meta: {}, open: { type: Boolean, reflect: true }, acting: { state: true } };
   static styles = [control, rowStyles, css`
     :host { display: block; }
     :host(:not(:first-child)) { box-shadow: inset 0 0.5px 0 var(--ui-line); }
@@ -90,7 +90,10 @@ export class UiFold extends LitElement {
     @media (hover: hover) {
       .acts { position: absolute; right: 26px; top: 0; bottom: 0; opacity: 0; background: var(--ui-group); }
       .head:hover .acts, .head:focus-within .acts { opacity: 1; }
+      /* over the row that is pointed at, the colour of that row: the translucent control over the group */
+      .head:hover .acts { background: linear-gradient(var(--ui-control), var(--ui-control)), var(--ui-group); }
     }
+    .acts.none { display: none; }  /* no actions: nothing lies over the row */
     @media (prefers-reduced-motion: no-preference) { .arrow { transition: rotate 180ms cubic-bezier(0.2, 0.9, 0.3, 1); } }`];
 
   flip() {
@@ -101,7 +104,7 @@ export class UiFold extends LitElement {
   render() {
     return html`<div class="head"><button class="in" type="button" aria-expanded=${this.open ? "true" : "false"} @click=${this.flip}>
       <slot name="lead"></slot>${what(this.label, this.detail)}${this.meta ? html`<span class="meta">${this.meta}</span>` : nothing}${arrow}</button>
-      <div class="acts"><slot name="actions"></slot></div></div>${this.open ? html`<div class="more"><slot></slot></div>` : nothing}`;
+      <div class=${this.acting ? "acts" : "acts none"}><slot name="actions" @slotchange=${(event) => { this.acting = event.target.assignedElements().length > 0; }}></slot></div></div>${this.open ? html`<div class="more"><slot></slot></div>` : nothing}`;
   }
 }
 
