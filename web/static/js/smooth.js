@@ -9,6 +9,7 @@
 // the same: at an end it stops softly, without the browser's jump or bounce, as Lenis does. It leaves
 // alone: a wheel with ctrl (a pinch, zooming), one an element took for itself (preventDefault), anything that
 // snaps (the pages of the home screen), fields to write in, and every element marked `data-native-scroll`.
+// Over an open modal dialog only what is in it scrolls: the page behind it stays where it is.
 // Whoever asked the system for less motion scrolls as the browser does.
 const DAMP = 9;     // how fast it closes in on the target, per second: about Lenis's lerp of 0.1 at 60 frames
 const LINE = 16;    // pixels of a wheel that counts in lines
@@ -62,8 +63,13 @@ function wheeled(event) {
   if (!raw) return;
   const path = event.composedPath();
   if (path.some((element) => element instanceof Element && element.matches("textarea, select, [data-native-scroll]"))) return;
-  const able = path.filter((one) => scrolls(one, axis));
-  if (!able.length) return;  // nothing here scrolls this way: the browser does what it would
+  // An open modal dialog (a sheet) is all there is: what lies behind it never scrolls with it.
+  const modal = path.findIndex((one) => one instanceof Element && one.matches("dialog:modal"));
+  const able = (modal < 0 ? path : path.slice(0, modal + 1)).filter((one) => scrolls(one, axis));
+  if (!able.length) {  // nothing here scrolls this way: the browser does what it would, but not behind a sheet
+    if (modal >= 0) event.preventDefault();
+    return;
+  }
   const element = able.find((one) => room(one, axis, raw));
   if (!element) {  // at the end of all of them: kept, so nothing jumps or bounces
     if (!able.some((one) => getComputedStyle(one).scrollSnapType !== "none" && getComputedStyle(one).scrollSnapType)) event.preventDefault();

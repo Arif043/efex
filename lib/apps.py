@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from host import App, Cli, HostError, load
-from host.chat import open_lines, open_work
+from host.chat import open_lines, worded
 from host.widgets import listed
 
 from root import Mount, Root, RootError
@@ -54,6 +54,7 @@ def open_points(root: Root, only: str = "") -> list[dict]:
         app = contract(root, mount)
         missing = "" if root.workdir_of(mount).is_dir() else f"Working directory {root.workdir_of(mount)} is missing"
         cli = Cli(app, root.workdir_of(mount), secrets=_kept(root, mount.name))
-        points.append({"name": mount.name, "title": mount.title or app.title, "open": missing or open_work(app, cli),
-                       "count": 1 if missing else len(open_lines(app, cli))})  # how many points: the number on the app's tile
+        lines = [] if missing else open_lines(app, cli)  # the check runs once: it may be slow
+        points.append({"name": mount.name, "title": mount.title or app.title, "open": missing or worded(app, lines),
+                       "count": 1 if missing else len(lines)})  # how many points: the number on the app's tile
     return points

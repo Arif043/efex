@@ -80,12 +80,17 @@ export class AiosApp extends LitElement {
   }
 
   // What waits, what ran and what every app's check reports. Asked when the host says something changed;
-  // only what changed is drawn.
+  // only what changed is drawn. It is done once the inbox is there: every app's check runs a command of its
+  // own and may take seconds, so its numbers follow without holding up whoever waits, e.g. a sheet that closes.
   async glance() {
     if (!this.data?.initialized) return;
-    const [desk, check] = await Promise.all([this.api.get("inbox").catch(() => null), this.api.get("check").catch(() => ({ apps: [] }))]);
+    const asked = this.glanced = (this.glanced || 0) + 1;  // only the latest answer of the checks counts
+    this.api.get("check").then((check) => {
+      if (asked !== this.glanced) return;
+      this.open = { ...Object.fromEntries(check.apps.map((app) => [app.name, app.count])), [NOTES.name]: (check.knowledge || []).length };
+    }, () => {});
+    const desk = await this.api.get("inbox").catch(() => null);
     if (desk) this.desk = desk;
-    this.open = { ...Object.fromEntries(check.apps.map((app) => [app.name, app.count])), [NOTES.name]: (check.knowledge || []).length };
   }
 
   get place() {

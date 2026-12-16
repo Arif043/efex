@@ -27,7 +27,11 @@ def open_lines(app: App, cli: Cli) -> list[str]:
 def open_work(app: App, cli: Cli, before: frozenset = frozenset()) -> str:
     """The check of the contract, as a message for the agent. Empty if nothing is open. before: lines that were
     open already and are left out."""
-    lines = [line for line in open_lines(app, cli) if line not in before]
+    return worded(app, [line for line in open_lines(app, cli) if line not in before])
+
+
+def worded(app: App, lines: list[str]) -> str:
+    """Open lines of the app's check, as a message for the agent. Empty if there are none."""
     return f"{app.title} check reports {len(lines)} open point(s):\n" + "\n".join(lines) + f"\n{app.advice}" if lines else ""
 
 
