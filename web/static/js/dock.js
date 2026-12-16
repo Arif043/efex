@@ -95,18 +95,34 @@ export function dock(shell) {
   const running = shell.running.map((name) => known.find((app) => app.name === name)).filter(Boolean);
   const agent = shell.place === AGENT;
   const home = !agent && !running.some((app) => app.name === shell.place);
-  return html`<i class="edge" aria-hidden="true"></i><nav class="dock" aria-label=${t("Views")}><div class="glass">
+  return html`<i class="edge" aria-hidden="true"></i><nav class="dock" aria-label=${t("Views")}><div class="glass"><div class="row">
     ${view(shell, "", "Apps", "apps", home)}${view(shell, AGENT, "Agent", "agent", agent)}
-    ${running.length ? html`<span class="rule" aria-hidden="true"></span>` : nothing}${running.map((app) => started(shell, app))}<i class="here" aria-hidden="true"></i></div></nav>
+    ${running.length ? html`<span class="rule" aria-hidden="true"></span>` : nothing}${running.map((app) => started(shell, app))}<i class="here" aria-hidden="true"></i></div></div></nav>
     <aios-dock-menu @quit=${(event) => quit(shell, event.detail)}></aios-dock-menu>`;
 }
 
+// Where the dock is wider than the screen (a phone with many apps started), its row is wiped sideways. When
+// the place changes, the row brings the icon of the new place into sight; a row the finger wiped stays
+// where it was until then.
+function inSight(row, icon, again) {
+  const wide = row.scrollWidth > row.clientWidth + 1;
+  row.classList.toggle("wide", wide);
+  const place = icon.dataset.app || icon.className;
+  if (!wide || (row.dataset.at === place && !again)) return;
+  row.dataset.at = place;
+  const left = icon.offsetLeft - row.scrollLeft;
+  if (left >= 0 && left + icon.offsetWidth <= row.clientWidth) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  row.scrollTo({ left: icon.offsetLeft - (row.clientWidth - icon.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
+}
+
 // Puts the bar under the icon of the place that is shown. Called after every drawing and whenever the
-// dock changes its width, e.g. while an app joins it.
-export function mark(root) {
+// dock changes its width, e.g. while an app joins it. again: the icon of the place may have moved, bring it into sight once more.
+export function mark(root, again = false) {
   const bar = root.querySelector(".dock .here");
   const icon = root.querySelector(".dock a[aria-current]");
   if (!bar || !icon) return;
   bar.style.setProperty("--x", `${icon.offsetLeft + icon.offsetWidth / 2}px`);
+  inSight(bar.parentElement, icon, again);
   requestAnimationFrame(() => bar.classList.add("placed"));  // the first place is taken at once, every later one glides
 }

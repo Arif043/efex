@@ -148,6 +148,8 @@ export class AiosApp extends LitElement {
   firstUpdated() {
     const glass = this.renderRoot.querySelector(".glass");
     new ResizeObserver(() => { mark(this.renderRoot); lens(this.renderRoot, glass); }).observe(glass);  // ends with the element
+    // An app that joins the dock grows into its place: only then does the row know where its icon ends.
+    glass.addEventListener("animationend", (event) => { if (event.animationName === "arrive") mark(this.renderRoot, true); });
     rise(this.renderRoot);
   }
 
