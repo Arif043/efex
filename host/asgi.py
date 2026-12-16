@@ -1,6 +1,7 @@
 """The host as an ASGI application (FastAPI): people sign in with an account, the pages and the API of every
 app are served. It only turns HTTP into core.Request and replies back into HTTP."""
 import json
+import re
 import tempfile
 from pathlib import Path
 
@@ -46,11 +47,39 @@ async def _body(request: Request):
     return held, length
 
 
-def _pieces(part: core.FilePart):
+def _pieces(part: core.FilePart, start: int = 0, length: int | None = None):
     with part.path.open("rb") as source:
-        limited = first_bytes(source, part.size)
+        source.seek(start)
+        limited = first_bytes(source, part.size - start if length is None else length)
         while piece := limited.read(PIECE):
             yield piece
+
+
+def _range(asked: str, size: int) -> tuple[int, int] | None:
+    """First and last byte of 'bytes=a-b', 'bytes=a-' or 'bytes=-n' (one range only), or None if that is not one."""
+    found = re.fullmatch(r"\s*bytes=(\d*)-(\d*)\s*", asked or "")
+    if not found or not size or found.group(1) == found.group(2) == "":
+        return None
+    first, last = found.groups()
+    if first == "":
+        return max(size - int(last), 0), size - 1
+    if int(first) >= size:
+        return None
+    return int(first), min(int(last), size - 1) if last else size - 1
+
+
+def _played(part: core.FilePart, asked: str):
+    """Sound or video, as a player asks for it: the range it names (206), or the whole with word that ranges may come."""
+    kind, size = content_type(part.kind), part.size
+    if not asked:
+        return StreamingResponse(_pieces(part), media_type=kind, headers={"Content-Length": str(size), "Accept-Ranges": "bytes"})
+    span = _range(asked, size)
+    if span is None:
+        return PlainTextResponse("", 416, headers={"Content-Range": f"bytes */{size}"})
+    first, last = span
+    return StreamingResponse(_pieces(part, first, last - first + 1), 206, media_type=kind,
+                             headers={"Content-Length": str(last - first + 1), "Content-Range": f"bytes {first}-{last}/{size}",
+                                      "Accept-Ranges": "bytes"})
 
 
 async def _lines(first, reply: core.Events):
@@ -80,9 +109,11 @@ def _changes(host: Host, request: Request):
     return StreamingResponse(_news(host), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
 
 
-async def _answer(reply):
+async def _answer(reply, asked_range: str = ""):
     if isinstance(reply, core.Json):
         return JSONResponse(reply.data, reply.status)
+    if isinstance(reply, core.FilePart) and reply.played:
+        return _played(reply, asked_range)
     if isinstance(reply, core.FilePart):
         return StreamingResponse(_pieces(reply), media_type=content_type(reply.kind), headers={"Content-Length": str(reply.size)})
     first = await run_in_threadpool(next, reply.events, None)  # an error before the first event is still JSON
@@ -98,7 +129,7 @@ async def _api(host: Host, accounts: Accounts, mount, path: str, request: Reques
     asked = core.Request(request.method, path, dict(request.query_params), headers, held, length,
                          lambda: json.loads(held.read() or b"{}"), accounts.is_admin(who), who)
     try:
-        return await _answer(await run_in_threadpool(api.handle, host, mount, asked))
+        return await _answer(await run_in_threadpool(api.handle, host, mount, asked), headers.get("range", ""))
     except ERRORS as error:
         return JSONResponse({"error": str(error)}, 400)
     finally:

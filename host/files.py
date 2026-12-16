@@ -16,6 +16,10 @@ TEXT_SHOWN = 64_000
 SHOWN = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
          ".pdf": "application/pdf", ".txt": "text/plain", ".md": "text/plain", ".csv": "text/plain",
          ".eml": "text/plain", ".json": "text/plain", ".log": "text/plain"}
+# Sound and video play in the page's own player and run nothing. They are never loaded as a whole: the browser asks
+# for one range after the other, so their size has no limit here.
+PLAYED = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".ogg": "audio/ogg", ".mp4": "video/mp4",
+          ".webm": "video/webm", ".mov": "video/quicktime"}
 
 
 def attach(host, mount, request: Request) -> Json:
@@ -34,6 +38,8 @@ def hand_back(file: Path | None):
     """The file as the browser may show it: its kind by the ending, of a text only the start."""
     if file is None or not file.is_file():
         return Json({"error": "This file is no longer there"}, 404)
+    if file.suffix.lower() in PLAYED:
+        return FilePart(file, PLAYED[file.suffix.lower()], file.stat().st_size)
     kind = SHOWN.get(file.suffix.lower(), "application/octet-stream")
     size = min(file.stat().st_size, TEXT_SHOWN) if kind == "text/plain" else file.stat().st_size
     if kind == "application/octet-stream" or size > MAX_PREVIEW:

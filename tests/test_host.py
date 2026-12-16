@@ -40,7 +40,8 @@ if args[2] == "file":
     import pathlib
     kept = pathlib.Path(args[1]) / "plan.txt"
     if not kept.exists(): kept.write_text("the plan\\n")
-    print(json.dumps({"path": str(kept if args[3] == "--name=plan.txt" else kept.with_name("none"))})); sys.exit(0)
+    if args[3] == "--name=clip.mp4": kept = kept.with_name("clip.mp4"); kept.write_bytes(b"0123456789")
+    print(json.dumps({"path": str(kept if args[3] in ("--name=plan.txt", "--name=clip.mp4") else kept.with_name("none"))})); sys.exit(0)
 if args[2] == "take":
     import pathlib, shutil
     held, folder = pathlib.Path(args[3].split("=", 1)[1]), args[4].split("=", 1)[1]
@@ -351,6 +352,17 @@ class TestMounted(SkillBase):
         self.assertEqual(json.loads(self.call("/apps/notes/api/files?folder=old")[1])["folders"], [])
         self.assertEqual(self.call("/apps/notes/api/files/open", {"name": "plan.txt"}), (200, "the plan\n"))
         self.assertEqual(self.call("/apps/notes/api/files/open", {"name": "other.txt"})[0], 404)
+
+    def test_a_video_is_handed_back_range_by_range_for_the_player(self):
+        status, text, response = self.caller.call("/apps/notes/api/files/open", {"name": "clip.mp4"})
+        self.assertEqual((status, text, response.getheader("Content-Type"), response.getheader("Accept-Ranges")), (200, "0123456789", "video/mp4", "bytes"))
+        for asked, part, span in (("bytes=2-5", "2345", "bytes 2-5/10"), ("bytes=7-", "789", "bytes 7-9/10"), ("bytes=-2", "89", "bytes 8-9/10"),
+                                  ("bytes=8-40", "89", "bytes 8-9/10")):
+            status, text, response = self.caller.call("/apps/notes/api/files/open", {"name": "clip.mp4"}, headers={"Range": asked})
+            self.assertEqual((status, text, response.getheader("Content-Range")), (206, part, span), asked)
+        status, _, response = self.caller.call("/apps/notes/api/files/open", {"name": "clip.mp4"}, headers={"Range": "bytes=10-"})
+        self.assertEqual((status, response.getheader("Content-Range")), (416, "bytes */10"))
+        self.assertEqual(self.caller.call("/apps/notes/api/files/open", {"name": "plan.txt"}, headers={"Range": "bytes=0-1"})[:2], (200, "the plan\n"))
         self.assertEqual(self.call("/apps/notes/api/files/save", {"name": "plan.txt", "text": "a new plan"})[0], 404)  # nothing is changed here
 
     def test_a_page_adds_a_file_through_the_apps_command_and_the_host_keeps_nothing(self):

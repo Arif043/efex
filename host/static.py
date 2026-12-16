@@ -30,7 +30,7 @@ def static_file(folder: Path, path: str) -> Path | None:
 
 def content_type(kind: str) -> str:
     """The kind as a header says it: text is UTF-8."""
-    text = not kind.startswith(("image/", "application/pdf")) or kind.endswith("xml")
+    text = not kind.startswith(("image/", "audio/", "video/", "application/pdf")) or kind.endswith("xml")
     return f"{kind}; charset=utf-8" if text else kind
 
 

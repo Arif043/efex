@@ -56,6 +56,11 @@ class FilePart:
     kind: str
     size: int
 
+    @property
+    def played(self) -> bool:
+        """Sound or video: a player asks for it range by range."""
+        return self.kind.startswith(("audio/", "video/"))
+
 
 @dataclass(frozen=True)
 class Events:
