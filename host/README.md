@@ -399,7 +399,7 @@ without one, also not on your own computer.
 ```bash
 uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt   # once
 .venv/bin/python scripts/aios.py --root ~/workspace users add anna      # asks for the password
-.venv/bin/python scripts/aios.py --root ~/workspace web                 # on this computer only
+.venv/bin/python scripts/aios.py --root ~/workspace web                 # this computer and the LAN
 ```
 
 Without the environment: `uv run --python 3.14 --with-requirements requirements.txt python scripts/…`.
@@ -407,14 +407,18 @@ A host started while nobody could sign in says so and how an account is made.
 
 | Where | Start | What is in front |
 |---|---|---|
-| This computer, for yourself | nothing more | nothing: it listens on 127.0.0.1 |
+| This computer and your own network (LAN) | nothing more | nothing: it listens on every address of this computer, reached at http://<address of this computer>:8400. The password crosses the LAN readable: only in a network you trust |
+| This computer alone | `--bind 127.0.0.1` | nothing |
 | A server (VPS) | `--public-name os.example.com` | a reverse proxy on the same computer that does TLS and passes on to the port: `deploy/Caddyfile`. As a service: `deploy/host.service` |
 | Your own computer, for people in your VPN | `--bind <address of this computer in the VPN>` | nothing: the VPN encrypts. Never on an open network, the password would cross it readable |
 | Your own computer, from the internet | `--public-name <name>` | a tunnel that does TLS and ends on this computer (Tailscale Funnel, Cloudflare Tunnel) |
 
 What holds in every case:
 
-- The host listens on one address you name, never on all; without one, on 127.0.0.1.
+- Without `--bind` the host listens on every address of this computer (0.0.0.0 and ::) and is reached from
+  the whole network under an address of this computer or its name: alone, as `<name>.local` or in a
+  domain of its networks (`search` in resolv.conf, e.g. `<name>.<tailnet>.ts.net` of Tailscale); other names are refused.
+  With `--bind` it listens on that one address.
 - Accounts lie in one SQLite file (`accounts.py`): of a password a scrypt hash with its own salt, of a session
   a hash of its key. A password has at least 12 characters and is asked for at the terminal, never given as an
   argument. `users add` for an existing name sets a new password and signs that account out everywhere.
@@ -423,7 +427,8 @@ What holds in every case:
   neither be removed nor lose that role while other accounts exist. The command line `users` works whoever
   is signed in: whoever reaches it can always get back in.
 - A session lasts 30 days and lives in a cookie no script can read (`HttpOnly`, `SameSite=Strict`; with a
-  public name also `Secure` and tied to the host by its `__Host-` name). A call counts only under a name of
+  call under a public name also `Secure` and tied to the host by its `__Host-` name; under an address in
+  the LAN the plain one). A call counts only under a name of
   the host, and one that changes something only if a page of the host sent it (`Origin`).
 - Five wrong passwords for one name from one place block that pair for five minutes. A wrong name and a wrong
   password get the same answer after the same time.

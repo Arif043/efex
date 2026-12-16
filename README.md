@@ -62,7 +62,8 @@ For a coding agent or a person. Every command explains itself: `python3 scripts/
    it only with them. The three marked blocks are written by aios, never by hand.
 4. An account per person: `aios.py --root <folder> users add <name>` (the first one is an administrator). The
    user types the password at the terminal: never ask for it in a chat and never pass it as an argument.
-5. Keep it running: `aios.py --root <folder> service install`. The dashboard is at http://127.0.0.1:8400.
+5. Keep it running: `aios.py --root <folder> service install`. The dashboard is at http://127.0.0.1:8400, and from
+   the LAN at http://<address of this computer>:8400 (`--bind 127.0.0.1` for this computer alone).
 
 ## Commands
 

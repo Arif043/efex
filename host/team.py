@@ -13,9 +13,9 @@ from .listen import Listen
 
 
 def add_listen_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--bind", default="127.0.0.1", metavar="ADDRESS",
-                        help="the address of this computer to listen on, default 127.0.0.1. Another one only inside "
-                             "a network that encrypts itself (a VPN)")
+    parser.add_argument("--bind", default="0.0.0.0", metavar="ADDRESS",
+                        help="the address of this computer to listen on, default 0.0.0.0: every address, so the host is "
+                             "reached from the whole network (LAN). 127.0.0.1 for this computer alone")
     parser.add_argument("--public-name", action="append", default=[], metavar="NAME",
                         help="a name the host is reached by from outside, e.g. desk.example.com. A reverse proxy on this "
                              "computer does TLS and passes on to the port. May be given several times")

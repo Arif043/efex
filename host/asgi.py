@@ -13,7 +13,7 @@ from starlette.background import BackgroundTask
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from . import api, core, hooks
-from .access import SessionCookie
+from .access import Cookies, host_name
 from .accounts import Accounts, Throttle
 from .asgi_auth import Auth
 from .asgi_users import Users
@@ -182,7 +182,7 @@ def _policy(host: Host) -> str:
     return f"{POLICY}; connect-src 'self' {' '.join(others)}" if others else POLICY
 
 
-def _guarded(app: FastAPI, host: Host, secure: bool) -> None:
+def _guarded(app: FastAPI, host: Host, cookies: Cookies) -> None:
     """Every answer says what a browser may do with it."""
     @app.middleware("http")
     async def guarded(request: Request, proceed):
@@ -190,18 +190,18 @@ def _guarded(app: FastAPI, host: Host, secure: bool) -> None:
         response.headers.setdefault("Content-Security-Policy", _policy(host))
         for name, value in HEADERS.items():
             response.headers.setdefault(name, value)
-        if secure:
+        if host_name({"host": request.headers.get("host", "")}) in cookies.public:  # came through TLS
             response.headers["Strict-Transport-Security"] = "max-age=31536000"
         return response
 
 
-def asgi_app(host: Host, accounts: Accounts, cookie: SessionCookie) -> FastAPI:
+def asgi_app(host: Host, accounts: Accounts, cookies: Cookies) -> FastAPI:
     app = FastAPI(title="host", docs_url=None, redoc_url=None, openapi_url=None)
     _plain_errors(app)
-    _guarded(app, host, cookie.secure)
+    _guarded(app, host, cookies)
     throttle = Throttle()
-    app.include_router(Auth(accounts, cookie, throttle).router())
-    app.include_router(Users(accounts, cookie, throttle).router())
+    app.include_router(Auth(accounts, cookies, throttle).router())
+    app.include_router(Users(accounts, cookies, throttle).router())
     app.add_api_route("/health", lambda: {"ok": True}, methods=["GET"])
     app.add_api_route("/login", lambda: _file(PAGES / "login.html"), methods=["GET"])
     app.add_api_route("/login.js", lambda: _file(PAGES / "login.js"), methods=["GET"])

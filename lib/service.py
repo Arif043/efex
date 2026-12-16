@@ -179,7 +179,9 @@ def _installed(root: Root, args, kept, service: Service) -> str:
     if not root.exists():
         raise RootError(f"{root.folder} is no root yet: run 'init' first")
     kept.install(service)
-    return (f"Service {service.name} installed: http://{args.bind}:{args.port}, written to {kept.file(service)}.\n"
+    shown = "127.0.0.1" if args.bind in ("0.0.0.0", "::") else args.bind
+    reached = " and from the network at the address of this computer" if shown != args.bind else ""
+    return (f"Service {service.name} installed: http://{shown}:{args.port}{reached}, written to {kept.file(service)}.\n"
             f"It starts when you sign in to this computer and again when it fell. What it prints: {service.log}\n"
             "People sign in with an account: 'users add <name>'.")
 

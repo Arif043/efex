@@ -18,7 +18,7 @@ The steps are written for a coding agent or a person. Every command explains its
 4. **One account per person.** `aios.py --root <folder> users add <name>`; the first one is an administrator.
    The user types the password at the terminal: never ask for it in a chat and never pass it as an argument.
 5. **Keep it running.** `aios.py --root <folder> service install`. The dashboard is then at
-   http://127.0.0.1:8400.
+   http://127.0.0.1:8400, and from the LAN at http://<address of this computer>:8400.
 
 For several people or a server, read first where a host may stand, and tell the user that everyone who
 signs in shares the same data and the same agents.

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import uvicorn
 
-from .access import SessionAccess, SessionCookie
+from .access import Cookies, SessionAccess
 from .accounts import Accounts
 from .asgi import asgi_app
 from .host import Host
@@ -28,7 +28,7 @@ def test_accounts(folder: Path) -> Accounts:
 
 
 def test_access(accounts: Accounts) -> SessionAccess:
-    return SessionAccess(accounts, SessionCookie(False), ("127.0.0.1",), KEY)
+    return SessionAccess(accounts, Cookies(), ("127.0.0.1",), KEY)
 
 
 class Caller:
@@ -80,7 +80,7 @@ class Caller:
 def served(test, host: Host, accounts: Accounts) -> Caller:
     """Serves the host until the test ends. test: a unittest.TestCase, which gets the cleanups."""
     sock = socket.create_server(("127.0.0.1", 0))
-    app = asgi_app(host, accounts, SessionCookie(False))
+    app = asgi_app(host, accounts, Cookies())
     server = uvicorn.Server(uvicorn.Config(app, log_level="error", access_log=False, server_header=False,
                                            timeout_graceful_shutdown=1))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)

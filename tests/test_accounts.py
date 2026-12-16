@@ -11,7 +11,9 @@ from pathlib import Path
 
 
 from host import HostError, Listen  # noqa: E402
-from host.access import SessionAccess, SessionCookie  # noqa: E402
+import socket  # noqa: E402
+
+from host.access import Cookies, SessionAccess, SessionCookie, host_name, search_domains  # noqa: E402
 from host.accounts import SESSION_SECONDS, Accounts, Throttle  # noqa: E402
 
 PASSWORD = "a long test phrase"
@@ -30,7 +32,7 @@ class AccountsBase(unittest.TestCase):
         folder = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, folder, True)
         self.clock = Clock()
-        self.file = folder / "accounts.sqlite"
+        self.folder, self.file = folder, folder / "accounts.sqlite"
         self.accounts = Accounts(self.file, self.clock)
         self.accounts.add("Anna", PASSWORD)
 
@@ -95,7 +97,7 @@ class TestThrottle(unittest.TestCase):
 class TestAccess(AccountsBase):
     def setUp(self):
         super().setUp()
-        self.cookie = SessionCookie(secure=False)
+        self.cookie = Cookies()
         self.access = SessionAccess(self.accounts, self.cookie, ("127.0.0.1", "crm.example.com"), "the-key")
         self.session = f"session={self.accounts.open('anna')}"
 
@@ -121,6 +123,26 @@ class TestAccess(AccountsBase):
         self.assertEqual(access.who({"host": "127.0.0.1:1", "x-host-token": "k"}, "POST"), "agent")
         self.assertIsNone(access.who({"host": "127.0.0.1:1", "x-host-token": "guess"}, "GET"))
 
+    def test_listening_in_the_network_it_is_reached_by_an_address_or_the_computers_name(self):
+        lan = SessionAccess(self.accounts, self.cookie, ("127.0.0.1", "localhost"), "k", network=True)
+        computer = socket.gethostname().lower().removesuffix(".local")
+        for name in ("192.168.1.20:8400", "[fe80::1]:8400", "10.0.0.5", f"{computer}.local:8400"):
+            self.assertEqual(lan.who({"host": name, "cookie": self.session}, "GET"), "anna", name)
+        self.assertIsNone(lan.who({"host": "evil.example", "cookie": self.session}, "GET"))
+        self.assertIsNone(self.access.who({"host": "192.168.1.20", "cookie": self.session}, "GET"))
+
+    def test_the_domains_of_this_computers_networks_come_from_the_resolver(self):
+        resolver = self.folder / "resolv.conf"
+        resolver.write_text("# by Tailscale\nsearch tailcc85fc.ts.net. fritz.box\nnameserver 100.100.100.100\ndomain Home.Arpa\n")
+        self.assertEqual(search_domains(resolver), ["tailcc85fc.ts.net", "fritz.box", "home.arpa"])
+        self.assertEqual(search_domains(self.folder / "missing"), [])
+
+    def test_the_cookie_is_the_secure_one_only_under_a_public_name(self):
+        cookies = Cookies(("crm.example.com",))
+        self.assertTrue(cookies.of({"host": "crm.example.com"}).secure)
+        self.assertFalse(cookies.of({"host": "192.168.1.20:8400"}).secure)
+        self.assertEqual(host_name({"host": "[::1]"}), "::1")
+
     def test_over_tls_the_cookie_is_tied_to_the_host(self):
         secure = SessionCookie(secure=True)
         self.assertEqual(secure.name, "__Host-session")
@@ -129,18 +151,23 @@ class TestAccess(AccountsBase):
 
 
 class TestListen(unittest.TestCase):
-    def test_a_host_listens_on_this_computer_unless_told_otherwise(self):
-        self.assertEqual(Listen(8400, Path("a")).checked().bind, "127.0.0.1")
-        self.assertFalse(Listen(8400, Path("a")).cookie.secure)
+    def test_a_host_listens_in_the_whole_network_unless_told_otherwise(self):
+        listen = Listen(8400, Path("a")).checked()
+        self.assertTrue(listen.everywhere)
+        self.assertEqual(listen.local, "127.0.0.1")
+        self.assertEqual(listen.known, ("127.0.0.1", "localhost"))
+        self.assertEqual(listen.cookies.public, ())
 
-    def test_a_host_never_listens_on_every_address(self):
-        self.assertRaises(HostError, Listen(8400, Path("a"), "0.0.0.0").checked)
+    def test_it_may_listen_on_this_computer_alone(self):
+        alone = Listen(8400, Path("a"), "127.0.0.1").checked()
+        self.assertFalse(alone.everywhere)
+        self.assertRaises(HostError, Listen(8400, Path("a"), " ").checked)
 
     def test_it_may_be_reached_from_outside_and_a_public_name_means_tls(self):
         team = Listen(8400, Path("a"), "10.0.0.5", ("CRM.example.com",)).checked()
         self.assertEqual(team.known, ("127.0.0.1", "localhost", "10.0.0.5", "crm.example.com"))
-        self.assertTrue(team.cookie.secure)
-        self.assertFalse(Listen(8400, Path("a"), "10.0.0.5").checked().cookie.secure)
+        self.assertEqual(team.cookies.public, ("crm.example.com",))
+        self.assertEqual(Listen(8400, Path("a"), "10.0.0.5").checked().cookies.public, ())
 
 
 if __name__ == "__main__":

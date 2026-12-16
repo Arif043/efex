@@ -23,6 +23,7 @@ The host posts only to push services of browsers, never to another address.
 ## Limits
 
 - The phone needs to reach the host only when the call is taken: HTTPS or a VPN, as for the dashboard on a phone.
+  Switching it on needs HTTPS too: over plain http://<address in the LAN> a browser offers no pushes.
 - iPhone and iPad: only for the dashboard added to the home screen (iOS 16.4 or later), switched on there.
 - It is a notification, not a phone call: it sounds and vibrates with the device's own tone and does not ring
   through "Do not disturb" unless the browser is allowed to.

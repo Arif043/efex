@@ -5,7 +5,7 @@
 Part of: [[Signing in and security]]
 
 **The cookie.** A session lasts 30 days. Its cookie is `HttpOnly`, so no script of a page can read it, and
-`SameSite=Strict`. With a public name it is also `Secure` and tied to the host by its `__Host-` name. The host keeps
+`SameSite=Strict`. Under a public name it is also `Secure` and tied to the host by its `__Host-` name; under an address in the LAN it is the plain one, so signing in works there over http. The host keeps
 only a hash of the session's key, not the key itself.
 
 **What a call must carry.** A call counts only under a name of the host. One that changes something counts only if

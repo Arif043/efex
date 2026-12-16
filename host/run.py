@@ -21,7 +21,7 @@ from .cli import Cli
 from .contract import load
 from .events import Pump
 from .host import Host, Mounted
-from .listen import Listen, Server
+from .listen import Listen, Server, addresses
 from .mounting import Mounting
 from .routes import fill
 from .speech import local_transcriber
@@ -149,6 +149,8 @@ def _ended(host: Host, address: str, files: Path) -> None:
 def _announced(title: str, address: str, listen: Listen, people: list, open_browser: bool) -> None:
     """Says where the host is reached and, while nobody could sign in, how an account is made."""
     reached = [f"https://{name}/" for name in listen.names] or [f"{address}/"]
+    if listen.everywhere:
+        reached += [f"http://{ip}:{address.rsplit(':', 1)[1]}/  (in the network)" for ip in addresses()]
     hint = "Sign in with an account." if people else "Nobody can sign in yet. Add an account with the command 'users add <name>'."
     print("\n".join((title, *reached, hint, "Stop with Ctrl+C.")), flush=True)
     if open_browser:
@@ -166,7 +168,7 @@ def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_brow
     secrets: (app, name) -> value of a secret an app's contract names, e.g. from a vault; without one, apps keep
     their secrets themselves."""
     server = Server(listen.checked())
-    address = f"http://{listen.bind}:{server.port}"  # how the host's own agents and apps reach it
+    address = f"http://{listen.local}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
     host = replace(host_of({}, files, idle_seconds, address), public=f"https://{listen.names[0]}" if listen.names else address,
                    keeper=keeper, answers=Answers(), told=dict(told or {}), finder=finder, secrets=secrets)

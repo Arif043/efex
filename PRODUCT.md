@@ -27,7 +27,7 @@ taken in by its contract (`app.json`) and keeps its own design.
 ## Operating Context
 
 A program, not a skill: it runs on the user's own computer as a service that is always there, served on
-127.0.0.1, opened in a browser or installed from it as an app on a phone. A coding agent opened in `_agent/` of
+every address of the computer (this computer and its LAN), opened in a browser or installed from it as an app on a phone. A coding agent opened in `_agent/` of
 the root is the same workspace's agent, by `AGENTS.md`. Apps are mounted in shadow roots. The chat is the shared
 one of the host (`host/agents/web/`, served to every app below `kit/`), styled through design tokens. Every
 control comes from the host's design system (`host/web/ui/`).

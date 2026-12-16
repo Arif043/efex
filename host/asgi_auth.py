@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from .access import SessionCookie, same_origin
+from .access import Cookies, same_origin
 from .accounts import Accounts, Throttle
 
 
@@ -20,7 +20,7 @@ def _headers(request: Request) -> dict:
 @dataclass(frozen=True)
 class Auth:
     accounts: Accounts
-    cookie: SessionCookie
+    cookies: Cookies
     throttle: Throttle
 
     def login(self, body: SignIn, request: Request, response: Response) -> dict:
@@ -34,17 +34,18 @@ class Auth:
             self.throttle.failed(who)
             raise HTTPException(401, "Name or password is wrong.")
         self.throttle.passed(who)
-        response.set_cookie(value=self.accounts.open(name), **self.cookie.settings)
+        response.set_cookie(value=self.accounts.open(name), **self.cookies.of(_headers(request)).settings)
         return {"name": name}
 
     def logout(self, request: Request, response: Response) -> dict:
+        cookie = self.cookies.of(_headers(request))
         if same_origin(_headers(request)):
-            self.accounts.close(self.cookie.key(_headers(request)))
-        response.delete_cookie(self.cookie.name, path="/", secure=self.cookie.secure, httponly=True, samesite="strict")
+            self.accounts.close(cookie.key(_headers(request)))
+        response.delete_cookie(cookie.name, path="/", secure=cookie.secure, httponly=True, samesite="strict")
         return {"name": ""}
 
     def me(self, request: Request) -> dict:
-        name = self.accounts.who(self.cookie.key(_headers(request)))
+        name = self.accounts.who(self.cookies.of(_headers(request)).key(_headers(request)))
         if name is None:
             raise HTTPException(401, "Sign in first.")
         return {"name": name, "admin": self.accounts.is_admin(name)}

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from .access import SessionCookie, same_origin
+from .access import Cookies, same_origin
 from .accounts import Accounts, Throttle, account_name
 from .asgi_auth import _headers
 
@@ -28,12 +28,12 @@ class Role(BaseModel):
 @dataclass(frozen=True)
 class Users:
     accounts: Accounts
-    cookie: SessionCookie
+    cookies: Cookies
     throttle: Throttle
 
     def _who(self, request: Request, changes: bool = True) -> str:
         """Who is signed in. A change counts only if a page of this host sent it."""
-        name = self.accounts.who(self.cookie.key(_headers(request)))
+        name = self.accounts.who(self.cookies.of(_headers(request)).key(_headers(request)))
         if name is None:
             raise HTTPException(401, "Sign in first.")
         if changes and not same_origin(_headers(request)):
@@ -87,7 +87,7 @@ class Users:
         if self.accounts.verified(name, body.current) is None:
             self.throttle.failed(f"{name}|password")
             raise HTTPException(403, "The current password is wrong.")  # not 401: the session itself holds
-        self.accounts.set_password(name, body.password, keep=self.cookie.key(_headers(request)))
+        self.accounts.set_password(name, body.password, keep=self.cookies.of(_headers(request)).key(_headers(request)))
         return {"name": name}
 
     def router(self) -> APIRouter:

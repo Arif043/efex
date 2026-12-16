@@ -15,7 +15,8 @@ How to install it:
 The limits:
 
 - A browser offers this only on the computer itself (`localhost`) or over HTTPS. To reach the host from a
-  phone takes HTTPS or a VPN.
+  phone takes HTTPS or a VPN: over plain http://<address in the LAN> the dashboard opens, but a phone neither
+  installs it nor rings through Web Push there.
 - The app works only while the host runs and can be reached: nothing is kept on the device.
 - Its service worker (`web/static/sw.js`) does one thing: it turns a push of a call into a notification, also
   while no page of the workspace is open. It keeps nothing and serves no page; without it the workspace works
