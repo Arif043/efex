@@ -67,7 +67,8 @@ export class AiosAutomationDetail extends Page {
         : html`<ui-row label=${t("None came yet.")}></ui-row>`}</ui-group>`;
   }
 
-  async remove() {
+  // Not named remove(): that is the element's own, which Lit calls to take the page away when going back.
+  async discard() {
     if (await sure(this, t("Remove this automation?"), { yes: t("Remove"), no: t("Cancel"), bad: true }) && await this.act("automation-remove", [this.entry.name])) say(this, "back");
   }
 
@@ -77,7 +78,7 @@ export class AiosAutomationDetail extends Page {
     return html`<ui-button class="back" kind="quiet" @click=${() => say(this, "back")}>${icon("back")}${t("Automations")}</ui-button>
       <h1>${entry.title || entry.name}</h1>${this.note}
       <div class="acts"><ui-button kind="filled" @click=${() => this.act("automation-run", [entry.name])}>${t("Run now")}</ui-button>
-        <ui-button @click=${() => say(this, "edit")}>${t("Edit")}</ui-button><ui-button kind="bad" @click=${this.remove}>${t("Remove")}</ui-button></div>
+        <ui-button @click=${() => say(this, "edit")}>${t("Edit")}</ui-button><ui-button kind="bad" @click=${this.discard}>${t("Remove")}</ui-button></div>
       ${this.about}
       <ui-group heading=${t("History")} foot=${t("Every start of this automation: what the agent answered, and why a start did not happen.")}>
         ${runs.length ? runs.map((run) => this.ran(run)) : html`<ui-row label=${t("It has not started yet.")}></ui-row>`}</ui-group>${this.events}`;

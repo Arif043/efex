@@ -47,7 +47,8 @@ export class AiosVault extends Page {
     await this.look();
   }
 
-  async remove(name) {
+  // Not named remove(): that is the element's own, which takes it out of the page.
+  async discard(name) {
     this.notice = "";
     if (await sure(this, `${t("Remove this entry?")} ${name}`, { yes: t("Remove"), no: t("Cancel"), bad: true }) && await this.act("vault-remove", [name])) await this.look();
   }
@@ -65,7 +66,7 @@ export class AiosVault extends Page {
     const replace = (event) => this.keep(event, held.name);
     return html`<ui-fold label=${held.name} detail=${[`${t("changed")} ${day.format(new Date(held.changed))}`, users ? `${t("used by")}: ${users}` : ""].filter(Boolean).join(" · ")} @enter=${replace}>
       ${field("New value", "value", "password")}
-      <ui-row>${users ? nothing : act("Remove", () => this.remove(held.name), "bad")}${act("Replace", replace)}</ui-row></ui-fold>`;
+      <ui-row>${users ? nothing : act("Remove", () => this.discard(held.name), "bad")}${act("Replace", replace)}</ui-row></ui-fold>`;
   }
 
   get adding() {
