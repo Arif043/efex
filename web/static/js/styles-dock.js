@@ -44,8 +44,9 @@ export const dockStyles = css`
   opacity: 0.85; transform: translateX(var(--x, 0)); pointer-events: none; }
 
 
-/* A phone: the dock a little smaller, as wide as the screen at most. */
-@media (max-width: 520px) {
+/* A phone or a tablet: the dock a little smaller. A tablet counts as one whatever it says of its pointer: by its
+   touch screen, or by a screen no wider than 1024px (an iPad with a keyboard and trackpad says it has a mouse). */
+@media (max-width: 1024px), (any-pointer: coarse) {
   .dock { padding-inline: 10px; }
   .glass { padding: 8px 10px; border-radius: 25px; }
   .row { gap: 11px; }
@@ -54,15 +55,16 @@ export const dockStyles = css`
 
 /* Inside an app the screen is the app's: with a pointer the dock lies below the bottom edge and comes up
    when the pointer meets that edge, or when the keyboard reaches one of its icons. It leaves a moment after
-   the pointer has left it. Where there is no pointer to meet an edge (a phone), the dock stays. */
+   the pointer has left it. Only a computer has such a pointer: wider than 1024px, with a mouse or a trackpad
+   and no touch screen. On a phone or a tablet the dock stays; where a browser cannot ask this, too. */
 .edge { display: none; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) and (not (any-pointer: coarse)) {
   .aios.away { --dock-room: 0px; }
   .away .edge { display: block; position: absolute; inset: auto 0 0; height: 5px; z-index: 3; }
   .away .dock { transform: translateY(100%); }
   .away .edge:hover + .dock, .away .dock:hover, .away .dock:focus-within { transform: none; }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) and (not (any-pointer: coarse)) and (prefers-reduced-motion: no-preference) {
   .away .dock { transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1) 450ms; }
   .away .edge:hover + .dock, .away .dock:hover, .away .dock:focus-within { transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1); }
 }

@@ -54,8 +54,10 @@ screen above the dock. Quitting an app from the dock takes its page down; what t
 host does for it without a page, goes on.
 
 How the dock behaves is chosen in Settings and kept by the browser: "Hidden inside an app" (the default: it
-comes up when the pointer meets the bottom edge, and on a device without a pointer it always stays),
-"Always in sight" or "Always hidden".
+comes up when the pointer meets the bottom edge of a computer, and on a phone or a tablet it always stays),
+"Always in sight" or "Always hidden". A tablet behaves as a phone: by its touch screen, or by a screen no wider than
+1024px, also with a keyboard and trackpad. On both the dock is a little smaller, and where its icons are more than
+the screen is wide, its row is wiped sideways.
 
 ## See also
 

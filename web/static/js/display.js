@@ -37,7 +37,7 @@ function tuning(page) {
 export function display(page) {
   const scheme = pick("Appearance", SCHEMES, page.worn.scheme, (value) => page.look.choose("scheme", value));
   const dock = pick("Dock", DOCK_MODES, page.dockMode, (value) => say(page, "dock", value));
-  const foot = `${t("Hidden, the dock comes up when the pointer meets the bottom edge. On a device without a pointer it always stays.")} ${t("A picture of your own stays in this browser. All of this applies to this browser only.")}`;
+  const foot = `${t("Hidden, the dock comes up when the pointer meets the bottom edge. On a phone or a tablet it always stays.")} ${t("A picture of your own stays in this browser. All of this applies to this browser only.")}`;
   return html`<ui-group heading=${t("Display")} foot=${foot}><ui-row label=${t("Appearance")}>${scheme}</ui-row>
     <ui-row label=${t("Wallpaper")}>${wall(page)}</ui-row>${tuning(page)}<ui-row label=${t("Dock")}>${dock}</ui-row></ui-group>`;
 }
