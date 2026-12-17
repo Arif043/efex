@@ -83,7 +83,7 @@ export class DemoServer {
 
   auth(path, method) {
     if (path === "me") return json({ name: USER, admin: true });
-    if (path === "users" && method === "GET") return json({ users: [{ name: USER, admin: true, created: "2026-10-01T09:00:00" }] });
+    if (path === "users" && method === "GET") return json({ users: [{ name: USER, admin: true, created: Date.UTC(2026, 9, 1, 9) / 1000 }] });
     return refused();
   }
 

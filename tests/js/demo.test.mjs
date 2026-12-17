@@ -40,6 +40,9 @@ test("the workspace is answered from what was recorded", async () => {
   assert.equal(await (await demo.fetch(`${BASE}api/files/open`, { method: "POST", body: JSON.stringify({ name: "Preise.txt" }) })).text(), "Kaffee 3,40 €");
   assert.deepEqual(await (await demo.fetch("/auth/me")).json(), { name: USER, admin: true });
   assert.equal(await demo.account(), USER);
+  // The account's day, as the host gives it: seconds since 1970, which the page of the users makes a date of.
+  const [account] = (await (await demo.fetch("/auth/users")).json()).users;
+  assert.equal(new Date(account.created * 1000).toISOString(), "2026-10-01T09:00:00.000Z");
 });
 
 test("a note that is written links anew, and the others see it", async () => {
