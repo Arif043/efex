@@ -3,6 +3,8 @@
 // automations and the home screen change as a person changes them and are forgotten when the page is opened again.
 // What a demo cannot do (an account, a key in the vault, an app taken in, a file added) is refused with a word why.
 // An address it does not know is said in the console, so a page that asks for something new is noticed.
+// An app of the café is answered from what was read of it (data.apps[name]); what its page runs goes to the app's own
+// demo module (frontend.demo.module of its app.json), which changes those answers as its command line would.
 import { events } from "./answers.js";
 import { DemoNotes } from "./notes.js";
 
@@ -31,9 +33,11 @@ function streamed(answer) {
 
 export class DemoServer {
   // data: what demo/build.py wrote. base: where the workspace seems to be served, e.g. "/demo/aios/".
-  constructor(data, base) {
-    this.base = base;
+  // modules: the demo module of each app, by its name ({ ran, got, posted }; each may be missing).
+  constructor(data, base, modules = {}) {
+    Object.assign(this, { base, modules });
     this.recorded = structuredClone(data);
+    this.recorded.apps ||= {};
     this.notes = new DemoNotes(this.recorded.get);
     this.homes = new Map();
     this.readers = new Set();
@@ -45,7 +49,12 @@ export class DemoServer {
   }
 
   static async load(url, base) {
-    return new DemoServer(await (await fetch(url)).json(), base);
+    const data = await (await fetch(url)).json();
+    const modules = {};
+    for (const app of data.get.apps.apps || []) {
+      if (app.demo && data.apps?.[app.name]) modules[app.name] = await import(new URL(`../${app.base}${app.demo}`, import.meta.url));
+    }
+    return new DemoServer(data, base, modules);
   }
 
   listen(place, changed) {
@@ -54,9 +63,9 @@ export class DemoServer {
     return () => this.readers.delete(reader);
   }
 
-  // Tells the pages, as the host's stream does, that something of the workspace changed.
-  told() {
-    const place = this.base.replace(/^\/|\/$/g, "");
+  // Tells the pages, as the host's stream does, that something changed: of the workspace, or of the app at base.
+  told(base = this.base) {
+    const place = base.replace(/^\/|\/$/g, "");
     setTimeout(() => { for (const reader of this.readers) if (reader.place === null || reader.place === place) reader.changed(); }, SETTLE_MS);
   }
 
@@ -64,6 +73,8 @@ export class DemoServer {
     const address = new URL(url, globalThis.location?.href || "http://demo.test/");
     const method = (init.method || "GET").toUpperCase();
     if (address.pathname.startsWith("/auth/")) return this.auth(address.pathname.slice(6), method);
+    const app = address.pathname.startsWith(`${this.base}apps/`) && address.pathname.slice(this.base.length).match(/^apps\/([^/]+)\/api\/(.*)$/);
+    if (app && app[1] in this.recorded.apps) return this.app(app[1], method, decodeURIComponent(app[2]), address.searchParams, init.body);
     const below = `${this.base}api/`;
     if (!address.pathname.startsWith(below)) return this.unknown(method, address.pathname);
     const path = decodeURIComponent(address.pathname.slice(below.length));
@@ -94,15 +105,54 @@ export class DemoServer {
     const asked = read(body);
     if (path === "run") return json(this.ran(asked));
     if (path === "search") return json(this.notes.found(String(asked.text || "")));
+    if (path === "files/open") return this.opened(String(asked.name || ""));
+    return this.chatted(path, asked) || refused();
+  }
+
+  // The chat, the same for the workspace and every app: a prepared answer, nothing that is kept.
+  chatted(path, asked) {
     if (path === "chat") return new Response(streamed(events(asked.message || "")), { headers: { "Content-Type": "text/event-stream" } });
     if (path === "chat/join") return new Response("");
     if (["chat/end", "chat/stop", "chat/remove", "chat/answer"].includes(path)) return json({ ended: true, stopped: true, removed: true, answered: true });
-    if (path === "files/open") return this.opened(String(asked.name || ""));
-    return refused();
+    return null;
   }
 
-  opened(name) {
-    const text = this.recorded.texts[name];
+  // What the page of an app asks below apps/<name>/api/, as its server would answer.
+  app(name, method, path, query, body) {
+    const recorded = this.recorded.apps[name];
+    const module = this.modules[name] || {};
+    if (method === "GET") {
+      const given = module.got?.(path, query, recorded.get);
+      if (given !== undefined) return json(given);
+      if (path === "files") return json(recorded.files[query.get("folder") || ""] || { folders: [], files: [] });
+      if (path === "chat/info") {
+        const title = this.recorded.get.apps.apps.find((app) => app.name === name)?.title || name;
+        return json({ agents: [this.recorded.agent], speech: false, kept: false, app: { name, title } });
+      }
+      if (path === "chat/list") return json({ chats: [] });
+      if (path in recorded.get) return json(recorded.get[path]);
+      return this.unknown("GET", `apps/${name}/${path}`);
+    }
+    const asked = read(body);
+    if (path === "run") {
+      const { command, positional = [], options = {}, stdin = "" } = asked;
+      try {
+        const output = module.ran?.(command, positional, options, stdin, recorded.get);
+        if (output === undefined) return json({ ok: false, output: "", error: NOT_HERE });
+        this.told(`${this.base}apps/${name}/`);
+        return json({ ok: true, output: String(output), error: "" });
+      } catch (error) {
+        return json({ ok: false, output: "", error: error.message });
+      }
+    }
+    if (path === "files/open") return this.opened(String(asked.name || ""), recorded.texts);
+    const given = module.posted?.(path, asked, recorded.get);
+    if (given !== undefined) return json(given);
+    return this.chatted(path, asked) || refused();
+  }
+
+  opened(name, texts = this.recorded.texts) {
+    const text = texts[name];
     return text === undefined ? new Response("", { status: 404 }) : new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
 

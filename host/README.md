@@ -296,6 +296,23 @@ as path.
 
 Known limit: the app's media queries follow the window, not the element it stands in.
 
+### The demo of an app
+
+`frontend.demo` lets the demo of the dashboard (`demo/build.py --app <skill>`) show the app with made-up data:
+
+```json
+"demo": { "seed": "demo/seed.json", "views": { "cards/{id}": "board.columns[].cards[].id" }, "module": "js/demo.js" }
+```
+
+| Key | Meaning |
+|---|---|
+| `seed` | a JSON list of steps, each `{"run": [command, …]}` of the app's command line, with `stdin` or `stdin_base64` (a file of the skill, sent as base64) for its input. `"as": "name"` keeps the first line the step printed, for `{name}` in a later step, e.g. an id the app chose |
+| `views` | GET routes with a placeholder, each with where its values lie in what the other routes answered: the first part an address below `api/`, `[]` walks a list. Every GET route without a placeholder is read anyway |
+| `module` | optional, an ES module below `static` that answers in memory: `ran(command, positional, options, stdin, get)` for `POST run`, `got(path, query, get)` for a GET it works out itself (e.g. with filters), `posted(path, body, get)` for another POST. `get` holds the recorded answers by their address and is changed as the command line would change it; `undefined` means the demo does not take it |
+
+The app takes the server from `host.server`, so its page asks the demo's server and none in the network. What
+it runs without a `module`, or what the module does not take, is refused with "Not possible in the demo."
+
 ## What the host adds to every app
 
 | Address under `api/` | What |

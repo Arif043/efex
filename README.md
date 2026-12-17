@@ -197,7 +197,7 @@ or over HTTPS, and the app works only while the host runs and can be reached: no
 
 ## The demo
 
-`python3 demo/build.py --out <folder>` writes the dashboard as a folder of static files, for a page that shows
+`python3 demo/build.py --out <folder> [--app <skill> …]` writes the dashboard as a folder of static files, for a page that shows
 aios: a made-up café (`demo/seed.py`) read with the host's views into `demo/data.json`, and a server in memory
 (`web/demo/`) that the dashboard is handed instead of the browser's. Nothing a visitor does reaches a host or is
 kept. Run it with the requirements (`uv run --with-requirements requirements.txt python demo/build.py …`): the

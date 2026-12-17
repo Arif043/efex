@@ -110,3 +110,48 @@ test("an address nobody answers is said, not passed to a server", async () => {
   } finally { console.warn = own; }
   assert.deepEqual(warned, ["demo: nothing answers GET nothing", "demo: nothing answers GET /elsewhere"]);
 });
+
+// An app of the café, the way demo/build.py writes it: what was read of it, and a demo module of its own.
+function withApp(module) {
+  const recorded = data();
+  recorded.get.apps.apps = [{ name: "board", title: "Board", base: "apps/board/", demo: "js/demo.js" }];
+  recorded.apps = { board: { get: { board: { cards: [{ id: "1", title: "Kuchen" }] } }, files: {}, texts: {} } };
+  return new DemoServer(recorded, BASE, { board: module });
+}
+
+test("an app is answered from what was read of it, and its demo module runs its commands", async () => {
+  const module = {
+    ran: (command, [id], options, stdin, get) => {
+      if (command !== "add") return undefined;
+      get.board.cards.push({ id: "2", title: options.title });
+      return "2";
+    },
+    got: (path, query, get) => (path === "cards" ? { count: get.board.cards.length, only: query.get("only") } : undefined),
+    posted: (path, body) => (path === "find" ? { hits: [body.text] } : undefined),
+  };
+  const demo = withApp(module);
+  const at = `${BASE}apps/board/api/`;
+  let told = 0;
+  demo.watch(`${BASE}apps/board/`, () => { told += 1; });
+  assert.deepEqual(await (await demo.fetch(`${at}board`)).json(), { cards: [{ id: "1", title: "Kuchen" }] });
+  const done = await (await demo.fetch(`${at}run`, { method: "POST", body: JSON.stringify({ command: "add", options: { title: "Torte" } }) })).json();
+  assert.deepEqual(done, { ok: true, output: "2", error: "" });
+  assert.equal((await (await demo.fetch(`${at}board`)).json()).cards.length, 2);
+  assert.deepEqual(await (await demo.fetch(`${at}cards?only=open`)).json(), { count: 2, only: "open" });
+  assert.deepEqual(await (await demo.fetch(`${at}find`, { method: "POST", body: JSON.stringify({ text: "Torte" }) })).json(), { hits: ["Torte"] });
+  assert.equal((await (await demo.fetch(`${at}chat/info`)).json()).app.title, "Board");
+  await new Promise((settled) => setTimeout(settled, 100));
+  assert.equal(told, 1, "the page of the app hears of the change");
+});
+
+test("what an app's demo module does not take is refused, and an app without one only shows", async () => {
+  const at = `${BASE}apps/board/api/`;
+  for (const module of [{ ran: () => undefined }, undefined]) {
+    const demo = withApp(module);
+    const done = await (await demo.fetch(`${at}run`, { method: "POST", body: JSON.stringify({ command: "remove", positional: ["1"] }) })).json();
+    assert.deepEqual(done, { ok: false, output: "", error: NOT_HERE });
+    assert.equal((await demo.fetch(`${at}upload`, { method: "POST", body: "{}" })).status, 403);
+  }
+  const failing = withApp({ ran: () => { throw new Error("No card 9"); } });
+  assert.equal((await (await failing.fetch(`${at}run`, { method: "POST", body: JSON.stringify({ command: "move", positional: ["9"] }) })).json()).error, "No card 9");
+});
