@@ -2,7 +2,7 @@
 // agent may call and whose voice it has. An administrator adds an app there and updates one (install.js). It is
 // the element <aios-settings>.
 import { css, html, nothing } from "../kit/vendor/lit.js";
-import { myself } from "./accounts.js";
+import { Accounts } from "./accounts.js";
 import { calling } from "./calling.js";
 import "./install.js";
 import { voicing } from "./voicing.js";
@@ -28,7 +28,7 @@ export class AiosSettings extends Page {
 
   connectedCallback() {
     super.connectedCallback();
-    myself().then((me) => { this.admin = Boolean(me.admin); }, () => {});  // only an administrator takes apps in
+    new Accounts(this.host.server).myself().then((me) => { this.admin = Boolean(me.admin); }, () => {});  // only an administrator takes apps in
   }
 
   installing(app = null) {
@@ -54,7 +54,7 @@ export class AiosSettings extends Page {
 
   render() {
     return html`<h1>${t("Settings")}</h1>${this.workspace}${display(this)}${this.apps}${calling(this)}${voicing(this)}${this.note}
-      <aios-install base=${this.host.base}></aios-install>`;
+      <aios-install base=${this.host.base} .server=${this.host.server}></aios-install>`;
   }
 }
 

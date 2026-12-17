@@ -71,7 +71,7 @@ export class AiosAutomation extends Page {
 
   async updated(changed) {
     if (!changed.has("open") || !this.open || this.agents.length || !this.host) return;
-    const { agents } = await new Api(this.host.base).get("chat/info").catch(() => ({ agents: [] }));
+    const { agents } = await new Api(this.host.base, this.host.server).get("chat/info").catch(() => ({ agents: [] }));
     this.agents = agents.filter((agent) => agent.available);
   }
 

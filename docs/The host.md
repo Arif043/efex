@@ -22,6 +22,7 @@ Part of: [[aios]]
 ## What pages hear
 
 - [[Pages hear of changes over one stream]] — one stream of places that changed instead of polling
+- [[A page asks the server it is handed]] — fetch, changes and session come in `host.server`, so another server can take the host's place
 
 ## The contract it reads
 

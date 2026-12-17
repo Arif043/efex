@@ -39,7 +39,7 @@ export class AiosRecord extends Page {
 
   async look() {
     this.problem = "";
-    this.held = await new Api(this.host.base).get("log").catch((error) => { this.problem = error.message; return this.held; });
+    this.held = await new Api(this.host.base, this.host.server).get("log").catch((error) => { this.problem = error.message; return this.held; });
   }
 
   get shown() {

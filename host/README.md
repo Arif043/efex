@@ -283,6 +283,7 @@ export async function mount(target, host) { … }
 |---|---|
 | `base` | where the app is served, e.g. `/` or `/apps/shop/`; its API lies at `base + "api/"` |
 | `user` | the account that is signed in |
+| `server` | whom the app asks: `fetch(url, init)`, `watch(base, changed)`, `account()`, `signOut()`, as `browser` of `kit/server.js` has them. Absent on an older page: then the app takes `browser` |
 | `signOut()` | ends the session and leaves for the sign-in page; absent where the page around the app offers it |
 | `path()` | the part of the address that belongs to the app, e.g. `customers/c-1a2b3c4d` |
 | `link(path)` | the address of a path, for an `href` |
@@ -382,7 +383,8 @@ or prints no object is an error the record notes. `widgets.listed(app)` gives a 
 
 No page asks in a rhythm. A page opens one stream for the whole host, `GET /changes` (server-sent events, needs
 a session), and the host says on it where something changed: `data: {"place": "apps/shop"}`, `""` for the app at
-the root. The page then fetches what it shows of that app. In a page: `watch(base, changed)` of `kit/changes.js`.
+the root. The page then fetches what it shows of that app. In a page: `host.server.watch(base, changed)`, which for the
+browser is `watch` of `kit/changes.js`.
 
 The host says so
 - when an app wakes it (the address of `onMounted` is given to every app, with or without a subscriber),

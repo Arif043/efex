@@ -131,7 +131,7 @@ export class AiosHome extends Page {
     };
     const menu = (event) => { event.stopPropagation(); this.widgetMenu(event, entry, event.currentTarget); };
     return html`<li data-id=${entry.id} class="is-widget ${entry.size}" style=${area} @contextmenu=${menu} @pointerdown=${down} @pointerup=${stop} @pointermove=${stop} @pointercancel=${stop}>
-      <div class="tile-icon"><aios-widget .spec=${{ ...spec, size: entry.size }} .go=${this.goTo(spec)}></aios-widget></div></li>`;
+      <div class="tile-icon"><aios-widget .spec=${{ ...spec, size: entry.size }} .server=${this.host.server} .go=${this.goTo(spec)}></aios-widget></div></li>`;
   }
 
   // Beside the tiles, anywhere on the page the home screen lies on: the right mouse button, or a long touch,
@@ -158,7 +158,7 @@ export class AiosHome extends Page {
   // keep yet begins as this browser's and is kept from then on.
   async fetched() {
     const { kind } = this;
-    const api = new Api(this.host.base);
+    const api = new Api(this.host.base, this.host.server);
     try {
       const kept = JSON.parse(await api.said("home", [kind]) || "{}");
       if (kind !== this.kind || this.drag.ghost || this.saving) return;  // changed meanwhile: what is here now counts
@@ -180,7 +180,7 @@ export class AiosHome extends Page {
       this.saving = 0;
       if (!this.data?.initialized) return;
       const layout = arranged(this.layout, [...this.tiles.keys()], this.sizes);
-      new Api(this.host.base).said("home", [kind], { set: true }, JSON.stringify({ layout, spots: this.spots })).catch(() => {});
+      new Api(this.host.base, this.host.server).said("home", [kind], { set: true }, JSON.stringify({ layout, spots: this.spots })).catch(() => {});
     }, 400);
   }
 
@@ -481,7 +481,7 @@ export class AiosHome extends Page {
         ${opened ? folderOpened(this, opened, tiles) : nothing}
       </div>${this.empty === nothing && !this.note ? nothing : html`<div class="said">${this.empty}${this.note}</div>`}
       <aios-app-actions .run=${this.run}></aios-app-actions>
-      <aios-widget-menu .catalog=${widgets} .chose=${(asked) => this.chose(asked)}></aios-widget-menu>`;
+      <aios-widget-menu .catalog=${widgets} .server=${this.host.server} .chose=${(asked) => this.chose(asked)}></aios-widget-menu>`;
   }
 }
 

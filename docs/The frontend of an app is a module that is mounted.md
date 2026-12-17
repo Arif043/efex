@@ -16,6 +16,7 @@ export async function mount(target, host) { … }
 |---|---|
 | `base` | where the app is served, e.g. `/` or `/apps/shop/`; its API lies at `base + "api/"` |
 | `user` | the account that is signed in |
+| `server` | whom the app asks: `fetch`, `watch`, `account`, `signOut` ([[A page asks the server it is handed]]) |
 | `signOut()` | ends the session and leaves for the sign-in page; absent where the page around the app offers it |
 | `path()` | the part of the address that belongs to the app, e.g. `customers/c-1a2b3c4d` |
 | `link(path)` | the address of a path, for an `href` |
@@ -35,6 +36,7 @@ Without `connect` in the contract a page reaches only this host: every answer ca
 ## See also
 
 - [[An app keeps to its element]] — what the app must not touch
+- [[A page asks the server it is handed]] — why an app takes `fetch` and `watch` from `host.server`
 - [[Every app builds from the widgets of the design system]] — what the app draws with
 - [[The host adds the chat and run addresses to every app]] — what lies at `base + "api/"`
 

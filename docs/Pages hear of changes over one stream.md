@@ -8,7 +8,7 @@ A page opens one stream for the whole host, `GET /changes`. It is made of server
 
     data: {"place": "apps/shop"}
 
-`""` is the app at the root. What the stream carries is only where to look, never the data itself: the page fetches what it shows of that app. In a page this is `watch(base, changed)` of `kit/changes.js`.
+`""` is the app at the root. What the stream carries is only where to look, never the data itself: the page fetches what it shows of that app. In a page this is `host.server.watch(base, changed)`, which for the browser is `watch` of `kit/changes.js` ([[A page asks the server it is handed]]).
 
 ## When the host says so
 

@@ -3,7 +3,7 @@
 // in the middle the file that is open, shown as the browser can (a picture, a PDF, the start of a text), with
 // where it lies and the way to remove it. Files keep no versions: a removed file is gone, so that is asked first.
 // The address of an open file is "f/<its name>"; the folder at the side follows it.
-import { checked } from "../../kit/session.js";
+import { browser } from "../../kit/server.js";
 import { html, nothing } from "../../kit/vendor/lit.js";
 import { sure } from "../../ui/ask.js";
 import { chatButton } from "./chat.js";
@@ -18,12 +18,12 @@ const titleOf = (name) => name.split("/").pop();
 
 // The calls of the shelf to the workspace's server: the host lists, opens and takes files through the contract.
 export class Shelf {
-  constructor(base) {
-    this.base = base;
+  constructor(base, server = browser) {
+    Object.assign(this, { base, server });
   }
 
   async listed(folder) {
-    const answer = await checked(await fetch(`${this.base}api/files?folder=${encodeURIComponent(folder)}`));
+    const answer = await this.server.fetch(`${this.base}api/files?folder=${encodeURIComponent(folder)}`);
     const found = await answer.json();
     if (!answer.ok) throw new Error(found.error || answer.statusText);
     return found;
@@ -31,7 +31,7 @@ export class Shelf {
 
   // What a file is shown as: a picture or a PDF by its address, a text as text, or nothing to show.
   async shown(name) {
-    const answer = await checked(await fetch(`${this.base}api/files/open`, { method: "POST", body: JSON.stringify({ name }), headers: { "Content-Type": "application/json" } }));
+    const answer = await this.server.fetch(`${this.base}api/files/open`, { method: "POST", body: JSON.stringify({ name }), headers: { "Content-Type": "application/json" } });
     if (!answer.ok) return { none: true };
     const kind = (answer.headers.get("Content-Type") || "").split(";")[0];
     if (kind === "text/plain") return { text: await answer.text() };
@@ -39,8 +39,8 @@ export class Shelf {
   }
 
   async add(file, folder) {
-    const answer = await checked(await fetch(`${this.base}api/files/add`, { method: "POST", body: file,
-      headers: { "x-name": encodeURIComponent(file.name), "x-folder": encodeURIComponent(folder) } }));
+    const answer = await this.server.fetch(`${this.base}api/files/add`, { method: "POST", body: file,
+      headers: { "x-name": encodeURIComponent(file.name), "x-folder": encodeURIComponent(folder) } });
     const said = await answer.json();
     if (!answer.ok) throw new Error(said.error || answer.statusText);
     return String(said.output || "").replace(/^File added: /, "");

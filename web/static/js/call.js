@@ -3,6 +3,7 @@
 // the two talk (conversation.js): with a voice that hears and speaks at once if the workspace has one, else
 // taking turns, else in the chat. What is said stands on the screen. It is the element <aios-call>.
 import { ChatApi } from "../kit/api.js";
+import { browser } from "../kit/server.js";
 import { markdown } from "../kit/markdown.js";
 import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { WAITING, conversed } from "./conversation.js";
@@ -33,7 +34,7 @@ export class AiosCall extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { call: null, taken: null, left: 0, seconds: 0, hears: false, talk: null, ringer: new Ringer(), timer: 0 });
+    Object.assign(this, { server: browser, call: null, taken: null, left: 0, seconds: 0, hears: false, talk: null, ringer: new Ringer(), timer: 0 });
   }
 
   // The call that rings here: none while the user is in one, and not the one they just declined.
@@ -43,7 +44,7 @@ export class AiosCall extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.api = new ChatApi(this.base);
+    this.api = new ChatApi(this.base, this.server);
     this.api.info().then((info) => { this.hears = info.speech && canHear(); }, () => {});
   }
 

@@ -2,7 +2,6 @@
 // top, as in the files app of a phone. A file is a document someone put into an app; it is shown here and
 // never made or changed. A text an app works with lies in its database and is no file. It is the element
 // <aios-files>, which asks each app itself for what it keeps.
-import { checked } from "../kit/session.js";
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { Page } from "./page.js";
 import { iconStyles, pageStyles } from "./styles-page.js";
@@ -52,8 +51,8 @@ export class AiosFiles extends Page {
   }
 
   asked(app, path, body) {
-    return fetch(`${this.host.base}${app.base}api/${path}`, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
-      headers: body ? { "Content-Type": "application/json" } : {} }).then(checked);
+    return this.host.server.fetch(`${this.host.base}${app.base}api/${path}`, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+      headers: body ? { "Content-Type": "application/json" } : {} });
   }
 
   // Reads the place the address names: none, an app, or a folder of an app.

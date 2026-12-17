@@ -3,7 +3,7 @@
 // (written or read) with the graph of its neighbourhood beside it, or the graph of everything. Its files
 // (shelf.js): one folder at the side, the file that is open in the middle. The workspace
 // mounts it like an app (home.js, NOTES); its calls go to the workspace's own server.
-import { watch } from "../../kit/changes.js";
+import { browser } from "../../kit/server.js";
 import { LitElement, html, nothing } from "../../kit/vendor/lit.js";
 import { linkStyles, tokens } from "../../ui/all.js";
 import { Api, idIn } from "./api.js";
@@ -40,13 +40,13 @@ export class NotesApp extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.api = new Api(this.host.base);
-    this.shelf = new Shelf(this.host.base);
+    this.api = new Api(this.host.base, this.host.server);
+    this.shelf = new Shelf(this.host.base, this.host.server);
     this.embeds = new Embeds(this.api, () => this.requestUpdate());
     this.path = this.host.path();
     this.host.onPath(() => { this.leave(); Object.assign(this, { path: this.host.path(), problem: "", offers: [] }); this.load().catch(() => {}); });
     this.load().catch((error) => { this.problem = error.message; });
-    this.unwatch = watch(this.host.base, () => this.load().catch(() => {}));  // the host says when a note changed
+    this.unwatch = this.host.server.watch(this.host.base, () => this.load().catch(() => {}));  // the host says when a note changed
     this.sized = new ResizeObserver(() => { this.narrow = this.clientWidth <= NARROW; });  // where room is short the tabs show icons only
     this.sized.observe(this);
   }
@@ -176,7 +176,8 @@ export class NotesApp extends LitElement {
 
 if (!customElements.get("notes-app")) customElements.define("notes-app", NotesApp);
 
-// target: an element or a shadow root. host: where the app is served and its part of the address.
+// target: an element or a shadow root. host: where the app is served, its part of the address, and the server it
+// asks (kit/server.js; the browser's if none is given).
 export function mount(target, host) {
-  target.replaceChildren(Object.assign(document.createElement("notes-app"), { host }));
+  target.replaceChildren(Object.assign(document.createElement("notes-app"), { host: { server: browser, ...host } }));
 }

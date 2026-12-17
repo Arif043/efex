@@ -8,10 +8,9 @@
 // It looks again whenever its app says it has something new, never in a rhythm. A tap on the widget opens the
 // app, at the place the widget names. It is the element <aios-widget>; `spec` says which widget it shows:
 // { key, title, template, size, url (where the app is served), app (for its picture) }, and `go` opens a place
-// of the app.
+// of the app. `server` is whom it asks (kit/server.js); the browser's if none is given.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
-import { checked } from "../kit/session.js";
-import { watch } from "../kit/changes.js";
+import { browser } from "../kit/server.js";
 import { appIcon } from "./icons.js";
 import { iconStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
@@ -73,14 +72,14 @@ export class AiosWidget extends LitElement {
     Object.assign(this, { followed: which, data: seen.get(which) || null, failed: false });
     this.load();
     const workspace = this.spec.app.name === "_";  // what waits in the inbox may come from any app
-    this.unwatch = watch(workspace ? null : this.spec.url, () => this.load());
+    this.unwatch = (this.server || browser).watch(workspace ? null : this.spec.url, () => this.load());
   }
 
   async load() {
     const { url, key } = this.spec;
     const which = this.followed;
     try {
-      const answer = await checked(await fetch(`${url}api/widgets/${key.split(":")[1]}`));
+      const answer = await (this.server || browser).fetch(`${url}api/widgets/${key.split(":")[1]}`);
       if (!answer.ok) throw new Error(answer.statusText);
       const data = await answer.json();
       seen.set(which, data);

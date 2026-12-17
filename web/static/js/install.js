@@ -5,17 +5,17 @@
 // keep their data. Only an administrator is offered this (Settings, Apps): an app brings code that runs on this
 // computer. It is the element <aios-install>, a sheet that start() opens.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { checked } from "../kit/session.js";
+import { browser } from "../kit/server.js";
 import { Page, say } from "./page.js";
 import { menuStyles } from "./styles-menu.js";
 import { pageStyles } from "./styles-page.js";
 import { t } from "./texts.js";
 
 // A route of the workspace: a file as the body, or JSON.
-async function sent(base, path, file, body) {
+async function sent(server, base, path, file, body) {
   const asked = file ? { method: "POST", body: file, headers: { "x-name": encodeURIComponent(file.name) } }
     : { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } };
-  const answer = await checked(await fetch(`${base}api/skills/${path}${file ? "" : "-git"}`, asked));
+  const answer = await server.fetch(`${base}api/skills/${path}${file ? "" : "-git"}`, asked);
   const said = await answer.json();
   if (!answer.ok) throw new Error(String(said.error || answer.statusText).replace(/^Error: /, ""));
   return said;
@@ -44,7 +44,7 @@ export class AiosInstall extends Page {
 
   constructor() {
     super();
-    Object.assign(this, { open: false, target: null, way: "zip", file: null, address: "", seen: null, busy: false });
+    Object.assign(this, { server: browser, open: false, target: null, way: "zip", file: null, address: "", seen: null, busy: false });
   }
 
   // Opens the sheet: for a new app, or with an app of the workspace ({title, skill}) for its new version.
@@ -64,7 +64,7 @@ export class AiosInstall extends Page {
     this.problem = "";
     this.busy = true;
     try {
-      return await sent(this.base, path, this.source, { address: this.address.trim() });
+      return await sent(this.server, this.base, path, this.source, { address: this.address.trim() });
     } catch (error) {
       this.problem = error.message;
       return null;

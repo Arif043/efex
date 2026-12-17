@@ -32,7 +32,7 @@ export class AiosVault extends Page {
   }
 
   async look() {
-    this.held = await new Api(this.host.base).get("vault").catch((error) => { this.problem = error.message; return this.held; });
+    this.held = await new Api(this.host.base, this.host.server).get("vault").catch((error) => { this.problem = error.message; return this.held; });
   }
 
   // Keeps what stands in the box the event came from, under `name` or the name typed there. The value leaves the page.

@@ -1,14 +1,15 @@
 // The workspace's calls to its server. Where it lies comes from the host; who calls, the browser says with its session.
-import { checked } from "../kit/session.js";
+import { browser } from "../kit/server.js";
 
 export class Api {
-  constructor(base) {
-    this.base = base;
+  // server: the one the workspace was handed (kit/server.js).
+  constructor(base, server = browser) {
+    Object.assign(this, { base, server });
   }
 
   async call(path, body) {
-    const response = await checked(await fetch(`${this.base}api/${path}`, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
-      headers: body ? { "Content-Type": "application/json" } : {} }));
+    const response = await this.server.fetch(`${this.base}api/${path}`, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+      headers: body ? { "Content-Type": "application/json" } : {} });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || response.statusText);
     return data;

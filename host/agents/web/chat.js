@@ -8,13 +8,14 @@
 // under the id of this chat; this tab keeps the id and what was shown. A server may keep the chats of an account
 // besides: then they are listed under "Chats" and taken up again there (history.js).
 //
-// Properties: base (where the app is served) · tokens (design tokens; a
+// Properties: base (where the app is served) · server (whom it asks, server.js; the browser's if none) · tokens (design tokens; a
 // value may be a variable of the page, "var(--accent)") · welcome { title, text } · starters [texts] ·
 // placeholder · context () => { label, prefix } | null (what the page shows now) · tool (text) => text
 // (how a step is worded) · wide (the chat is the page itself) · closable · storage (prefix in the browser).
 // Events: "done" after every answer, "close" from the close button. Method: suggest(text).
 import { LitElement, html, nothing } from "./vendor/lit.js";
 import { ChatApi } from "./api.js";
+import { browser } from "./server.js";
 import { addFiles, moved } from "./attach.js";
 import { composer } from "./compose.js";
 import { choices, header, menu } from "./head.js";
@@ -39,7 +40,7 @@ export class AgentChat extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { base: "/", tokens: {}, welcome: {}, starters: [], agents: [], files: [], kept: false, live: new Map(), notice: "",
+    Object.assign(this, { base: "/", server: browser, tokens: {}, welcome: {}, starters: [], agents: [], files: [], kept: false, live: new Map(), notice: "",
       menu: null, look: null, recording: "idle", speech: false, withContext: true, state: fresh() });
     this.addEventListener("dragover", (event) => event.preventDefault());
     this.addEventListener("drop", (event) => { event.preventDefault(); addFiles(this, event.dataTransfer.files); });
@@ -47,7 +48,7 @@ export class AgentChat extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.api = new ChatApi(this.base);
+    this.api = new ChatApi(this.base, this.server);  // server: the one the page was handed (server.js)
     this.state = this.stored();
     this.ready = this.load();
   }

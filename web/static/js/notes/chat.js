@@ -25,7 +25,7 @@ function openNote(shell) {
 
 export const inAgent = (shell) => shell.path === "a";
 
-const chat = (shell, wide) => html`<agent-chat ?closable=${!wide} ?wide=${wide} .base=${shell.host.base} .storage=${`${shell.host.base}notes-`}
+const chat = (shell, wide) => html`<agent-chat ?closable=${!wide} ?wide=${wide} .base=${shell.host.base} .server=${shell.host.server} .storage=${`${shell.host.base}notes-`}
   .tokens=${TOKENS} .context=${() => openNote(shell)} .starters=${STARTERS.map(t)} .placeholder=${t("Message to the agent, e.g. something to note")}
   .welcome=${{ title: t("What should the context know?"), text: t("Ask what is known, or say what to write down. The agent keeps the rules of the Zettelkasten.") }}
   @done=${() => shell.load().catch(() => {})} @close=${() => shell.talk(false)}></agent-chat>`;

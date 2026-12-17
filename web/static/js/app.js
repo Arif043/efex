@@ -6,7 +6,7 @@
 // (page.js). mount(target, host) is what a page calls: its own (standalone.js), or a larger workspace
 // that takes this one in as an app.
 import "../kit/chat.js";
-import { watch } from "../kit/changes.js";
+import { browser } from "../kit/server.js";
 import { LitElement, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Slots } from "./apps.js";
@@ -56,14 +56,14 @@ export class AiosApp extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.api = new Api(this.host.base);
+    this.api = new Api(this.host.base, this.host.server);
     this.slots = new Slots(this.host);
     this.look = new Look(this);
     this.addEventListener("contextmenu", ownMenu);  // also for what an app shows inside: the event comes up through it
     this.path = this.host.path();
     this.host.onPath(() => { this.path = this.host.path(); });
     this.load().catch((error) => { this.problem = error.message; });
-    this.unwatch = watch(null, () => this.glance());  // the host says when an app or the inbox has something new
+    this.unwatch = this.host.server.watch(null, () => this.glance());  // the host says when an app or the inbox has something new
   }
 
   disconnectedCallback() {
@@ -174,7 +174,7 @@ export class AiosApp extends LitElement {
           @origin=${(event) => { this.origin = event.detail; }} @removed=${left}></aios-home>` : nothing}
         ${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</section>
       <section class="page agent" ?hidden=${at !== "agent"}>
-        <agent-chat wide .base=${host.base} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title} @done=${() => this.glance()}
+        <agent-chat wide .base=${host.base} .server=${host.server} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title} @done=${() => this.glance()}
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
       <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<aios-inbox .run=${run} .desk=${desk}></aios-inbox>` : nothing}</section>
@@ -192,13 +192,14 @@ export class AiosApp extends LitElement {
     const { at } = this;
     return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
       <div class="wall" aria-hidden="true"><i></i></div><main class="screen">${this.pages(at)}</main>${dock(this)}
-    </div><aios-call .base=${this.host.base} voice=${this.desk?.voice || ""} .call=${this.desk?.call || null} .run=${this.run} @reply=${() => this.host.go(AGENT)}></aios-call>`;
+    </div><aios-call .base=${this.host.base} .server=${this.host.server} voice=${this.desk?.voice || ""} .call=${this.desk?.call || null} .run=${this.run} @reply=${() => this.host.go(AGENT)}></aios-call>`;
   }
 }
 
 if (!customElements.get("aios-app")) customElements.define("aios-app", AiosApp);
 
-// target: an element or a shadow root. host: where the workspace is served, the key, and its part of the address.
+// target: an element or a shadow root. host: where the workspace is served, the key, its part of the address, and
+// the server it asks (kit/server.js; the browser's if none is given).
 export function mount(target, host) {
-  target.replaceChildren(Object.assign(document.createElement("aios-app"), { host }));
+  target.replaceChildren(Object.assign(document.createElement("aios-app"), { host: { server: browser, ...host } }));
 }

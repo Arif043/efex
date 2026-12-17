@@ -71,7 +71,7 @@ export class AiosWidgetMenu extends Page {
     const sizes = spec.sizes.map((one) => [one, t(SIZES[one])]);
     const pick = (event) => { this.picked = { ...this.picked, [spec.key]: event.currentTarget.value }; };
     return html`<div class="choice">
-      <div class="preview ${size}"><aios-widget .spec=${{ ...spec, size }}></aios-widget></div>
+      <div class="preview ${size}"><aios-widget .spec=${{ ...spec, size }} .server=${this.server}></aios-widget></div>
       <div class="acts">${sizes.length > 1 ? html`<ui-segmented label=${t("Size")} .options=${sizes} .value=${size} @change=${pick}></ui-segmented>` : nothing}
         <ui-button kind="filled" @click=${() => { this.gallery = false; this.chose({ add: spec.key, size }); }}>${t("Add")}</ui-button></div></div>`;
   }

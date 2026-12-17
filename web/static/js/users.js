@@ -2,7 +2,7 @@
 // workspace. A password is typed here and goes to the host; it is never shown again. It is the element
 // <aios-users>, which asks the host itself: the accounts lie with the host, not with the workspace.
 import { html, nothing } from "../kit/vendor/lit.js";
-import { addUser, changeOwnPassword, people, removeUser, setPassword, setRole } from "./accounts.js";
+import { Accounts } from "./accounts.js";
 import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
@@ -35,7 +35,7 @@ export class AiosUsers extends Page {
   }
 
   async meet() {
-    this.people = await people().catch((error) => { this.problem = error.message; return this.people; });
+    this.people = await this.accounts.people().catch((error) => { this.problem = error.message; return this.people; });
   }
 
   // A change to the accounts. Resolves to true if it was made; said: what to tell the user then.
@@ -56,9 +56,13 @@ export class AiosUsers extends Page {
     };
   }
 
+  get accounts() {
+    return new Accounts(this.host.server);
+  }
+
   get mine() {
     const { me } = this.people;
-    const change = this.sent((filled) => changeOwnPassword(filled.current, filled.password), "Password changed.");
+    const change = this.sent((filled) => this.accounts.changeOwnPassword(filled.current, filled.password), "Password changed.");
     return html`<ui-group heading=${t("My account")} foot=${t("A password has at least 12 characters. Changing it signs you out everywhere else.")} @enter=${change}>
       <ui-row label=${me.name} detail=${t(me.admin ? "Administrator" : "User")}>${act("Sign out", this.host.signOut, "quiet")}</ui-row>
       ${field("Current password", "current", "password", "current-password")}${field("New password", "password", "password", "new-password")}
@@ -67,16 +71,16 @@ export class AiosUsers extends Page {
 
   person(user) {
     const own = user.name === this.people.me.name;
-    const role = () => this.manage(setRole(user.name, !user.admin));
-    const remove = async () => await sure(this, `${t("Remove this account?")} ${user.name}`, { yes: t("Remove"), no: t("Cancel"), bad: true }) && this.manage(removeUser(user.name));
-    const renew = this.sent((filled) => setPassword(user.name, filled.password), "Password set.");
+    const role = () => this.manage(this.accounts.setRole(user.name, !user.admin));
+    const remove = async () => await sure(this, `${t("Remove this account?")} ${user.name}`, { yes: t("Remove"), no: t("Cancel"), bad: true }) && this.manage(this.accounts.removeUser(user.name));
+    const renew = this.sent((filled) => this.accounts.setPassword(user.name, filled.password), "Password set.");
     return html`<ui-fold label=${user.name} detail=${`${t(user.admin ? "Administrator" : "User")} · ${t("since")} ${day.format(new Date(user.created * 1000))}`} @enter=${renew}>
       ${field("New password", "password", "password", "new-password")}
       <ui-row>${act(user.admin ? "Take administrator away" : "Make administrator", role, "quiet")}${own ? nothing : act("Remove", remove, "bad")}${act("Set password", renew)}</ui-row></ui-fold>`;
   }
 
   get adding() {
-    const add = this.sent((filled) => addUser(filled.name, filled.password, filled.admin), "Account added.");
+    const add = this.sent((filled) => this.accounts.addUser(filled.name, filled.password, filled.admin), "Account added.");
     return html`<ui-group heading=${t("New account")} foot=${t("Give the password to the person yourself. They change it under My account.")} @enter=${add}>
       ${field("Name", "name")}${field("Password", "password", "password", "new-password")}
       <ui-row label=${t("Administrator")} detail=${t("May add and remove accounts.")}><ui-switch name="admin" label=${t("Administrator")}></ui-switch></ui-row>
