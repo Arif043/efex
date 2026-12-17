@@ -18,7 +18,8 @@ function data() {
   };
   for (const entry of notes) get[`notes/${entry.id}`] = entry;
   return { title: "Café", get, files: { "": { folders: [], files: [{ name: "Preise.txt" }] } }, texts: { "Preise.txt": "Kaffee 3,40 €" },
-    agent: { name: "demo", label: "Agent", available: true, models: [{ id: "", label: "Demo" }] } };
+    agents: [{ name: "claude", label: "Claude Code", available: true, models: [{ id: "", label: "Default" }] },
+      { name: "codex", label: "Codex", available: true, models: [{ id: "", label: "Default" }] }] };
 }
 
 const server = () => new DemoServer(data(), BASE);
@@ -139,7 +140,8 @@ test("an app is answered from what was read of it, and its demo module runs its 
   assert.equal((await (await demo.fetch(`${at}board`)).json()).cards.length, 2);
   assert.deepEqual(await (await demo.fetch(`${at}cards?only=open`)).json(), { count: 2, only: "open" });
   assert.deepEqual(await (await demo.fetch(`${at}find`, { method: "POST", body: JSON.stringify({ text: "Torte" }) })).json(), { hits: ["Torte"] });
-  assert.equal((await (await demo.fetch(`${at}chat/info`)).json()).app.title, "Board");
+  const info = await (await demo.fetch(`${at}chat/info`)).json();
+  assert.deepEqual([info.app.title, info.agents.map((agent) => agent.name)], ["Board", ["claude", "codex"]]);
   await new Promise((settled) => setTimeout(settled, 100));
   assert.equal(told, 1, "the page of the app hears of the change");
 });

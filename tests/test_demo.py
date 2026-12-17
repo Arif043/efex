@@ -123,6 +123,13 @@ class TestDemo(unittest.TestCase):
         with self.assertRaises(SystemExit):
             build.built(Path(self.folder.name) / "plain-demo", [folder])
 
+    def test_the_chat_offers_the_hosts_agents_with_their_models(self):
+        offered = {agent["name"]: agent for agent in self.data["agents"]}
+        self.assertEqual(list(offered), ["claude", "codex"])
+        self.assertEqual(offered["claude"]["label"], "Claude Code")
+        self.assertIn("opus", [model["id"] for model in offered["claude"]["models"]])
+        self.assertTrue(all(agent["available"] for agent in offered.values()))
+
     def test_a_folder_that_is_not_empty_is_refused(self):
         with self.assertRaises(SystemExit):
             build.built(self.out)

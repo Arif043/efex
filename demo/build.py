@@ -26,6 +26,8 @@ sys.path.insert(0, str(HOME / "demo"))
 sys.path.insert(0, str(HOME))  # host
 
 import seed  # noqa: E402
+from host.agents.claude_code import ClaudeCode  # noqa: E402
+from host.agents.codex import Codex  # noqa: E402
 from host.cli import Cli  # noqa: E402
 from host.contract import load  # noqa: E402
 from host.routes import PLACE, fill, filled  # noqa: E402
@@ -35,9 +37,9 @@ SHOWN_ROOT = "~/Workspaces/Café Lindenblatt"  # where the demo's workspace seem
 # What the vault of the café holds by name; values are never shown, not even in a real workspace.
 VAULT = [{"name": "google-ai", "changed": "2026-11-02T09:14:00", "used": []},
          {"name": "roesterei.token", "changed": "2026-10-21T16:40:00", "used": []}]
-# The agent the chat of the demo offers; its answers come from web/demo/answers.js.
-AGENT = {"name": "demo", "label": "Agent", "logo": "claude", "available": True, "keeps_running": False, "asks": False,
-         "models": [{"id": "", "label": "Demo"}]}
+# The agents the chat of the demo offers: those of the host (host/agents/__init__.py), described as the host
+# describes them, with their models. They answer from web/demo/answers.js; none of them runs.
+AGENTS = (ClaudeCode(("Read",)), Codex())
 SKIPPED = {"index.html", "sw.js"}  # the workspace's own start and its service worker: the demo has its own start
 ENV = {**os.environ, "HOST_USER": seed.AUTHOR}
 
@@ -83,7 +85,12 @@ def recorded(root: Path) -> dict:
             get[f"notes/{note['id']}/versions/{entry['version'][:12]}"] = view(root, "version", note["id"], f"--text={entry['version']}")
     files = folders(lambda folder: view(root, "files", f"--folder={folder}"))
     texts = texts_of(files, lambda name: root / "context" / "files" / name)
-    return {"title": seed.TITLE, "get": get, "files": files, "texts": texts, "agent": AGENT, "apps": {}}
+    return {"title": seed.TITLE, "get": get, "files": files, "texts": texts, "agents": agents(), "apps": {}}
+
+
+def agents() -> list[dict]:
+    """The host's agents as its chat lists them; offered in the demo even where this computer lacks one."""
+    return [{**agent.describe(), "available": True} for agent in AGENTS]
 
 
 # The apps.

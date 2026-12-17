@@ -94,7 +94,7 @@ export class DemoServer {
     const note = path.match(/^notes\/([^/]+)$/);
     if (note) return this.notes.shown(note[1]) ? json(this.notes.shown(note[1])) : json({ error: "No such note" }, 404);
     if (path === "files") return json(this.recorded.files[query.get("folder") || ""] || { folders: [], files: [] });
-    if (path === "chat/info") return json({ agents: [this.recorded.agent], speech: false, kept: false, app: { name: "_", title: this.recorded.title } });
+    if (path === "chat/info") return json({ agents: this.recorded.agents, speech: false, kept: false, app: { name: "_", title: this.recorded.title } });
     if (path === "chat/list") return json({ chats: [] });
     if (/^notes\/[^/]+\/versions$/.test(path)) return json(get[path] || { versions: [] });
     if (path in get) return json(get[path]);
@@ -127,7 +127,7 @@ export class DemoServer {
       if (path === "files") return json(recorded.files[query.get("folder") || ""] || { folders: [], files: [] });
       if (path === "chat/info") {
         const title = this.recorded.get.apps.apps.find((app) => app.name === name)?.title || name;
-        return json({ agents: [this.recorded.agent], speech: false, kept: false, app: { name, title } });
+        return json({ agents: this.recorded.agents, speech: false, kept: false, app: { name, title } });
       }
       if (path === "chat/list") return json({ chats: [] });
       if (path in recorded.get) return json(recorded.get[path]);

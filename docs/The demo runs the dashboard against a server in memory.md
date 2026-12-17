@@ -15,7 +15,7 @@ The start hands the dashboard `DemoServer` (`web/demo/server.js`) as its server 
 
 - It answers what was recorded. The notes are kept in memory (`web/demo/notes.js`) and their list, links, backlinks, graph and search are worked out again after every change, so writing, adding, renaming, moving and removing a note show as in a workspace.
 - An approval or notice that is answered leaves the inbox; an automation is paused and resumed; the home screen keeps its arrangement while the page is open.
-- The chat streams prepared answers, chosen by the words of the message (`web/demo/answers.js`), in the events of the host's stream.
+- The chat offers the host's agents, Claude Code and Codex with their models, as the host describes them (Codex's models as the build's computer lists them). Whichever is chosen, it streams prepared answers, chosen by the words of the message (`web/demo/answers.js`), in the events of the host's stream.
 - What a demo cannot do — an account, a key in the vault, an app taken in, a file added, a call — is refused with "Not possible in the demo."
 - An app is answered from what was read of it. What its page runs goes to the app's own demo module, which changes those answers as its command line would, and its page hears of the change; without one, the app only shows.
 - An address it does not know is said in the console, so a page that asks for something new is noticed.
