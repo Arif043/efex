@@ -1,6 +1,6 @@
 # Prompts for the app icons
 
-Eleven icons in one style, for the tiles of the app menu and for the dock. Each prompt is the shared style
+Fifteen icons in one style, for the tiles of the app menu and for the dock. Each prompt is the shared style
 followed by the motif of one icon. Generate each as its own image and save it under the name given.
 
 | Icon | File | Shown |
@@ -16,6 +16,10 @@ followed by the motif of one icon. Generate each as its own image and save it un
 | Users | `web/static/img/icons/users.png` (aios) | app menu, dock |
 | Kanban | `web/static/img/icon.png` (kanban skill) | app menu, dock |
 | Communication | `web/static/img/icon.png` (kommunikation skill) | app menu, dock |
+| Documents | `web/static/img/icon.png` (documents skill) | app menu, dock |
+| Search questions | `web/static/img/icon.png` (suchfragen skill) | app menu, dock |
+| App trends | `web/static/img/icon.png` (app-trends skill) | app menu, dock |
+| Marketing | `web/static/img/icon.png` (marketing skill) | app menu, dock |
 
 ## Shared style
 
@@ -118,6 +122,38 @@ short and the right one of middle height, like cards stacked on a board.
 Ground: green, from #5EDB7A at the top to #1E9E46 at the bottom.
 Motif: two rounded speech bubbles overlapping, the larger one in front at the lower right with a small
 tail at its lower right, the smaller one behind at the upper left.
+```
+
+### Documents (`icon.png`, in the documents skill)
+
+```
+Ground: midnight navy, from #5468A0 at the top to #1C2552 at the bottom.
+Motif: an upright sheet of paper with its upper right corner folded down, and three short horizontal
+lines on the sheet, cut out so the navy ground shows through.
+```
+
+### Search questions (`icon.png`, in the suchfragen skill)
+
+```
+Ground: lime green, from #C6E85A at the top to #5E9A12 at the bottom.
+Motif: a magnifying glass tilted with its handle to the lower right, the lens a thick round ring, and
+inside the lens one question mark, the only sign allowed in this picture.
+```
+
+### App trends (`icon.png`, in the app-trends skill)
+
+```
+Ground: aqua, from #5FE3F2 at the top to #0A8BB0 at the bottom.
+Motif: a thick rounded line that zigzags upward from the lower left to the upper right in three steps
+and ends in a rounded arrowhead pointing up and to the right.
+```
+
+### Marketing (`icon.png`, in the marketing skill)
+
+```
+Ground: fuchsia, from #E66CF2 at the top to #8E17A3 at the bottom.
+Motif: a megaphone seen from the side, its wide round mouth to the right and a short handle below,
+with nothing coming out of it.
 ```
 
 The first five pictures were made from these prompts on 2026-11-29 with the image generation of Codex, the
