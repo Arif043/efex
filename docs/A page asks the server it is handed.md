@@ -24,5 +24,6 @@ A page that reaches for `fetch`, `/changes` or `/auth` itself can only ever talk
 ## See also
 
 - [[A session lives in a cookie no script can read]] — what the browser's `account` reads
+- [[The demo runs the dashboard against a server in memory]] — the other server there is
 
 Source: host/agents/web/server.js; web/static/js/standalone.js, apps.js

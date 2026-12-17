@@ -1,0 +1,12 @@
+/* The page of the demo: a thin band that says it is a demo, and the workspace in the rest of the window. The band
+   stands above the workspace, not over it, so it hides nothing the workspace shows at its top. */
+html, body { height: 100%; margin: 0; overscroll-behavior: none; scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
+body { display: flex; flex-direction: column; background: #10203c; }
+#app { flex: 1; min-height: 0; position: relative; }
+.demo-band {
+  flex: none; margin: 0; padding: max(4px, env(safe-area-inset-top)) 12px 4px; text-align: center; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+  font: 600 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: 0.01em;
+  color: #fff; background: #ff7a1a;
+}

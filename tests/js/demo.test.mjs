@@ -1,0 +1,112 @@
+// The server of the demo (web/demo/server.js): what it answers from memory, what changes and what it refuses.
+// Run: node --test tests/js/
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { DemoServer, NOT_HERE, USER } from "../../web/demo/server.js";
+
+const BASE = "/demo/aios/";
+const note = (id, title, content, folder = "") => ({ id, title, content, updated: "2026-11-01T08:00:00", folder });
+
+// A café of two notes, the way demo/build.py writes it.
+function data() {
+  const notes = [note("a1", "Café", "# Café\n\n> Ein Café.\n\n- [[Kuchen]]"), note("b2", "Kuchen", "# Kuchen\n\n> Jeden Morgen frisch.", "Angebot")];
+  const get = {
+    apps: { initialized: true, root: "~/Workspaces/Café", title: "Café", apps: [], widgets: [] },
+    notes: { initialized: true, root: "~/Workspaces/Café/context", folders: ["Angebot"], notes: notes.map(({ id, title, folder }) => ({ id, title, folder })) },
+    inbox: { items: [{ id: 1, kind: "approval", title: "Bestellung: 08:00" }], automations: [{ name: "wochenplan", paused: false }], runs: [] },
+    "widgets/inbox": { items: [{ title: "Bestellung: 08:00" }] },
+  };
+  for (const entry of notes) get[`notes/${entry.id}`] = entry;
+  return { title: "Café", get, files: { "": { folders: [], files: [{ name: "Preise.txt" }] } }, texts: { "Preise.txt": "Kaffee 3,40 €" },
+    agent: { name: "demo", label: "Agent", available: true, models: [{ id: "", label: "Demo" }] } };
+}
+
+const server = () => new DemoServer(data(), BASE);
+const got = async (demo, path) => (await demo.fetch(`${BASE}api/${path}`)).json();
+const ran = async (demo, command, positional = [], options = {}, stdin = "") =>
+  (await demo.fetch(`${BASE}api/run`, { method: "POST", body: JSON.stringify({ command, positional, options, stdin }) })).json();
+
+test("it has the four members of the browser's server", () => {
+  const demo = server();
+  for (const member of ["fetch", "watch", "account", "signOut"]) assert.equal(typeof demo[member], "function");
+  assert.equal(typeof { ...demo }.fetch, "function", "spread into another object it still works");
+});
+
+test("the workspace is answered from what was recorded", async () => {
+  const demo = server();
+  assert.equal((await got(demo, "apps")).title, "Café");
+  assert.equal((await got(demo, "files?folder=")).files[0].name, "Preise.txt");
+  assert.equal(await (await demo.fetch(`${BASE}api/files/open`, { method: "POST", body: JSON.stringify({ name: "Preise.txt" }) })).text(), "Kaffee 3,40 €");
+  assert.deepEqual(await (await demo.fetch("/auth/me")).json(), { name: USER, admin: true });
+  assert.equal(await demo.account(), USER);
+});
+
+test("a note that is written links anew, and the others see it", async () => {
+  const demo = server();
+  assert.deepEqual((await got(demo, "notes/b2")).backlinks, [{ id: "a1", title: "Café" }]);
+  const done = await ran(demo, "note-write", ["b2"], {}, "# Kuchen\n\nGehört zu: [[Café]]");
+  assert.deepEqual(done, { ok: true, output: "Note b2 written: Kuchen", error: "" });
+  assert.deepEqual((await got(demo, "notes/a1")).backlinks, [{ id: "b2", title: "Kuchen" }]);
+  assert.deepEqual((await got(demo, "graph")).lines, [["a1", "b2"], ["b2", "a1"]]);
+});
+
+test("a note is added, renamed with its links, found and removed", async () => {
+  const demo = server();
+  const added = await ran(demo, "note-add", [], { title: "Torte", folder: "Angebot" }, "");
+  const id = added.output.match(/^Note (\w+) /)[1];
+  assert.equal((await got(demo, "notes")).notes.length, 3);
+  await ran(demo, "note-rename", ["b2"], { title: "Kuchen des Tages" });
+  assert.match((await got(demo, "notes/a1")).content, /\[\[Kuchen des Tages\]\]/);
+  assert.deepEqual((await (await demo.fetch(`${BASE}api/search`, { method: "POST", body: JSON.stringify({ text: "frisch" }) })).json()).notes.map((found) => found.id), ["b2"]);
+  assert.deepEqual(await ran(demo, "note-remove", [id]), { ok: true, output: "Note removed: Torte", error: "" });
+  assert.equal((await got(demo, "notes")).notes.length, 2);
+});
+
+test("an approval that is answered leaves the inbox and its widget", async () => {
+  const demo = server();
+  assert.equal((await ran(demo, "answer", ["1", "yes"])).ok, true);
+  assert.deepEqual((await got(demo, "inbox")).items, []);
+  assert.deepEqual((await got(demo, "widgets/inbox")).items, []);
+  assert.equal((await ran(demo, "answer", ["1", "yes"])).ok, false);
+});
+
+test("a change is told to the pages that listen, the home screen is not", async () => {
+  const demo = server();
+  let told = 0;
+  const stop = demo.watch(BASE, () => { told += 1; });
+  await ran(demo, "home", ["desktop"], { set: true }, "{\"layout\":[]}");
+  assert.equal(await (await ran(demo, "home", ["desktop"])).output, "{\"layout\":[]}");
+  await ran(demo, "automation-pause", ["wochenplan"]);
+  await new Promise((done) => setTimeout(done, 100));
+  assert.equal(told, 1);
+  stop();
+});
+
+test("what a demo cannot do is refused with a word why", async () => {
+  const demo = server();
+  assert.deepEqual(await ran(demo, "vault-set", ["google-ai"], {}, "secret"), { ok: false, output: "", error: NOT_HERE });
+  const added = await demo.fetch("/auth/users", { method: "POST", body: "{}" });
+  assert.equal(added.status, 403);
+  assert.equal((await (await demo.fetch(`${BASE}api/skills/add`, { method: "POST", body: "" })).json()).error, NOT_HERE);
+});
+
+test("the chat streams a prepared answer as the host's would", async () => {
+  const demo = server();
+  const response = await demo.fetch(`${BASE}api/chat`, { method: "POST", body: JSON.stringify({ message: "Wann bestellen wir Kaffee? / coffee" }) });
+  const text = await response.text();
+  const events = text.trim().split("\n\n").map((block) => JSON.parse(block.slice(6)));
+  assert.equal(events[0].kind, "tool");
+  assert.ok(events.filter((event) => event.kind === "text").map((event) => event.text).join("").length > 40);
+});
+
+test("an address nobody answers is said, not passed to a server", async () => {
+  const demo = server();
+  const warned = [];
+  const own = console.warn;
+  console.warn = (said) => warned.push(said);
+  try {
+    assert.equal((await demo.fetch(`${BASE}api/nothing`)).status, 404);
+    assert.equal((await demo.fetch("/elsewhere")).status, 404);
+  } finally { console.warn = own; }
+  assert.deepEqual(warned, ["demo: nothing answers GET nothing", "demo: nothing answers GET /elsewhere"]);
+});

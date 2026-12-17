@@ -13,6 +13,7 @@ Part of: [[aios]]
 
 - [[The service keeps the host running]] — `service install`, launchd or systemd
 - [[The dashboard can be installed as an app on a phone]] — a web app on the home screen
+- [[The demo runs the dashboard against a server in memory]] — a folder of static files with a made-up café, for a page that shows aios
 
 ## Keys
 

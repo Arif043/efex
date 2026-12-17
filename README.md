@@ -195,6 +195,14 @@ unit for systemd of the system and a Caddyfile.
 iPhone or iPad: Safari, Share, "Add to Home Screen". A browser offers this only on this computer (`localhost`)
 or over HTTPS, and the app works only while the host runs and can be reached: nothing is kept on the device.
 
+## The demo
+
+`python3 demo/build.py --out <folder>` writes the dashboard as a folder of static files, for a page that shows
+aios: a made-up café (`demo/seed.py`) read with the host's views into `demo/data.json`, and a server in memory
+(`web/demo/`) that the dashboard is handed instead of the browser's. Nothing a visitor does reaches a host or is
+kept. Run it with the requirements (`uv run --with-requirements requirements.txt python demo/build.py …`): the
+café's workspace needs `cryptography`. More: [docs/The demo runs the dashboard against a server in memory.md](docs/The%20demo%20runs%20the%20dashboard%20against%20a%20server%20in%20memory.md).
+
 ## The program
 
 | Folder | What |
@@ -203,6 +211,7 @@ or over HTTPS, and the app works only while the host runs and can be reached: no
 | `lib/` | the root, its apps, `AGENTS.md`, the context (notes: `note_*.py`, `notebook.py`; files: `context_files.py`, `file_commands.py`), handing over (`delegate.py`), inbox and automations, the service |
 | `app.json` | the contract of the dashboard itself: its routes, the commands its pages may run, the instructions of the workspace's agent and the folder it starts in |
 | `web/static/` | the dashboard: HTML, CSS and ES modules with Lit, no build |
+| `demo/`, `web/demo/` | the demo of the dashboard: the café it shows, the build of its static folder, and the server in memory its pages are handed |
 | `agents/` | the subagents of the workspace's agent, as Claude Code and as Codex read them |
 | `references/`, `examples/` | what the workspace's agent reads: how the workspace is run, the rules of the Zettelkasten, the review |
 | `host/` | the host: serves the dashboard and every app through its contract (`app.json`), keeps the accounts, runs the agents (`host/agents/`). It is part of aios; a skill carries none of it |
