@@ -47,7 +47,8 @@ control comes from the host's design system (`host/web/ui/`).
   chat that can stand beside the notes. Notes: all notes at the side, one note read or written, the graph of its links. Files: every folder as a tree
   at the side, as the notes have it; the open file fills the middle (a PDF at the width of its page, a picture, the
   start of a text) under a line with its name, its folder, a way to open it in a new tab and to remove it. Files are
-  added with "+", into a folder by its own "+", or dropped onto the list or a folder; a file is dragged onto a folder
+  added with "+", into a folder by its own "+", or dropped onto the list or a folder; "+" also takes a whole folder,
+  and a dropped folder comes with every folder in it; a file is dragged onto a folder
   to move it. Folders are made and stay, empty or not. A file or folder is removed only after a question, since
   files keep no versions. The
   app keeps its own accent (violet) and sets a note in a serif.

@@ -41,7 +41,7 @@ note in the middle. Without an open note the graph of everything is the page.
 Under the large title "Kontext" a segmented control switches between the notes, the files and the agent ("Notizen |
 Dateien | Agent"). The tab Agent shows the chat with the workspace's agent across the middle (`agent-chat wide`),
 the same conversation as the chat beside the notes, whose button is then not shown. The files half has two columns: every folder as a tree at the side (`ui-fold`, as the notes have
-it, each with "+" to add files into it and a way to remove it; a file is dragged onto a folder, files from the
+it, each with "+" to add files or a whole folder into it and a way to remove it; a file is dragged onto a folder, files from the
 computer are dropped onto the list or a folder) and the open file across the whole middle under one line with its
 name and its actions (a PDF at the width of its page, without the viewer's thumbnails; a picture as large as there
 is room; a text in a column of reading width). What

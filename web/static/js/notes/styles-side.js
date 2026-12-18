@@ -29,6 +29,13 @@ export const side = css`
 /* Notes or files, and the files of one folder with the one that is open. */
 .side .halves { display: flex; margin-bottom: 12px; }
 .side ui-drop.scroll { display: grid; gap: 12px; align-content: start; }
+/* While files are added: a card that stays at the top of the side as the list scrolls under it. */
+.side .uploading { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--ui-box);
+  background: var(--field); box-shadow: 0 2px 12px rgb(0 0 0 / 0.18); }
+.side .uploading > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.side .uploading span { flex: 1; min-width: 0; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side .uploading small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.side .uploading ui-button { justify-self: start; }
 /* An open file fills the middle: a line with its name and what can be done with it, then the file itself. */
 .main.doc { display: flex; flex-direction: column; }
 .filebar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; box-shadow: inset 0 -1px 0 var(--sep); }

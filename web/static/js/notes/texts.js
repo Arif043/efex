@@ -14,6 +14,8 @@ const GERMAN = {
   "Notes": "Notizen", "Search": "Suchen", "New note": "Neue Notiz", "Title of the new note": "Titel der neuen Notiz", "Add": "Anlegen", "Cancel": "Abbrechen", "Remove": "Entfernen",
   "This workspace has no context yet.": "Dieser Arbeitsbereich hat noch keinen Kontext.", "Create context": "Kontext anlegen",
   "Context": "Kontext", "Agent": "Agent", "Add files here": "Dateien hier hinzufügen", "Open in a new tab": "In neuem Tab öffnen",
+  "Add files …": "Dateien hinzufügen …", "Add a folder …": "Ordner hinzufügen …",
+  "files could not be added": "Dateien konnten nicht hinzugefügt werden", "Stop": "Anhalten", "Stopping …": "Halte an …",
   "file": "Datei", "files": "Dateien", "Files keep no versions: they are gone afterwards.": "Dateien haben keine Versionen: Sie sind danach weg.",
   "The agent of the workspace keeps the context: ask what is known, say what to note, or hand it a file to keep.": "Der Agent des Arbeitsbereichs pflegt den Kontext: Frag, was bekannt ist, sag, was notiert werden soll, oder gib ihm eine Datei zum Ablegen.", "Files": "Dateien", "All files": "Alle Dateien", "Nothing here.": "Hier liegt nichts.", "No file yet.": "Noch keine Datei.",
   "Drop files here or add them with +.": "Zieh Dateien hierher oder füge sie mit + hinzu.", "Adding": "Füge hinzu:", "Drop to add": "Zum Hinzufügen loslassen",

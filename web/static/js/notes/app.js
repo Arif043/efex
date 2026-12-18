@@ -28,14 +28,14 @@ export class NotesApp extends LitElement {
   static properties = { host: { attribute: false }, ctx: STATE, notes: STATE, note: STATE, graph: STATE, path: STATE, problem: STATE,
     mode: STATE, query: STATE, found: STATE, adding: STATE, draft: STATE, offers: STATE, sought: STATE, alone: STATE, missing: STATE,
     folders: STATE, closed: STATE, foldering: STATE, renaming: STATE, chatting: STATE, narrow: STATE, past: STATE,
-    shelved: STATE, doc: STATE, at: STATE, adding: STATE, filing: STATE, shut: STATE };
+    shelved: STATE, doc: STATE, at: STATE, adding: STATE, filing: STATE, shut: STATE, uploading: STATE };
 
   constructor() {
     super();
     Object.assign(this, { ctx: null, notes: [], note: null, graph: { nodes: [], lines: [] }, path: "", problem: "", mode: "read",
       query: "", found: null, adding: null, draft: FRESH, offers: [], sought: "", alone: true, missing: true,
       folders: [], closed: new Set(), foldering: false, renaming: "", chatting: wasOpen(), past: "",
-      shelved: null, doc: null, at: "", adding: null, filing: false, shut: new Set() });
+      shelved: null, doc: null, at: "", adding: null, filing: false, shut: new Set(), uploading: null });
   }
 
   connectedCallback() {
