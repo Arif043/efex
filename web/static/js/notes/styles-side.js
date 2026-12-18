@@ -29,12 +29,21 @@ export const side = css`
 /* Notes or files, and the files of one folder with the one that is open. */
 .side .halves { display: flex; margin-bottom: 12px; }
 .side ui-drop.scroll { display: grid; gap: 12px; align-content: start; }
-.doc { display: grid; gap: 14px; align-content: start; }
-.doc h1 { font: 700 2rem/1.15 var(--serif); letter-spacing: -0.015em; overflow-wrap: anywhere; }
-.doc .where { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.doc img { max-width: 100%; max-height: 75cqh; border-radius: 10px; justify-self: center; }
-.doc iframe { width: 100%; height: 75cqh; border: 0; border-radius: 10px; background: #fff; }
-.doc pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--field); white-space: pre-wrap; overflow-wrap: anywhere; font: 0.9rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; user-select: text; -webkit-user-select: text; }
+/* An open file fills the middle: a line with its name and what can be done with it, then the file itself. */
+.main.doc { display: flex; flex-direction: column; }
+.filebar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; box-shadow: inset 0 -1px 0 var(--sep); }
+.filebar h1 { flex: 1; min-width: 0; font: 600 1.05rem/1.3 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filebar .back { display: none; }
+.filebar .tools { gap: 6px; }
+.doc .view { flex: 1; min-height: 0; width: 100%; border: 0; display: grid; }
+.doc iframe.view { background: var(--graph); }
+.doc .view.picture { place-items: center; padding: 20px; overflow: auto; background: var(--graph); }
+.doc .view.picture img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 2px 18px rgb(0 0 0 / 0.18); }
+.doc .view.text { overflow-y: auto; align-content: start; gap: 8px; padding: 18px max(24px, calc((100% - 820px) / 2)) 48px; }
+.doc .view.text pre { margin: 0; padding: 16px; border-radius: 10px; background: var(--field); white-space: pre-wrap; overflow-wrap: anywhere; font: 0.9rem/1.55 ui-monospace, "SF Mono", Menlo, monospace; user-select: text; -webkit-user-select: text; }
+@container (max-width: 1160px) { .main.doc { height: 100cqh; } }
+@container (max-width: 700px) { .filebar .back { display: inline-flex; } .filebar ui-select { display: none; } }
+.side ui-group.target { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--ui-box); }
 /* Where a dragged note would land. */
 ui-fold.target, .scroll.target ui-group { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--ui-box); }
 `;

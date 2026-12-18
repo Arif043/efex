@@ -13,6 +13,8 @@ in its own folder, as it reads the notes.
 - **The commands.** `file-list [--text …]` lists the files, or those whose name holds the words.
   `file-add --from <path> [--folder …] [--name …]` copies a file in; a name that is taken gets a number.
   `file-move <file> [--to <folder>] [--name …]` gives it another folder or name. `file-remove <file>` removes it.
+  `file-folder-add --folder …` makes a folder, which stays, empty or not; `file-folder-remove --folder …` removes one
+  with everything in it. `view shelf` gives every folder and file at once, for the tree in the app.
   `file-path <file>` prints `{"path"}`, where it lies. Each takes the file bare or as `--file=<name>`: a page
   passes it that way, because the host allows no `/` in a bare argument. `view files --folder …` lists one folder
   as JSON.

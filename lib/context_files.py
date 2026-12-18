@@ -53,15 +53,9 @@ class ContextFiles:
         names = (name if nr == 0 else f"{stem}-{nr + 1}{suffix}" for nr in range(1000))
         return next(folder / free for free in names if not (folder / free).exists())
 
-    def _tidy(self, folder: Path) -> None:
-        """Folders left empty go, up to the top."""
-        while folder != self.folder and folder.is_relative_to(self.folder) and folder.is_dir() and not any(folder.iterdir()):
-            folder.rmdir()
-            folder = folder.parent
-
     def _entry(self, path: Path) -> dict:
         stat = path.stat()
-        return {"name": self._name(path), "title": path.name, "size": stat.st_size,
+        return {"name": self._name(path), "title": path.name, "folder": self._name(path.parent) if path.parent != self.folder else "", "size": stat.st_size,
                 "modified": datetime.fromtimestamp(stat.st_mtime).isoformat(timespec="seconds")}
 
     def all(self) -> list[dict]:
@@ -72,6 +66,39 @@ class ContextFiles:
             found += [self._entry(Path(here) / name) for name in sorted(files, key=str.casefold)
                       if not name.startswith(".") and not (Path(here) / name).is_symlink()]
         return found
+
+    def folders(self) -> list[str]:
+        """Every folder, empty ones too, from the top down: "Contracts", "Contracts/2027"."""
+        found = []
+        for here, folders, _ in os.walk(self.folder):
+            folders[:] = sorted((name for name in folders if not name.startswith(".") and not (Path(here) / name).is_symlink()), key=str.casefold)
+            found += [self._name(Path(here) / name) for name in folders]
+        return sorted(found, key=str.casefold)
+
+    def tree(self) -> dict:
+        """Everything at once, for a page that draws the folders as a tree: {"folders": [paths], "files": [entries]}."""
+        return {"folders": self.folders(), "files": self.all()}
+
+    def _folder(self, folder: str) -> Path:
+        """A folder a name means, made of checked names: it never leads out."""
+        place = Folder.of(folder)
+        if place.top:
+            raise RootError("Name the folder, from the top down: \"Contracts/2027\"")
+        return self.folder / place.path
+
+    def add_folder(self, folder: str) -> str:
+        path = self._folder(folder)
+        path.mkdir(parents=True, exist_ok=True)
+        return self._name(path)
+
+    def remove_folder(self, folder: str) -> int:
+        """Takes a folder away with everything in it. Returns how many files went with it."""
+        path = self._folder(folder)
+        if not path.is_dir() or path.is_symlink():
+            raise RootError(f"No folder {folder!r} in the files of the context")
+        lost = sum(1 for _, _, files in os.walk(path) for name in files if not name.startswith("."))
+        shutil.rmtree(path)
+        return lost
 
     def listed(self, folder: str = "") -> dict:
         """What lies in one folder, the top without one: {"folders": [{name, title}], "files": [{name, title, size, modified}]}."""
@@ -112,10 +139,8 @@ class ContextFiles:
         place.mkdir(parents=True, exist_ok=True)
         target = self._free(place, wanted)
         path.rename(target)
-        self._tidy(path.parent)
         return self._name(target)
 
     def remove(self, name: str) -> None:
         path = self._at(name)
         path.unlink()
-        self._tidy(path.parent)

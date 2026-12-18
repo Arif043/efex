@@ -1,13 +1,15 @@
 // The files of the context: documents as they came (a contract, a price list, a picture), beside the notes. At
-// the side the folders and files of one folder, with the way to add files (a button, or dropped onto the list);
-// in the middle the file that is open, shown as the browser can (a picture, a PDF, the start of a text), with
-// where it lies and the way to remove it. Files keep no versions: a removed file is gone, so that is asked first.
-// The address of an open file is "f/<its name>"; the folder at the side follows it.
+// the side every folder as a tree, as the notes have it: a folder opens and closes, takes files dropped on it
+// (from the computer, or a file dragged from another folder) and can be removed. In the middle the file that is
+// open fills the room, as the browser can show it (a PDF at the width of the page, a picture, the start of a
+// text), with where it lies and the way to remove it above it. Files keep no versions: what is removed is gone,
+// so that is asked first. The address of an open file is "f/<its name>".
 import { browser } from "../../kit/server.js";
 import { html, nothing } from "../../kit/vendor/lit.js";
 import { sure } from "../../ui/ask.js";
 import { chatButton } from "./chat.js";
 import { icon } from "./icons.js";
+import { tree } from "./tree.js";
 import { t } from "./texts.js";
 
 const WHOLE_TEXT = 64000;  // of a longer text only the beginning comes back
@@ -22,8 +24,9 @@ export class Shelf {
     Object.assign(this, { base, server });
   }
 
-  async listed(folder) {
-    const answer = await this.server.fetch(`${this.base}api/files?folder=${encodeURIComponent(folder)}`);
+  // Every folder and every file at once: {folders: [paths], files: [{name, title, folder, size, modified}]}.
+  async all() {
+    const answer = await this.server.fetch(`${this.base}api/shelf`);
     const found = await answer.json();
     if (!answer.ok) throw new Error(found.error || answer.statusText);
     return found;
@@ -51,7 +54,7 @@ export class Shelf {
 export const fileOf = (shell) => (shell.path.startsWith("f/") ? decodeURIComponent(shell.path.slice(2)) : "");
 export const inFiles = (shell) => shell.path === "f" || shell.path.startsWith("f/");
 
-// Reads the folder at the side and, when the address names one, the file in the middle.
+// Reads the tree at the side and, when the address names one, the file in the middle.
 export async function browse(shell) {
   const name = fileOf(shell);
   if (name && shell.doc?.name !== name) {
@@ -62,56 +65,92 @@ export async function browse(shell) {
     if (shell.doc === doc) shell.doc = { name, title: doc.title, ...shown };
   }
   if (!name) shell.doc = null;
-  shell.shelved = { folder: shell.at, ...(await shell.shelf.listed(shell.at)) };
+  shell.shelved = await shell.shelf.all();
 }
 
-// Files chosen or dropped go into the folder at the side, one after the other. The last one is opened.
-async function added(shell, files) {
+// Files chosen or dropped go into a folder (the top without one), one after the other. The last one is opened.
+async function added(shell, files, folder = "") {
   shell.problem = "";
   let last = "";
   for (const file of files) {
     shell.adding = { name: file.name };
-    last = await shell.shelf.add(file, shell.at).catch((error) => { shell.problem = `${file.name}: ${error.message}`; return last; });
+    last = await shell.shelf.add(file, folder).catch((error) => { shell.problem = `${file.name}: ${error.message}`; return last; });
   }
   shell.adding = null;
   if (last) shell.host.go(`f/${encodeURIComponent(last)}`);
   else await browse(shell).catch(() => {});
 }
 
-function choose(shell) {
+function choose(shell, folder = "") {
   const input = Object.assign(document.createElement("input"), { type: "file", multiple: true });
-  input.addEventListener("change", () => added(shell, [...input.files]));
+  input.addEventListener("change", () => added(shell, [...input.files], folder));
   input.click();
 }
 
-function listed(shell) {
-  const { shelved, at } = shell;
-  if (!shelved) return nothing;
-  const into = (entry) => html`<ui-row press label=${entry.title} @click=${() => { shell.at = entry.name; browse(shell).catch(() => {}); }}>${lead(icon("folder"))}</ui-row>`;
-  const file = (entry) => html`<ui-row label=${entry.title} detail=${sized(entry.size)} href=${shell.host.link(`f/${encodeURIComponent(entry.name)}`)}
-    ?current=${entry.name === fileOf(shell)}>${lead(icon("file"))}</ui-row>`;
-  const up = at ? html`<ui-row press label=${parentOf(at) ? titleOf(parentOf(at)) : t("All files")} @click=${() => { shell.at = parentOf(at); browse(shell).catch(() => {}); }}>${lead(icon("back"))}</ui-row>` : nothing;
-  const empty = !shelved.folders.length && !shelved.files.length;
-  return html`${at ? html`<ui-group>${up}</ui-group>` : nothing}
-    ${empty ? html`<ui-empty heading=${t(at ? "Nothing here." : "No file yet.")} text=${t("Drop files here or add them with +.")}></ui-empty>`
-      : html`<ui-group heading=${at ? titleOf(at) : nothing}>${shelved.folders.map(into)}${shelved.files.map(file)}</ui-group>`}`;
+// A file is dragged by its row onto a folder; files from the computer may be dropped on a folder too.
+const KIND = "text/x-context-file";
+const over = (event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.classList.add("target"); };
+const left = (event) => event.currentTarget.classList.remove("target");
+function dropped(shell, event, folder) {
+  over(event);
+  left(event);
+  const name = event.dataTransfer.getData(KIND);
+  if (name && parentOf(name) !== folder) shell.run("file-move", [], { file: name, to: folder }).then((done) => {
+    const now = String(done || "").match(/ is now (.+)$/);
+    if (now && name === fileOf(shell)) shell.host.go(`f/${encodeURIComponent(now[1])}`);
+  });
+  else if (event.dataTransfer.files.length) added(shell, [...event.dataTransfer.files], folder);
 }
 
-// The side while the files are shown: what lies in one folder, and the way to add more.
+// An empty folder goes at once; one that holds something says how much would be lost first.
+async function removeFolder(shell, folder) {
+  const holds = folder.count || folder.folders.length;
+  const lost = `${folder.path}: ${folder.count} ${t(folder.count === 1 ? "file" : "files")}. ${t("Files keep no versions: they are gone afterwards.")}`;
+  const agreed = !holds || await sure(shell, t("Remove this folder with everything in it?"), { detail: lost, yes: t("Remove"), no: t("Cancel"), bad: true });
+  if (agreed && await shell.run("file-folder-remove", [], { folder: folder.path }) !== false && parentOf(fileOf(shell)).startsWith(folder.path)) shell.host.go("f");
+}
+
+function fold(shell, path) {
+  const shut = new Set(shell.shut);
+  if (!shut.delete(path)) shut.add(path);
+  shell.shut = shut;
+}
+
+function file(shell, entry) {
+  return html`<ui-row drag label=${entry.title} detail=${sized(entry.size)} href=${shell.host.link(`f/${encodeURIComponent(entry.name)}`)}
+    ?current=${entry.name === fileOf(shell)} @dragstart=${(event) => event.dataTransfer.setData(KIND, entry.name)}>${lead(icon("file"))}</ui-row>`;
+}
+
+function folder(shell, entry) {
+  const act = (name, drawing, run) => html`<ui-button slot="actions" icon kind="quiet" label=${t(name)} @click=${run}>${icon(drawing)}</ui-button>`;
+  return html`<ui-fold label=${entry.name} meta=${entry.count} ?open=${!shell.shut.has(entry.path)} @toggle=${(event) => { event.stopPropagation(); fold(shell, entry.path); }}
+    @dragover=${over} @dragleave=${left} @drop=${(event) => dropped(shell, event, entry.path)}>
+    ${lead(icon("folder"))}${act("Add files here", "plus", () => choose(shell, entry.path))}${act("Remove folder with what is in it", "trash", () => removeFolder(shell, entry))}
+    ${inside(shell, entry)}</ui-fold>`;
+}
+
+const inside = (shell, entry) => [entry.folders.map((inner) => folder(shell, inner)), entry.notes.map((entry) => file(shell, entry))];
+
+// The side while the files are shown: every folder and file, and the way to add more.
 export function shelfSide(shell) {
+  const { shelved } = shell;
   const busy = shell.adding ? html`<ui-note role="status">${t("Adding")} ${shell.adding.name} …</ui-note>` : nothing;
-  return html`<ui-drop class="scroll" label=${t("Drop to add")} ?disabled=${Boolean(shell.adding)} @files=${(event) => added(shell, [...event.target.files])}>
-    ${busy}${listed(shell)}</ui-drop>`;
+  const empty = shelved && !shelved.folders.length && !shelved.files.length;
+  const list = !shelved ? nothing : empty ? html`<ui-empty heading=${t("No file yet.")} text=${t("Drop files here or add them with +.")}></ui-empty>`
+    : html`<ui-group @dragover=${over} @dragleave=${left} @drop=${(event) => dropped(shell, event, "")}>${inside(shell, tree(shelved.folders, shelved.files))}</ui-group>`;
+  return html`<ui-drop class="scroll" label=${t("Drop to add")} ?disabled=${Boolean(shell.adding)} @files=${(event) => added(shell, [...event.target.files], "")}>
+    ${busy}${list}</ui-drop>`;
 }
 
 export const addButton = (shell) => html`<ui-button icon label=${t("Add files")} @click=${() => choose(shell)}>${icon("plus")}</ui-button>`;
 
+// What fills the middle: a PDF at the width of its page, a picture as large as there is room, a text as text.
 function body(doc) {
-  if (doc.loading) return nothing;
-  if (doc.picture) return html`<img src=${doc.picture} alt=${doc.title}>`;
-  if (doc.pdf) return html`<iframe src=${doc.pdf} title=${doc.title}></iframe>`;
-  if (doc.none) return html`<ui-empty heading=${t("This file cannot be shown here.")} text=${t("Agents can still read it.")}></ui-empty>`;
-  return html`<pre>${doc.text}</pre>${doc.text.length >= WHOLE_TEXT ? html`<small>${t("Only the beginning is shown.")}</small>` : nothing}`;
+  if (doc.loading) return html`<div class="view"></div>`;
+  if (doc.picture) return html`<div class="view picture"><img src=${doc.picture} alt=${doc.title}></div>`;
+  if (doc.pdf) return html`<iframe class="view" src=${`${doc.pdf}#view=FitH&navpanes=0`} title=${doc.title}></iframe>`;
+  if (doc.none) return html`<div class="view"><ui-empty heading=${t("This file cannot be shown here.")} text=${t("Agents can still read it.")}></ui-empty></div>`;
+  return html`<div class="view text"><pre>${doc.text}</pre>${doc.text.length >= WHOLE_TEXT ? html`<small>${t("Only the beginning is shown.")}</small>` : nothing}</div>`;
 }
 
 async function remove(shell, doc) {
@@ -125,38 +164,33 @@ async function moved(shell, doc, to) {
   if (now) shell.host.go(`f/${encodeURIComponent(now[1])}`);
 }
 
-// The folders a file may be put into: the top and every folder the side has seen so far.
-function places(shell, doc) {
-  const known = new Set(["", parentOf(doc.name), ...(shell.shelved?.folders || []).map((entry) => entry.name)]);
-  return [...known].sort().map((folder) => [folder, folder || t("Top level")]);
-}
+// The folders a file may be put into: the top and every folder.
+const places = (shell) => [["", t("Top level")], ...(shell.shelved?.folders || []).map((folder) => [folder, folder])];
 
-// A new folder at the side. It is there for good once a file is added to it.
+// A new folder at the side: it is made at once and stays, empty or not.
 export function filing(shell) {
   if (!shell.filing) return nothing;
   const close = () => { shell.filing = false; shell.problem = ""; };
-  const done = (event) => {
+  const done = async (event) => {
     const field = event.currentTarget.closest(".adding").querySelector("ui-input");
-    if (!field.check()) return;
-    shell.at = [shell.at, ...field.value.split("/").map((part) => part.trim()).filter(Boolean)].filter(Boolean).join("/");
-    close();
-    browse(shell).catch((error) => { shell.problem = error.message; });
+    if (field.check() && await shell.run("file-folder-add", [], { folder: field.value }) !== false) close();
   };
   return html`<div class="adding" @enter=${done}><ui-input required label=${t("Folder or Folder/Subfolder")} placeholder=${t("Folder or Folder/Subfolder")}></ui-input>
     <div><ui-button kind="quiet" @click=${close}>${t("Cancel")}</ui-button><ui-button kind="filled" @click=${done}>${t("Add")}</ui-button></div></div>`;
 }
 
-const bar = (shell) => html`<header class="bar"><ui-button icon class="back" label=${t("Back")} @click=${() => shell.host.go("f")}>${icon("back")}</ui-button><span></span>
-  <span class="tools">${chatButton(shell)}</span></header>`;
+const back = (shell) => html`<ui-button icon class="back" label=${t("Back")} @click=${() => shell.host.go("f")}>${icon("back")}</ui-button>`;
 
 // The middle while the files are shown: the open file, or the way to the first one.
 export function shelfMain(shell) {
   const doc = shell.doc;
-  if (!doc) return html`<section class="main wide">${bar(shell)}<ui-empty heading=${t("Choose a file or add one.")} text=${t("Files are the context as it came: contracts, price lists, pictures. Every app's agent reads them.")}>
+  if (!doc) return html`<section class="main wide"><header class="bar">${back(shell)}<span></span><span class="tools">${chatButton(shell)}</span></header>
+    <ui-empty heading=${t("Choose a file or add one.")} text=${t("Files are the context as it came: contracts, price lists, pictures. Every app's agent reads them.")}>
     ${addButton(shell)}</ui-empty></section>`;
-  return html`<section class="main wide">${bar(shell)}<div class="page"><article class="sheet doc">
-    <h1>${doc.title}</h1>
-    <div class="where"><ui-select label=${t("Folder")} .options=${places(shell, doc)} .value=${parentOf(doc.name)} @change=${(event) => moved(shell, doc, event.target.value)}></ui-select>
-      <ui-button kind="bad" @click=${() => remove(shell, doc)}>${t("Remove file")}</ui-button></div>
-    ${body(doc)}</article></div></section>`;
+  const open = doc.pdf || doc.picture;
+  return html`<section class="main wide doc"><header class="filebar">${back(shell)}<h1 title=${doc.name}>${doc.title}</h1>
+    <span class="tools">${shell.shelved ? html`<ui-select label=${t("Folder")} .options=${places(shell)} .value=${parentOf(doc.name)} @change=${(event) => moved(shell, doc, event.target.value)}></ui-select>` : nothing}
+      ${open ? html`<ui-button icon label=${t("Open in a new tab")} @click=${() => window.open(open, "_blank", "noopener")}>${icon("external")}</ui-button>` : nothing}
+      <ui-button icon kind="bad" label=${t("Remove file")} @click=${() => remove(shell, doc)}>${icon("trash")}</ui-button>${chatButton(shell)}</span></header>
+    ${body(doc)}</section>`;
 }

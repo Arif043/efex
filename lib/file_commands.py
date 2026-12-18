@@ -54,11 +54,22 @@ def path(root: Root, args) -> None:
     print(json.dumps({"path": str(shelf_of(root).path(_named(args)))}, ensure_ascii=False))
 
 
+def folder_added(root: Root, args) -> None:
+    print(f"Folder there: {shelf_of(root).add_folder(args.folder)}")
+
+
+def folder_removed(root: Root, args) -> None:
+    lost = shelf_of(root).remove_folder(args.folder)
+    print(f"Folder {args.folder} removed with {lost} file(s). Files keep no versions: they are gone.")
+
+
 GUIDE = {
     "file-list": ("the files of the context, or those whose name holds all the words", 'file-list --text "Mietvertrag"', listed),
     "file-add": ("copy a file into the context; a name that is taken gets a number", 'file-add --from ~/Downloads/Mietvertrag.pdf --folder "Verträge"', added),
     "file-move": ("another folder or another name for a file of the context", 'file-move "Verträge/Mietvertrag.pdf" --to "Archiv"', moved),
     "file-remove": ("remove a file of the context; files keep no versions, it is gone", 'file-remove "Archiv/Mietvertrag.pdf"', removed),
+    "file-folder-add": ("a new folder for files of the context, with the folders above it", 'file-folder-add --folder "Verträge/2027"', folder_added),
+    "file-folder-remove": ("remove a folder of the files with everything in it; files keep no versions", 'file-folder-remove --folder "Archiv"', folder_removed),
     "file-path": ("where a file of the context lies, as JSON", 'file-path "Verträge/Mietvertrag.pdf"', path),
 }
 
@@ -84,6 +95,12 @@ def _move(p: argparse.ArgumentParser) -> None:
     p.add_argument("--name", help="a new name; left out: it keeps its own")
 
 
-OPTIONS = {"file-list": _list, "file-add": _add, "file-move": _move, "file-remove": _file, "file-path": _file}
+def _folder(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--folder", required=True, help='the folder, from the top down: "Contracts/2027"')
 
-VIEWS = {"files": lambda root, args: shelf_of(root).listed(args.folder or "")}
+
+OPTIONS = {"file-list": _list, "file-add": _add, "file-move": _move, "file-remove": _file, "file-path": _file,
+           "file-folder-add": _folder, "file-folder-remove": _folder}
+
+VIEWS = {"files": lambda root, args: shelf_of(root).listed(args.folder or ""),
+         "shelf": lambda root, args: shelf_of(root).tree()}

@@ -77,6 +77,13 @@
       ]
     },
     {
+      "get": "shelf",
+      "run": [
+        "view",
+        "shelf"
+      ]
+    },
+    {
       "get": "graph",
       "run": [
         "view",
@@ -210,6 +217,8 @@
     "folder-remove",
     "file-move",
     "file-remove",
+    "file-folder-add",
+    "file-folder-remove",
     "clone",
     "describe",
     "remove",

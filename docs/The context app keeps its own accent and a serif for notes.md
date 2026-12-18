@@ -5,8 +5,8 @@
 Part of: [[The context]]
 
 The app's tile is "Kontext". Under its large title a segmented control switches between "Notizen" and "Dateien".
-The notes: all notes at the side, one note read or written, the graph of its links. The files: one folder at the
-side and the open file in the middle (see [[Files of the context are kept as they came, without versions]]). Every
+The notes: all notes at the side, one note read or written, the graph of its links. The files: every folder as a tree at
+the side and the open file across the whole middle (see [[Files of the context are kept as they came, without versions]]). Every
 control in it is a widget of the design system (`ui-group`, `ui-row`, `ui-fold`, `ui-button`, `ui-select`,
 `ui-segmented`, `ui-toggles`, `ui-input`, `ui-empty`, `ui-note`); colours, sizes, type and both densities come from
 `ui/tokens.js`. It moved onto the design system on 2026-11-30; its earlier look is gone.

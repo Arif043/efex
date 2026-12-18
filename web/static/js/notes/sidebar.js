@@ -48,7 +48,7 @@ const HALVES = [["notes", "Notes", "read"], ["files", "Files", "file"], ["agent"
 const PLACES = { notes: "", files: "f", agent: "a" };
 
 function halves(shell) {
-  const options = HALVES.map(([half, text, drawing]) => [half, t(text), icon(drawing)]);
+  const options = HALVES.map(([half, text]) => [half, t(text)]);  // words alone: three of them fit the side
   return html`<ui-segmented class="halves" label=${t("Context")} .options=${options} .value=${inAgent(shell) ? "agent" : inFiles(shell) ? "files" : "notes"}
     @change=${(event) => shell.host.go(PLACES[event.target.value])}></ui-segmented>`;
 }
