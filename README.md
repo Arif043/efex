@@ -1,5 +1,54 @@
 # efex
 
+[![Tests](https://github.com/Arif043/efex/actions/workflows/tests.yml/badge.svg)](https://github.com/Arif043/efex/actions/workflows/tests.yml)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+
+**An AI assistant that actually does the work of your business: in your own apps, with your own knowledge, and
+only as far as you let it.**
+
+![The efex dashboard of a café: tiles for customers, tasks, documents, inbox and more, the assistant below](assets/dashboard.webp)
+
+efex is a workspace that runs on your own computer or server. Your business apps (a CRM, a task board, a
+document library, whatever you add) sit side by side as tiles, and they share one context: notes and files
+about your business. You tell the assistant what to do, in a chat or by voice, and it hands the task to the
+app that does it, using Claude Code or Codex.
+
+- **It acts instead of only answering.** The agents work in the apps themselves: they create the customer,
+  move the card, file the document.
+- **It knows your business.** Prices, processes, contacts, contracts: what you write down once, every app and
+  the assistant can read.
+- **You keep the last word.** Automations run on a schedule or on an event, and whatever needs your approval
+  waits in the inbox. Every step lands in a record.
+- **Your data stays with you.** Everything of a workspace is a folder of plain files and SQLite on your machine.
+  Keys and passwords are sealed in a vault that never shows a value.
+
+A demo with a made-up café runs in the browser at [arif-it.de/efex](https://arif-it.de/efex).
+
+## Quick start
+
+You need Python 3.11 or newer, [uv](https://docs.astral.sh/uv/) (or pip), and for the assistant
+[Claude Code](https://code.claude.com/docs) or [Codex](https://github.com/openai/codex),
+signed in with your own account.
+
+```bash
+git clone https://github.com/Arif043/efex.git && cd efex
+alias efex='uv run --with-requirements requirements.txt python scripts/efex.py'
+efex --root ~/workspace init --title "My business"
+efex --root ~/workspace users add me        # asks for a password; the first account is an administrator
+efex --root ~/workspace web --open          # the dashboard at http://127.0.0.1:8400
+```
+
+efex brings its own pages: the assistant, the inbox, the context with notes and files, automations, the vault,
+the accounts and the record. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
+`app.json` that says what the app shows and which commands its pages may run. Take one in with
+`efex --root ~/workspace add <folder, .zip or Git address>`; how to write one stands in
+[host/README.md](host/README.md). To keep the dashboard running in the background, use `service install`.
+
+Everyone who signs in to a workspace shares its data and its agents. Before you open it beyond your own
+computer, read [Where a host stands decides what must be in front of it](docs/Where%20a%20host%20stands%20decides%20what%20must%20be%20in%20front%20of%20it.md).
+
+## How it works
+
 efex composes skills into one workspace and serves it. A **root** is a folder that lists skills as apps: each
 works only in its own subfolder and knows nothing of the others. What they share is the context of the root:
 notes and files. efex is a program, not a skill: it holds no state, everything of a root lies in the root.
@@ -115,7 +164,8 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | `references/`, `examples/` | what the workspace's agent reads: how the workspace is run, the rules of the Zettelkasten, the review |
 | `host/` | the host: serves the dashboard and every app through its contract (`app.json`), keeps the accounts, runs the agents (`host/agents/`). It is part of efex; a skill carries none of it |
 
-Tests: `python3 -m unittest discover -s tests` and `node --test tests/js/`.
+Tests: `python3 -m unittest discover -s tests` and `node --test tests/js/`. How to take part stands in
+[CONTRIBUTING.md](CONTRIBUTING.md), how to report a security issue in [SECURITY.md](SECURITY.md).
 
 efex may lie anywhere. A root names it by its path, in `AGENTS.md` and in the service: after moving efex run
 `link` and `service install` for every root.
