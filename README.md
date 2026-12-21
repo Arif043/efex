@@ -119,3 +119,10 @@ Tests: `python3 -m unittest discover -s tests` and `node --test tests/js/`.
 
 efex may lie anywhere. A root names it by its path, in `AGENTS.md` and in the service: after moving efex run
 `link` and `service install` for every root.
+
+## License
+
+efex is free software under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`): it may be
+used, changed and passed on, and whoever offers a changed efex to others over a network must offer them its
+source as well. Third-party code keeps its own license: Lit (BSD-3-Clause) and the Lucide icons (ISC) in
+`host/agents/web/vendor/`.
