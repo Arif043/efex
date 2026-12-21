@@ -7,7 +7,7 @@
 // <ui-fold label detail meta open>: a row that opens to show what belongs to it, a step further in. The slot
 // "actions" takes what can be done with it; with a pointer they show where the pointer is. Fires "toggle".
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
-import { control, told } from "./tokens.js";
+import { control, followed, told } from "./tokens.js";
 
 const arrow = html`<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
 const rowStyles = css`
@@ -60,8 +60,7 @@ export class UiRow extends LitElement {
   // A row that leads somewhere is a link of the app, not of the browser: it carries no address the browser would
   // show while the pointer is over it. With the key for a new tab it opens there, as a link does.
   follow(event) {
-    if (event.metaKey || event.ctrlKey) window.open(this.href, "_blank", "noopener");
-    else location.assign(this.href);
+    followed(this.href, event);
   }
 
   keyed(event) {

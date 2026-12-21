@@ -27,7 +27,7 @@ def _named(words: str, *names: str) -> bool:
 
 def _own(words: str, language: str) -> list[dict]:
     return [{"kind": "app", "title": german if _german(language) else english, "detail": "", "picture": f"/img/icons/{picture}.png",
-             "open": f"/#/{place}"} for place, picture, english, german in OWN if _named(words, english, german)]
+             "open": f"/{place}"} for place, picture, english, german in OWN if _named(words, english, german)]
 
 
 def _apps(root: Root, words: str, language: str) -> list[dict]:
@@ -35,13 +35,13 @@ def _apps(root: Root, words: str, language: str) -> list[dict]:
     for app in described(root):
         title = spoken(app["title"], "de" if _german(language) else "en")
         if _named(words, title, app["name"], app["purpose"]):
-            found.append({"kind": "app", "title": title, "detail": app["purpose"], "open": f"/#/{app['name']}",
+            found.append({"kind": "app", "title": title, "detail": app["purpose"], "open": f"/{app['name']}",
                           "picture": f"/{app['base']}{app['image']}" if app["image"] else ""})
     return found
 
 
 def _notes(root: Root, words: str) -> list[dict]:
-    return [{"kind": "note", "title": note["title"], "detail": note["excerpt"], "open": f"/#/_notes/n/{note['id']}"}
+    return [{"kind": "note", "title": note["title"], "detail": note["excerpt"], "open": f"/_notes/n/{note['id']}"}
             for note in note_overview.found(files_of(root), words)["notes"][:MOST_NOTES]]
 
 

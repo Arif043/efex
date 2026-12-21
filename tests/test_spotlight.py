@@ -30,7 +30,7 @@ class TestOverHttp(unittest.TestCase):
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.accounts = testing.test_accounts(folder)
         self.asked = []
-        finder = lambda words, language: self.asked.append((words, language)) or [{"kind": "note", "title": "Preise", "detail": "", "open": "/#/n"}]  # noqa: E731
+        finder = lambda words, language: self.asked.append((words, language)) or [{"kind": "note", "title": "Preise", "detail": "", "open": "/n"}]  # noqa: E731
         host = Host(testing.KEY, {}, Transcriber(None, None, None), access=testing.test_access(self.accounts), finder=finder)
         self.anna = testing.served(self, host, self.accounts)
         self.nobody = testing.Caller(self.anna.port)
@@ -65,11 +65,11 @@ class TestAios(unittest.TestCase):
     def test_notes_by_their_words_open_in_the_workspace(self):
         found = spotlight.found(self.root, "monat")
         self.assertEqual([(i["kind"], i["title"], i["detail"]) for i in found], [("note", "Preisliste 2027", "4 € im Monat.")])
-        self.assertTrue(found[0]["open"].startswith("/#/_notes/n/"))
+        self.assertTrue(found[0]["open"].startswith("/_notes/n/"))
 
     def test_the_workspace_pages_by_their_name_in_the_language_asked(self):
         self.assertEqual([i["title"] for i in spotlight.found(self.root, "einst", "de-DE")], ["Einstellungen"])
-        self.assertEqual([i["open"] for i in spotlight.found(self.root, "settings", "en")], ["/#/_settings"])
+        self.assertEqual([i["open"] for i in spotlight.found(self.root, "settings", "en")], ["/_settings"])
 
     def test_nothing_for_no_words(self):
         self.assertEqual(spotlight.found(self.root, "  "), [])

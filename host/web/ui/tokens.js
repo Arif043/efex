@@ -53,3 +53,12 @@ svg { width: 1.15em; height: 1.15em; flex-shrink: 0; fill: none; stroke: current
 
 // Tells whoever holds the widget what was chosen, as a native control would.
 export const told = (element, name) => element.dispatchEvent(new Event(name, { bubbles: true, composed: true }));
+
+// Follows an address of the app as a link does: with the key for a new tab, in one. Else a page that routes itself
+// (the workspace, web/static/js/router.js) is asked first with "ui-open" on window, detail { href, back }, and takes
+// the address in the page by cancelling it; otherwise the address is loaded. back: the address is the way back.
+export function followed(href, event, back = false) {
+  if (event?.metaKey || event?.ctrlKey) return void window.open(href, "_blank", "noopener");
+  const to = new URL(href, location.href).href;
+  if (window.dispatchEvent(new CustomEvent("ui-open", { detail: { href: to, back }, cancelable: true }))) location.assign(to);
+}

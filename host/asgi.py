@@ -8,7 +8,7 @@ from pathlib import Path
 import anyio
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from starlette.background import BackgroundTask
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
@@ -20,13 +20,13 @@ from .asgi_users import Users
 from .contract import HostError
 from .host import Host
 from .core import ERRORS, event_line
-from .static import TYPES, content_type, first_bytes, shared_file, static_file
+from .static import TYPES, content_type, entry_page, first_bytes, shared_file, static_file
 
 PAGES = Path(__file__).resolve().parent / "web"
 IN_MEMORY = 1_000_000
 PIECE = 64 * 1024
 POLICY = ("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; "
-          "frame-src 'self' blob:; object-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+          "frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "Content-Security-Policy": POLICY,
            "Cache-Control": "no-store"}
 
@@ -166,7 +166,18 @@ async def _routed(host: Host, accounts: Accounts, path: str, request: Request):
     if request.method != "GET":
         return JSONResponse({"error": "Unknown path"}, 404)
     shared, file = shared_file(rest)
-    return _file(file if shared else static_file(mount.app.static, rest))
+    if shared:
+        return _file(file)
+    file = static_file(mount.app.static, rest)
+    if file is None and _navigated(request) and (page := entry_page(mount.app.static, rest)) is not None:
+        return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
+    return _file(file)
+
+
+def _navigated(request: Request) -> bool:
+    """Whether a browser opens the address as a page, not a script or a picture that asks for a file."""
+    mode = request.headers.get("sec-fetch-mode")
+    return mode == "navigate" if mode else "text/html" in request.headers.get("accept", "")
 
 
 def _plain_errors(app: FastAPI) -> None:

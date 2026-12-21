@@ -98,6 +98,7 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | The vault | keys sealed in `aios.sqlite`, its key in the keychain or `~/.config/aios/keys`; needs `requirements.txt` | [The vault keeps keys sealed and shows no value](docs/The%20vault%20keeps%20keys%20sealed%20and%20shows%20no%20value.md) |
 | Notes in an app | an app's text names notes as `[[Title]]` and reads them as they are now | [An app resolves the links to notes in its own texts](docs/An%20app%20resolves%20the%20links%20to%20notes%20in%20its%20own%20texts.md) |
 | Spotlight | ⌘K, Ctrl+K or `/` finds notes, apps and pages on every page, and writes a link into the field that has the cursor | [Spotlight finds notes and apps on every page](docs/Spotlight%20finds%20notes%20and%20apps%20on%20every%20page.md) |
+| Addresses | every place of the dashboard is a path that can be shared and reloaded; Back never leaves an app | [Every place of the dashboard is a path with a way back](docs/Every%20place%20of%20the%20dashboard%20is%20a%20path%20with%20a%20way%20back.md) |
 | On a phone | an installable web app, only on `localhost` or over HTTPS, and only while the host can be reached | [The dashboard can be installed as an app on a phone](docs/The%20dashboard%20can%20be%20installed%20as%20an%20app%20on%20a%20phone.md) |
 | The demo | `demo/build.py` writes the dashboard as static files with a made-up café; nothing a visitor does is kept | [The demo runs the dashboard against a server in memory](docs/The%20demo%20runs%20the%20dashboard%20against%20a%20server%20in%20memory.md) |
 

@@ -22,7 +22,7 @@ What lies in a root:
 | `_skills/<name>/` | the skills of the apps, one copy each; nothing outside is served | `add` and `update` only |
 | `<folder>/` per app | the working directory of that skill, with a link `context` to `context/` of the root | that skill only |
 
-An app in `aios.json` has a name (lower case letters, digits and hyphens), the folder of its skill
+An app in `aios.json` has a name (lower case letters, digits and hyphens, none of the first parts of the host's own addresses such as `api` or `kit`, since it is the app's place on the dashboard), the folder of its skill
 (`_skills/<name>`), its working directory relative to the root or absolute, and optionally a title and a
 purpose. `add <skill> [<working directory>]` takes a skill in from a folder, a ZIP or a Git repository
 ([[A root keeps the skills of its apps in _skills]]); it refuses one without `app.json`. `remove <name>`

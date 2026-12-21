@@ -28,6 +28,17 @@ def static_file(folder: Path, path: str) -> Path | None:
     return file if inside and file.is_file() and file.suffix in TYPES else None
 
 
+def entry_page(folder: Path, path: str) -> str | None:
+    """The frontend's index.html for an address below it that names no file: the page reads the address itself
+    (a place such as _files/<app>/invoices). A base relative to the address leads its own links back to the
+    frontend's folder, also when the host is served below a prefix. None without an index.html."""
+    index = static_file(folder, "")
+    if index is None:
+        return None
+    base = "../" * path.count("/") or "./"
+    return index.read_text(encoding="utf-8").replace("<head>", f'<head>\n  <base href="{base}">', 1)
+
+
 def content_type(kind: str) -> str:
     """The kind as a header says it: text is UTF-8."""
     text = not kind.startswith(("image/", "audio/", "video/", "application/pdf")) or kind.endswith("xml")

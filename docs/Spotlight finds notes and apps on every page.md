@@ -21,8 +21,9 @@ comes after a newer question is dropped. What is found is decided by the compose
 - **Then notes, at most 8,** found by their words; the detail line is an excerpt.
 - Empty words find nothing, and a root that cannot be read finds nothing rather than failing the page.
 
-**Opening.** Each item carries an address of the workspace's page, `/#/<app>` or `/#/_notes/n/<id>` for a note, so
-an app opened alone leads there too. On the same page only the part after `#` changes, so the page stays as it is.
+**Opening.** Each item carries an address of the workspace's page, `/<app>` or `/_notes/n/<id>` for a note, so
+an app opened alone leads there too. The dashboard takes it in the page, as a new entry of its history, so it
+stays as it is ([[Every place of the dashboard is a path with a way back]]); elsewhere the address is loaded.
 
 The labels follow the browser's language: German where it starts with `de`, English otherwise.
 

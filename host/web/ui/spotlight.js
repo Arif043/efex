@@ -8,7 +8,7 @@
 // needs to do anything for it.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { linked, linkStyles, marked } from "./links.js";
-import { control, tokens } from "./tokens.js";
+import { control, followed, tokens } from "./tokens.js";
 
 const WAIT_MS = 180;     // typing rests this long before the host is asked
 const TYPED = ["text", "search", "url", ""];
@@ -34,12 +34,9 @@ function field() {
   return writable ? { element: at, start: at.selectionStart ?? at.value.length, end: at.selectionEnd ?? at.value.length } : null;
 }
 
-// Goes where an item opens: on the same page only the part after # changes, so the page stays as it is.
-function go(open) {
-  const to = new URL(open, location.href);
-  if (to.origin === location.origin && to.pathname === location.pathname) location.hash = to.hash;
-  else location.assign(to.href);
-}
+// Goes where an item opens: a page that routes itself (the workspace) stays as it is, else the address is loaded
+// (followed); on the same page only a part after # changes.
+const go = (open) => followed(open);
 
 export class UiSpotlight extends LitElement {
   static styles = [tokens, control, linkStyles, css`

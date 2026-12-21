@@ -8,7 +8,7 @@
 // The way back is the part "back", e.g. for a page in a ui-list-detail that shows it only where it is narrow.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { glyph, iconStyles } from "./icons.js";
-import { control } from "./tokens.js";
+import { control, followed } from "./tokens.js";
 
 export class UiPage extends LitElement {
   static properties = { heading: {}, detail: {}, back: {}, backLabel: { attribute: "back-label" }, searching: { state: true } };
@@ -35,12 +35,12 @@ export class UiPage extends LitElement {
     }`];
 
   // It leads somewhere as a row does: an address of the app, opened in a new tab with the key for one. Before, it
-  // fires "back": whoever holds the page may go back by itself and keep the address from being followed.
+  // fires "back": whoever holds the page may go back by itself and keep the address from being followed. A page
+  // that routes itself takes the address as the way back (followed).
   follow(event) {
     const asked = new Event("back", { bubbles: true, composed: true, cancelable: true });
     if (!(event.metaKey || event.ctrlKey) && !this.dispatchEvent(asked)) return;
-    if (event.metaKey || event.ctrlKey) window.open(this.back, "_blank", "noopener");
-    else location.assign(this.back);
+    followed(this.back, event, true);
   }
 
   // Whether a search field is given: without one its place takes no room, also not a line on a phone.

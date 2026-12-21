@@ -8,6 +8,7 @@ Part of: [[aios]]
 
 - [[The dashboard has two views and a dock]] — the app menu, the chat, and the dock between them
 - [[The dashboard follows four product principles]] — one tap to an app or the agent, a person in the loop
+- [[Every place of the dashboard is a path with a way back]] — `/_vault`, `/<app>/…`, and a Back that stays in its place
 
 ## Where it runs
 

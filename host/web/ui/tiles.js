@@ -9,7 +9,7 @@
 // pressed (it fires "click").
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { glyph, iconStyles } from "./icons.js";
-import { control } from "./tokens.js";
+import { control, followed } from "./tokens.js";
 
 export class UiTiles extends LitElement {
   static properties = { label: {} };
@@ -67,8 +67,7 @@ export class UiTile extends LitElement {
 
   // It leads somewhere as a row does: an address of the app, opened in a new tab with the key for one.
   follow(event) {
-    if (event.metaKey || event.ctrlKey) window.open(this.href, "_blank", "noopener");
-    else location.assign(this.href);
+    followed(this.href, event);
   }
 
   keyed(event) {

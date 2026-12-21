@@ -34,7 +34,7 @@ export const away = (shell, inApp) => shell.dockMode === "hidden" || (shell.dock
 const dot = (state) => html`<i class="dot ${state}"></i>`;
 
 function view(shell, name, text, mark, current) {
-  return html`<a draggable="false" role="link" tabindex="0" @click=${() => shell.host.go(name)} @keydown=${entered} class=${mark} title=${t(text)} aria-label=${t(text)} aria-current=${current ? "page" : nothing}>
+  return html`<a draggable="false" role="link" tabindex="0" @click=${() => shell.host.go(name, { replace: true })} @keydown=${entered} class=${mark} title=${t(text)} aria-label=${t(text)} aria-current=${current ? "page" : nothing}>
     ${appIcon({ picture: picture(mark) })}${dot("")}</a>`;
 }
 
@@ -52,7 +52,7 @@ function menuOf(shell, app) {
       const icon = event.currentTarget;
       if (event.pointerType !== "mouse") timer = setTimeout(() => { held = true; open(icon); }, HOLD_MS);
     },
-    click: () => { if (held) held = false; else shell.host.go(app.target); } };
+    click: () => { if (held) held = false; else shell.host.go(app.target, { replace: true }); } };
 }
 
 // An app that was started. It arrives with a spring; the one just started bounces once.
@@ -79,7 +79,7 @@ function leave(shell, name) {
 // way leads to the app menu. Started again, it begins anew, as after its window was closed.
 async function quit(shell, name) {
   if (shell.place === name) {
-    shell.host.go("");
+    shell.host.go("", { replace: true });
     shell.path = shell.host.path();  // at once: an app that is shown counts as started
   }
   const leaving = leave(shell, name);

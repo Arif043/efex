@@ -87,8 +87,9 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
     adds: further tools, and subagents it may hand work to. It writes only inside the working directory. What that
     means for each kind of agent, the kind says itself (agents/). No agent's own stop hook is relied on: the
     service runs the check itself.
-    address: HOST_URL and HOST_TOKEN of the host. Only an app that delegates gets them, and with them the
-    network: its command line reaches the other apps through the host.
+    address: HOST_URL and HOST_TOKEN of the host. Only an app that delegates gets them: its command line reaches
+    the other apps through the host. Every app's commands reach the network, as a Claude agent's always do: an
+    app's command line asks its website or searches free pictures (a Codex sandbox would cut it off otherwise).
     markers: names of files that mark the folder the apps are composed in: what stands in the instruction files
     from there down reaches the agent."""
     call, helpers = cli.quoted(), subagents(app.folder, app.subagents)
@@ -102,7 +103,7 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
 
     gate, told = Gate(app, cli), {"skill": app.folder, "workdir": workdir, "call": call}
     home = _home(app, workdir, told)
-    brief = Brief(call, app.tools, helpers, app.folder / app.subagents if app.subagents else None, app.delegates,
+    brief = Brief(call, app.tools, helpers, app.folder / app.subagents if app.subagents else None, True,
                   tuple(markers), () if home == workdir else (workdir,))
     return AgentChat([kind.briefed(brief) for kind in KINDS], pool, home, tidy=tidy,
                      env=env, gate=gate, before=gate.look)

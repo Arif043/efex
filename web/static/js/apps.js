@@ -12,7 +12,8 @@ export class Slots {
     const below = `${app.name}/`;
     const { host } = this;
     return { base: `${host.base}${app.base}`, user: host.user, server: host.server, path: () => host.path().slice(below.length),
-      link: (to) => host.link(below + to), go: (to) => host.go(below + to), onPath: (changed) => { entry.changed = changed; } };
+      link: (to) => host.link(below + to), go: (to, how) => host.go(below + to, how), back: (to = "") => host.back(below + to),
+      onPath: (changed) => { entry.changed = changed; } };
   }
 
   async mount(app) {

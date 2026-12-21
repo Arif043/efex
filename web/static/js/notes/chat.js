@@ -35,7 +35,7 @@ export const chatPart = (shell) => html`<aside class="chat" aria-label=${t("Chat
 
 // The tab "Agent": the chat in the middle. Beside it nothing else talks, so the button for the chat is not shown.
 export const agentMain = (shell) => html`<section class="main wide agent">
-  <header class="bar"><ui-button icon class="back" label=${t("Back")} @click=${() => shell.host.go("")}>${icon("back")}</ui-button></header>
+  <header class="bar"><ui-button icon class="back" label=${t("Back")} @click=${() => shell.host.back("")}>${icon("back")}</ui-button></header>
   ${chat(shell, true)}</section>`;
 
 export const agentSide = () => html`<p class="about">${t("The agent of the workspace keeps the context: ask what is known, say what to note, or hand it a file to keep.")}</p>`;

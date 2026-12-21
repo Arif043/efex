@@ -321,6 +321,17 @@ class TestMounted(SkillBase):
         self.assertEqual((manifest[0], manifest[2].getheader("Content-Type")), (200, "application/manifest+json; charset=utf-8"))
         self.assertEqual(self.call("/api/items/n-1")[0], 404)
 
+    def test_a_page_opened_at_a_place_of_its_own_gets_the_index_with_a_base_back_to_its_folder(self):
+        (self.skill / "pages" / "index.html").write_text('<html><head><script src="js/start.js"></script></head></html>')
+        page = lambda path, **headers: self.caller.call(path, headers=headers)  # noqa: E731
+        status, text, response = page("/apps/notes/_files/crm/invoices", **{"Sec-Fetch-Mode": "navigate"})
+        self.assertEqual((status, response.getheader("Content-Type")), (200, "text/html; charset=utf-8"))
+        self.assertIn('<head>\n  <base href="../../">', text)
+        self.assertIn('<base href="./">', page("/apps/notes/_vault", Accept="text/html,*/*")[1])
+        self.assertIn("base-uri 'self'", response.getheader("Content-Security-Policy"))
+        self.assertEqual(page("/apps/notes/js/missing.js", **{"Sec-Fetch-Mode": "cors"})[0], 404)  # a script that is not there stays missing
+        self.assertEqual(page("/apps/notes/_vault")[0], 404)  # nor does an address that no browser opens as a page get one
+
     def test_a_widget_shows_what_its_command_prints_as_far_as_its_template_knows(self):
         status, text = self.call("/apps/notes/api/widgets/due?n=4")
         self.assertEqual((status, json.loads(text)), (200, {"items": [{"title": "Call Anna", "detail": "", "open": "c/1"}], "more": 4, "empty": "", "open": ""}))

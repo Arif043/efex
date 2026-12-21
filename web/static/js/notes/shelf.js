@@ -96,7 +96,7 @@ async function added(shell, files, folder = "") {
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, files.length) }, one));
   shell.uploading = null;
   if (work.failed.length) shell.problem = work.failed.length === 1 ? work.failed[0] : `${work.failed.length} ${t("files could not be added")}: ${work.failed[0]} …`;
-  if (last && files.length === 1) shell.host.go(`f/${encodeURIComponent(last)}`);
+  if (last && files.length === 1) shell.host.go(`f/${encodeURIComponent(last)}`, { replace: true });
   else await browse(shell).catch(() => {});
 }
 
@@ -132,7 +132,7 @@ function dropped(shell, event, folder) {
   const name = event.dataTransfer.getData(KIND);
   if (name && parentOf(name) !== folder) shell.run("file-move", [], { file: name, to: folder }).then((done) => {
     const now = String(done || "").match(/ is now (.+)$/);
-    if (now && name === fileOf(shell)) shell.host.go(`f/${encodeURIComponent(now[1])}`);
+    if (now && name === fileOf(shell)) shell.host.go(`f/${encodeURIComponent(now[1])}`, { replace: true });
   });
   else if (event.dataTransfer.files.length) droppedFiles(event.dataTransfer).then((files) => added(shell, files, folder));
 }
@@ -142,7 +142,7 @@ async function removeFolder(shell, folder) {
   const holds = folder.count || folder.folders.length;
   const lost = `${folder.path}: ${folder.count} ${t(folder.count === 1 ? "file" : "files")}. ${t("Files keep no versions: they are gone afterwards.")}`;
   const agreed = !holds || await sure(shell, t("Remove this folder with everything in it?"), { detail: lost, yes: t("Remove"), no: t("Cancel"), bad: true });
-  if (agreed && await shell.run("file-folder-remove", [], { folder: folder.path }) !== false && parentOf(fileOf(shell)).startsWith(folder.path)) shell.host.go("f");
+  if (agreed && await shell.run("file-folder-remove", [], { folder: folder.path }) !== false && parentOf(fileOf(shell)).startsWith(folder.path)) shell.host.back("f");
 }
 
 function fold(shell, path) {
@@ -189,13 +189,13 @@ function body(doc) {
 
 async function remove(shell, doc) {
   const asked = await sure(shell, t("Remove this file?"), { detail: t("Files keep no versions: it is gone afterwards."), yes: t("Remove"), no: t("Cancel"), bad: true });
-  if (asked && await shell.run("file-remove", [], { file: doc.name }) !== false) shell.host.go("f");
+  if (asked && await shell.run("file-remove", [], { file: doc.name }) !== false) shell.host.back("f");
 }
 
 async function moved(shell, doc, to) {
   const done = await shell.run("file-move", [], { file: doc.name, to });
   const now = String(done || "").match(/ is now (.+)$/);
-  if (now) shell.host.go(`f/${encodeURIComponent(now[1])}`);
+  if (now) shell.host.go(`f/${encodeURIComponent(now[1])}`, { replace: true });
 }
 
 // The folders a file may be put into: the top and every folder.
@@ -213,7 +213,7 @@ export function filing(shell) {
     <div><ui-button kind="quiet" @click=${close}>${t("Cancel")}</ui-button><ui-button kind="filled" @click=${done}>${t("Add")}</ui-button></div></div>`;
 }
 
-const back = (shell) => html`<ui-button icon class="back" label=${t("Back")} @click=${() => shell.host.go("f")}>${icon("back")}</ui-button>`;
+const back = (shell) => html`<ui-button icon class="back" label=${t("Back")} @click=${() => shell.host.back("f")}>${icon("back")}</ui-button>`;
 
 // The middle while the files are shown: the open file, or the way to the first one.
 export function shelfMain(shell) {

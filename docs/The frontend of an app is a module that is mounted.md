@@ -20,10 +20,11 @@ export async function mount(target, host) { … }
 | `signOut()` | ends the session and leaves for the sign-in page; absent where the page around the app offers it |
 | `path()` | the part of the address that belongs to the app, e.g. `customers/c-1a2b3c4d` |
 | `link(path)` | the address of a path, for an `href` |
-| `go(path)` | go there |
+| `go(path, { replace })` | go there; `replace: true` puts it in place of the current entry of the history (a redirect, a switched tab) |
+| `back(path)` | the way back: to the entry before when it is of this app, else to `path` in place of the current one; absent on an older page |
 | `onPath(changed)` | call `changed` when the path changes |
 
-The app's own page is then a few lines that call `mount` with the address after `#` as path.
+The app's own page is then a few lines that call `mount` with the address after `#` as path. In the dashboard the path is the address below the app's name, with a way back ([[Every place of the dashboard is a path with a way back]]).
 
 ## Light and dark
 

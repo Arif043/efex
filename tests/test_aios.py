@@ -117,6 +117,8 @@ class TestRoot(AiosBase):
         self.assertIn("--name", self.run_cli("add", str(other), "b", "--name", "notes")[2])
         self.assertEqual((self.root / "_skills" / "other").exists(), False)  # nothing comes in when the app is refused
         self.assertIn("No app 'other'", self.run_cli("ask", "other", "Do it")[2])
+        self.assertIn("taken by the host's own addresses", self.run_cli("add", str(other), "b", "--name", "api")[2])
+        self.assertEqual((self.root / "_skills" / "api").exists(), False)  # its place on the dashboard would be /api/
 
     def test_context_and_view_describe_the_apps(self):
         self.run_cli("init")

@@ -93,7 +93,7 @@ export class AiosFiles extends Page {
     const file = (entry) => html`<ui-row press label=${spoken(entry.title)} detail=${[sized(entry.size), entry.modified].filter(Boolean).join(" · ")}
       @click=${() => this.open(entry)}>${lead(icon("file"))}</ui-row>`;
     const empty = !folders.length && !files.length;
-    return html`<a class="up" role="link" tabindex="0" @click=${() => this.host.go(up)} @keydown=${entered}>${icon("back")}${folder ? app.title : t("Files")}</a>
+    return html`<a class="up" role="link" tabindex="0" @click=${() => this.host.back(up)} @keydown=${entered}>${icon("back")}${folder ? app.title : t("Files")}</a>
       <h1>${folder ? titles.get(`${app.name}/${folder}`) || folder : app.title}</h1>
       ${empty ? html`<ui-empty heading=${t("Nothing here.")}></ui-empty>` : html`<ui-group>${folders.map(into)}${files.map(file)}</ui-group>`}`;
   }

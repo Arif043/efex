@@ -16,6 +16,9 @@ FILE = "aios.json"
 FOLDER = "_skills"  # the skills of the root, one folder each (skills.py): nothing outside it is served
 MARKERS = (FILE,)  # what marks a root for an agent that looks for the folder its instructions begin in
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
+# The first parts of the host's own addresses: an app's name is the first part of its place on the dashboard
+# (/<name>/…), so it must not be one of them (web/static/js/router.js keeps the same list).
+RESERVED = ("api", "apps", "auth", "changes", "health", "hooks", "img", "js", "kit", "login", "spotlight", "ui")
 
 
 class RootError(Exception):
@@ -34,6 +37,8 @@ class Mount:
     def __post_init__(self) -> None:
         if not NAME.fullmatch(self.name):
             raise RootError(f"App name '{self.name}' invalid: lower case letters, digits and hyphens")
+        if self.name in RESERVED:
+            raise RootError(f"App name '{self.name}' is taken by the host's own addresses: {', '.join(RESERVED)}")
 
     def stored(self) -> dict:
         """As the file keeps it: what is empty is left out."""

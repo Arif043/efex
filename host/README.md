@@ -244,6 +244,11 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 Read what was chosen from the element: `event.target.value` (`checked` for a switch, `values` for toggles). The
 widgets are no fields of a `<form>`: give each a `name` and read them where the button is pressed.
 
+A row, sidebar item or tile with `href` and the `back` of a page follow their address with `followed` of
+`ui/tokens.js`: in a new tab with ⌘ or Ctrl; otherwise they first fire `ui-open` on `window`
+(`detail: { href, back }`, cancelable), so a page that routes itself, like the dashboard, takes the address
+without loading anything; if nobody cancels it, the address is loaded.
+
 `--ui-accent` colours links, marks and what is chosen; `--ui-fill` is the same hue where white words stand on it,
 dark enough in both schemes for them to be read. An app that is no LitElement adopts the tokens into the shadow
 root it draws in: `root.adoptedStyleSheets = [...root.adoptedStyleSheets, tokens.styleSheet]`.
@@ -255,7 +260,7 @@ accent; an app sets neither. The chat marks them too: in its field and in what i
 
 **Spotlight** is on every page of the host that is signed in, without an app doing anything: `kit/session.js` puts
 `<ui-spotlight>` (`ui/spotlight.js`) into the page. ⌘K, Ctrl+K, or `/` where nothing is being typed, opens it; it
-asks `GET /spotlight` and opens an item at its address (on the same page only the part after `#` changes).
+asks `GET /spotlight` and opens an item at its address: a page that routes itself takes it without loading (it cancels `ui-open`, see `followed` in `ui/tokens.js`), on the same page only a part after `#` changes, else the address is loaded.
 Opened while a text field has the cursor, ↩ on a note writes `[[Title]]` there (⌘↩ opens it, ⇧↩ copies the link).
 
 Rules: build from these widgets, not from native controls styled per app. One system, two densities: compact
@@ -287,12 +292,13 @@ export async function mount(target, host) { … }
 | `signOut()` | ends the session and leaves for the sign-in page; absent where the page around the app offers it |
 | `path()` | the part of the address that belongs to the app, e.g. `customers/c-1a2b3c4d` |
 | `link(path)` | the address of a path, for an `href` |
-| `go(path)` | go there |
+| `go(path, { replace })` | go there; `replace: true` puts it in place of the current entry of the history (a redirect, a switched tab) |
+| `back(path)` | the way back: to the entry before when it is of this app, else to `path` in place of the current one; absent on an older page |
 | `onPath(changed)` | call `changed` when the path changes |
 
 The app keeps to its element: no access to `document.body`, no events on `window`, stored choices under a
 key that begins with `base`. Its own page is then a few lines that call `mount` with the address after `#`
-as path.
+as path; a page that hosts it may hand it a path of its own, as the dashboard does with real paths (`/<app>/…`).
 
 Known limit: the app's media queries follow the window, not the element it stands in.
 

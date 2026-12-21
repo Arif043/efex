@@ -77,7 +77,7 @@ const group = (title, rows) => html`<ui-group heading=${t(title)}>${rows}</ui-gr
 const to = (shell, entry) => html`<ui-row label=${entry.title} href=${shell.host.link(`n/${entry.id}`)}></ui-row>`;
 
 function beside(shell, note) {
-  const remove = async () => { if (await sure(shell, t("Remove this note?"), { detail: t("Links to it will lead to nothing."), yes: t("Remove"), no: t("Cancel"), bad: true }) && await shell.run("note-remove", [note.id]) !== false) shell.host.go(""); };
+  const remove = async () => { if (await sure(shell, t("Remove this note?"), { detail: t("Links to it will lead to nothing."), yes: t("Remove"), no: t("Cancel"), bad: true }) && await shell.run("note-remove", [note.id]) !== false) shell.host.back(""); };
   const unwritten = note.missing.map((title) => html`<ui-row press label=${title} detail=${t("Not written yet")} @click=${() => shell.create(title)}><span slot="lead">${icon("plus")}</span></ui-row>`);
   const where = html`<ui-row label=${t("Folder")}><ui-select label=${t("Folder")} .options=${places(shell)} .value=${note.folder}
     @change=${(event) => shell.run("note-move", [note.id], { to: event.target.value })}></ui-select></ui-row>`;
@@ -114,7 +114,7 @@ function everything(shell) {
 function bar(shell, note) {
   const state = note && shell.draft.id === note.id ? shell.draft.state : "saved";
   const said = note && shell.mode === "write" ? html`<small class="state ${state}" role="status">${t(state === "saved" ? "saved" : state === "saving" ? "saving" : "not saved")}</small>` : html`<span></span>`;
-  return html`<header class="bar"><ui-button icon class="back" label=${t("Back")} @click=${() => shell.host.go("")}>${icon("back")}</ui-button>${modes(shell)}
+  return html`<header class="bar"><ui-button icon class="back" label=${t("Back")} @click=${() => shell.host.back("")}>${icon("back")}</ui-button>${modes(shell)}
     <span class="tools">${said}${chatButton(shell)}</span></header>`;
 }
 
