@@ -1,0 +1,293 @@
+/* efex product page: Apple's calm (system type, grouped grey, large titles, glass bar)
+   crossed with a playful sticker look (ink outlines, hard offset shadows, marker highlight, ticker). */
+
+:root {
+    color-scheme: light;
+    --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", sans-serif;
+
+    --color-bg: #f5f5f7;
+    --color-surface: #ffffff;
+    --color-ink: #1d1d1f;
+    --color-muted: #515154;
+    --color-line: #d2d2d7;
+    --color-tint: #3b3fcf;
+    --color-tint-soft: #e7e8ff;
+    --color-tint-deep: #2a2fa6;
+    --color-lime: #d4ff3a;
+    --color-lime-deep: #b8e600;
+    --color-peach: #ffc9b5;
+    --color-on-tint: #ffffff;
+    --color-on-ink: #f5f5f7;
+    --color-on-ink-muted: #a1a1a6;
+    --color-glass: rgb(255 255 255 / 72%);
+
+    --text-small: 0.875rem;
+    --text-body: 1.0625rem;
+    --text-lead: clamp(1.1875rem, 1.6vw, 1.5rem);
+    --text-display: clamp(2.75rem, 12vw, 4.5rem);
+    --text-display-wide: clamp(4rem, 5.4vw, 5.5rem);
+    --text-section: clamp(2.25rem, 5vw, 4rem);
+    --text-card: 1.375rem;
+    --text-fact: clamp(2rem, 4vw, 3rem);
+    --text-step: clamp(4rem, 9vw, 6.5rem);
+    --leading-body: 1.5;
+    --leading-display: 0.98;
+    --leading-section: 1.04;
+    --tracking-display: -0.05em;
+    --tracking-section: -0.04em;
+    --tracking-card: -0.02em;
+    --tracking-caps: 0.08em;
+    --weight-regular: 400;
+    --weight-medium: 600;
+    --weight-bold: 700;
+    --weight-heavy: 800;
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-section: clamp(5rem, 10vw, 9rem);
+    --container-max: 76rem;
+    --measure: 44ch;
+
+    --stroke: 2px;
+    --radius-small: 0.875rem;
+    --radius-tile: 22%;
+    --radius-card: 1.75rem;
+    --radius-large: 2.5rem;
+    --radius-pill: 100vmax;
+    --shadow-hard: 6px 6px 0 var(--color-ink);
+    --shadow-hard-small: 3px 3px 0 var(--color-ink);
+    --shadow-hard-hover: 10px 10px 0 var(--color-ink);
+    --shadow-soft: 0 30px 60px -30px rgb(29 29 31 / 35%);
+    --target: 3rem;
+    --focus: 3px solid var(--color-tint);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --duration-fast: 200ms;
+    --duration-ticker: 38s;
+    --duration-float: 6s;
+    --duration-reveal: 700ms;
+    --ease-reveal: cubic-bezier(0.25, 0.4, 0.25, 1);
+    --blur-reveal: 8px;
+}
+
+* { box-sizing: border-box; }
+html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+html.lenis { scroll-behavior: auto; }
+main[tabindex="-1"]:focus, section[tabindex="-1"]:focus { outline: none; }
+body { margin: 0; overflow-wrap: break-word; font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); color: var(--color-ink); background: var(--color-bg); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: var(--focus); outline-offset: 3px; }
+.skip-link { position: fixed; top: var(--space-4); left: var(--space-4); z-index: 20; padding: var(--space-3) var(--space-4); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-pill); background: var(--color-lime); font-weight: var(--weight-bold); transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+.efex-main { overflow-x: clip; }
+.efex-container { width: 100%; max-width: var(--container-max); margin-inline: auto; padding-inline: var(--space-4); }
+
+/* Header: an Apple glass bar with a sticker-style call to action. */
+.efex-header { position: sticky; top: 0; z-index: 10; padding: var(--space-3) var(--space-3) 0; }
+.efex-bar { display: flex; align-items: center; gap: var(--space-2); max-width: var(--container-max); margin-inline: auto; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border: 1px solid rgb(29 29 31 / 10%); border-radius: var(--radius-pill); background: var(--color-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.efex-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target); margin-right: auto; text-decoration: none; font-family: var(--font-display); font-size: 1.375rem; font-weight: var(--weight-heavy); letter-spacing: -0.04em; }
+.efex-brand img { width: 2rem; height: 2rem; border: 1px solid rgb(29 29 31 / 12%); border-radius: 28%; }
+.efex-nav { display: none; }
+.efex-nav a, .efex-back { display: inline-flex; align-items: center; justify-content: center; min-width: var(--target); min-height: var(--target); padding-inline: var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-small); text-decoration: none; color: var(--color-muted); }
+.efex-nav a:hover, .efex-back:hover { color: var(--color-ink); background: rgb(29 29 31 / 6%); }
+
+/* Buttons: pills with an ink outline and a hard shadow that presses in. */
+.efex-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 3.5rem; padding: var(--space-3) var(--space-6); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-pill); background: var(--color-lime); box-shadow: var(--shadow-hard-small); font-weight: var(--weight-bold); text-decoration: none; color: var(--color-ink); transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-spring); }
+.efex-button:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--color-ink); }
+.efex-button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--color-ink); }
+.efex-button-small { min-height: var(--target); padding-inline: var(--space-4); font-size: var(--text-small); }
+.efex-button-ghost { background: var(--color-surface); }
+.efex-button-ink { background: var(--color-ink); color: var(--color-lime); }
+
+/* Hero */
+.efex-hero { display: grid; gap: var(--space-16); align-items: center; padding-block: var(--space-12) var(--space-16); }
+.efex-hero-text { min-width: 0; container-type: inline-size; }
+.efex-pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-pill); background: var(--color-surface); font-size: var(--text-small); font-weight: var(--weight-bold); }
+.efex-dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--color-lime-deep); box-shadow: 0 0 0 3px var(--color-lime); }
+/* A long word of the heading ("Automatisierungen.", about 8.5 times the font size) still fits its column. */
+.efex-hero h1 { margin-top: var(--space-6); font-family: var(--font-display); font-size: min(var(--text-display), 11.2cqi); font-weight: var(--weight-heavy); line-height: var(--leading-display); letter-spacing: var(--tracking-display); overflow-wrap: normal; }
+.efex-marker { padding-inline: 0.06em; background: linear-gradient(transparent 52%, var(--color-lime) 52%, var(--color-lime) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.efex-lead { max-width: var(--measure); margin-top: var(--space-8); font-size: var(--text-lead); line-height: 1.4; color: var(--color-muted); }
+.efex-sublead { margin-top: var(--space-4); font-size: var(--text-lead); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
+.efex-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-8); }
+
+.efex-stage { position: relative; min-width: 0; padding: var(--space-8) var(--space-2); }
+/* The real dashboard of the demo (a screenshot of the café's home screen) in an ink frame like the demo below. */
+.efex-shot { max-width: 40rem; margin: 0 auto; overflow: hidden; border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-card); background: #0b1026; box-shadow: var(--shadow-hard), var(--shadow-soft); }
+.efex-shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.efex-sticker { position: absolute; z-index: 1; padding: var(--space-2) var(--space-4); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-pill); box-shadow: var(--shadow-hard-small); font-size: var(--text-small); font-weight: var(--weight-heavy); white-space: nowrap; }
+.efex-sticker-local { top: 0; left: 0; background: var(--color-lime); transform: rotate(-8deg); }
+/* On a phone the second sticker hangs below the frame, so it leaves the assistant in the dock visible. */
+.efex-sticker-agents { right: 0; bottom: calc(-1 * var(--space-3)); background: var(--color-peach); transform: rotate(6deg); }
+/* The sparkle sits on the frame's top edge, not on the dark picture where it would vanish. */
+.efex-sparkle { position: absolute; top: 0; right: 4%; width: 2.75rem; height: 2.75rem; background: var(--color-ink); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+
+/* Ticker: a tilted ink band, like a meme-coin price strip. */
+.efex-ticker { overflow: hidden; margin-block: var(--space-8); border-block: var(--stroke) solid var(--color-ink); background: var(--color-ink); color: var(--color-lime); transform: rotate(-2deg) scale(1.04); }
+.efex-ticker-track { display: flex; width: max-content; animation: efex-ticker var(--duration-ticker) linear infinite; }
+.efex-ticker span { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-8); font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 2rem); font-weight: var(--weight-heavy); letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+.efex-ticker span::after { content: ""; width: 1.25rem; height: 1.25rem; background: currentColor; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+@keyframes efex-ticker { to { transform: translateX(-50%); } }
+
+/* Sections */
+.efex-section { padding-block: var(--space-section) 0; }
+.efex-heading { max-width: 48rem; margin-bottom: var(--space-12); }
+.efex-eyebrow { margin-bottom: var(--space-4); font-size: var(--text-small); font-weight: var(--weight-bold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-tint); }
+.efex-heading h2, .efex-cta h2 { font-family: var(--font-display); font-size: var(--text-section); font-weight: var(--weight-heavy); line-height: var(--leading-section); letter-spacing: var(--tracking-section); }
+.efex-heading > p:last-child:not(.efex-eyebrow) { max-width: var(--measure); margin-top: var(--space-6); font-size: var(--text-lead); line-height: 1.4; color: var(--color-muted); }
+
+.efex-grid { display: grid; gap: var(--space-6); }
+.efex-card { display: flex; flex-direction: column; min-width: 0; padding: var(--space-6); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-hard); transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-spring); }
+.efex-card:hover { transform: translate(-4px, -4px); box-shadow: var(--shadow-hard-hover); }
+.efex-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-8); }
+.efex-card-top img { width: 3.5rem; border-radius: var(--radius-tile); }
+.efex-tag { padding: var(--space-1) var(--space-3); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-pill); font-size: 0.8125rem; font-weight: var(--weight-bold); }
+.efex-card h3, .efex-call h3, .efex-steps h3 { font-family: var(--font-display); font-size: var(--text-card); font-weight: var(--weight-bold); line-height: 1.15; letter-spacing: var(--tracking-card); }
+.efex-card p { margin-top: var(--space-3); color: var(--color-muted); }
+.efex-card:nth-child(2) { background: var(--color-tint); color: var(--color-on-tint); }
+.efex-card:nth-child(2) p { color: var(--color-tint-soft); }
+.efex-card:nth-child(2) .efex-tag { border-color: var(--color-on-tint); }
+.efex-card:nth-child(5) { background: var(--color-lime); }
+.efex-card:nth-child(5) p { color: var(--color-ink); }
+
+.efex-call { display: grid; gap: var(--space-8); align-items: center; margin-top: var(--space-8); padding: var(--space-8) var(--space-6); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-card); background: var(--color-peach); box-shadow: var(--shadow-hard); }
+.efex-call h3 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.05; letter-spacing: var(--tracking-section); }
+.efex-call p:last-child { max-width: var(--measure); margin-top: var(--space-4); }
+.efex-call .efex-eyebrow { color: var(--color-ink); }
+.efex-ring { position: relative; display: grid; place-items: center; width: 9rem; height: 9rem; margin-inline: auto; }
+.efex-ring img { position: relative; width: 5rem; border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-tile); box-shadow: var(--shadow-hard-small); }
+.efex-ring span { position: absolute; inset: 0; border: var(--stroke) solid var(--color-ink); border-radius: 50%; animation: efex-ring 2.4s ease-out infinite; }
+.efex-ring span:nth-child(2) { animation-delay: 1.2s; }
+@keyframes efex-ring { from { transform: scale(0.55); opacity: 1; } to { transform: scale(1.1); opacity: 0; } }
+
+.efex-steps { display: grid; gap: var(--space-6); counter-reset: step; }
+.efex-steps li { min-width: 0; padding: var(--space-6); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 1px 0 var(--color-line); }
+.efex-step-number { display: block; margin-bottom: var(--space-6); font-family: var(--font-display); font-size: var(--text-step); font-weight: var(--weight-heavy); line-height: 0.9; letter-spacing: var(--tracking-display); color: transparent; -webkit-text-stroke: var(--stroke) var(--color-ink); }
+.efex-steps li:nth-child(2) .efex-step-number { color: var(--color-lime); }
+.efex-steps p { margin-top: var(--space-3); color: var(--color-muted); }
+
+/* Local: Apple's dark product band. */
+/* Demo: a picture of the dashboard in a sticker frame; started, the real demo takes its place in the same frame. */
+.efex-demo { position: relative; overflow: hidden; border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-card); background: #0b1026; box-shadow: var(--shadow-hard), var(--shadow-soft); }
+.efex-demo-shot { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.efex-demo-start { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6); border-top: var(--stroke) solid var(--color-ink); background: var(--color-surface); }
+.efex-demo-note { max-width: var(--measure); font-size: var(--text-small); color: var(--color-muted); }
+.efex-demo-frame { display: block; width: 100%; height: min(85svh, 50rem); border: 0; background: #0b1026; }
+.efex-demo.is-live .efex-demo-shot, .efex-demo.is-live .efex-demo-start { display: none; }
+.efex-demo-links { margin-top: var(--space-4); }
+.efex-demo-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target); font-weight: var(--weight-bold); color: var(--color-tint); }
+.efex-demo-link:hover { color: var(--color-tint-deep); }
+
+.efex-local { margin-top: var(--space-section); padding-block: var(--space-section); background: var(--color-ink); color: var(--color-on-ink); }
+.efex-local .efex-eyebrow { color: var(--color-lime); }
+.efex-local h2 span { color: var(--color-lime); }
+.efex-local .efex-heading > p:last-child { color: var(--color-on-ink-muted); }
+.efex-facts { display: grid; gap: var(--space-4); }
+.efex-facts div { padding: var(--space-6); border: 1px solid rgb(245 245 247 / 18%); border-radius: var(--radius-card); background: rgb(245 245 247 / 6%); }
+.efex-facts dt { font-family: var(--font-display); font-size: var(--text-fact); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-section); color: var(--color-lime); }
+.efex-facts dd { margin-top: var(--space-2); color: var(--color-on-ink-muted); }
+.efex-stack { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-12); }
+.efex-stack p { font-weight: var(--weight-bold); }
+.efex-stack ul { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.efex-stack li { padding: var(--space-2) var(--space-4); border: var(--stroke) solid var(--color-on-ink); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: var(--weight-bold); }
+.efex-stack li:nth-child(3n + 1) { background: var(--color-lime); border-color: var(--color-lime); color: var(--color-ink); }
+
+/* FAQ: grouped inset list, as in iOS settings. */
+.efex-faq { display: grid; gap: var(--space-8); }
+.efex-faq .efex-heading { margin-bottom: 0; }
+.efex-faq-list { align-self: start; overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); }
+.efex-faq-list details + details { border-top: 1px solid var(--color-line); }
+.efex-faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 3.75rem; padding: var(--space-4) var(--space-6); font-weight: var(--weight-medium); cursor: pointer; list-style: none; }
+.efex-faq-list summary::-webkit-details-marker { display: none; }
+.efex-faq-list summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border: var(--stroke) solid var(--color-ink); border-radius: 50%; font-size: 1.25rem; line-height: 1; transition: transform var(--duration-fast) var(--ease-spring), background var(--duration-fast); }
+.efex-faq-list details[open] summary::after { background: var(--color-lime); transform: rotate(45deg); }
+.efex-faq-list summary:hover { background: rgb(29 29 31 / 3%); }
+.efex-faq-list details > p { max-width: 60ch; padding: 0 var(--space-6) var(--space-6); color: var(--color-muted); }
+
+/* Call to action */
+.efex-cta-wrap { padding-block: var(--space-section); }
+.efex-cta { position: relative; overflow: hidden; display: grid; gap: var(--space-8); padding: var(--space-12) var(--space-6); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-large); background: var(--color-lime); box-shadow: var(--shadow-hard); }
+.efex-cta > div { position: relative; z-index: 1; min-width: 0; }
+.efex-cta .efex-eyebrow { color: var(--color-ink); }
+.efex-cta h2 { max-width: 14ch; font-size: clamp(2.5rem, 6.4vw, 5.5rem); }
+.efex-cta > div:first-child > p:last-child { max-width: var(--measure); margin-top: var(--space-6); font-size: var(--text-lead); line-height: 1.4; }
+.efex-cta .efex-actions { margin-top: 0; }
+.efex-mail { display: inline-flex; align-items: center; min-height: var(--target); font-weight: var(--weight-bold); text-underline-offset: 0.25em; text-decoration-thickness: 2px; }
+.efex-cta-mark { position: absolute; right: 0.25rem; bottom: -1.5rem; width: 7.5rem; border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-tile); box-shadow: var(--shadow-hard-small); transform: rotate(12deg); }
+
+.efex-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-8); padding-block: var(--space-6) var(--space-8); border-top: 1px solid var(--color-line); }
+.efex-footer p { font-weight: var(--weight-heavy); letter-spacing: -0.02em; }
+.efex-footer p span { display: block; font-size: var(--text-small); font-weight: var(--weight-regular); letter-spacing: normal; color: var(--color-muted); }
+.efex-footer nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.efex-footer-link { display: inline-flex; align-items: center; justify-content: center; min-width: var(--target); min-height: var(--target); font-size: var(--text-small); color: var(--color-muted); }
+
+@media (min-width: 48rem) {
+    .efex-container { padding-inline: var(--space-8); }
+    .efex-header { padding: var(--space-3) var(--space-6) 0; }
+    .efex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .efex-call { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-12); }
+    .efex-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .efex-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .efex-faq { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-12); }
+    .efex-cta { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; padding: var(--space-16) var(--space-12); }
+    .efex-cta .efex-actions { flex-direction: column; align-items: flex-start; padding-bottom: 6rem; }
+    .efex-cta-mark { width: 12rem; right: 1.5rem; bottom: -2rem; }
+    .efex-demo-start { position: absolute; inset: auto 0 0; justify-items: center; padding: var(--space-16) var(--space-6) var(--space-8); border-top: 0; background: linear-gradient(to top, rgb(11 16 38 / 92%) 35%, rgb(11 16 38 / 0%)); text-align: center; }
+    .efex-demo-note { color: var(--color-on-ink); }
+    .efex-sticker-agents { bottom: var(--space-4); }
+}
+@media (min-width: 64rem) {
+    .efex-nav { display: flex; gap: var(--space-1); margin-inline: auto; }
+    .efex-brand { margin-right: 0; }
+    .efex-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); padding-block: var(--space-16) var(--space-12); }
+    .efex-hero h1 { font-size: min(var(--text-display-wide), 11.2cqi); }
+    .efex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .efex-sticker-local { left: -1rem; }
+}
+@media (hover: none) { .efex-card:hover, .efex-button:hover { transform: none; } .efex-card:hover { box-shadow: var(--shadow-hard); } .efex-button:hover { box-shadow: var(--shadow-hard-small); } }
+@media (prefers-reduced-motion: no-preference) {
+    .efex-sticker-local { animation: efex-float var(--duration-float) ease-in-out infinite; }
+    .efex-sticker-agents { animation: efex-float var(--duration-float) ease-in-out -3s infinite; }
+    .efex-sparkle { animation: efex-spin 14s linear infinite; }
+}
+/* Scroll effects as on the homepage: blur-in reveals, a progress line under the bar, a receding hero. */
+.efex-progress { display: none; }
+.reveal:not(.is-visible) { opacity: 0; }
+.reveal.is-visible { animation: efex-blur-in var(--duration-reveal) var(--ease-reveal) var(--reveal-delay, 0ms) backwards; }
+@keyframes efex-blur-in { from { opacity: 0; translate: 0 var(--space-6); filter: blur(var(--blur-reveal)); } }
+@media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        .efex-bar { position: relative; }
+        .efex-progress { display: block; position: absolute; inset: auto 1.5rem -1px; height: 3px; border-radius: var(--radius-pill); background: var(--color-tint); transform-origin: 0 50%; animation: efex-progress auto linear; animation-timeline: scroll(root); }
+        .efex-hero { animation: efex-recede auto linear forwards; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+        .efex-cta { transform-origin: 50% 100%; animation: efex-curtain auto linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+        @keyframes efex-progress { from { transform: scaleX(0); } }
+        @keyframes efex-recede { to { opacity: 0; scale: 0.96; } }
+        @keyframes efex-curtain { from { scale: 0.92; } }
+    }
+}
+@keyframes efex-float { 50% { translate: 0 -8px; } }
+@keyframes efex-spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .efex-ticker-track, .efex-ring span { animation: none; }
+    .efex-ring span:nth-child(2) { display: none; }
+    .efex-button, .efex-card, .efex-faq-list summary::after { transition: none; }
+}
+
+/* The page on GitHub Pages: the way to the quick start below the steps, and the privacy page. */
+.efex-start-actions { margin-top: var(--space-8); }
+.efex-legal { max-width: 44rem; padding-block: var(--space-16); }
+.efex-legal h1 { font-family: var(--font-display); font-size: var(--text-section); font-weight: var(--weight-heavy); line-height: var(--leading-section); letter-spacing: var(--tracking-section); }
+.efex-legal h2 { margin-top: var(--space-12); font-family: var(--font-display); font-size: var(--text-card); font-weight: var(--weight-bold); }
+.efex-legal p, .efex-legal li { margin-top: var(--space-4); color: var(--color-muted); }
+.efex-legal a { color: inherit; }

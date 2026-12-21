@@ -1,0 +1,62 @@
+name: Pages
+
+# The website of efex on GitHub Pages: the page in site/ and, in demo/, the dashboard's demo built from this
+# commit. Apps of skills come into the demo only when their repositories can be read: public ones always, private
+# ones with a token in the secret SKILLS_TOKEN (read access to their contents).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  SKILLS: Arif043/crm-skill Arif043/kanban-skill Arif043/documents-skill
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Skills of the demo
+        env:
+          TOKEN: ${{ secrets.SKILLS_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/skills"
+          for repo in $SKILLS; do
+            url="https://github.com/$repo.git"
+            [ -n "$TOKEN" ] && url="https://x-access-token:$TOKEN@github.com/$repo.git"
+            if git clone --quiet --depth 1 "$url" "$RUNNER_TEMP/skills/${repo#*/}" 2>/dev/null; then
+              echo "--app $RUNNER_TEMP/skills/${repo#*/}" >> "$RUNNER_TEMP/apps"
+            else
+              echo "::notice::$repo cannot be read, the demo goes without it"
+            fi
+          done
+          touch "$RUNNER_TEMP/apps"
+      - name: Build
+        run: |
+          mkdir -p _site
+          cp -R site/. _site/
+          uv run --python 3.14 --with-requirements requirements.txt python demo/build.py --out _site/demo $(cat "$RUNNER_TEMP/apps")
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
