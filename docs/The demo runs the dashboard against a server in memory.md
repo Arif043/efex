@@ -4,7 +4,8 @@
 
 Part of: [[The dashboard]]
 
-`python3 demo/build.py --out <folder>` makes it:
+`python3 demo/build.py --out <folder> [--app <skill> …]` makes it. Run it with the requirements
+(`uv run --with-requirements requirements.txt python demo/build.py …`): the café's workspace needs `cryptography`.
 
 - **The café.** `demo/seed.py` makes a workspace with the same commands a person or an agent would use: notes in folders, linked as the Zettelkasten wants them, files of the context, automations, and in the inbox an approval and a notice. Everything in it is made up; the notes are written by one of the café.
 - **What the host would show.** The build reads the café with the views the host serves (`view apps`, `view notes`, `view note <id>`, …) into `demo/data.json`, keyed by the address below `api/`. The folder of the workspace is shown as `~/Workspaces/Café Lindenblatt`; the build refuses data that names this computer, its user or its temporary folder.
