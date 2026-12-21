@@ -1,8 +1,8 @@
 """The past of the notes: every change of a note is kept as a version, so it can be seen and taken back.
 
 The folder of the notes is a Git repository of its own, made the first time something is kept. Nothing leaves this
-computer: it has no remote. Whoever changes a note through aios leaves a version with who it was and what was
-done; what somebody changed with an editor is kept as a version of its own the next time aios looks.
+computer: it has no remote. Whoever changes a note through efex leaves a version with who it was and what was
+done; what somebody changed with an editor is kept as a version of its own the next time efex looks.
 Typing in the dashboard saves again and again: saves of one note by one person are one version for as long as
 they follow each other within a minute, and for five minutes at the most. A pause, or a long stretch of writing,
 begins a new version.
@@ -15,7 +15,7 @@ import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
 
-OUTSIDE = "outside"          # who changed something without aios: an editor, another program
+OUTSIDE = "outside"          # who changed something without efex: an editor, another program
 AGENT = "agent"              # the agent of the workspace
 PAUSE = timedelta(minutes=1)    # a save that comes later than this after the last one begins a new version
 LONGEST = timedelta(minutes=5)  # and so does one that comes later than this after the version began
@@ -28,8 +28,8 @@ class History:
     def __init__(self, folder: Path) -> None:
         self._folder = folder
 
-    def _git(self, *args: str, who: str = "aios") -> subprocess.CompletedProcess:
-        identity = ["-c", f"user.name={who}", "-c", "user.email=aios@localhost", "-c", "core.quotepath=false", "-c", "commit.gpgsign=false"]
+    def _git(self, *args: str, who: str = "efex") -> subprocess.CompletedProcess:
+        identity = ["-c", f"user.name={who}", "-c", "user.email=efex@localhost", "-c", "core.quotepath=false", "-c", "commit.gpgsign=false"]
         return subprocess.run(["git", *identity, *args], cwd=self._folder, capture_output=True, text=True, check=False)
 
     def ready(self) -> bool:
@@ -60,7 +60,7 @@ class History:
         if self._git("diff", "--cached", "--quiet").returncode == 0:
             return False
         more = ["--amend", "--no-edit"] if self._joins(what, who) else ["--message", what]  # its beginning stays the version's time
-        return self._git("commit", "--quiet", f"--author={who} <aios@localhost>", *more, who=who).returncode == 0
+        return self._git("commit", "--quiet", f"--author={who} <efex@localhost>", *more, who=who).returncode == 0
 
     def of(self, path: str) -> list[dict]:
         """The versions of the note that lies at this path now, the newest first, also from before it was renamed

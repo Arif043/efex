@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""aios: compose skills into one workspace and serve it. From Python 3.9, with the standard library only; the vault alone needs requirements.txt.
+"""efex: compose skills into one workspace and serve it. From Python 3.9, with the standard library only; the vault alone needs requirements.txt.
 
-Root: --root, otherwise $AIOS_DIR, otherwise the current folder.
+Root: --root, otherwise $EFEX_DIR, otherwise the current folder.
 A call without a command shows the help.
 """
 from __future__ import annotations
@@ -172,14 +172,14 @@ def _options(name: str, p: argparse.ArgumentParser) -> None:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="aios.py", description="Compose skills into one workspace.",
-                                epilog="Every command has its own help with an example: aios.py <command> --help.")
-    p.add_argument("--root", type=Path, default=None, help="folder of the root, default $AIOS_DIR, else the current folder")
+    p = argparse.ArgumentParser(prog="efex.py", description="Compose skills into one workspace.",
+                                epilog="Every command has its own help with an example: efex.py <command> --help.")
+    p.add_argument("--root", type=Path, default=None, help="folder of the root, default $EFEX_DIR, else the current folder")
     sub = p.add_subparsers(dest="command", metavar="<command>")
     for name, (summary, example, fn) in GUIDE.items():
         child = sub.add_parser(name, help=summary, description=summary[:1].upper() + summary[1:] + ".",
                                formatter_class=argparse.RawDescriptionHelpFormatter,
-                               epilog=f"example:\n  aios.py {example}\n\nmore: {HOME / 'README.md'}")
+                               epilog=f"example:\n  efex.py {example}\n\nmore: {HOME / 'README.md'}")
         _options(name, child)
         child.set_defaults(fn=fn)
     return p
@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.command:
         p.print_help()
         return 0
-    folder = (args.root or Path(os.environ.get("AIOS_DIR") or Path.cwd())).expanduser().resolve()
+    folder = (args.root or Path(os.environ.get("EFEX_DIR") or os.environ.get("AIOS_DIR") or Path.cwd())).expanduser().resolve()
     try:
         commands.upgraded(Root(folder))
         args.fn(Root(folder), args)

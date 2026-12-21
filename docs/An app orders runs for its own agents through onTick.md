@@ -4,7 +4,7 @@
 
 Part of: [[The host]]
 
-Two kinds of automation meet in a host. What whoever composes the apps sets up starts *their* agent on an event of an app; in aios that is the app "Automations" (see [[An automation is a trigger, a prompt and a mode]]). What an app does by itself, on a schedule or on something that happened in it, is done by the app's *own* agents, ordered through its lifecycle.
+Two kinds of automation meet in a host. What whoever composes the apps sets up starts *their* agent on an event of an app; in efex that is the app "Automations" (see [[An automation is a trigger, a prompt and a mode]]). What an app does by itself, on a schedule or on something that happened in it, is done by the app's *own* agents, ordered through its lifecycle.
 
 ## The order
 

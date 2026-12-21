@@ -1,7 +1,7 @@
 // The app "Files": what the apps keep as files, in one place. Every app that has files is a place at the
 // top, as in the files app of a phone. A file is a document someone put into an app; it is shown here and
 // never made or changed. A text an app works with lies in its database and is no file. It is the element
-// <aios-files>, which asks each app itself for what it keeps.
+// <efex-files>, which asks each app itself for what it keeps.
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { Page } from "./page.js";
 import { iconStyles, pageStyles } from "./styles-page.js";
@@ -36,7 +36,7 @@ function body(doc) {
   return html`<pre>${doc.text}</pre>${doc.cut ? html`<p class="foot">${t("Only the beginning is shown.")}</p>` : nothing}`;
 }
 
-export class AiosFiles extends Page {
+export class EfexFiles extends Page {
   // apps: the apps of the workspace. path: the address, "_files[/app[/folder]]". shelf: the place that was read. doc: the file that is open.
   static properties = { ...Page.properties, apps: { attribute: false }, path: {}, shelf: { state: true }, doc: { state: true } };
   static styles = [pageStyles, iconStyles, shelfStyles];
@@ -105,4 +105,4 @@ export class AiosFiles extends Page {
   }
 }
 
-if (!customElements.get("aios-files")) customElements.define("aios-files", AiosFiles);
+if (!customElements.get("efex-files")) customElements.define("efex-files", EfexFiles);

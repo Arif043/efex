@@ -1,19 +1,19 @@
-# systemd unit for a host. Copy to /etc/systemd/system/aios.service, adjust the four
-# marked lines, then: systemctl daemon-reload && systemctl enable --now aios
+# systemd unit for a host. Copy to /etc/systemd/system/efex.service, adjust the four
+# marked lines, then: systemctl daemon-reload && systemctl enable --now efex
 [Unit]
-Description=aios workspace
+Description=efex workspace
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 # 1: the user the agents run as. Its home holds the sign-in of Claude Code and Codex. Never root.
-User=aios
-# 2: the folder of aios
-WorkingDirectory=/home/aios/aios
+User=efex
+# 2: the folder of efex
+WorkingDirectory=/home/efex/efex
 # 3: the keys of the agents, one per line (ANTHROPIC_API_KEY=..., OPENAI_API_KEY=...), readable by that user only
-EnvironmentFile=/home/aios/agents.env
+EnvironmentFile=/home/efex/agents.env
 # 4: the root folder and the public name
-ExecStart=/home/aios/aios/.venv/bin/python scripts/aios.py --root /home/aios/workspace web --public-name os.example.com
+ExecStart=/home/efex/efex/.venv/bin/python scripts/efex.py --root /home/efex/workspace web --public-name os.example.com
 Restart=on-failure
 RestartSec=3
 # A stop lets running agents end and tells the apps that the host is gone.

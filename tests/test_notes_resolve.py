@@ -57,7 +57,7 @@ class TestHanded(unittest.TestCase):
     def test_a_value_the_composer_adds_reaches_the_app_and_without_it_the_default(self):
         with tempfile.TemporaryDirectory() as raw:
             folder = Path(raw)
-            self.assertIn('--notes=["aios", "note-resolve"]', self.mounted(folder, {"notes": '["aios", "note-resolve"]'}))
+            self.assertIn('--notes=["efex", "note-resolve"]', self.mounted(folder, {"notes": '["efex", "note-resolve"]'}))
             self.assertEqual(self.mounted(folder, {}), "subscribe|--notes=")
 
 

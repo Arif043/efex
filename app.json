@@ -1,15 +1,15 @@
 {
-  "name": "aios",
+  "name": "efex",
   "title": "Workspace",
   "description": "Composes skills into one workspace: knows every app, hands tasks to their agents, connects their results, and keeps the context they share: notes and files.",
   "icon": "grid",
   "cli": [
     "python",
-    "scripts/aios.py"
+    "scripts/efex.py"
   ],
   "workdir": {
     "option": "--root",
-    "env": "AIOS_DIR"
+    "env": "EFEX_DIR"
   },
   "static": "web/static",
   "frontend": {

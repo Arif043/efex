@@ -31,6 +31,6 @@ commands, and what the app does with an added file is the app's own. That keeps 
 
 - [[The host reaches a skill only through its command line]] — the same rule for every other call
 - [[Routes map addresses under api to commands]] — a `file` route hands a file back the same way
-- [[Files of the context are kept as they came, without versions]] — aios's own use of `files`, with `add`, for the context
+- [[Files of the context are kept as they came, without versions]] — efex's own use of `files`, with `add`, for the context
 
 Source: host/README.md, "Files: what an app keeps, shown in one place"; host/shelf.py; app.json (`files`)

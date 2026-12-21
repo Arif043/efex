@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 from datetime import datetime
 
-from test_aios import AiosBase
+from test_efex import EfexBase
 from test_desk import DeskBase
 
 from automations import Automation, from_stored
@@ -65,13 +65,13 @@ class TestCron(DeskBase):
         self.assertEqual(clock.due([morning], thursday.replace(day=20)), [])  # changed or made anew: its times count from now
 
 
-class TestScheduleCommand(AiosBase):
+class TestScheduleCommand(EfexBase):
     def test_an_automation_starts_by_events_by_the_clock_or_by_hand(self):
         self.run_cli("init")
         self.assertEqual(self.run_cli("automation-add", "--title", "Morning plan", "--at", "08:00", "--days", "mo-fr", "--prompt", "Plan the day {date}", "--mode", "auto")[0], 0)
         self.assertEqual(self.run_cli("automation-add", "--name", "look", "--every", "2h", "--cron", "30 6 * * 0; 0 12 1 * *", "--prompt", "Look")[0], 0)
         self.assertEqual(self.run_cli("automation-add", "--name", "by-hand", "--prompt", "Tidy up", "--paused")[0], 0)
-        stored = json.loads((self.root / "aios.json").read_text())["automations"]
+        stored = json.loads((self.root / "efex.json").read_text())["automations"]
         self.assertEqual([(entry["name"], entry["title"], entry["on"], entry["cron"], entry["paused"]) for entry in stored],
                          [("morning-plan", "Morning plan", [], ["0 8 * * 1,2,3,4,5"], False),
                           ("look", "", [], ["30 6 * * 0", "0 12 1 * *", "0 */2 * * *"], False), ("by-hand", "", [], [], True)])
@@ -87,9 +87,9 @@ class TestScheduleCommand(AiosBase):
         self.run_cli("init")
         self.run_cli("automation-add", "--name", "tidy", "--title", "Tidy", "--prompt", "Tidy up on {date}")
         self.assertIn("paused", self.run_cli("automation-pause", "tidy")[1])
-        self.assertTrue(json.loads((self.root / "aios.json").read_text())["automations"][0]["paused"])
+        self.assertTrue(json.loads((self.root / "efex.json").read_text())["automations"][0]["paused"])
         self.run_cli("automation-resume", "tidy")
-        self.assertFalse(json.loads((self.root / "aios.json").read_text())["automations"][0]["paused"])
+        self.assertFalse(json.loads((self.root / "efex.json").read_text())["automations"][0]["paused"])
         self.assertEqual(self.run_cli("automation-run", "tidy")[0], 0)
         item = json.loads(self.run_cli("view", "inbox")[1])
         self.assertEqual(item["items"], [])  # approved already: it waits for the agent, not for the user
@@ -100,13 +100,13 @@ class TestScheduleCommand(AiosBase):
         from unittest import mock
         self.run_cli("init")
         self.run_cli("automation-add", "--name", "calling", "--prompt", "Call me when a customer is added")
-        before = (self.root / "aios.json").read_text()
+        before = (self.root / "efex.json").read_text()
         with mock.patch.dict(os.environ, {"HOST_CHAT": "run-5"}):  # a command of the agent in a run
             for command in (["automation-add", "--name", "calling", "--prompt", "Something else"], ["automation-remove", "calling"],
                             ["automation-pause", "calling"], ["automation-resume", "calling"], ["automation-run", "calling"]):
                 code, _, err = self.run_cli(*command)
                 self.assertEqual((code, "changes no automation" in err), (2, True), command)
             self.assertEqual(self.run_cli("automations")[0], 0)  # looking is allowed
-        self.assertEqual((self.root / "aios.json").read_text(), before)
+        self.assertEqual((self.root / "efex.json").read_text(), before)
         with mock.patch.dict(os.environ, {"HOST_CHAT": "c-1"}):  # in a chat a person asked for it
             self.assertEqual(self.run_cli("automation-pause", "calling")[0], 0)

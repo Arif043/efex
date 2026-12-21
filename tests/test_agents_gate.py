@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path as _Path
 
-sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of aios: host
+sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of efex: host
 from host.agents.fakes import FakeAgent, FakeProcess, StayingAgent
 from test_agents_chat import ChatBase
 

@@ -12,7 +12,7 @@ HOME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOME / "scripts"))
 sys.path.insert(0, str(HOME / "lib"))
 
-import aios  # noqa: E402
+import efex  # noqa: E402
 from desk import Desk, Inbox  # noqa: E402
 from host import HostError, load  # noqa: E402
 from host.widgets import listed, shaped  # noqa: E402
@@ -70,7 +70,7 @@ class TestInboxWidget(unittest.TestCase):
     def cli(self, *args):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(aios.main(["--root", str(self.root), *args]), 0)
+            self.assertEqual(efex.main(["--root", str(self.root), *args]), 0)
         return out.getvalue()
 
     def test_the_workspace_offers_its_inbox_newest_first(self):

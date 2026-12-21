@@ -17,7 +17,7 @@ from vault import EntryName
 from vault_commands import opened
 
 SETTING, ENTRY = "push", "web-push"
-SUBJECT = "mailto:aios@example.com"  # who sends, as a push service asks for it; a root may name another under "subject"
+SUBJECT = "mailto:efex@example.com"  # who sends, as a push service asks for it; a root may name another under "subject"
 EVERY = 10  # seconds between two pushes of a call that rings: each one makes the device sound again
 send: Callable = post  # how a push leaves this computer; a test puts its own here
 
@@ -42,7 +42,7 @@ def _pusher(root: Root) -> Pusher | None:
 
 def _noted(root: Root, failed: list[str]) -> None:
     if failed:
-        Record(Desk(root.folder)).add("aios", "warning", "push", "A push did not arrive: " + "; ".join(failed))
+        Record(Desk(root.folder)).add("efex", "warning", "push", "A push did not arrive: " + "; ".join(failed))
 
 
 class Ringing:

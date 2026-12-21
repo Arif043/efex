@@ -36,4 +36,4 @@ contract: an agent that words its limit differently shows a plain `error` until 
 - [[The agents kit talks to Claude Code, Codex and Pi alike]] — the service and its events
 - [[ask hands a task to the agent of one app]] — where `--agent auto` is the default
 
-Source: host/agents/README.md, "Several agents, used alike" and "Events"; `aios.py ask --help`, `aios.py automation-add --help`
+Source: host/agents/README.md, "Several agents, used alike" and "Events"; `efex.py ask --help`, `efex.py automation-add --help`

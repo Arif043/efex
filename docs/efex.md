@@ -1,12 +1,12 @@
-# aios
+# efex
 
-> aios composes skills into one workspace, a root, and serves it as a dashboard where the apps, their agents and a shared context of notes and files come together.
+> efex composes skills into one workspace, a root, and serves it as a dashboard where the apps, their agents and a shared context of notes and files come together.
 
-A root is a folder that lists skills as apps. Each app works only in its own subfolder and knows nothing of the others; what they share is the context of the root. aios is a program, not a skill: it holds no state of its own, everything of a root lies in the root. A host serves every app through its contract, `app.json`, and the workspace's own agent hands tasks to the agents of the apps.
+A root is a folder that lists skills as apps. Each app works only in its own subfolder and knows nothing of the others; what they share is the context of the root. efex is a program, not a skill: it holds no state of its own, everything of a root lies in the root. A host serves every app through its contract, `app.json`, and the workspace's own agent hands tasks to the agents of the apps.
 
 ## Start here
 
-- [[aios is a composition root, not a platform]] — what aios is and what it is not
+- [[efex is a composition root, not a platform]] — what efex is and what it is not
 - [[A root is a folder that lists skills as apps]] — the folder everything lives in
 - [[Setting up a workspace takes five steps]] — from an empty folder to a running dashboard
 - [[The dashboard has two views and a dock]] — what a person sees

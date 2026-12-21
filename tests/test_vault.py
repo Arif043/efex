@@ -29,7 +29,7 @@ class VaultBase(DeskBase):
         keys = tempfile.TemporaryDirectory()
         self.addCleanup(keys.cleanup)
         self.keys = Path(keys.name)
-        patched = mock.patch.dict(os.environ, {"AIOS_KEYS": keys.name})
+        patched = mock.patch.dict(os.environ, {"EFEX_KEYS": keys.name})
         patched.start()
         self.addCleanup(patched.stop)
 
@@ -47,7 +47,7 @@ class TestVault(VaultBase):
     def test_a_value_is_sealed_in_the_root_and_its_key_lies_elsewhere(self):
         said = self.put()
         self.assertNotIn("secret-key", said)
-        self.assertNotIn(b"secret-key", (self.root.folder / "aios.sqlite").read_bytes())
+        self.assertNotIn(b"secret-key", (self.root.folder / "efex.sqlite").read_bytes())
         self.assertEqual(vault_commands.opened(self.root).get("google-ai"), "secret-key")
         key = self.keys / f"{self.desk.rows('select id from vault_ring')[0]['id']}.key"
         self.assertEqual((stat.S_IMODE(key.stat().st_mode), len(bytes.fromhex(key.read_text().strip()))), (0o600, 32))
@@ -136,8 +136,8 @@ class TestKeyRings(unittest.TestCase):
     def test_the_ring_is_the_keychain_on_a_mac_and_a_file_elsewhere_or_where_told(self):
         with mock.patch("shutil.which", lambda name: "/usr/bin/security"):
             self.assertIsInstance(key_ring({}, "darwin"), Keychain)
-            self.assertIsInstance(key_ring({"AIOS_KEYS": "/keys"}, "darwin"), KeyFile)
-        self.assertEqual(key_ring({"XDG_CONFIG_HOME": "/cfg"}, "linux")._folder, Path("/cfg/aios/keys"))
+            self.assertIsInstance(key_ring({"EFEX_KEYS": "/keys"}, "darwin"), KeyFile)
+        self.assertEqual(key_ring({"XDG_CONFIG_HOME": "/cfg"}, "linux")._folder, Path("/cfg/efex/keys"))
 
     def test_the_keychain_is_told_the_key_as_typed_text_never_as_an_argument(self):
         calls, kept = [], {}
@@ -153,6 +153,29 @@ class TestKeyRings(unittest.TestCase):
         ring.keep("v1", b"\x01" * 32)
         self.assertEqual(ring.read("v1"), b"\x01" * 32)
         self.assertFalse(any("01" * 32 in part for command in calls for part in command))
+
+    def test_a_key_kept_while_efex_was_called_aios_is_read_and_kept_under_the_new_name(self):
+        kept = {("aios-vault", "v1"): "02" * 32}
+
+        def run(command, input="", **_):
+            if command[1] == "-i":
+                parts = input.split()
+                kept[(parts[parts.index("-s") + 1], parts[parts.index("-a") + 1])] = parts[parts.index("-w") + 1]
+                return SimpleNamespace(returncode=0, stdout="")
+            found = kept.get((command[command.index("-s") + 1], command[command.index("-a") + 1]))
+            return SimpleNamespace(returncode=0 if found else 44, stdout=found or "")
+
+        self.assertEqual(Keychain(run).read("v1"), b"\x02" * 32)
+        self.assertEqual((kept[("efex-vault", "v1")], kept[("aios-vault", "v1")]), ("02" * 32, "02" * 32))
+        self.assertIsNone(Keychain(run).read("v2"))
+
+    def test_the_keys_and_the_folder_named_while_efex_was_called_aios_are_still_found(self):
+        self.assertEqual(key_ring({"AIOS_KEYS": "/old"}, "linux")._folder, Path("/old"))
+        with tempfile.TemporaryDirectory() as settings:
+            (Path(settings) / "aios" / "keys").mkdir(parents=True)
+            (Path(settings) / "aios" / "keys" / "v1.key").write_text("03" * 32)
+            ring = key_ring({"XDG_CONFIG_HOME": settings}, "linux")
+            self.assertEqual((ring.read("v1"), (Path(settings) / "aios").exists()), (b"\x03" * 32, False))
 
     def test_a_vault_works_with_any_cipher_it_is_given(self):
         class Plain:

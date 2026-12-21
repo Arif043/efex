@@ -17,8 +17,8 @@ from key_rings import KeyRing
 from root import RootError
 
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,59}")
-NEEDS = ("The vault needs the Python package 'cryptography'. Start aios with it: "
-         "uv run --with-requirements <aios>/requirements.txt python <aios>/scripts/aios.py …")
+NEEDS = ("The vault needs the Python package 'cryptography'. Start efex with it: "
+         "uv run --with-requirements <efex>/requirements.txt python <efex>/scripts/efex.py …")
 
 
 @dataclass(frozen=True)

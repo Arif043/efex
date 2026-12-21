@@ -5,7 +5,7 @@ const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // The wallpaper is drawn only while the app menu is in sight (styles-wall.js). This says that the menu still
 // is, although another place is the one that is shown: it slides away, or lies under a page that grows.
-const walled = (element, on) => element.closest(".aios")?.toggleAttribute("data-wall", on);
+const walled = (element, on) => element.closest(".efex")?.toggleAttribute("data-wall", on);
 
 // A page is about to grow out of a tile of the app menu. The menu stays in sight under it until the page has
 // grown over it, and the page itself is out of sight until it grows (grown): an app is fetched first, and for

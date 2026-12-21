@@ -68,7 +68,7 @@ class TestSealing(VaultBase):
         first = push_commands.prepared(self.root)
         self.assertEqual(push_commands.prepared(self.root), first)
         self.assertEqual(push_commands.view(self.root), {"key": first.public})
-        self.assertNotIn(first.private, (self.root.folder / "aios.json").read_text())
+        self.assertNotIn(first.private, (self.root.folder / "efex.json").read_text())
 
 
 class TestDevices(VaultBase):

@@ -1,7 +1,7 @@
 // Choosing widgets for the home screen, as on macOS: the right mouse button or a long touch beside the tiles
 // offers "Add widgets …", which opens the gallery of every widget the workspace and its apps have, each shown as
 // it is now in the size chosen. On a widget the same gesture offers its other sizes and taking it away. What is
-// chosen belongs to this browser, like the order of the tiles (layout.js). It is the element <aios-widget-menu>;
+// chosen belongs to this browser, like the order of the tiles (layout.js). It is the element <efex-widget-menu>;
 // `catalog` is every widget there is by "app:name", `chose` is told what was asked: {add: key, size},
 // {resize: id, size} or {remove: id}.
 import { css, html, nothing } from "../kit/vendor/lit.js";
@@ -14,7 +14,7 @@ import "./widget.js";
 const SIZES = { small: "Small", medium: "Medium", large: "Large" };
 const MENU_WIDTH = 230;
 
-export class AiosWidgetMenu extends Page {
+export class EfexWidgetMenu extends Page {
   static properties = { ...Page.properties, catalog: { attribute: false }, chose: { attribute: false }, menu: { state: true },
     gallery: { state: true }, picked: { state: true } };
   static styles = [pageStyles, menuStyles, css`
@@ -71,7 +71,7 @@ export class AiosWidgetMenu extends Page {
     const sizes = spec.sizes.map((one) => [one, t(SIZES[one])]);
     const pick = (event) => { this.picked = { ...this.picked, [spec.key]: event.currentTarget.value }; };
     return html`<div class="choice">
-      <div class="preview ${size}"><aios-widget .spec=${{ ...spec, size }} .server=${this.server}></aios-widget></div>
+      <div class="preview ${size}"><efex-widget .spec=${{ ...spec, size }} .server=${this.server}></efex-widget></div>
       <div class="acts">${sizes.length > 1 ? html`<ui-segmented label=${t("Size")} .options=${sizes} .value=${size} @change=${pick}></ui-segmented>` : nothing}
         <ui-button kind="filled" @click=${() => { this.gallery = false; this.chose({ add: spec.key, size }); }}>${t("Add")}</ui-button></div></div>`;
   }
@@ -91,4 +91,4 @@ export class AiosWidgetMenu extends Page {
   }
 }
 
-if (!customElements.get("aios-widget-menu")) customElements.define("aios-widget-menu", AiosWidgetMenu);
+if (!customElements.get("efex-widget-menu")) customElements.define("efex-widget-menu", EfexWidgetMenu);

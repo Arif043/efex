@@ -1,7 +1,7 @@
 // A call of the workspace's agent: the workspace turns into a phone that rings, over whatever is open.
 // The agent calls for what cannot wait for the inbox (calls.py). Taken, the agent says what it called for and
 // the two talk (conversation.js): with a voice that hears and speaks at once if the workspace has one, else
-// taking turns, else in the chat. What is said stands on the screen. It is the element <aios-call>.
+// taking turns, else in the chat. What is said stands on the screen. It is the element <efex-call>.
 import { ChatApi } from "../kit/api.js";
 import { browser } from "../kit/server.js";
 import { markdown } from "../kit/markdown.js";
@@ -23,7 +23,7 @@ const MODES = { speaking: ["speaks", "Interrupt"], listening: ["listens", "Done"
   connecting: ["connecting", "Microphone"], open: ["listens", "Mute"], answering: ["speaks", "Mute"], handing: ["is on it", "Mute"], muted: ["muted", "Unmute"], closed: ["the line is gone", "Microphone"] };
 const line = (said) => html`<div class="line ${said.who}">${markdown(said.text)}</div>`;
 
-export class AiosCall extends LitElement {
+export class EfexCall extends LitElement {
   // call: the call that rings, as the workspace last read it, or null. run: a command of the workspace. base: where
   // the workspace is served. taken: the call the user is in. left: the number of a call that was declined here
   // and may still be read as ringing. hears: this computer turns speech into text. voice: the provider whose model
@@ -135,4 +135,4 @@ export class AiosCall extends LitElement {
   }
 }
 
-if (!customElements.get("aios-call")) customElements.define("aios-call", AiosCall);
+if (!customElements.get("efex-call")) customElements.define("efex-call", EfexCall);

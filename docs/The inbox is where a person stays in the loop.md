@@ -5,7 +5,7 @@
 Part of: [[Automations and the inbox]]
 
 Agents work without a person watching, in runs of automations and in tasks handed on with `ask`. The inbox is the
-one place where what needs a person waits. It is kept in `aios.sqlite` of the root, written only by aios.
+one place where what needs a person waits. It is kept in `efex.sqlite` of the root, written only by efex.
 
 ## What arrives there
 
@@ -18,8 +18,8 @@ one place where what needs a person waits. It is kept in `aios.sqlite` of the ro
 
 ## Answering
 
-    aios.py inbox
-    aios.py answer <number> yes|no [--prompt …]
+    efex.py inbox
+    efex.py answer <number> yes|no [--prompt …]
 
 `--prompt` gives an approved run a task instead of the prepared one.
 
@@ -30,4 +30,4 @@ one place where what needs a person waits. It is kept in `aios.sqlite` of the ro
 - [[ask hands a task to the agent of one app]] — where questions of an app's agent come from
 - [[A call rings the dashboard like a phone]] — for what cannot wait for the inbox
 
-Source: references/automations.md, last paragraph; references/calls.md; README.md, "In the root" and "Commands"; `aios.py inbox --help`, `aios.py answer --help`; lib/delegate.py (`PERMISSION_SECONDS`)
+Source: references/automations.md, last paragraph; references/calls.md; README.md, "In the root" and "Commands"; `efex.py inbox --help`, `efex.py answer --help`; lib/delegate.py (`PERMISSION_SECONDS`)

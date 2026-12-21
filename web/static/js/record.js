@@ -2,7 +2,7 @@
 // see otherwise. A command of an app that broke, an event that was not taken, what a worker printed, a run that
 // began and how it ended. Newest first, chosen by app and by level; an entry that came again
 // and again is one line that says how often. Only an administrator reads it: an entry may hold what a
-// customer wrote. It is the element <aios-record>, which asks the workspace whenever it comes into sight and
+// customer wrote. It is the element <efex-record>, which asks the workspace whenever it comes into sight and
 // whenever the workspace says something changed.
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
@@ -21,7 +21,7 @@ const own = css`
 .mark.warning { background: #ff9f0a; opacity: 1; }
 .mark.error { background: var(--bad); opacity: 1; }`;
 
-export class AiosRecord extends Page {
+export class EfexRecord extends Page {
   // active: the page is shown. changed: what the workspace last read; another value means look again.
   // held: the entries and what the apps are called. app, level: what is chosen.
   static properties = { ...Page.properties, active: { type: Boolean }, changed: { attribute: false }, held: { state: true },
@@ -57,7 +57,7 @@ export class AiosRecord extends Page {
   }
 
   get choose() {
-    const apps = [["", t("All apps")], ["aios", "aios"], ...Object.entries(this.held.apps)];  // "aios": what the workspace itself did
+    const apps = [["", t("All apps")], ["efex", "efex"], ...Object.entries(this.held.apps)];  // "efex": what the workspace itself did
     return html`<div class="choose"><ui-select label=${t("App")} .value=${this.app} .options=${apps}
         @change=${(event) => { this.app = event.target.value; }}></ui-select>
       <ui-segmented label=${t("Level")} .options=${LEVELS.map(([level, text]) => [level, t(text)])} .value=${this.level}
@@ -73,4 +73,4 @@ export class AiosRecord extends Page {
   }
 }
 
-if (!customElements.get("aios-record")) customElements.define("aios-record", AiosRecord);
+if (!customElements.get("efex-record")) customElements.define("efex-record", EfexRecord);

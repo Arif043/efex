@@ -1,6 +1,6 @@
 # The host notes what nobody else sees in the record
 
-> Because the host calls every command of an app, it notes what would otherwise go unseen and hands each note to its subscriber, which aios shows as the record.
+> Because the host calls every command of an app, it notes what would otherwise go unseen and hands each note to its subscriber, which efex shows as the record.
 
 Part of: [[The host]]
 
@@ -30,7 +30,7 @@ From then on it appends one line of JSON for every entry:
 - What a worker writes to standard error is noted as an error, lines that come together as one entry; what it prints otherwise as info.
 - An exception no script caught is logged as an error by `caught/sitecustomize.py`, which the host puts on the path of the processes it starts.
 
-In aios the record is the command `log` and, for administrators, the tile "Record" in the dashboard.
+In efex the record is the command `log` and, for administrators, the tile "Record" in the dashboard.
 
 ## See also
 

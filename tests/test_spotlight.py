@@ -1,9 +1,9 @@
 """Spotlight: the host answers on every page what its composer finds (GET /spotlight), only to who is signed in;
-aios finds its own pages and apps by their name and the notes of the context by their words."""
+efex finds its own pages and apps by their name and the notes of the context by their words."""
 import sys
 from pathlib import Path as _Path
 
-sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of aios: host
+sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of efex: host
 sys.path.insert(0, str(_Path(__file__).resolve().parent.parent / "lib"))
 import json
 import subprocess
@@ -21,7 +21,7 @@ try:
 except ImportError:
     testing = None
 
-AIOS = Path(__file__).resolve().parent.parent / "scripts" / "aios.py"
+EFEX = Path(__file__).resolve().parent.parent / "scripts" / "efex.py"
 
 
 @unittest.skipUnless(testing, "FastAPI and uvicorn are not installed")
@@ -52,15 +52,15 @@ class TestOverHttp(unittest.TestCase):
         self.assertEqual(self.asked, [])
 
 
-class TestAios(unittest.TestCase):
+class TestEfex(unittest.TestCase):
     def setUp(self):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.aios("init")
-        self.aios("note-add", "--title", "Preisliste 2027", stdin="4 € im Monat.")
+        self.efex("init")
+        self.efex("note-add", "--title", "Preisliste 2027", stdin="4 € im Monat.")
         self.root = Root(self.folder)
 
-    def aios(self, *args, stdin=""):
-        subprocess.run([sys.executable, str(AIOS), "--root", str(self.folder), *args], input=stdin, text=True, capture_output=True, check=True)
+    def efex(self, *args, stdin=""):
+        subprocess.run([sys.executable, str(EFEX), "--root", str(self.folder), *args], input=stdin, text=True, capture_output=True, check=True)
 
     def test_notes_by_their_words_open_in_the_workspace(self):
         found = spotlight.found(self.root, "monat")

@@ -59,7 +59,7 @@ export const dockStyles = css`
    and no touch screen. On a phone or a tablet the dock stays; where a browser cannot ask this, too. */
 .edge { display: none; }
 @media (hover: hover) and (pointer: fine) and (min-width: 1025px) and (not (any-pointer: coarse)) {
-  .aios.away { --dock-room: 0px; }
+  .efex.away { --dock-room: 0px; }
   .away .edge { display: block; position: absolute; inset: auto 0 0; height: 5px; z-index: 3; }
   .away .dock { transform: translateY(100%); }
   .away .edge:hover + .dock, .away .dock:hover, .away .dock:focus-within { transform: none; }

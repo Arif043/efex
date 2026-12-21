@@ -4,7 +4,7 @@
 
 Part of: [[Agents]]
 
-aios arranges the agents of a workspace in three levels, and each level knows only what it needs.
+efex arranges the agents of a workspace in three levels, and each level knows only what it needs.
 
 | Level | Who | Knows |
 |---|---|---|

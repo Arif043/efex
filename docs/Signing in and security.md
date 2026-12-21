@@ -2,7 +2,7 @@
 
 > Who may use a host, how they sign in, where a host may stand and what an account does not separate.
 
-Part of: [[aios]]
+Part of: [[efex]]
 
 ## Accounts
 

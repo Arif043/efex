@@ -39,7 +39,7 @@ class TestChats(DeskBase):
         self.assertEqual(self.desk.rows("select * from chat_turns"), [])
 
     def test_only_the_chats_of_the_workspaces_agent_are_kept(self):
-        self.assertEqual([Chats(self.desk).keeps(app) for app in ("aios", "kanban")], [True, False])
+        self.assertEqual([Chats(self.desk).keeps(app) for app in ("efex", "kanban")], [True, False])
 
     def test_the_session_of_the_agent_is_remembered_for_a_chat_there_is(self):
         kept = Chats(self.desk)
@@ -85,7 +85,7 @@ class TestKeptApi(DeskBase):
         super().setUp()
         chat = SimpleNamespace(stream=lambda agent, message, chat, model: iter([Event("text", f"You said: {message}")]), end=lambda chat: True, agents=lambda: [])
         attachments = SimpleNamespace(mention=lambda chat, named: "[files] " if named else "")
-        self.mount = SimpleNamespace(name="aios", chat=chat, attachments=attachments, app=SimpleNamespace(delegates=False, name="aios", title="aios", extra={}))
+        self.mount = SimpleNamespace(name="efex", chat=chat, attachments=attachments, app=SimpleNamespace(delegates=False, name="efex", title="efex", extra={}))
         self.host = SimpleNamespace(keeper=Chats(self.desk), answers=Answers(), wake=lambda mount: None, speech=SimpleNamespace(available=lambda: False))
 
     def ask(self, method, path, user, body=None, query=None):

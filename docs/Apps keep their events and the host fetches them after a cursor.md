@@ -29,7 +29,7 @@ A host has one subscriber or none:
 serve(apps, …, subscriber=lambda host: MySubscriber(host), cursors=…)
 ```
 
-`Subscriber.receive(event)` gets every checked `Event(app, id, type, time, args)`; `Subscriber.idle()` is called every few seconds and after each delivery. `cursors` (`get(app)`, `set(app, n)`) remembers how far each app was read; the default forgets it when the host stops. In aios the events are what [[Automations start on events, by the clock or by hand|automations start on]].
+`Subscriber.receive(event)` gets every checked `Event(app, id, type, time, args)`; `Subscriber.idle()` is called every few seconds and after each delivery. `cursors` (`get(app)`, `set(app, n)`) remembers how far each app was read; the default forgets it when the host stops. In efex the events are what [[Automations start on events, by the clock or by hand|automations start on]].
 
 ## When the host looks
 

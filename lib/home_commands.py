@@ -1,5 +1,5 @@
 """The home screen of the dashboard as each person arranged it, one arrangement per kind of device: desktop, tablet
-and mobile (by the width of the window). Kept in the root (aios.sqlite, table homes), so every device of a kind
+and mobile (by the width of the window). Kept in the root (efex.sqlite, table homes), so every device of a kind
 shows the same, and nobody's arrangement is another's. The dashboard reads it with `home <kind>` and writes it with
 `home <kind> --set`, the arrangement on stdin; the host names the person as HOST_USER."""
 from __future__ import annotations

@@ -21,7 +21,7 @@ export function startable(shell) {
 // How the dock behaves, chosen in the settings and kept by this browser: it steps aside inside an app (as
 // set out in styles-dock.js), it always stays, or it is out of sight everywhere.
 export const DOCK_MODES = [["apps", "Hidden inside an app"], ["shown", "Always in sight"], ["hidden", "Always hidden"]];
-const KEY = "aios.dock";
+const KEY = "efex.dock";
 export const dockMode = () => (DOCK_MODES.some(([mode]) => mode === localStorage.getItem(KEY)) ? localStorage.getItem(KEY) : "apps");
 // Keeps the mode in this browser and gives it back, for whoever shows the dock.
 export function keptDock(mode) {
@@ -45,7 +45,7 @@ const SLID_MS = 450;   // after this the page of an app that was quit has left t
 function menuOf(shell, app) {
   let timer = 0;
   let held = false;
-  const open = (icon) => shell.renderRoot.querySelector("aios-dock-menu").open(app, icon);
+  const open = (icon) => shell.renderRoot.querySelector("efex-dock-menu").open(app, icon);
   return { stop: () => clearTimeout(timer), contextmenu: (event) => open(event.currentTarget),
     pointerdown: (event) => {
       held = false;
@@ -98,7 +98,7 @@ export function dock(shell) {
   return html`<i class="edge" aria-hidden="true"></i><nav class="dock" aria-label=${t("Views")}><div class="glass"><div class="row">
     ${view(shell, "", "Apps", "apps", home)}${view(shell, AGENT, "Agent", "agent", agent)}
     ${running.length ? html`<span class="rule" aria-hidden="true"></span>` : nothing}${running.map((app) => started(shell, app))}<i class="here" aria-hidden="true"></i></div></div></nav>
-    <aios-dock-menu @quit=${(event) => quit(shell, event.detail)}></aios-dock-menu>`;
+    <efex-dock-menu @quit=${(event) => quit(shell, event.detail)}></efex-dock-menu>`;
 }
 
 // Where the dock is wider than the screen (a phone with many apps started), its row is wiped sideways. When

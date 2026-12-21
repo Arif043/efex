@@ -121,8 +121,8 @@ AUTOMATIONS = [
 AUTHOR = "Mia"  # who wrote the notes, as their versions say: one of the café, never who builds the demo
 
 
-def aios(root: Path, *args: str) -> None:
-    subprocess.run([sys.executable, str(HOME / "scripts" / "aios.py"), "--root", str(root), *args], check=True,
+def efex(root: Path, *args: str) -> None:
+    subprocess.run([sys.executable, str(HOME / "scripts" / "efex.py"), "--root", str(root), *args], check=True,
                    stdout=subprocess.DEVNULL, env={**os.environ, "HOST_USER": AUTHOR})
 
 
@@ -130,16 +130,16 @@ def seeded(root: Path) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     if any(root.iterdir()):
         raise SystemExit(f"{root} is not empty")
-    aios(root, "init", "--title", TITLE)
+    efex(root, "init", "--title", TITLE)
     for folder, title, text in NOTES:
-        aios(root, "note-add", "--title", title, *(["--folder", folder] if folder else []), "--text", text)
+        efex(root, "note-add", "--title", title, *(["--folder", folder] if folder else []), "--text", text)
     sources = root.parent / f"{root.name}-files"
     sources.mkdir(exist_ok=True)
     for folder, name, text in FILES:
         (sources / name).write_text(text, encoding="utf-8")
-        aios(root, "file-add", "--from", str(sources / name), *(["--folder", folder] if folder else []))
+        efex(root, "file-add", "--from", str(sources / name), *(["--folder", folder] if folder else []))
     for automation in AUTOMATIONS:
-        aios(root, "automation-add", *automation)
+        efex(root, "automation-add", *automation)
     desk = Desk(root)
     runs = Runs(desk)
     done = runs.start("wochenplan", "", "Schreib den Wochenplan aus Schichten, Bestellungen und Terminen.")

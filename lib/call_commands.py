@@ -110,7 +110,7 @@ def _calls_options(p) -> None:
     p.add_argument("--last", type=int, default=10, help="how many calls to list (default 10)")
 
 
-# command: (summary, example, function), as in aios.py
+# command: (summary, example, function), as in efex.py
 GUIDE = {
     "call": ("ring the user in the dashboard like a phone, for what cannot wait for the inbox; prints whether they took it",
              'call --reason "Deal Brandt: offer expires today" --text "Brandt has not answered the offer over 12,000 EUR. It expires at 18:00. Shall I extend it by a week?"', call),

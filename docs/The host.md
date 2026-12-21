@@ -2,7 +2,7 @@
 
 > The host shows skills in a browser: it reads each skill's `app.json`, calls its command line, and around it serves the chat, the events, the record and the pages of every app.
 
-Part of: [[aios]]
+Part of: [[efex]]
 
 ## How it reaches a skill
 

@@ -153,7 +153,7 @@ def staged(root: Root, source: str, at: Path) -> Path:
 
 def placed(root: Root, taken: Path, name: str) -> str:
     """The staged skill becomes <root>/_skills/<name>; a folder that is there is replaced as a whole. Returns the
-    folder as aios.json keeps it."""
+    folder as efex.json keeps it."""
     skills = folder(root)
     skills.mkdir(parents=True, exist_ok=True)
     target = skills / name
@@ -176,6 +176,6 @@ def brings(skill: Path) -> dict:
 
 
 def outside(root: Root, skill: str) -> bool:
-    """A folder of a skill as aios.json keeps it that does not lie in <root>/_skills."""
+    """A folder of a skill as efex.json keeps it that does not lie in <root>/_skills."""
     path = (root.folder / Path(skill).expanduser()).resolve()
     return path.parent != folder(root).resolve()

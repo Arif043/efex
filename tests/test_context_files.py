@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_aios import AiosBase
+from test_efex import EfexBase
 
 
-class TestContextFiles(AiosBase):
+class TestContextFiles(EfexBase):
     def setUp(self):
         super().setUp()
         self.run_cli("init")

@@ -47,7 +47,7 @@ class TestNoteHistory(NotesBase):
     def test_what_somebody_changed_with_an_editor_is_a_version_of_its_own(self):
         number = self.note("Mahnwesen", "Nach 14 Tagen.")
         (self.base / "Mahnwesen.md").write_text("Nach 21 Tagen.\n")
-        self.note("Zahlungsziel", "30 Tage.")  # the next command of aios finds it
+        self.note("Zahlungsziel", "30 Tage.")  # the next command of efex finds it
         self.assertEqual([entry["who"] for entry in self.versions(number)][0], OUTSIDE)
         self.assertEqual(len(self.versions(self.view("notes")["notes"][1]["id"])), 1)  # and is not mixed into that command's version
 

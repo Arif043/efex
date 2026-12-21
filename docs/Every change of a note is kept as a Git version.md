@@ -4,10 +4,10 @@
 
 Part of: [[The context]]
 
-The past of the notes lies in `context/notes/.git`. Only aios writes it. The repository is made the first
+The past of the notes lies in `context/notes/.git`. Only efex writes it. The repository is made the first
 time a note changes, provided Git is installed on the computer, and it has no remote: nothing is pushed anywhere.
 
-Every change made through aios is kept as a version, together with who made it. Two commands use that past:
+Every change made through efex is kept as a version, together with who made it. Two commands use that past:
 
 | Task | Command |
 |---|---|
@@ -27,6 +27,6 @@ Only the notes have this past. The files of the context keep no versions: a file
 ## See also
 
 - [[Every app shares the context of the root]] — the folder whose past this is
-- [[aios holds no state of its own]] — why the history lies in the root, not in aios
+- [[efex holds no state of its own]] — why the history lies in the root, not in efex
 
 Source: README.md, root table (`context/notes/.git`) and "Commands" (row "The notes of the context"); lib/note_history.py; web/static/js/notes/note.js (`beside`); references/zettelkasten.md, "What the commands cannot see"

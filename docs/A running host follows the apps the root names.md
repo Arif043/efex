@@ -4,7 +4,7 @@
 
 Part of: [[The root]]
 
-The dashboard does not read the list of apps once. aios hands the host a function instead of a fixed list,
+The dashboard does not read the list of apps once. efex hands the host a function instead of a fixed list,
 and the host asks it again:
 
 - after every command a page runs,

@@ -1,9 +1,9 @@
 """The working directory of the operating system: a folder that composes skills.
 
-<root>/aios.json lists the apps: which skill, working in which folder, and for an app that stands beside
+<root>/efex.json lists the apps: which skill, working in which folder, and for an app that stands beside
 another of the same skill what it is called and what it is for. It also keeps the automations, when the
 agent may call and which voice it has. Nothing else of the root is
-state of aios; AGENTS.md beside it is text for agents and people."""
+state of efex; AGENTS.md beside it is text for agents and people."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,7 @@ import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-FILE = "aios.json"
+FILE = "efex.json"
 FOLDER = "_skills"  # the skills of the root, one folder each (skills.py): nothing outside it is served
 MARKERS = (FILE,)  # what marks a root for an agent that looks for the folder its instructions begin in
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")

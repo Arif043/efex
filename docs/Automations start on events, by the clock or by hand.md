@@ -17,7 +17,7 @@ not caught up later; `"22:00"` to `"06:00"` runs over midnight. Without active t
 `--cron` takes a cron expression of five fields (minute hour day month weekday, Sunday is 0), in the time of this
 computer, at most every five minutes:
 
-    aios.py automation-add --title "Morning plan" --cron "0 8 * * 1-5" --prompt "…"
+    efex.py automation-add --title "Morning plan" --cron "0 8 * * 1-5" --prompt "…"
 
 `--at "08:00" --days mo-fr` and `--every 2h` are short for the common ones. If the agent is working at that moment,
 the run starts afterwards. A time that passed while the workspace was not running is made up for once: only the
@@ -42,4 +42,4 @@ only this way. `automation-pause <name>` and `automation-resume <name>` stop and
 - [[The service keeps the host running]] — why the host should run all the time
 - [[A run in confirm mode waits in the inbox for a yes]] — what happens once a run is started
 
-Source: references/automations.md, "What the user asks" and "Events and automations"; `aios.py automation-add --help`, `aios.py automation-run --help`
+Source: references/automations.md, "What the user asks" and "Events and automations"; `efex.py automation-add --help`, `efex.py automation-run --help`

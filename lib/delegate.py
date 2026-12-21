@@ -65,7 +65,7 @@ def _through_host(inbox: Inbox, url: str, token: str, name: str, task: str, agen
 
 def _here(inbox: Inbox, root: Root, name: str, task: str, agent: str) -> Iterator[dict]:
     mount = root.mount(name)
-    with tempfile.TemporaryDirectory(prefix="aios-ask-") as files:
+    with tempfile.TemporaryDirectory(prefix="efex-ask-") as files:
         app = mounted(root.skill_of(mount), root.workdir_of(mount), Path(files), name=mount.name, markers=MARKERS,
                       secrets=vault_commands.kept(root))
         try:

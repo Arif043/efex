@@ -1,4 +1,4 @@
-"""aios: a root composes skills by their contracts; a task is handed to an app and its answer comes back."""
+"""efex: a root composes skills by their contracts; a task is handed to an app and its answer comes back."""
 import contextlib
 import io
 import json
@@ -12,7 +12,7 @@ from unittest import mock
 HOME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOME / "scripts"))
 
-import aios  # noqa: E402
+import efex  # noqa: E402
 import delegate  # noqa: E402
 from delegate import report  # noqa: E402
 from host import load  # noqa: E402
@@ -27,7 +27,7 @@ CONTRACT = {"name": "notes", "title": "Notes", "description": "Keeps notes.", "c
             "check": {"run": ["check"], "lines": ".", "advice": "Fix it."}}
 
 
-class AiosBase(unittest.TestCase):
+class EfexBase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -40,13 +40,13 @@ class AiosBase(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                code = aios.main(["--root", str(self.root), *args])
+                code = efex.main(["--root", str(self.root), *args])
             except SystemExit as stop:
                 code = stop.code
         return code, out.getvalue(), err.getvalue()
 
 
-class TestRoot(AiosBase):
+class TestRoot(EfexBase):
     def test_a_command_run_with_another_python_keeps_the_line_the_host_lets_its_agents_run(self):
         import commands
         host, other = self.root.parent / "host-python", self.root.parent / "other-python"
@@ -56,7 +56,7 @@ class TestRoot(AiosBase):
         with mock.patch.object(sys, "executable", str(host)):  # the host starts and keeps its Python
             commands.hosted(Root(self.root))
             self.assertEqual(self.run_cli("add", str(self.skill))[0], 0)
-        line = f"{host} {HOME / 'scripts' / 'aios.py'} --root {self.root}"
+        line = f"{host} {HOME / 'scripts' / 'efex.py'} --root {self.root}"
         with mock.patch.object(sys, "executable", str(other)):  # update by hand with python3 of Homebrew
             self.assertEqual(self.run_cli("update", str(self.skill))[0], 0)
         self.assertIn(line, (self.root / "_agent" / "AGENTS.md").read_text())
@@ -65,28 +65,58 @@ class TestRoot(AiosBase):
         host.unlink()  # the host's Python is gone: the one that runs the command takes its place
         with mock.patch.object(sys, "executable", str(other)):
             self.assertEqual(self.run_cli("update", str(self.skill))[0], 0)
-        self.assertIn(f"{other} {HOME / 'scripts' / 'aios.py'}", (self.root / "_agent" / "AGENTS.md").read_text())
+        self.assertIn(f"{other} {HOME / 'scripts' / 'efex.py'}", (self.root / "_agent" / "AGENTS.md").read_text())
+
+    def test_a_workspace_of_the_time_efex_was_called_aios_takes_the_new_name_and_keeps_all_it_had(self):
+        import sqlite3
+        self.assertEqual(self.run_cli("init", "--title", "Agency")[0], 0)
+        self.assertEqual(self.run_cli("add", str(self.skill))[0], 0)
+        listed = (self.root / "efex.json").read_text()
+        with sqlite3.connect(self.root / "efex.sqlite") as db:
+            db.executescript("create table if not exists log (id integer primary key autoincrement, time text not null, app text not null,"
+                             " level text not null, source text not null, text text not null, count integer not null default 1,"
+                             " first text not null default '');"
+                             "insert into log (time, app, level, source, text) values ('t', 'efex', 'info', 'efex', 'started');"
+                             "insert into log (time, app, level, source, text) values ('t', 'notes', 'info', 'run', 'ran');")
+        for suffix in ("json", "sqlite"):  # as aios left it
+            (self.root / f"efex.{suffix}").rename(self.root / f"aios.{suffix}")
+        (self.root / "aios.log").write_text("before\n")
+        for path in (self.root / "AGENTS.md", self.root / "_agent" / "AGENTS.md"):
+            path.write_text(path.read_text().replace("<!-- efex:", "<!-- aios:").replace("<!-- /efex:", "<!-- /aios:") + "\nMine.\n")
+        code, _, err = self.run_cli("context")
+        self.assertEqual(code, 0, err)
+        self.assertIn("was made by aios", err)
+        self.assertEqual([path.name for path in sorted(self.root.glob("aios*"))], [])
+        self.assertEqual(((self.root / "efex.json").read_text(), (self.root / "efex.log").read_text()), (listed, "before\n"))
+        with sqlite3.connect(self.root / "efex.sqlite") as db:
+            self.assertEqual(db.execute("select app, source from log order by id").fetchall(), [("efex", "efex"), ("notes", "run")])
+        for path in (self.root / "AGENTS.md", self.root / "_agent" / "AGENTS.md"):
+            text = path.read_text()
+            marks = [line for line in text.splitlines() if line.startswith(("<!-- efex:", "<!-- /efex:"))]
+            self.assertEqual((len(marks) > 0, len(set(marks)) == len(marks), "<!-- aios:" in text, "<!-- /aios:" in text, "Mine." in text),
+                             (True, True, False, False, True))
+        self.assertNotIn("was made by aios", self.run_cli("context")[2])  # once
 
     def test_init_writes_the_root_and_the_files_for_agents(self):
         self.assertEqual(self.run_cli("init", "--title", "Agency")[0], 0)
-        self.assertEqual(json.loads((self.root / "aios.json").read_text()), {"title": "Agency", "apps": [], "automations": []})
+        self.assertEqual(json.loads((self.root / "efex.json").read_text()), {"title": "Agency", "apps": [], "automations": []})
         self.assertIn("# Agency", (self.root / "AGENTS.md").read_text())
         for folder in (self.root, self.root / "_agent"):
             self.assertEqual(((folder / "CLAUDE.md").is_symlink(), (folder / "CLAUDE.md").read_text()), (True, (folder / "AGENTS.md").read_text()))
         shared, own = (self.root / "AGENTS.md").read_text(), (self.root / "_agent" / "AGENTS.md").read_text()
-        self.assertEqual(("## Context" in shared, "## Working here" in shared, "aios:apps" in shared), (True, False, False))
-        self.assertEqual(("## Working here" in own, "aios:apps" in own, "## Flows between apps" in own), (True, True, False))
+        self.assertEqual(("## Context" in shared, "## Working here" in shared, "efex:apps" in shared), (True, False, False))
+        self.assertEqual(("## Working here" in own, "efex:apps" in own, "## Flows between apps" in own), (True, True, False))
         # the agent's instructions are there before any host started, and the file names one command line
         self.assertEqual((own.count("<!-- host:instructions"), own.count("# The agent of this workspace")), (1, 1))
-        self.assertEqual({line.split(" ask <app>")[0].strip(" `") for line in own.splitlines() if " ask <app> " in line and "scripts/aios.py" in line},
-                         {f"{sys.executable} {HOME / 'scripts' / 'aios.py'} --root {self.root}"})
+        self.assertEqual({line.split(" ask <app>")[0].strip(" `") for line in own.splitlines() if " ask <app> " in line and "scripts/efex.py" in line},
+                         {f"{sys.executable} {HOME / 'scripts' / 'efex.py'} --root {self.root}"})
         self.assertNotIn("python3 ", own.split("## Working here")[1])  # what is added below repeats no command line
         self.assertEqual(self.run_cli("init")[0], 2)
 
     def test_add_takes_the_name_from_the_contract_and_keeps_the_folder_relative(self):
         self.run_cli("init")
         self.assertEqual(self.run_cli("add", str(self.skill), "my-notes")[0], 0)
-        self.assertEqual(json.loads((self.root / "aios.json").read_text())["apps"],
+        self.assertEqual(json.loads((self.root / "efex.json").read_text())["apps"],
                          [{"name": "notes", "skill": "_skills/notes", "workdir": "my-notes"}])
         self.assertTrue((self.root / "_skills" / "notes" / "notes.py").is_file())  # a copy: the folder it came from may go
         self.assertTrue((self.root / "my-notes").is_dir())
@@ -134,10 +164,10 @@ class TestRoot(AiosBase):
         self.run_cli("add", str(self.skill), "a")
         for _ in range(2):
             self.assertEqual(self.run_cli("automation-add", "--on", "notes:note.added", "--prompt", "File {title}", "--mode", "auto")[0], 0)
-        stored = json.loads((self.root / "aios.json").read_text())["automations"]
+        stored = json.loads((self.root / "efex.json").read_text())["automations"]
         self.assertEqual([(entry["name"], entry["mode"]) for entry in stored], [("notes-note-added", "auto"), ("notes-note-added-2", "auto")])
         self.assertEqual(self.run_cli("automation-add", "--name", "by-codex", "--on", "notes:note.added", "--prompt", "File", "--agent", "codex", "--model", "gpt-6")[0], 0)
-        kept = json.loads((self.root / "aios.json").read_text())["automations"]
+        kept = json.loads((self.root / "efex.json").read_text())["automations"]
         self.assertEqual([(entry["agent"], entry["model"]) for entry in kept], [("auto", ""), ("auto", ""), ("codex", "gpt-6")])
         code, _, err = self.run_cli("automation-add", "--on", "notes:note.added", "--prompt", "File", "--model", "gpt-6")
         self.assertEqual((code, "needs the agent" in err), (2, True))  # a model belongs to an agent
@@ -171,17 +201,17 @@ class TestRoot(AiosBase):
         code, out, _ = self.run_cli("check")
         self.assertEqual((code, "notes: open" in out, "line 3 is wrong" in out), (1, True, True))
 
-    def test_aios_names_no_skill(self):
-        """A workspace composes skills it does not know: no rule, help text or page of aios names one of them."""
+    def test_efex_names_no_skill(self):
+        """A workspace composes skills it does not know: no rule, help text or page of efex names one of them."""
         files = [*HOME.glob("references/*.md"), *HOME.glob("lib/*.py"), *HOME.glob("scripts/*.py"), *HOME.glob("host/*.py"), *HOME.glob("host/*.md"),
                  *HOME.glob("web/static/js/**/*.js"), HOME / "app.json", HOME / "README.md"]
         named = [file.name for file in files if re.search(r"\b(crm|kanban|kommunikation)\b", file.read_text(encoding="utf-8"), re.IGNORECASE)]
         self.assertEqual(named, [])
 
-    def test_aios_fulfils_its_own_contract(self):
+    def test_efex_fulfils_its_own_contract(self):
         app = load(HOME)
-        self.assertEqual((app.name, app.delegates, (app.static / "js" / "app.js").is_file()), ("aios", True, True))
-        for name, (_, example, _) in aios.GUIDE.items():
+        self.assertEqual((app.name, app.delegates, (app.static / "js" / "app.js").is_file()), ("efex", True, True))
+        for name, (_, example, _) in efex.GUIDE.items():
             self.assertTrue(example.startswith(name), name)
 
 

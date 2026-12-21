@@ -11,7 +11,7 @@ from pathlib import Path
 HOME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOME / "scripts"))
 
-import aios  # noqa: E402,F401  (puts lib and the kits on the path)
+import efex  # noqa: E402,F401  (puts lib and the kits on the path)
 from automations import Automation, checked, from_stored  # noqa: E402
 from delegate import permitted  # noqa: E402
 from desk import Desk, Inbox, Runs, StoredCursors  # noqa: E402

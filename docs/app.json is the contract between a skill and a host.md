@@ -4,7 +4,7 @@
 
 Part of: [[The app contract]]
 
-The host reads `app.json` instead of importing code ([[The host reaches a skill only through its command line]]). `name` (lower case), `cli` and `static` are required; a defect names the field, so the author of the skill can fix it. aios refuses to add a skill without `app.json`.
+The host reads `app.json` instead of importing code ([[The host reaches a skill only through its command line]]). `name` (lower case), `cli` and `static` are required; a defect names the field, so the author of the skill can fix it. efex refuses to add a skill without `app.json`.
 
 | Field | In short | Detailed in |
 |---|---|---|

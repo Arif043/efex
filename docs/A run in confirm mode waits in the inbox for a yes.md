@@ -17,9 +17,9 @@ quota without them.
 
 In the dashboard the approval is an item of the inbox. From a terminal:
 
-    aios.py inbox
-    aios.py answer 3 yes
-    aios.py answer 3 yes --prompt "…"
+    efex.py inbox
+    efex.py answer 3 yes
+    efex.py answer 3 yes --prompt "…"
 
 `answer <number> yes|no` decides an item; for an approval `--prompt` gives the agent a task instead of the
 prepared one.
@@ -30,4 +30,4 @@ prepared one.
 - [[An automation is a trigger, a prompt and a mode]] — where the mode is set
 - [[A run does its task and arranges nothing]] — what the run does once it has its yes
 
-Source: references/automations.md, "Events and automations"; `aios.py automation-add --help`, `aios.py answer --help`
+Source: references/automations.md, "Events and automations"; `efex.py automation-add --help`, `efex.py answer --help`

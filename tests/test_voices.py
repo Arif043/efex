@@ -34,7 +34,7 @@ class TestVoices(VaultBase):
         self.put()
         self.choose(provider="gemini", key="google-ai")
         self.assertEqual(self.root.setting("voice"), {"provider": "gemini", "key": "google-ai"})
-        self.assertNotIn("secret-key", (self.root.folder / "aios.json").read_text())
+        self.assertNotIn("secret-key", (self.root.folder / "efex.json").read_text())
         self.choose(off=True)
         self.assertEqual((self.root.setting("voice"), vault_commands.opened(self.root).has("google-ai")), ({}, True))
 

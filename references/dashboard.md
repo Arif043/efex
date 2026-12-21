@@ -16,7 +16,7 @@ rules that always apply and the exact command line. Every command explains itsel
   ("Add app …", or "Update" in the row of an app), from a ZIP file or a Git address, and sees there first what the
   app brings. From the command line: see
   `delegating.md`, "Hook this skill in".
-- **Starting, stopping, moving the dashboard:** `README.md` of aios, "The service".
+- **Starting, stopping, moving the dashboard:** `README.md` of efex, "The service".
 
 ## The files of the context
 
@@ -46,7 +46,7 @@ with `vault-set <name>` in a terminal. Never ask for a key in the chat, and neve
 An app that names a secret in its contract takes it from the entry `<app>.<secret>`, e.g. `blog.key`; what an app
 needs and the vault lacks, `vault` prints as `missing:`.
 
-## What aios writes
+## What efex writes
 
-- `aios.json` and the marked blocks of `AGENTS.md` are written by aios only. Never change them by hand.
+- `efex.json` and the marked blocks of `AGENTS.md` are written by efex only. Never change them by hand.
 - The subagents lie in the user's own folders (`~/.claude/agents`, `~/.codex/agents`): the host puts them there.

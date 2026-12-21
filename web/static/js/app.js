@@ -1,7 +1,7 @@
 // The workspace: two views, the app menu and the chat with the workspace's agent, and a dock that
 // switches between them. An app opened from the menu fills the screen above the dock.
 //
-// It is one element, <aios-app>, written with Lit. It holds what every page needs: the root and its apps,
+// It is one element, <efex-app>, written with Lit. It holds what every page needs: the root and its apps,
 // what waits, where the user is. Each page is an element of its own and keeps what only it needs
 // (page.js). mount(target, host) is what a page calls: its own (standalone.js), or a larger workspace
 // that takes this one in as an app.
@@ -40,7 +40,7 @@ const STATE = { state: true };
 // The pages of the workspace itself, by their place in the address: the class of the section that shows each.
 const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [AUTOMATIONS.name]: "automations", [USERS.name]: "users", [FILES.name]: "files", [VAULT.name]: "vault", [RECORD.name]: "record", [SETTINGS.name]: "settings" };
 
-export class AiosApp extends LitElement {
+export class EfexApp extends LitElement {
   static styles = [tokens, styles, iconStyles, dockStyles, wallPicture, wallStyles];
   // data: the root and its apps. desk: what waits, automations, runs. open: name -> what an app's check reports.
   // worn: the look as it is worn (look.js sets it). running, launched: the apps in the dock.
@@ -170,36 +170,36 @@ export class AiosApp extends LitElement {
   pages(at) {
     const { host, run, data, desk } = this;
     const left = (event) => { this.running = this.running.filter((name) => name !== event.detail); };
-    return html`<section class="page home" ?hidden=${at !== "home"}>${data ? html`<aios-home .host=${host} .run=${run} .data=${data} .open=${this.open} waiting=${desk?.items.length || 0}
-          @origin=${(event) => { this.origin = event.detail; }} @removed=${left}></aios-home>` : nothing}
+    return html`<section class="page home" ?hidden=${at !== "home"}>${data ? html`<efex-home .host=${host} .run=${run} .data=${data} .open=${this.open} waiting=${desk?.items.length || 0}
+          @origin=${(event) => { this.origin = event.detail; }} @removed=${left}></efex-home>` : nothing}
         ${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</section>
       <section class="page agent" ?hidden=${at !== "agent"}>
         <agent-chat wide .base=${host.base} .server=${host.server} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title} @done=${() => this.glance()}
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
-      <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<aios-inbox .run=${run} .desk=${desk}></aios-inbox>` : nothing}</section>
-      <section class="page automations" ?hidden=${at !== "automations"}>${desk ? html`<aios-automations .host=${host} .run=${run} .desk=${desk} .apps=${data?.apps || []} @chat=${(event) => { this.renderRoot.querySelector("agent-chat").show(event.detail); host.go(AGENT); }}></aios-automations>` : nothing}</section>
-      <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<aios-settings .host=${host} .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
-        .dockMode=${this.dockMode} @installed=${() => this.load().catch(() => {})} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></aios-settings>` : nothing}</section>
-      <section class="page users" ?hidden=${at !== "users"}><aios-users .host=${host} ?active=${at === "users"}></aios-users></section>
-      <section class="page vault" ?hidden=${at !== "vault"}><aios-vault .host=${host} .run=${run} ?active=${at === "vault"}></aios-vault></section>
-      <section class="page record" ?hidden=${at !== "record"}><aios-record .host=${host} .changed=${desk} ?active=${at === "record"}></aios-record></section>
-      <section class="page files" ?hidden=${at !== "files"}>${data ? html`<aios-files .host=${host} .apps=${data.apps} .path=${this.path}></aios-files>` : nothing}</section>
+      <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<efex-inbox .run=${run} .desk=${desk}></efex-inbox>` : nothing}</section>
+      <section class="page automations" ?hidden=${at !== "automations"}>${desk ? html`<efex-automations .host=${host} .run=${run} .desk=${desk} .apps=${data?.apps || []} @chat=${(event) => { this.renderRoot.querySelector("agent-chat").show(event.detail); host.go(AGENT); }}></efex-automations>` : nothing}</section>
+      <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<efex-settings .host=${host} .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
+        .dockMode=${this.dockMode} @installed=${() => this.load().catch(() => {})} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></efex-settings>` : nothing}</section>
+      <section class="page users" ?hidden=${at !== "users"}><efex-users .host=${host} ?active=${at === "users"}></efex-users></section>
+      <section class="page vault" ?hidden=${at !== "vault"}><efex-vault .host=${host} .run=${run} ?active=${at === "vault"}></efex-vault></section>
+      <section class="page record" ?hidden=${at !== "record"}><efex-record .host=${host} .changed=${desk} ?active=${at === "record"}></efex-record></section>
+      <section class="page files" ?hidden=${at !== "files"}>${data ? html`<efex-files .host=${host} .apps=${data.apps} .path=${this.path}></efex-files>` : nothing}</section>
       <div class="page stage" ?hidden=${at !== "stage"}></div>`;
   }
 
   render() {
     const { at } = this;
-    return html`<div class="aios ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
+    return html`<div class="efex ${away(this, at !== "home" && at !== "agent") ? "away" : ""} at-${at}" lang=${language}>
       <div class="wall" aria-hidden="true"><i></i></div><main class="screen">${this.pages(at)}</main>${dock(this)}
-    </div><aios-call .base=${this.host.base} .server=${this.host.server} voice=${this.desk?.voice || ""} .call=${this.desk?.call || null} .run=${this.run} @reply=${() => this.host.go(AGENT)}></aios-call>`;
+    </div><efex-call .base=${this.host.base} .server=${this.host.server} voice=${this.desk?.voice || ""} .call=${this.desk?.call || null} .run=${this.run} @reply=${() => this.host.go(AGENT)}></efex-call>`;
   }
 }
 
-if (!customElements.get("aios-app")) customElements.define("aios-app", AiosApp);
+if (!customElements.get("efex-app")) customElements.define("efex-app", EfexApp);
 
 // target: an element or a shadow root. host: where the workspace is served, the key, its part of the address, and
 // the server it asks (kit/server.js; the browser's if none is given).
 export function mount(target, host) {
-  target.replaceChildren(Object.assign(document.createElement("aios-app"), { host: { server: browser, ...host } }));
+  target.replaceChildren(Object.assign(document.createElement("efex-app"), { host: { server: browser, ...host } }));
 }

@@ -2,7 +2,7 @@
 
 > A skill becomes an app through one file, `app.json`, which tells a host its command line, its addresses, its lifecycle, its webhooks, its frontend and its files.
 
-Part of: [[aios]]
+Part of: [[efex]]
 
 ## The file
 
@@ -16,7 +16,7 @@ Part of: [[aios]]
 ## Coming in and leaving
 
 - [[The lifecycle tells an app when it comes into a host and when it leaves]] — `onMounted` with `{url}`, `{hooks}`, `{log}`, and `onUnmounted`
-- [[A composer hands every app further values when it comes in]] — `told`, and aios's `{notes}`
+- [[A composer hands every app further values when it comes in]] — `told`, and efex's `{notes}`
 
 ## Calls from outside
 

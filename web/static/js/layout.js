@@ -11,7 +11,7 @@
 // not fit on a page goes on to the next by itself (pages.js). Every function gives back a new arrangement. A
 // folder holds tiles only, and at least two: one that is left with a single tile gives it back to the menu.
 // Nothing goes into a widget, and a widget into no folder. A page left empty is gone.
-const KEY = "aios.home";
+const KEY = "efex.home";
 
 export const isFolder = (entry) => typeof entry === "object" && entry !== null && Array.isArray(entry.items);
 export const isWidget = (entry) => typeof entry === "object" && entry !== null && typeof entry.widget === "string";
@@ -99,6 +99,6 @@ export const kept = (kind) => read(`${KEY}.${kind}`) ?? read(KEY);
 export const keep = (layout, kind) => localStorage.setItem(`${KEY}.${kind}`, JSON.stringify(layout));
 
 // Where a person placed each tile, folder and widget on the pages (pages.js): { id: { page, column, row } }.
-const SPOTS = "aios.spots";
+const SPOTS = "efex.spots";
 export const keptSpots = (kind) => read(`${SPOTS}.${kind}`) ?? read(SPOTS) ?? {};
 export const keepSpots = (spots, kind) => localStorage.setItem(`${SPOTS}.${kind}`, JSON.stringify(spots));

@@ -62,7 +62,7 @@ def _link(root: Root, mount: Mount) -> str:
 
 
 def moved(root: Root) -> bool:
-    """A root of an older aios: its notes, with their past, go to context/notes, and the old links in the apps'
+    """A root of an older efex: its notes, with their past, go to context/notes, and the old links in the apps'
     folders go. An empty context/notes made in between gives way. Notes on both sides are left as they are, and
     the check names it. Returns whether the notes were moved now."""
     old, target = root.folder / OLD, notes(root)
@@ -98,14 +98,14 @@ def unlinked(root: Root, mount: Mount) -> None:
 
 
 def outside(root: Root) -> list[Mount]:
-    """The apps that work outside the root, hooked in by an older aios: their agents read nothing of the workspace."""
+    """The apps that work outside the root, hooked in by an older efex: their agents read nothing of the workspace."""
     return [mount for mount in root.mounts() if not root.workdir_of(mount).is_relative_to(root.folder.resolve())]
 
 
 def open_lines(root: Root) -> list[str]:
     """What keeps an app from the context."""
     if (root.folder / OLD).is_dir() and not (root.folder / OLD).is_symlink():
-        return [f"Notes lie in {root.folder / OLD}, as an older aios kept them, and in {notes(root)}: put them together in {notes(root)} "
+        return [f"Notes lie in {root.folder / OLD}, as an older efex kept them, and in {notes(root)}: put them together in {notes(root)} "
                 f"and remove {root.folder / OLD}"]
     missing = [place for place in (notes(root), files(root)) if not place.is_dir()]
     if missing:

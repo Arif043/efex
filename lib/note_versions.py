@@ -30,10 +30,10 @@ def _history(root: Root) -> History:
 
 def versioned(command):
     """The command, with what it changed kept as a version under the words it prints. What somebody changed
-    without aios since the last look is kept first, as a version of its own."""
+    without efex since the last look is kept first, as a version of its own."""
     def run(root: Root, args) -> None:
         history, said = _history(root), io.StringIO()
-        history.kept("Changed outside aios", OUTSIDE)
+        history.kept("Changed outside efex", OUTSIDE)
         try:
             with contextlib.redirect_stdout(said):
                 command(root, args)
@@ -98,5 +98,5 @@ def removed(root: Root) -> dict:
 
 
 def settle(root: Root) -> None:
-    """Keeps what somebody changed without aios. Called when the notes are looked at."""
-    _history(root).kept("Changed outside aios", OUTSIDE)
+    """Keeps what somebody changed without efex. Called when the notes are looked at."""
+    _history(root).kept("Changed outside efex", OUTSIDE)

@@ -5,7 +5,7 @@
 Part of: [[The dashboard]]
 
 The user opens the workspace on a phone as often as on a desktop, so the dashboard is a web app with a
-manifest (`web/static/app.webmanifest`, shown standalone, named "aios").
+manifest (`web/static/app.webmanifest`, shown standalone, named "efex").
 
 How to install it:
 

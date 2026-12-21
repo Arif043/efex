@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path as _Path
 
-sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of aios: host
+sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of efex: host
 import json
 import re
 import sys
@@ -64,8 +64,8 @@ class TestAdapters(unittest.TestCase):
     def test_codex_is_told_where_its_instructions_begin_and_where_else_it_may_write(self):
         plain = " ".join(Codex(models=(Model("", "Default"),)).command("", ""))
         self.assertNotIn("project_root_markers", plain + "writable_roots")
-        command = Codex(models=(Model("", "Default"),), root_markers=("aios.json",), writable=("/work space",)).command("", "")
-        self.assertIn('project_root_markers=["aios.json"]', command)
+        command = Codex(models=(Model("", "Default"),), root_markers=("efex.json",), writable=("/work space",)).command("", "")
+        self.assertIn('project_root_markers=["efex.json"]', command)
         self.assertIn('sandbox_workspace_write.writable_roots=["/work space"]', command)
 
     def test_claude_code_is_told_the_subagents_it_may_hand_work_to(self):

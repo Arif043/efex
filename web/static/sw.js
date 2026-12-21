@@ -7,7 +7,7 @@ const RING = [400, 150, 400, 150, 400];
 
 function shown(message) {
   const ringing = message.kind === "ringing";
-  return self.registration.showNotification(WORDS[message.kind] || message.title || "aios", {
+  return self.registration.showNotification(WORDS[message.kind] || message.title || "efex", {
     body: message.reason || "", tag: `call-${message.call}`, renotify: true, requireInteraction: ringing,
     vibrate: ringing ? RING : [], icon: "img/app-192.png", badge: "img/mark-32.png", data: { call: message.call } });
 }

@@ -35,11 +35,11 @@ class Service:
     def name(self) -> str:
         """One per root: the folder's name, and a few signs of its whole path so two roots of one name differ."""
         word = re.sub(r"[^a-z0-9]+", "-", self.root.name.lower()).strip("-") or "root"
-        return f"aios-{word}-{hashlib.sha1(str(self.root).encode()).hexdigest()[:6]}"
+        return f"efex-{word}-{hashlib.sha1(str(self.root).encode()).hexdigest()[:6]}"
 
     @property
     def log(self) -> Path:
-        return self.root / "aios.log"
+        return self.root / "efex.log"
 
 
 def _ran(command: list) -> tuple:
@@ -102,7 +102,7 @@ class Launchd:
 
 
 UNIT = """[Unit]
-Description=aios workspace {root}
+Description=efex workspace {root}
 After=network-online.target
 
 [Service]
@@ -171,7 +171,7 @@ def service_of(root: Root, args, uv: str | None = None) -> Service:
         raise RootError("The host is started with uv, which is not installed: https://docs.astral.sh/uv/")
     names = [part for name in args.public_name for part in ("--public-name", name)]
     command = (uv, "run", "--python", PYTHON, "--with-requirements", str(HOME / "requirements.txt"), "python",
-               str(HOME / "scripts" / "aios.py"), "--root", str(root.folder), "web", "--port", str(args.port), "--bind", args.bind, *names)
+               str(HOME / "scripts" / "efex.py"), "--root", str(root.folder), "web", "--port", str(args.port), "--bind", args.bind, *names)
     return Service(root.folder, command, os.environ.get("PATH", ""))
 
 

@@ -85,6 +85,6 @@ class Runner:
         state, answer = self._answered(chat_of(number), task, framed(title, on, task), *driver)
         self._host.mounts[ROOT_APP].chat.end(chat_of(number))  # its process ends; its session is kept with the chat
         self._runs.finish(number, state, answer)
-        self._record.add("aios", LEVELS.get(state, "error"), "automation", f"{name}: the workspace's agent {state}")
+        self._record.add("efex", LEVELS.get(state, "error"), "automation", f"{name}: the workspace's agent {state}")
         if state != "done":
             self._inbox.add("notice", name, f"{title}: {state}", answer, {"run": number, "on": on, "state": state, "name": title})

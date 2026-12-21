@@ -1,7 +1,7 @@
 // The app "Vault": what the workspace keeps sealed, by name: keys of providers, tokens. A value is typed here and
 // goes to the workspace; it is never shown again, only replaced or removed. What uses an entry names it in the
 // settings; an app names its own in its contract, and what it needs and the vault lacks stands on top.
-// It is the element <aios-vault>, which asks the workspace for the names whenever it comes into sight.
+// It is the element <efex-vault>, which asks the workspace for the names whenever it comes into sight.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Page } from "./page.js";
@@ -17,7 +17,7 @@ const KEPT = { keychain: "The key of the vault lies in the keychain of this comp
 const field = (label, name, type) => html`<ui-row label=${t(label)}><ui-input class="long" label=${t(label)} name=${name} type=${type} required autocomplete="off"></ui-input></ui-row>`;
 const act = (text, run, kind = "") => html`<ui-button kind=${kind || nothing} @click=${run}>${t(text)}</ui-button>`;
 
-export class AiosVault extends Page {
+export class EfexVault extends Page {
   // active: the page is shown. held: the entries and where the key lies. notice: what was done last.
   static properties = { ...Page.properties, active: { type: Boolean }, held: { state: true }, notice: { state: true } };
   static styles = [pageStyles];
@@ -85,4 +85,4 @@ export class AiosVault extends Page {
   }
 }
 
-if (!customElements.get("aios-vault")) customElements.define("aios-vault", AiosVault);
+if (!customElements.get("efex-vault")) customElements.define("efex-vault", EfexVault);

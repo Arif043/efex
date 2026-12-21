@@ -15,7 +15,7 @@ Part of: [[The app contract]]
 - `{id}` takes its value from the address, the query or the JSON body. `{journal=50}` has a default, used when no value is given.
 - An argument that is only a placeholder must be a plain word; free text goes inside an option ([[Free text goes inside an option, never as a bare argument]]).
 - A route with `"admin": true` is answered to administrators only, for what may hold other people's data.
-- A `post` route with `"upload": true` takes a file as its body, its name in the header `x-name`: the host holds it while the command runs and names it `{path}` and `{name}`, never a `{path}` of the request. aios takes a ZIP of a skill this way ([[A root keeps the skills of its apps in _skills]]).
+- A `post` route with `"upload": true` takes a file as its body, its name in the header `x-name`: the host holds it while the command runs and names it `{path}` and `{name}`, never a `{path}` of the request. efex takes a ZIP of a skill this way ([[A root keeps the skills of its apps in _skills]]).
 
 ## Commands a page may run
 

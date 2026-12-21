@@ -74,7 +74,7 @@ class TestReceiver(DeskBase):
 
     def test_a_run_is_kept_as_a_chat_every_account_may_open_and_go_on_with(self):
         receiver, kept = self.receiver("auto"), Chats(self.desk)
-        receiver._host.keeper, receiver._host.mounts[""].name = kept, "aios"
+        receiver._host.keeper, receiver._host.mounts[""].name = kept, "efex"
         receiver.receive(WON)
         self.settle()
         turns = kept.turns("run-1", "anna")["turns"]

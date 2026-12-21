@@ -5,15 +5,15 @@ followed by the motif of one icon. Generate each as its own image and save it un
 
 | Icon | File | Shown |
 |---|---|---|
-| Apps | `web/static/img/icons/apps.png` (aios) | dock |
-| Agent | `web/static/img/icons/agent.png` (aios) | dock |
-| Inbox | `web/static/img/icons/inbox.png` (aios) | app menu, dock |
-| Settings | `web/static/img/icons/settings.png` (aios) | app menu, dock |
+| Apps | `web/static/img/icons/apps.png` (efex) | dock |
+| Agent | `web/static/img/icons/agent.png` (efex) | dock |
+| Inbox | `web/static/img/icons/inbox.png` (efex) | app menu, dock |
+| Settings | `web/static/img/icons/settings.png` (efex) | app menu, dock |
 | CRM | `web/static/img/icon.png` (crm skill) | app menu, dock, settings |
-| Context | `web/static/img/icons/knowledge.png` (aios) | app menu, dock |
-| Files | `web/static/img/icons/files.png` (aios) | app menu, dock |
-| Vault | `web/static/img/icons/vault.png` (aios) | app menu, dock |
-| Users | `web/static/img/icons/users.png` (aios) | app menu, dock |
+| Context | `web/static/img/icons/knowledge.png` (efex) | app menu, dock |
+| Files | `web/static/img/icons/files.png` (efex) | app menu, dock |
+| Vault | `web/static/img/icons/vault.png` (efex) | app menu, dock |
+| Users | `web/static/img/icons/users.png` (efex) | app menu, dock |
 | Kanban | `web/static/img/icon.png` (kanban skill) | app menu, dock |
 | Communication | `web/static/img/icon.png` (kommunikation skill) | app menu, dock |
 | Documents | `web/static/img/icon.png` (documents skill) | app menu, dock |
@@ -159,9 +159,9 @@ with nothing coming out of it.
 The first five pictures were made from these prompts on 2026-11-29 with the image generation of Codex, the
 other six on 2026-11-30.
 
-The icon of the workspace itself is drawn, not generated: `aios.svg` here, the grid of apps with a sparkle as
+The icon of the workspace itself is drawn, not generated: `efex.svg` here, the grid of apps with a sparkle as
 its fourth tile on indigo. It is what a phone or a computer shows once the workspace is installed as an app.
-After a change: `for s in 180 192 512; do rsvg-convert -w $s -h $s assets/app-icons/aios.svg -o web/static/img/app-$s.png; done`
+After a change: `for s in 180 192 512; do rsvg-convert -w $s -h $s assets/app-icons/efex.svg -o web/static/img/app-$s.png; done`
 
 ## After generating
 

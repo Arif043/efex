@@ -1,9 +1,9 @@
 // The app "Automations": the agent of the workspace gets a task when an event of an app comes, by the clock, or
 // when a person says so. Here they are listed and added; one that is chosen is shown by itself, with its history
 // (automation-detail.js). Below the list: what the automations ran last. It is the element
-// <aios-automations>; a run that is opened as a chat is said to whoever holds it ("chat").
+// <efex-automations>; a run that is opened as a chat is said to whoever holds it ("chat").
 import { css, html, nothing } from "../kit/vendor/lit.js";
-import { triggersOf } from "./automation.js";  // also brings the sheet <aios-automation>
+import { triggersOf } from "./automation.js";  // also brings the sheet <efex-automation>
 import { active, cause } from "./automation-detail.js";
 import { icon } from "./icons.js";
 import { Page } from "./page.js";
@@ -15,7 +15,7 @@ const own = css`
 :host { gap: 24px; }
 .ran { margin: 0; color: var(--ui-muted); font-size: var(--ui-small); white-space: pre-wrap; overflow-wrap: anywhere; }`;
 
-export class AiosAutomations extends Page {
+export class EfexAutomations extends Page {
   // desk: automations, the events the apps declare, runs, events. sheet: the sheet is open, for a new one or to
   // change the chosen one. chosen: the name of the automation that is shown by itself.
   static properties = { ...Page.properties, desk: { attribute: false }, apps: { attribute: false }, sheet: { state: true }, chosen: { state: true } };
@@ -57,12 +57,12 @@ export class AiosAutomations extends Page {
 
   render() {
     const { desk, entry } = this;
-    const detail = entry && html`<aios-automation-detail .run=${this.run} .desk=${desk} .entry=${entry}
-      @back=${() => { this.chosen = ""; }} @edit=${() => { this.sheet = "edit"; }}></aios-automation-detail>`;
+    const detail = entry && html`<efex-automation-detail .run=${this.run} .desk=${desk} .entry=${entry}
+      @back=${() => { this.chosen = ""; }} @edit=${() => { this.sheet = "edit"; }}></efex-automation-detail>`;
     return html`${detail || this.list}
-      <aios-automation .host=${this.host} .desk=${desk} .apps=${this.apps} .run=${this.run} .editing=${this.sheet === "edit" ? entry : null} ?open=${Boolean(this.sheet)}
-        @close=${() => { this.sheet = ""; }}></aios-automation>`;
+      <efex-automation .host=${this.host} .desk=${desk} .apps=${this.apps} .run=${this.run} .editing=${this.sheet === "edit" ? entry : null} ?open=${Boolean(this.sheet)}
+        @close=${() => { this.sheet = ""; }}></efex-automation>`;
   }
 }
 
-if (!customElements.get("aios-automations")) customElements.define("aios-automations", AiosAutomations);
+if (!customElements.get("efex-automations")) customElements.define("efex-automations", EfexAutomations);

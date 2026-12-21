@@ -14,7 +14,7 @@ conversation checks them against the user's own words and the rules of the Zette
 ## Procedure
 
 1. Finish all writes. Run `note-check`: mend what you caused first, the reviewer does not repeat what the script checks.
-2. Run `aios.py note-review "<title>" ["<title>" …]` with every note written or changed. It prints the
+2. Run `efex.py note-review "<title>" ["<title>" …]` with every note written or changed. It prints the
    review package with the root in every command.
 3. Start the reviewer (Claude Code: agent `knowledge-reviewer`; Codex: agent `knowledge_reviewer`). Where no
    subagent can be started, go through its seven points yourself and report the result as a self-review, never

@@ -2,7 +2,7 @@
 
 > One set of widgets and tokens gives the workspace and every app the same look.
 
-Part of: [[aios]]
+Part of: [[efex]]
 
 ## The parts
 

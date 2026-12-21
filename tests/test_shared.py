@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_aios import HOME, AiosBase
+from test_efex import HOME, EfexBase
 
 
 
-class TestShared(AiosBase):
+class TestShared(EfexBase):
     def setUp(self):
         super().setUp()
         self.run_cli("init")
@@ -52,7 +52,7 @@ class TestShared(AiosBase):
         (self.root / "a" / "context").unlink()
         self.base.rmdir()
         path = self.root / "AGENTS.md"
-        path.write_text(path.read_text().split("<!-- aios:knowledge")[0] + "## The business\n\nWe sell bread.\n")
+        path.write_text(path.read_text().split("<!-- efex:knowledge")[0] + "## The business\n\nWe sell bread.\n")
         self.assertIn("is missing: run 'link'", self.run_cli("check")[1])
         self.assertEqual(self.run_cli("link")[0], 0)
         self.assertEqual((self.root / "a" / "context" / "notes").resolve(), self.base.resolve())
@@ -69,49 +69,49 @@ class TestShared(AiosBase):
         told = (self.root / "AGENTS.md").read_text()
         self.assertIn("./context", told)
         self.assertIn("Never write", told)
-        self.assertNotIn("aios.py", told)  # nothing here is a command of the workspace's agent
+        self.assertNotIn("efex.py", told)  # nothing here is a command of the workspace's agent
 
     def test_an_app_works_inside_the_root_and_one_that_does_not_is_named(self):
         with tempfile.TemporaryDirectory() as elsewhere:
             code, _, err = self.run_cli("add", str(self.skill), elsewhere)
             self.assertEqual((code, "inside the workspace" in err), (2, True))
             self.assertIn("inside the workspace", self.run_cli("add", str(self.skill), ".")[2])
-            stored = json.loads((self.root / "aios.json").read_text())
+            stored = json.loads((self.root / "efex.json").read_text())
             stored["apps"] = [{"name": "notes", "skill": str(self.skill), "workdir": elsewhere}]
-            (self.root / "aios.json").write_text(json.dumps(stored))
+            (self.root / "efex.json").write_text(json.dumps(stored))
             code, out, _ = self.run_cli("check")
             self.assertEqual((code, "  The app 'notes' works outside the workspace" in out), (1, True))
 
-    def test_a_root_of_an_older_aios_gives_the_agents_own_part_to_its_folder(self):
+    def test_a_root_of_an_older_efex_gives_the_agents_own_part_to_its_folder(self):
         path = self.root / "AGENTS.md"
-        path.write_text(path.read_text() + "\n<!-- aios:apps: written by 'aios add' and 'aios remove', do not edit -->\nold table\n<!-- /aios:apps -->\n\n"
-                        "<!-- aios:work: written by aios, do not edit -->\nold rules\n<!-- /aios:work -->\n\nWe sell bread.\n")
+        path.write_text(path.read_text() + "\n<!-- efex:apps: written by 'efex add' and 'efex remove', do not edit -->\nold table\n<!-- /efex:apps -->\n\n"
+                        "<!-- efex:work: written by efex, do not edit -->\nold rules\n<!-- /efex:work -->\n\nWe sell bread.\n")
         (self.root / "CLAUDE.md").unlink()
         (self.root / "CLAUDE.md").write_text("@AGENTS.md\n")
         self.run_cli("link")
         text = path.read_text()
-        self.assertEqual(("old table" in text, "old rules" in text, "aios:work" in text, "We sell bread." in text), (False, False, False, True))
+        self.assertEqual(("old table" in text, "old rules" in text, "efex:work" in text, "We sell bread." in text), (False, False, False, True))
         self.assertTrue((self.root / "CLAUDE.md").is_symlink())
 
-    def test_the_rules_of_working_here_follow_aios_and_leave_the_users_text(self):
+    def test_the_rules_of_working_here_follow_efex_and_leave_the_users_text(self):
         path = self.root / "_agent" / "AGENTS.md"
-        path.write_text(path.read_text().replace("## Working here", "## Working here, as an older aios wrote it") + "\nWe sell bread.\n")
+        path.write_text(path.read_text().replace("## Working here", "## Working here, as an older efex wrote it") + "\nWe sell bread.\n")
         self.run_cli("link")
         text = path.read_text()
-        self.assertEqual((text.count("## Working here\n"), "as an older aios" in text, "We sell bread." in text), (1, False, True))
+        self.assertEqual((text.count("## Working here\n"), "as an older efex" in text, "We sell bread." in text), (1, False, True))
         named = re.findall(rf"{re.escape(str(HOME))}/references/([a-z-]+\.md)", text)  # the topics it is sent to: each is there
         self.assertEqual(sorted(set(named)), ["automations.md", "calls.md", "dashboard.md", "delegating.md", "review.md", "zettelkasten.md"])
         self.assertEqual([name for name in named if not (HOME / "references" / name).is_file()], [])
 
-    def test_the_copies_of_the_reviewer_an_older_aios_put_into_the_root_are_taken_out(self):
+    def test_the_copies_of_the_reviewer_an_older_efex_put_into_the_root_are_taken_out(self):
         for folder in (self.root, self.root / "_agent"):
             (folder / ".claude/agents").mkdir(parents=True, exist_ok=True)
-            (folder / ".claude/agents/knowledge-reviewer.md").write_text("where an older aios put it")
+            (folder / ".claude/agents/knowledge-reviewer.md").write_text("where an older efex put it")
         self.run_cli("link")
         for folder in (self.root, self.root / "_agent"):
             self.assertFalse((folder / ".claude/agents/knowledge-reviewer.md").exists())
 
-    def test_aios_is_a_program_and_no_skill(self):
+    def test_efex_is_a_program_and_no_skill(self):
         self.assertEqual(((HOME / "HOME.md").exists(), (HOME / "README.md").is_file()), (False, True))
         self.assertNotIn("HOME.md", self.run_cli("context")[1] + (self.root / "AGENTS.md").read_text())
 
@@ -121,7 +121,7 @@ class TestShared(AiosBase):
                       self.run_cli("context")[1])
 
     def older(self):
-        """The root as an older aios left it: the notes in wissensbasis/, linked under that name."""
+        """The root as an older efex left it: the notes in wissensbasis/, linked under that name."""
         self.run_cli("add", str(self.skill), "a")
         self.run_cli("note-add", "--title", "A", "--text", "known")
         context, old = self.root / "context", self.root / "wissensbasis"
@@ -150,7 +150,7 @@ class TestShared(AiosBase):
         self.base.mkdir(parents=True)
         (self.base / "B.md").write_text("new\n")
         code, out, _ = self.run_cli("check")
-        self.assertEqual((code, "as an older aios kept them, and in" in out, (old / "A.md").is_file()), (1, True, True))
+        self.assertEqual((code, "as an older efex kept them, and in" in out, (old / "A.md").is_file()), (1, True, True))
 
 if __name__ == "__main__":
     unittest.main()

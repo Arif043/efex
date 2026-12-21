@@ -70,7 +70,7 @@ class TestRecord(DeskBase):
         self.assertEqual(record_commands.view(self.root)["entries"][0]["text"], "not JSON")
 
     def test_only_an_administrator_reads_the_record_in_the_dashboard(self):
-        from test_aios import HOME
+        from test_efex import HOME
         app = load(HOME)
         self.assertTrue(next(route for route in app.routes if route.pattern == "log").admin)
         mount = SimpleNamespace(app=app, cli=SimpleNamespace(json=lambda args: {"entries": []}))

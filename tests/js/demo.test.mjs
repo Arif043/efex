@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DemoServer, NOT_HERE, USER } from "../../web/demo/server.js";
 
-const BASE = "/demo/aios/";
+const BASE = "/demo/efex/";
 const note = (id, title, content, folder = "") => ({ id, title, content, updated: "2026-11-01T08:00:00", folder });
 
 // A café of two notes, the way demo/build.py writes it.

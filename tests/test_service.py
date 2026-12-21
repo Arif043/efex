@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from test_aios import HOME, AiosBase
+from test_efex import HOME, EfexBase
 
 import service  # noqa: E402
 from root import Root, RootError  # noqa: E402
@@ -21,7 +21,7 @@ class Commands:
         return self.code, "said no" if self.code else ""
 
 
-class TestService(AiosBase):
+class TestService(EfexBase):
     def setUp(self):
         super().setUp()
         self.run_cli("init")
@@ -32,8 +32,8 @@ class TestService(AiosBase):
     def test_the_service_serves_the_root_as_web_would(self):
         self.assertEqual(self.found.command[:2], ("/opt/uv", "run"))
         self.assertEqual(self.found.command[-9:], ("--root", str(self.root), "web", "--port", "8500", "--bind", "127.0.0.1", "--public-name", "os.example.com"))
-        self.assertIn(str(HOME / "scripts" / "aios.py"), self.found.command)
-        self.assertRegex(self.found.name, r"^aios-root-[0-9a-f]{6}$")
+        self.assertIn(str(HOME / "scripts" / "efex.py"), self.found.command)
+        self.assertRegex(self.found.name, r"^efex-root-[0-9a-f]{6}$")
 
     def test_two_roots_of_one_name_are_two_services(self):
         other = service.Service(Path("/elsewhere/root"), (), "")

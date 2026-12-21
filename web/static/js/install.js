@@ -3,7 +3,7 @@
 // (commands, addresses anybody outside may call, servers it talks to, a command that keeps running, keys it
 // needs). Then it is added, or, if the skill is here already, its new version replaces the old one and its apps
 // keep their data. Only an administrator is offered this (Settings, Apps): an app brings code that runs on this
-// computer. It is the element <aios-install>, a sheet that start() opens.
+// computer. It is the element <efex-install>, a sheet that start() opens.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { browser } from "../kit/server.js";
 import { Page, say } from "./page.js";
@@ -37,7 +37,7 @@ function brought(seen) {
     ${lines.map(([, label, detail]) => html`<ui-row wide label=${t(label)} detail=${detail}></ui-row>`)}</ui-group>`;
 }
 
-export class AiosInstall extends Page {
+export class EfexInstall extends Page {
   // target: the app whose new version is taken, or null for a new app.
   static properties = { ...Page.properties, base: {}, open: { state: true }, target: { state: true }, way: { state: true }, file: { state: true }, address: { state: true }, seen: { state: true }, busy: { state: true } };
   static styles = [pageStyles, menuStyles];
@@ -129,4 +129,4 @@ export class AiosInstall extends Page {
   }
 }
 
-if (!customElements.get("aios-install")) customElements.define("aios-install", AiosInstall);
+if (!customElements.get("efex-install")) customElements.define("efex-install", EfexInstall);

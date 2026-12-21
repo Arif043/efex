@@ -1,7 +1,7 @@
 // The sheet for an automation, a new one or one that is changed: what people call it, the prompt for the agent,
 // what starts it (trigger.js), who does it (which agent, with which of its models), the mode, and when an event
 // may start it. Built from what the apps declare: the arguments of the chosen events are offered for the prompt.
-// It is the element <aios-automation>; whoever holds it opens it and hears "close" when it is left or was saved.
+// It is the element <efex-automation>; whoever holds it opens it and hears "close" when it is left or was saved.
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Page, say } from "./page.js";
@@ -22,7 +22,7 @@ function given(sheet, element) {
   if (![at("title"), at("prompt")].map((field) => field.check()).every(Boolean)) return null;
   const days = at("days")?.values || DAYS;
   const conditions = (element.editing?.when || []).map(([field, op, value]) => `${field} ${op} ${value}`).join(";") || null;  // conditions are made on the command line and kept
-  const triggers = element.triggers.length ? element.triggers : [sheet.querySelector("aios-trigger").pending].filter(Boolean);  // what stands in the fields counts
+  const triggers = element.triggers.length ? element.triggers : [sheet.querySelector("efex-trigger").pending].filter(Boolean);  // what stands in the fields counts
   const listed = (key, by) => triggers.map((trigger) => trigger[key]).filter(Boolean).join(by) || null;
   return { name: element.editing?.name || null, title: at("title").value, prompt: at("prompt").value, on: listed("on", ","), cron: listed("cron", ";"),
     mode: at("mode").value, days: days.length === DAYS.length ? null : days.join(","),  // every day is the default, not a limit
@@ -50,7 +50,7 @@ function driver(sheet) {
     ${models.length > 1 ? html`<ui-row label=${t("Model")}><ui-select name="model" label=${t("Model")} .options=${models} .value=${kept}></ui-select></ui-row>` : nothing}`;
 }
 
-export class AiosAutomation extends Page {
+export class EfexAutomation extends Page {
   // desk: the events the apps declare. apps: the apps of the root, for their icons. open: the sheet is shown. editing: the automation that is changed, none for a new one.
   // agents: the agents installed on this computer, with their models. agent: the one chosen, or "auto".
   // triggers: what starts it, as it stands in the sheet now.
@@ -101,7 +101,7 @@ export class AiosAutomation extends Page {
         <ui-row label=${t("Name")}><ui-input class="long" name="title" label=${t("Name")} .value=${editing?.title || editing?.name || ""} placeholder=${t("e.g. Morning briefing")} required></ui-input></ui-row>
         <ui-row wide label=${t("Prompt")}><ui-text name="prompt" rows="4" label=${t("Prompt")} .value=${editing?.prompt || ""} placeholder=${t("Task for the agent of the workspace")} required></ui-text></ui-row>
       </ui-group>
-      <aios-trigger .desk=${this.desk} .apps=${this.apps} .triggers=${this.triggers} kind=${editing && !this.triggers.length ? "manual" : "schedule"} @triggers=${(event) => { this.triggers = event.detail; }}></aios-trigger>
+      <efex-trigger .desk=${this.desk} .apps=${this.apps} .triggers=${this.triggers} kind=${editing && !this.triggers.length ? "manual" : "schedule"} @triggers=${(event) => { this.triggers = event.detail; }}></efex-trigger>
       <ui-group>${driver(this)}
         <ui-row label=${t("Mode")}><ui-segmented name="mode" label=${t("Mode")} .options=${MODES.map((mode) => [mode, t(mode)])} .value=${editing?.mode || "confirm"}></ui-segmented></ui-row>
         ${byEvent ? queue : nothing}
@@ -112,4 +112,4 @@ export class AiosAutomation extends Page {
   }
 }
 
-if (!customElements.get("aios-automation")) customElements.define("aios-automation", AiosAutomation);
+if (!customElements.get("efex-automation")) customElements.define("efex-automation", EfexAutomation);

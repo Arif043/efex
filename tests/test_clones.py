@@ -1,7 +1,7 @@
 """Several apps of one skill in a root: a clone works in a folder of its own, and both say what they are for."""
 import json
 
-from test_aios import CONTRACT, AiosBase
+from test_efex import CONTRACT, EfexBase
 
 import clones  # noqa: E402
 import web  # noqa: E402
@@ -15,7 +15,7 @@ print("ok")
 '''
 
 
-class TestClones(AiosBase):
+class TestClones(EfexBase):
     def setUp(self):
         super().setUp()
         self.run_cli("init")
@@ -25,7 +25,7 @@ class TestClones(AiosBase):
         return self.run_cli("clone", "notes", "--title", "Notizen Privat", "--purpose", "Private Dinge.", *more)
 
     def apps(self):
-        return json.loads((self.root / "aios.json").read_text())["apps"]
+        return json.loads((self.root / "efex.json").read_text())["apps"]
 
     def test_a_clone_stands_beside_its_original_with_a_folder_of_its_own(self):
         self.assertEqual(self.clone("--original-purpose", "Die Firma.")[0], 0)
@@ -88,13 +88,13 @@ class TestClones(AiosBase):
         self.assertEqual(self.run_cli("describe", "notes")[0], 2)
 
     def test_a_running_host_is_named_the_apps_as_they_are_now(self):
-        root, own = Root(self.root), {"": ("aios", self.root)}
+        root, own = Root(self.root), {"": ("efex", self.root)}
         self.assertEqual(list(web._named(root, own)), ["", "apps/notes"])
         self.clone("--original-purpose", "Die Firma.")
         named = web._named(root, own)
         self.assertEqual(list(named), ["", "apps/notes", "apps/notizen-privat"])
         self.assertEqual(named["apps/notizen-privat"][1], self.root / "notizen-privat")
-        (self.root / "aios.json").write_text("{half")
+        (self.root / "efex.json").write_text("{half")
         self.assertEqual(list(web._named(root, own)), [""])
 
 

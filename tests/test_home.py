@@ -12,7 +12,7 @@ HOME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOME / "scripts"))
 sys.path.insert(0, str(HOME / "lib"))
 
-import aios  # noqa: E402
+import efex  # noqa: E402
 
 
 class TestHome(unittest.TestCase):
@@ -27,7 +27,7 @@ class TestHome(unittest.TestCase):
         os.environ["HOST_USER"] = user
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                self.assertEqual(aios.main(["--root", str(self.root), *args]), code, err.getvalue())
+                self.assertEqual(efex.main(["--root", str(self.root), *args]), code, err.getvalue())
         finally:
             sys.stdin = old
             os.environ.pop("HOST_USER", None)

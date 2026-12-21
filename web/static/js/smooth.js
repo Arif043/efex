@@ -94,7 +94,7 @@ function wheeled(event) {
 
 // Starts it once for this window.
 export function smooth() {
-  if (window.aiosSmooth) return;
-  window.aiosSmooth = true;
+  if (window.efexSmooth) return;
+  window.efexSmooth = true;
   addEventListener("wheel", wheeled, { passive: false });
 }

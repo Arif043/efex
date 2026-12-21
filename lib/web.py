@@ -19,7 +19,7 @@ from receiver import Receiver
 from root import MARKERS, Root, RootError
 from watch import Watch, seen
 
-HOME = Path(__file__).resolve().parent.parent  # the folder of aios: its own pages and contract
+HOME = Path(__file__).resolve().parent.parent  # the folder of efex: its own pages and contract
 ACCOUNTS = "accounts.sqlite"  # in the root's folder: hashes of passwords and of session keys, nothing readable
 
 
@@ -56,11 +56,11 @@ def _keyed(root: Root) -> None:
 def serve_root(root: Root, args) -> None:
     apps = {"": (HOME, root.folder, MARKERS)}
     listen = team.listen_of(args, root.folder / ACCOUNTS)
-    title = f"aios for {root.folder}"
+    title = f"efex for {root.folder}"
     if not root.exists():  # nothing to receive yet: the page only offers to create the root
         return serve(apps, listen, title, open_browser=args.open)
     commands.hosted(root)  # the agents are told the command line this host lets them run
-    commands.refresh(root)  # what aios keeps in the root is as this version of aios writes it
+    commands.refresh(root)  # what efex keeps in the root is as this version of efex writes it
     desk = Desk(root.folder)
     Inbox(desk).orphaned()  # a permission an agent of the last host asked for: that agent is gone
     _keyed(root)
@@ -72,8 +72,8 @@ def serve_root(root: Root, args) -> None:
 def told(root: Root) -> dict:
     """What every app is handed when it comes in, beside what the host gives: {notes}, the command that resolves
     the [[links]] of a text to the notes of the context (note-resolve), as a JSON list of its parts. The app
-    runs it with the text on its input; it imports nothing of aios."""
-    return {"notes": json.dumps([sys.executable or "python3", str(HOME / "scripts" / "aios.py"), "--root", str(root.folder), "note-resolve"])}
+    runs it with the text on its input; it imports nothing of efex."""
+    return {"notes": json.dumps([sys.executable or "python3", str(HOME / "scripts" / "efex.py"), "--root", str(root.folder), "note-resolve"])}
 
 
 def users(root: Root, args) -> None:

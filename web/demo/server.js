@@ -32,7 +32,7 @@ function streamed(answer) {
 }
 
 export class DemoServer {
-  // data: what demo/build.py wrote. base: where the workspace seems to be served, e.g. "/demo/aios/".
+  // data: what demo/build.py wrote. base: where the workspace seems to be served, e.g. "/demo/efex/".
   // modules: the demo module of each app, by its name ({ ran, got, posted }; each may be missing).
   constructor(data, base, modules = {}) {
     Object.assign(this, { base, modules });

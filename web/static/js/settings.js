@@ -1,6 +1,6 @@
 // The settings of the workspace, as grouped lists: its name, how it looks on this device, its apps, when the
 // agent may call and whose voice it has. An administrator adds an app there and updates one (install.js). It is
-// the element <aios-settings>.
+// the element <efex-settings>.
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { Accounts } from "./accounts.js";
 import { calling } from "./calling.js";
@@ -19,7 +19,7 @@ const group = (title, rows, foot) => html`<ui-group heading=${t(title)} foot=${t
 const cell = (lead, title, detail, trail) => html`<ui-row label=${title} detail=${detail || nothing}>${lead === nothing ? nothing : html`<span slot="lead">${lead}</span>`}${trail}</ui-row>`;
 const own = css`:host { gap: 24px; }`;
 
-export class AiosSettings extends Page {
+export class EfexSettings extends Page {
   // data: the root and its apps. desk: when the agent may call and its voice. worn: the look that is worn, look:
   // who changes it (look.js). dockMode: how the dock behaves; another one is asked for with the event "dock".
   static properties = { ...Page.properties, data: { attribute: false }, desk: { attribute: false }, worn: { attribute: false },
@@ -32,7 +32,7 @@ export class AiosSettings extends Page {
   }
 
   installing(app = null) {
-    this.renderRoot.querySelector("aios-install").start(app);
+    this.renderRoot.querySelector("efex-install").start(app);
   }
 
   get workspace() {
@@ -54,8 +54,8 @@ export class AiosSettings extends Page {
 
   render() {
     return html`<h1>${t("Settings")}</h1>${this.workspace}${display(this)}${this.apps}${calling(this)}${voicing(this)}${this.note}
-      <aios-install base=${this.host.base} .server=${this.host.server}></aios-install>`;
+      <efex-install base=${this.host.base} .server=${this.host.server}></efex-install>`;
   }
 }
 
-if (!customElements.get("aios-settings")) customElements.define("aios-settings", AiosSettings);
+if (!customElements.get("efex-settings")) customElements.define("efex-settings", EfexSettings);

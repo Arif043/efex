@@ -84,7 +84,7 @@ class Receiver(Subscriber):
         late = datetime.now() - moment > GRACE
         source, task = f"{SCHEDULE} {moment:%Y-%m-%d %H:%M}{' late' if late else ''}", automation.task(began(moment))
         if missed:
-            self._runs.skipped(automation.name, source, task, f"{missed} earlier start(s) were missed while aios was not running. Only the last one is made up for.")
+            self._runs.skipped(automation.name, source, task, f"{missed} earlier start(s) were missed while efex was not running. Only the last one is made up for.")
         item = self._inbox.add("approval", automation.name, f"{automation.called}: {moment:%H:%M}", task,
                                {"event": source, "on": SCHEDULE, "prompt": task, "name": automation.called})
         if automation.mode == "auto":

@@ -4,10 +4,10 @@ import json
 import unittest
 from unittest import mock
 
-from test_aios import AiosBase
+from test_efex import EfexBase
 
 
-class NotesBase(AiosBase):
+class NotesBase(EfexBase):
     def setUp(self):
         super().setUp()
         self.run_cli("init")

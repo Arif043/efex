@@ -6,7 +6,7 @@
 //   list    a few lines with a detail each; a tap on a line opens that place in the app
 //
 // It looks again whenever its app says it has something new, never in a rhythm. A tap on the widget opens the
-// app, at the place the widget names. It is the element <aios-widget>; `spec` says which widget it shows:
+// app, at the place the widget names. It is the element <efex-widget>; `spec` says which widget it shows:
 // { key, title, template, size, url (where the app is served), app (for its picture) }, and `go` opens a place
 // of the app. `server` is whom it asks (kit/server.js); the browser's if none is given.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
@@ -21,7 +21,7 @@ const seen = new Map();  // what each widget showed last: shown at once when the
 // A title as a contract gives it: a text, or one per language.
 export const spoken = (title) => (title && typeof title === "object" ? title[language] || title.en || Object.values(title)[0] || "" : String(title || ""));
 
-export class AiosWidget extends LitElement {
+export class EfexWidget extends LitElement {
   static properties = { spec: { attribute: false }, go: { attribute: false }, data: { state: true }, failed: { state: true } };
   static styles = [iconStyles, css`
     :host { display: block; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; color: var(--ink); text-shadow: none;
@@ -126,4 +126,4 @@ export class AiosWidget extends LitElement {
   }
 }
 
-if (!customElements.get("aios-widget")) customElements.define("aios-widget", AiosWidget);
+if (!customElements.get("efex-widget")) customElements.define("efex-widget", EfexWidget);

@@ -7,7 +7,7 @@
 // each as large as the screen, swiped through, or turned with the arrow keys and the dots under them. A tile
 // carried to the side of the screen turns the page, and beyond the last one it begins a new one: while a tile is
 // carried, the edges of the pages beside this one stand at the sides, and the one it rests at lights up. It is
-// the element <aios-home>.
+// the element <efex-home>.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
@@ -43,7 +43,7 @@ const cells = () => CELLS[matchMedia("(min-width: 720px)").matches ? "wide" : "n
 // The workspace's own tiles, each with where it leads.
 const OWN = [[NOTES, `${NOTES.name}/`], [INBOX, INBOX.name], [AUTOMATIONS, AUTOMATIONS.name], [FILES, FILES.name], [VAULT, VAULT.name], [RECORD, RECORD.name], [USERS, USERS.name], [SETTINGS, SETTINGS.name]];
 
-export class AiosHome extends Page {
+export class EfexHome extends Page {
   // data: the root and its apps. open: name -> how many points an app's check reports, the number on its tile. waiting: how much waits in the inbox.
   // layout: how the tiles are arranged, as this browser keeps it. opened: the folder that is open, or "".
   static properties = { ...Page.properties, data: { attribute: false }, open: { attribute: false }, waiting: { type: Number },
@@ -72,7 +72,7 @@ export class AiosHome extends Page {
   get widgets() {
     const { data } = this;
     const base = this.host.base;
-    const own = { name: "_", title: data.title || "aios", icon: "apps", colour: "#0a84ff" };
+    const own = { name: "_", title: data.title || "efex", icon: "apps", colour: "#0a84ff" };
     const of = (app, url, given) => (given || []).map((widget) => [`${app.name}:${widget.name}`,
       { ...widget, key: `${app.name}:${widget.name}`, url, app }]);
     return new Map(data.initialized ? [...of(own, base, data.widgets), ...data.apps.flatMap((app) => of(app, `${base}${app.base}`, app.widgets))] : []);
@@ -107,7 +107,7 @@ export class AiosHome extends Page {
 
   // The menu of widgets: beside the tiles it offers the gallery, on a widget its sizes and taking it away.
   widgetMenu(event, entry = null, element = null) {
-    this.renderRoot.querySelector("aios-widget-menu").open(event, entry, element);
+    this.renderRoot.querySelector("efex-widget-menu").open(event, entry, element);
   }
 
   // A widget opens its app at the place it names; the workspace's open a place of the workspace.
@@ -131,7 +131,7 @@ export class AiosHome extends Page {
     };
     const menu = (event) => { event.stopPropagation(); this.widgetMenu(event, entry, event.currentTarget); };
     return html`<li data-id=${entry.id} class="is-widget ${entry.size}" style=${area} @contextmenu=${menu} @pointerdown=${down} @pointerup=${stop} @pointermove=${stop} @pointercancel=${stop}>
-      <div class="tile-icon"><aios-widget .spec=${{ ...spec, size: entry.size }} .server=${this.host.server} .go=${this.goTo(spec)}></aios-widget></div></li>`;
+      <div class="tile-icon"><efex-widget .spec=${{ ...spec, size: entry.size }} .server=${this.host.server} .go=${this.goTo(spec)}></efex-widget></div></li>`;
   }
 
   // Beside the tiles, anywhere on the page the home screen lies on: the right mouse button, or a long touch,
@@ -139,7 +139,7 @@ export class AiosHome extends Page {
   connectedCallback() {
     super.connectedCallback();
     const free = (event) => !event.composedPath().some((element) => element.dataset?.id
-      || element.matches?.(".opened, ui-sheet, .menu-back, aios-app-actions, aios-widget-menu, input, textarea"));
+      || element.matches?.(".opened, ui-sheet, .menu-back, efex-app-actions, efex-widget-menu, input, textarea"));
     const stop = () => clearTimeout(this.waited);
     const on = { contextmenu: (event) => { if (free(event)) this.widgetMenu(event); }, pointermove: stop, pointerup: stop, pointercancel: stop,
       pointerdown: (event) => { if (event.pointerType !== "mouse" && free(event)) this.waited = setTimeout(() => this.widgetMenu(null), HOLD_MS); } };
@@ -425,7 +425,7 @@ export class AiosHome extends Page {
   menuOf(app, target) {
     let timer = 0;
     let held = false;
-    const open = (tile, event) => this.renderRoot.querySelector("aios-app-actions").open(app, tile, event);
+    const open = (tile, event) => this.renderRoot.querySelector("efex-app-actions").open(app, tile, event);
     return { stop: () => clearTimeout(timer), contextmenu: (event) => open(event.currentTarget, event),
       pointerdown: (event) => {
         held = false;
@@ -480,9 +480,9 @@ export class AiosHome extends Page {
         ${dots}
         ${opened ? folderOpened(this, opened, tiles) : nothing}
       </div>${this.empty === nothing && !this.note ? nothing : html`<div class="said">${this.empty}${this.note}</div>`}
-      <aios-app-actions .run=${this.run}></aios-app-actions>
-      <aios-widget-menu .catalog=${widgets} .server=${this.host.server} .chose=${(asked) => this.chose(asked)}></aios-widget-menu>`;
+      <efex-app-actions .run=${this.run}></efex-app-actions>
+      <efex-widget-menu .catalog=${widgets} .server=${this.host.server} .chose=${(asked) => this.chose(asked)}></efex-widget-menu>`;
   }
 }
 
-if (!customElements.get("aios-home")) customElements.define("aios-home", AiosHome);
+if (!customElements.get("efex-home")) customElements.define("efex-home", EfexHome);

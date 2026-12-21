@@ -4,7 +4,7 @@
 
 Part of: [[Automations and the inbox]]
 
-    aios.py call --reason "Deal Brandt: offer expires today" --text "Brandt has not answered the offer over 12,000 EUR. It expires at 18:00. Shall I extend it by a week?"
+    efex.py call --reason "Deal Brandt: offer expires today" --text "Brandt has not answered the offer over 12,000 EUR. It expires at 18:00. Shall I extend it by a week?"
 
 `--reason` is the one line the user reads while it rings; `--text` is what the agent says when the call is taken;
 `--wait` is how many seconds it rings (default 40).
@@ -38,4 +38,4 @@ without one the browser reads aloud and this computer writes down what the user 
 - [[A call rings on a closed phone through Web Push]] — ringing while the dashboard is closed
 - [[The inbox is where a person stays in the loop]] — where an unanswered call ends up
 
-Source: references/calls.md; `aios.py call --help`, `aios.py calls --help`; README.md, "Commands"
+Source: references/calls.md; `efex.py call --help`, `efex.py calls --help`; README.md, "Commands"

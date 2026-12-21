@@ -11,7 +11,7 @@ PLACES = tuple((kind.shelf[0], f"*{kind.shelf[1]}") for kind in KINDS if kind.sh
 
 
 def cleared(source: Path, folder: Path) -> None:
-    """Takes the copies out of a folder they were put into once. Only files of the names aios wrote there."""
+    """Takes the copies out of a folder they were put into once. Only files of the names efex wrote there."""
     for place, pattern in PLACES:
         for file in source.glob(pattern):
             (folder / place / file.name).unlink(missing_ok=True)

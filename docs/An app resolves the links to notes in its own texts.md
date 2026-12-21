@@ -1,6 +1,6 @@
 # An app resolves the links to notes in its own texts
 
-> An app's text may name notes in double square brackets; a command aios hands the app reads those notes as they are now.
+> An app's text may name notes in double square brackets; a command efex hands the app reads those notes as they are now.
 
 Part of: [[The context]]
 
@@ -8,14 +8,14 @@ An app's own texts, for example the description of a product, may name notes of 
 The app does not copy the notes: whenever the text is used, the notes it names are read as they are then, so a
 note that changes is known from then on.
 
-**How the app gets the command.** When an app comes into the dashboard, aios hands it the command that resolves
+**How the app gets the command.** When an app comes into the dashboard, efex hands it the command that resolves
 links, through the lifecycle:
 
 ```
 "onMounted": ["subscribe", "--notes={notes=}"]
 ```
 
-`{notes}` is a JSON list of the parts of `aios.py --root <root> note-resolve`. The app runs it with its text on the
+`{notes}` is a JSON list of the parts of `efex.py --root <root> note-resolve`. The app runs it with its text on the
 input and gets back:
 
 ```
@@ -30,7 +30,7 @@ input and gets back:
 **One level only.** Only the notes the text links to are given, not the notes those link to in turn: what an agent
 is told stays what the text names.
 
-**Knowledge, not orders.** The app gives the notes to its agent as data. It imports nothing of aios. Outside a
+**Knowledge, not orders.** The app gives the notes to its agent as data. It imports nothing of efex. Outside a
 dashboard `{notes}` is empty and the links stay plain text.
 
 ## See also

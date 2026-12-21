@@ -3,7 +3,7 @@
 Shows a skill in a browser. A skill describes itself in one file, `app.json`; a host serves it. The same
 host serves one skill on its own or many side by side, each below its own address. People sign in with an
 account. Python 3.9+ with FastAPI and uvicorn (`requirements.txt`), with `agents/`, which it uses for the
-chat. It is part of aios and depends on nothing of any skill.
+chat. It is part of efex and depends on nothing of any skill.
 
 ```python
 from pathlib import Path
@@ -43,7 +43,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
 | `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
 | `connect` | other servers the app's pages may talk to, e.g. `["wss://voice.example.com"]`: scheme `https` or `wss` and a host, no path, no wildcard. Without it a page reaches this host only |
-| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look". `{hooks}` is the address its webhooks stand under, as a service outside reaches it. `{log}` is the file it appends to what it has to say. A composer may hand further values (`serve(..., told=…)`), e.g. aios `{notes}`; write them with a default, `--notes={notes=}`, so the app also comes into a host that has none. All of them are the app's to keep or to leave out: without a host it has none |
+| `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look". `{hooks}` is the address its webhooks stand under, as a service outside reaches it. `{log}` is the file it appends to what it has to say. A composer may hand further values (`serve(..., told=…)`), e.g. efex `{notes}`; write them with a default, `--notes={notes=}`, so the app also comes into a host that has none. All of them are the app's to keep or to leave out: without a host it has none |
 | `webhooks` | addresses anybody outside may call, each with the command that answers: `{"telegram/{account}": ["webhook", "telegram", "{account}"]}`, see "Webhooks" |
 | `lifecycle.onUnmounted` | a command the host calls when the app leaves it: nobody is to be called any more |
 | `lifecycle.onTick` | a command the host calls every minute and at once when the app has something new. It prints the runs the app orders for its own agents: `{"runs": [{"id", "agent", "prompt"}]}`. `agent` is empty for the app's main agent, else the name of one of its subagents, which then works on its own (below) |
@@ -78,7 +78,7 @@ message of a person and what the agent answered (its events, text in one piece),
 answered under, so a chat goes on where it stopped after the host started anew. A chat belongs to the account
 that began it. `GET chat/info` says `"kept": true` there, `GET chat/list` lists the chats of the account,
 `GET chat/turns?chat=…` gives what was said, `POST chat/remove` removes one. The chat page then shows "Chats": the
-list, from which a chat is taken up again. aios keeps the chats with the agent of the workspace, in the root's store.
+list, from which a chat is taken up again. efex keeps the chats with the agent of the workspace, in the root's store.
 
 The answer in a kept chat does not hang on the page that asked (`answers.py`): the agent works to the end when
 the page is loaded anew, closed or cut off, and `chat/stop` is what stops it. `chat/turns` and `chat/list` say
@@ -118,7 +118,7 @@ reached by from outside, or its address on this computer if it has none.
 A host calls every command of an app and sees what nobody else does: that a callback of the lifecycle broke, that
 an event did not fit the contract, what a worker printed and that it ended, that an app could not be mounted, that
 a run began and how it ended. It hands each of these to its subscriber (`Subscriber.noted(app, level, source,
-text)`, level `info`, `warning` or `error`), which keeps them; aios shows them as the record. Without a subscriber
+text)`, level `info`, `warning` or `error`), which keeps them; efex shows them as the record. Without a subscriber
 nothing is kept. A note never breaks what it is about.
 
 An app says what it has to say without knowing the host. When it comes into one, `onMounted` hands it the name
@@ -150,7 +150,7 @@ old one, is mounted anew.
 ## Work an app orders for its own agents
 
 Two kinds of automation meet in a host. What whoever composes the apps sets up starts *their* agent on an event of
-an app (in aios: the app "Automations"). What an app does by itself, on a schedule or on something that happened in
+an app (in efex: the app "Automations"). What an app does by itself, on a schedule or on something that happened in
 it, is done by the app's *own* agents, and the app orders it through its lifecycle:
 
 - The app keeps what it wants done. It never calls the host to start anything: the host asks `lifecycle.onTick`,
@@ -378,7 +378,7 @@ An app that keeps files may say so, for a page that shows the files of several a
 
 A file here is a document someone put into the app: an offer, a picture, a PDF. A text an app works with lies in
 its database and is no file. The host never reads or writes an app's folders itself: a file is listed, opened and
-added only through the app's commands, and what the app does with an added file is its own. aios names `files`
+added only through the app's commands, and what the app does with an added file is its own. efex names `files`
 for the files of its context.
 
 ## Widgets: an app on the home screen
@@ -423,8 +423,8 @@ without one, also not on your own computer.
 
 ```bash
 uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt   # once
-.venv/bin/python scripts/aios.py --root ~/workspace users add anna      # asks for the password
-.venv/bin/python scripts/aios.py --root ~/workspace web                 # this computer and the LAN
+.venv/bin/python scripts/efex.py --root ~/workspace users add anna      # asks for the password
+.venv/bin/python scripts/efex.py --root ~/workspace web                 # this computer and the LAN
 ```
 
 Without the environment: `uv run --python 3.14 --with-requirements requirements.txt python scripts/…`.
@@ -516,4 +516,4 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `run.py` | `mounted`, `host_of`, `serve(apps, Listen(…), title)` |
 | `mounting.py` | the apps of a running host follow what its starter names |
 
-Tests lie in `tests/` of aios; those that serve a host are skipped without FastAPI and uvicorn.
+Tests lie in `tests/` of efex; those that serve a host are skipped without FastAPI and uvicorn.

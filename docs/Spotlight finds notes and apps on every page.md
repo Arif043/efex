@@ -13,7 +13,7 @@ text area, a select or editable text). ↑ ↓ choose, ↩ opens, Esc closes, an
 **Asking the host.** After typing rests for 180 ms the element asks
 `GET /spotlight?text=&language=`. The answer is `{items: [{kind, title, detail, open, picture}]}`; an answer that
 comes after a newer question is dropped. What is found is decided by the composer's `finder`
-(`serve(..., finder=)`); without one the host finds nothing. In aios that finder is `lib/spotlight.py`:
+(`serve(..., finder=)`); without one the host finds nothing. In efex that finder is `lib/spotlight.py`:
 
 - **Apps and pages first, at most 5.** The workspace's own pages by their English or German name (Context,
   Inbox, Automation, Files, Vault, Record, Users, Settings), then the apps by title, name or purpose. An app's

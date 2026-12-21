@@ -1,4 +1,4 @@
-// The workspace's own styles, in the feel of iOS. They live in the shadow root of <aios-app>.
+// The workspace's own styles, in the feel of iOS. They live in the shadow root of <efex-app>.
 import { css, unsafeCSS } from "../kit/vendor/lit.js";
 
 // The wallpaper, drawn by web/wallpaper.py, from where this file is served, also below a prefix.
@@ -16,9 +16,9 @@ export const styles = css`
 :host([wall-ink="light"]) .page.home { --ink: #ffffff; text-shadow: 0 1px 4px rgb(0 0 0 / 0.55); }
 :host([wall-ink="dark"]) .page.home { --ink: #000000; text-shadow: 0 1px 4px rgb(255 255 255 / 0.5); }
 /* The workspace in the feel of iOS, phone first: a home screen of app tiles, a dock, grouped lists,
-   sheets. Everything hangs on .aios. The apps inside bring their own design and stand in shadow roots.
+   sheets. Everything hangs on .efex. The apps inside bring their own design and stand in shadow roots.
    The tint is a step darker than the system blue, so text and filled buttons reach 4.5:1. */
-.aios {
+.efex {
   --bg: light-dark(#f2f2f7, #000000); --panel: light-dark(#ffffff, #1c1c1e); --sunk: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.24)); --ink: light-dark(#000000, #ffffff); --muted: light-dark(rgb(60 60 67 / 0.8), rgb(235 235 245 / 0.7));
   --line: light-dark(rgb(60 60 67 / 0.18), rgb(84 84 88 / 0.6)); --accent: light-dark(#005fcc, #4da3ff); --fill: light-dark(#005fcc, #0a6fdb); --accent-ink: #ffffff; --accent-soft: light-dark(rgb(0 95 204 / 0.18), rgb(10 132 255 / 0.3));
   --warn-soft: light-dark(rgb(255 149 0 / 0.16), rgb(255 159 10 / 0.2)); --bad: light-dark(#c9001a, #ff6b61); --bad-soft: light-dark(rgb(255 59 48 / 0.14), rgb(255 69 58 / 0.2)); --badge: #e5281c;
@@ -32,16 +32,16 @@ export const styles = css`
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased; accent-color: var(--accent); caret-color: var(--accent);
 }
-.aios *, .aios *::before { box-sizing: border-box; }
+.efex *, .efex *::before { box-sizing: border-box; }
 /* The surface of an app: a drag marks nothing and lifts no picture. What is worth copying stays text. */
-.aios { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.efex { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* An app and the chat decide for themselves what in them is text: they do not take this over from the workspace. */
-.aios .slot, .aios agent-chat { user-select: text; -webkit-user-select: text; }
-.aios img, .aios svg { pointer-events: none; -webkit-user-drag: none; }
-.aios a { -webkit-user-drag: none; }
-.aios [hidden] { display: none !important; }
-.aios ::selection { background: var(--accent-soft); }
-.aios :focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; border-radius: 8px; }
+.efex .slot, .efex agent-chat { user-select: text; -webkit-user-select: text; }
+.efex img, .efex svg { pointer-events: none; -webkit-user-drag: none; }
+.efex a { -webkit-user-drag: none; }
+.efex [hidden] { display: none !important; }
+.efex ::selection { background: var(--accent-soft); }
+.efex :focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; border-radius: 8px; }
 svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
 /* The screen and its pages. One page shows at a time. A place opened from its tile grows from there; a switch
@@ -60,7 +60,7 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 
 /* The pages are built from the design system (ui/): its accent is the workspace's. Each page is an element
    of its own (styles-page.js); the colours above come down to it as variables. */
-.aios { --ui-accent: var(--accent); --ui-fill: var(--fill); }
+.efex { --ui-accent: var(--accent); --ui-fill: var(--fill); }
 
 
 

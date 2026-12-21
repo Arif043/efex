@@ -1,6 +1,6 @@
 // The app "Users": your own account, and for an administrator everyone who may sign in to this
 // workspace. A password is typed here and goes to the host; it is never shown again. It is the element
-// <aios-users>, which asks the host itself: the accounts lie with the host, not with the workspace.
+// <efex-users>, which asks the host itself: the accounts lie with the host, not with the workspace.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Accounts } from "./accounts.js";
 import { Page } from "./page.js";
@@ -20,7 +20,7 @@ function given(box) {
   return { fields, values: Object.fromEntries(fields.map((entry) => [entry.getAttribute("name"), entry.localName === "ui-switch" ? entry.checked : entry.value])) };
 }
 
-export class AiosUsers extends Page {
+export class EfexUsers extends Page {
   // active: the page is shown. Who is signed in and the accounts are asked whenever it comes into sight.
   static properties = { ...Page.properties, active: { type: Boolean }, people: { state: true }, notice: { state: true } };
   static styles = [pageStyles];
@@ -97,4 +97,4 @@ export class AiosUsers extends Page {
   }
 }
 
-if (!customElements.get("aios-users")) customElements.define("aios-users", AiosUsers);
+if (!customElements.get("efex-users")) customElements.define("efex-users", EfexUsers);

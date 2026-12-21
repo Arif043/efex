@@ -1,6 +1,6 @@
 """The voice of the agent in a call: a model that hears and speaks at once, so the two can talk like people.
 
-Such a model runs at a provider. aios knows a provider as a Voice: given what the agent is to know, it opens
+Such a model runs at a provider. efex knows a provider as a Voice: given what the agent is to know, it opens
 a session the browser talks to directly, so the sound takes the short way. The key of the provider stays
 here, in the vault (vault.py); the browser gets only a pass for the one session. Another provider is another
 Voice in VOICES."""

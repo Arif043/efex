@@ -14,7 +14,7 @@ It works like a stop hook, but for every kind of agent and without touching thei
 `AgentChat(..., before=fn)` is the counterpart at the start: `fn()` is called when a message of the user arrives,
 before the agent sees it, for example to note what is open already.
 
-## In the host and in aios
+## In the host and in efex
 
 The host runs the app's `check` after each answer of the agent, and open work goes back to the agent once. `ask`
 does the same: inside a running host or not, it runs the app's check after the answer and gives the agent one round
@@ -28,4 +28,4 @@ one app alone (`check context` at the context alone). It exits with code 1 if an
 - [[The agents kit talks to Claude Code, Codex and Pi alike]] — the `gate` event among the others
 - [[ask hands a task to the agent of one app]] — where the check follows a delegated task
 
-Source: host/agents/README.md, "A check after every answer"; host/README.md, "What the host adds to every app"; references/delegating.md; `aios.py check --help`
+Source: host/agents/README.md, "A check after every answer"; host/README.md, "What the host adds to every app"; references/delegating.md; `efex.py check --help`

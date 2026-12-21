@@ -1,26 +1,26 @@
-# aios
+# efex
 
-aios composes skills into one workspace and serves it. A **root** is a folder that lists skills as apps: each
+efex composes skills into one workspace and serves it. A **root** is a folder that lists skills as apps: each
 works only in its own subfolder and knows nothing of the others. What they share is the context of the root:
-notes and files. aios is a program, not a skill: it holds no state, everything of a root lies in the root.
+notes and files. efex is a program, not a skill: it holds no state, everything of a root lies in the root.
 
 The documentation is a Zettelkasten in [docs/](docs/): one idea per note, linked by `[[Title]]`, entered from
-[docs/aios.md](docs/aios.md). Open the folder as a vault in Obsidian, or check it with the context's own
+[docs/efex.md](docs/efex.md). Open the folder as a vault in Obsidian, or check it with the context's own
 `note-check`. This file is the way in; the details stand in the notes it links to.
 
 | In the root | What |
 |---|---|
-| `aios.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by aios |
-| `AGENTS.md` | for every agent that works in the root, the apps' agents too: the context (a marked block aios writes) and the business (written with the user by the workspace's agent). `CLAUDE.md` is a link to it |
-| `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks aios writes) |
-| `aios.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by aios |
+| `efex.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by efex |
+| `AGENTS.md` | for every agent that works in the root, the apps' agents too: the context (a marked block efex writes) and the business (written with the user by the workspace's agent). `CLAUDE.md` is a link to it |
+| `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks efex writes) |
+| `efex.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by efex |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
-| `context/notes/` | the notes of the context: one Markdown file per note, in folders, every change kept as a Git version. Written through aios and by people |
-| `context/files/` | the files of the context as they came: PDFs, pictures, tables, in folders. Kept without versions. Written through aios and by people |
+| `context/notes/` | the notes of the context: one Markdown file per note, in folders, every change kept as a Git version. Written through efex and by people |
+| `context/files/` | the files of the context as they came: PDFs, pictures, tables, in folders. Kept without versions. Written through efex and by people |
 | `_skills/<name>/` | the skills of the apps, one copy each, as they came from a folder, a ZIP or a Git repository. Written only by `add` and `update` |
 | `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `context` to `context/` of the root |
 
-Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder. A root of an older aios (notes in
+Root: `--root`, otherwise `$EFEX_DIR`, otherwise the current folder. A root of an older efex (notes in
 `wissensbasis/`, skills outside the root) is brought up to date by the first command run on it.
 
 ## Who works with a root
@@ -35,7 +35,7 @@ Root: `--root`, otherwise `$AIOS_DIR`, otherwise the current folder. A root of a
 An agent reads the `AGENTS.md` (Claude Code: `CLAUDE.md`, a link to it) of the folder it starts in and of every
 folder above. That is why every app works in a folder inside the root, why the workspace's agent has a folder of
 its own beside the apps, and why nothing that is meant for one agent stands in the root's file. Codex finds the
-root by `aios.json`.
+root by `efex.json`.
 
 Both agents of the workspace are the same role with the same rules. Those rules stand in `_agent/AGENTS.md` of
 the root, which the agent always reads, and by topic in `references/`, each read only when its topic comes up:
@@ -45,18 +45,18 @@ the root, which the agent always reads, and by topic in `references/`, each read
 
 ## Setting a workspace up
 
-For a coding agent or a person. Every command explains itself: `python3 scripts/aios.py <command> --help`.
+For a coding agent or a person. Every command explains itself: `python3 scripts/efex.py <command> --help`.
 
-1. Ask where the workspace lies and for what business. Then `aios.py --root <folder> init --title "<name>"`.
-2. Per skill: `aios.py --root <folder> add <skill> [<working directory>]`, the skill as a folder, a `.zip` file
+1. Ask where the workspace lies and for what business. Then `efex.py --root <folder> init --title "<name>"`.
+2. Per skill: `efex.py --root <folder> add <skill> [<working directory>]`, the skill as a folder, a `.zip` file
    or the address of a Git repository. A skill is an app only with a contract: `add` refuses one without
    `app.json`. Do not write one for a foreign skill without the user: it decides what that skill shows and what
    its pages may run ([host/README.md](host/README.md)).
 3. Write the section "The business" in `AGENTS.md` with the user. That text is theirs: change it only with
-   them. The three marked blocks are written by aios, never by hand.
-4. An account per person: `aios.py --root <folder> users add <name>` (the first one is an administrator). The
+   them. The three marked blocks are written by efex, never by hand.
+4. An account per person: `efex.py --root <folder> users add <name>` (the first one is an administrator). The
    user types the password at the terminal: never ask for it in a chat and never pass it as an argument.
-5. Keep it running: `aios.py --root <folder> service install`. The dashboard is at http://127.0.0.1:8400, and from
+5. Keep it running: `efex.py --root <folder> service install`. The dashboard is at http://127.0.0.1:8400, and from
    the LAN at http://<address of this computer>:8400 (`--bind 127.0.0.1` for this computer alone).
 
 **Several people, or a server:** everyone who signs in shares the same data and the same agents; tell the user
@@ -73,7 +73,7 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | A second app of the same skill | `clone <name> --title … --purpose … [--original-purpose …] [--setup '{…}']` |
 | What an app is called and what it is for | `describe <name> [--title …] [--purpose …]` |
 | Unhook an app (its data stays) | `remove <name>` |
-| Write again what aios keeps in a root | `link` |
+| Write again what efex keeps in a root | `link` |
 | Keep the dashboard running, or serve it until the command ends | `service install [--port 8400]`, `service status`, `service remove`; `web [--port 8400] [--open]` |
 | Who may sign in | `users add <name> [--admin]`, `users list`, `users remove <name>` |
 | What is there, how to hand over | `context` |
@@ -93,9 +93,9 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 |---|---|---|
 | Skills in the root | every skill is a copy in `_skills/`, looked at and checked before it comes in; an app runs with the rights of the workspace | [A root keeps the skills of its apps in _skills](docs/A%20root%20keeps%20the%20skills%20of%20its%20apps%20in%20_skills.md) |
 | Several apps of one skill | `clone` and `describe`; two of a kind each say what they are for | [One skill can run as several apps…](docs/One%20skill%20can%20run%20as%20several%20apps%20that%20each%20say%20what%20they%20are%20for.md) |
-| The service | launchd or systemd of the user, as the user who installed it; on Linux `loginctl enable-linger <user>` keeps it after sign-out; install again after a new version of aios | [The service keeps the host running](docs/The%20service%20keeps%20the%20host%20running.md) |
+| The service | launchd or systemd of the user, as the user who installed it; on Linux `loginctl enable-linger <user>` keeps it after sign-out; install again after a new version of efex | [The service keeps the host running](docs/The%20service%20keeps%20the%20host%20running.md) |
 | Calls | the dashboard rings like a phone; a switched-on device rings by Web Push also with the dashboard closed | [A call rings the dashboard like a phone](docs/A%20call%20rings%20the%20dashboard%20like%20a%20phone.md), [… on a closed phone through Web Push](docs/A%20call%20rings%20on%20a%20closed%20phone%20through%20Web%20Push.md) |
-| The vault | keys sealed in `aios.sqlite`, its key in the keychain or `~/.config/aios/keys`; needs `requirements.txt` | [The vault keeps keys sealed and shows no value](docs/The%20vault%20keeps%20keys%20sealed%20and%20shows%20no%20value.md) |
+| The vault | keys sealed in `efex.sqlite`, its key in the keychain or `~/.config/efex/keys`; needs `requirements.txt` | [The vault keeps keys sealed and shows no value](docs/The%20vault%20keeps%20keys%20sealed%20and%20shows%20no%20value.md) |
 | Notes in an app | an app's text names notes as `[[Title]]` and reads them as they are now | [An app resolves the links to notes in its own texts](docs/An%20app%20resolves%20the%20links%20to%20notes%20in%20its%20own%20texts.md) |
 | Spotlight | ⌘K, Ctrl+K or `/` finds notes, apps and pages on every page, and writes a link into the field that has the cursor | [Spotlight finds notes and apps on every page](docs/Spotlight%20finds%20notes%20and%20apps%20on%20every%20page.md) |
 | Addresses | every place of the dashboard is a path that can be shared and reloaded; Back never leaves an app | [Every place of the dashboard is a path with a way back](docs/Every%20place%20of%20the%20dashboard%20is%20a%20path%20with%20a%20way%20back.md) |
@@ -106,16 +106,16 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 
 | Folder | What |
 |---|---|
-| `scripts/aios.py` | the command line. Python standard library only |
+| `scripts/efex.py` | the command line. Python standard library only |
 | `lib/` | the root, its apps, `AGENTS.md`, the context (notes: `note_*.py`, `notebook.py`; files: `context_files.py`, `file_commands.py`), handing over (`delegate.py`), inbox and automations, the service |
 | `app.json` | the contract of the dashboard itself: its routes, the commands its pages may run, the instructions of the workspace's agent and the folder it starts in |
 | `web/static/` | the dashboard: HTML, CSS and ES modules with Lit, no build |
 | `demo/`, `web/demo/` | the demo of the dashboard: the café it shows, the build of its static folder, and the server in memory its pages are handed |
 | `agents/` | the subagents of the workspace's agent, as Claude Code and as Codex read them |
 | `references/`, `examples/` | what the workspace's agent reads: how the workspace is run, the rules of the Zettelkasten, the review |
-| `host/` | the host: serves the dashboard and every app through its contract (`app.json`), keeps the accounts, runs the agents (`host/agents/`). It is part of aios; a skill carries none of it |
+| `host/` | the host: serves the dashboard and every app through its contract (`app.json`), keeps the accounts, runs the agents (`host/agents/`). It is part of efex; a skill carries none of it |
 
 Tests: `python3 -m unittest discover -s tests` and `node --test tests/js/`.
 
-aios may lie anywhere. A root names it by its path, in `AGENTS.md` and in the service: after moving aios run
+efex may lie anywhere. A root names it by its path, in `AGENTS.md` and in the service: after moving efex run
 `link` and `service install` for every root.

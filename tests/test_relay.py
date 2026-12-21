@@ -41,7 +41,7 @@ class TestRelay(unittest.TestCase):
 
     def test_what_the_apps_agent_does_reaches_the_chat_it_works_for_as_it_happens(self):
         go = threading.Event()
-        root = self.mount("aios", Chat([Event("tool", "ask kanban"), Event("text", "Done.")], go), delegates=True)
+        root = self.mount("efex", Chat([Event("tool", "ask kanban"), Event("text", "Done.")], go), delegates=True)
         kanban = self.mount("kanban", Chat([Event("agent", "claude"), Event("tool", "board add"), Event("text", "Card 3.")]))
         watched = handle(self.host, root, asked({"agent": "auto", "message": "a card", "chat": "c1"})).events
         working = handle(self.host, kanban, asked({"agent": "auto", "message": "add", "chat": "ask-1", "for": "c1"})).events
@@ -57,13 +57,13 @@ class TestRelay(unittest.TestCase):
         self.assertEqual([event.text for event in handle(self.host, kanban, asked({"message": "add", "chat": "ask-1", "for": "gone"})).events], ["Card 3."])
 
     def test_an_error_of_the_watched_chat_is_raised_to_its_reader(self):
-        root = self.mount("aios", Chat([]), delegates=True)
+        root = self.mount("efex", Chat([]), delegates=True)
         with self.assertRaisesRegex(AgentError, "empty"):
             next(handle(self.host, root, asked({"message": "", "chat": "c1"})).events)
 
     def test_a_reader_that_goes_ends_the_answer(self):
         go = threading.Event()
-        root = self.mount("aios", Chat([Event("text", "one"), Event("text", "two")], go), delegates=True)
+        root = self.mount("efex", Chat([Event("text", "one"), Event("text", "two")], go), delegates=True)
         watched = handle(self.host, root, asked({"message": "go", "chat": "c1"})).events
         self.host.relay.tell("c1", Event("handed", "x", "text", "kanban"))
         next(watched)

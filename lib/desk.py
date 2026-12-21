@@ -1,4 +1,4 @@
-"""What a root keeps while it runs: <root>/aios.sqlite.
+"""What a root keeps while it runs: <root>/efex.sqlite.
 
 The inbox (what waits for the user), the runs of automations, the calls of the agent (calls.py), the events
 that arrived, how far each app was read, the record (record.py), the chats with the workspace's agent (chats.py), the sealed entries of the vault (vault.py), the devices that get pushes (pushes.py) and each person's home screen (home_commands.py). Several processes use it at once: the server, and command lines that ask or answer."""
@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
-FILE = "aios.sqlite"
+FILE = "efex.sqlite"
 SCHEMA = """
 create table if not exists cursors (app text primary key, cursor integer not null);
 create table if not exists events (app text not null, id integer not null, type text not null, time text not null,

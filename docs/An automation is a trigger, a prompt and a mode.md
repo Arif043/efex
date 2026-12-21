@@ -8,7 +8,7 @@ Apps report what happened as events with typed arguments and a name people read;
 and `automations` lists them. An automation ties such events, or a schedule, to a task for the agent of the
 workspace. It is made with `automation-add`:
 
-    aios.py automation-add --title "Thanks" --on shop:order.paid --prompt "{customer} paid {amount}. Have the shop send a thank-you." --mode confirm
+    efex.py automation-add --title "Thanks" --on shop:order.paid --prompt "{customer} paid {amount}. Have the shop send a thank-you." --mode confirm
 
 - **Name:** `--name`, lower case; by default made from the title or the event. `--title` is what people call it.
   `automation-add` with the name of one that exists replaces it.
@@ -36,4 +36,4 @@ The commands: `automations`, `automation-add`, `automation-run`, `automation-pau
 - [[Apps keep their events and the host fetches them after a cursor]] — where the events come from
 - [[An app orders runs for its own agents through onTick]] — the other kind of automation, an app's own
 
-Source: references/automations.md, "Events and automations"; `aios.py automation-add --help`; README.md, "Commands"
+Source: references/automations.md, "Events and automations"; `efex.py automation-add --help`; README.md, "Commands"

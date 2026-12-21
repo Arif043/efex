@@ -1,7 +1,7 @@
 // One automation: whether it is active, what starts it, what it does, and what became of each of its starts.
 // From here it is started by hand, paused, changed and removed. A run that was kept as a chat is opened in the
 // chat of the workspace's agent, where every step is seen and may be gone on with. It is the element
-// <aios-automation-detail>; it says "back", "edit" and "chat" (with the name of the chat) to whoever holds it.
+// <efex-automation-detail>; it says "back", "edit" and "chat" (with the name of the chat) to whoever holds it.
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { DAYS, triggersOf } from "./automation.js";
 import { icon } from "./icons.js";
@@ -32,7 +32,7 @@ export const cause = (run, desk) => `${named(run.event, desk)}${run.event.endsWi
 const carried = (event) => [...Object.values(JSON.parse(event.args)).slice(1).map((value) => String(value).slice(0, 120)),
   event.quiet === 1 ? t("during a run, started nothing") : event.quiet === 2 ? t("waits for the agent") : ""].filter((part) => part !== "").join(" · ");
 
-export class AiosAutomationDetail extends Page {
+export class EfexAutomationDetail extends Page {
   // entry: the automation. desk: its runs, and the events the apps declare.
   static properties = { ...Page.properties, entry: { attribute: false }, desk: { attribute: false } };
   static styles = [pageStyles, own];
@@ -85,4 +85,4 @@ export class AiosAutomationDetail extends Page {
   }
 }
 
-if (!customElements.get("aios-automation-detail")) customElements.define("aios-automation-detail", AiosAutomationDetail);
+if (!customElements.get("efex-automation-detail")) customElements.define("efex-automation-detail", EfexAutomationDetail);

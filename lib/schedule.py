@@ -6,7 +6,7 @@ A field is *, a number, a range a-b, a step */n or a-b/n, or several of these wi
 numbers, Sunday is 0. With a day of the month and a day of the week both given, either one is enough, as in cron.
 
 The clock (Clock) keeps for every automation up to which minute it has looked. A time that passed while nobody
-looked, because aios was not running or the computer slept, is made up for once: only the last one missed in
+looked, because efex was not running or the computer slept, is made up for once: only the last one missed in
 the past seven days starts, and how many came before it is said with it."""
 from __future__ import annotations
 

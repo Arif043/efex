@@ -6,12 +6,12 @@ An agent reads the file of the folder it starts in and of every folder above. So
   <root>/_agent/AGENTS.md  for the agent of the workspace alone, which starts there: the apps, how it hands work
                            over. No app's agent reads it.
 
-What stands between two marks is written by aios, and written again whenever the root changes or its host
-starts: a new version of aios brings its rules into every root. Everything else belongs to the user and stays.
+What stands between two marks is written by efex, and written again whenever the root changes or its host
+starts: a new version of efex brings its rules into every root. Everything else belongs to the user and stays.
 
 The agent's instructions themselves stand at the top of its file, as its contract gives them (app.json:
 chat.instructions; host/instructions.py puts them there). Whoever writes them, the host at its start or a command
-of aios, names the command line as it runs itself: so the file names one command line, and it is the one the
+of efex, names the command line as it runs itself: so the file names one command line, and it is the one the
 agent may run without a question. They end in a table of topics: what is needed only now and then lies in a
 file of its own under references/ and is read when its topic comes up, so the agent starts with little.
 "Working here" below adds what always applies and those instructions do not say."""
@@ -22,9 +22,9 @@ from pathlib import Path
 from host.instructions import FILES
 
 OWN = "_agent"  # the folder the workspace's agent starts in: the same name as chat.folder in app.json
-START, END = "<!-- aios:apps: written by 'aios add' and 'aios remove', do not edit -->", "<!-- /aios:apps -->"
-KNOWN_START, KNOWN_END = "<!-- aios:knowledge: written by aios, do not edit -->", "<!-- /aios:knowledge -->"
-WORK_START, WORK_END = "<!-- aios:work: written by aios, do not edit -->", "<!-- /aios:work -->"
+START, END = "<!-- efex:apps: written by 'efex add' and 'efex remove', do not edit -->", "<!-- /efex:apps -->"
+KNOWN_START, KNOWN_END = "<!-- efex:knowledge: written by efex, do not edit -->", "<!-- /efex:knowledge -->"
+WORK_START, WORK_END = "<!-- efex:work: written by efex, do not edit -->", "<!-- /efex:work -->"
 KNOWLEDGE = """## Context
 
 What the business knows and has lies in `{folder}/` of the workspace, the shared context of every app:
@@ -54,8 +54,8 @@ after the command line those instructions give, e.g. `<that command line> check`
   open is that app's: it is looked at when you hand a task to that app, whose agent then gets its own check, or
   when the user asks what is open (`check`, or `check <app>` for one app alone).
 - **An app's folder and command line are the app's.** Do not call an app's command line yourself and do not
-  change files in its folder. In the folder of the workspace itself only what aios keeps lives: `AGENTS.md`,
-  `aios.json`, the context, this folder. No app writes there."""
+  change files in its folder. In the folder of the workspace itself only what efex keeps lives: `AGENTS.md`,
+  `efex.json`, the context, this folder. No app writes there."""
 SHARED = """# {title}
 
 This folder is a workspace: several apps, each a skill that works in its own folder. Every agent that works
@@ -88,7 +88,7 @@ def said(app: dict) -> str:
 
 def _table(apps: list[dict]) -> str:
     if not apps:
-        return "_No app yet. Add one with `aios add <skill folder> <working directory>`._"
+        return "_No app yet. Add one with `efex add <skill folder> <working directory>`._"
     rows = [f"| `{app['name']}` | {app['title']} | {said(app)} | `{app['folder']}` |" for app in apps]
     return "\n".join(["| App | Title | What it is for | Works in |", "|---|---|---|---|", *rows])
 
@@ -131,9 +131,9 @@ def _kept(path: Path, fresh: str, blocks: tuple, gone: tuple = ()) -> None:
 
 
 def write(folder: Path, title: str, apps: list[dict], told: dict) -> None:
-    """Creates both files, or replaces only what is aios's in existing ones. The table of apps and the rules of
+    """Creates both files, or replaces only what is efex's in existing ones. The table of apps and the rules of
     working here stood in the root's file once: they are taken out there.
-    told: what the texts name. call: the command line for this root; home: the folder of aios; folder: the name of
+    told: what the texts name. call: the command line for this root; home: the folder of efex; folder: the name of
     the context's folder in the root; notes, files: the names of its two folders."""
     marks = {"start": START, "end": END, "known_start": KNOWN_START, "known_end": KNOWN_END, "work_start": WORK_START, "work_end": WORK_END}
     _kept(folder / "AGENTS.md", SHARED.format(title=title, **marks), ((KNOWN_START, KNOWN_END, KNOWLEDGE.format(**told)),),

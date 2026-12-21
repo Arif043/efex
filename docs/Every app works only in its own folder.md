@@ -11,10 +11,10 @@ What follows from it:
 
 - **Apps cannot disturb each other.** The host runs each skill through its own command line, one process
   per request, and never imports its code.
-- **Nobody else changes an app's files.** The rules aios writes for the workspace's agent say so: an app's
+- **Nobody else changes an app's files.** The rules efex writes for the workspace's agent say so: an app's
   folder and command line are the app's. The workspace's agent does not call an app's command line itself
   and does not change files in its folder; it hands the app a task with `ask` instead.
-- **The root itself holds only what aios keeps:** `AGENTS.md`, `aios.json`, the context and the
+- **The root itself holds only what efex keeps:** `AGENTS.md`, `efex.json`, the context and the
   agent's own folder. No app writes there.
 - **The shared part is the context.** Every app's folder holds a link `context` to it, with its notes and
   files. An app's agent reads it and never writes it; what it learns for it, it reports at the end of its answer

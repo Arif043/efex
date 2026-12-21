@@ -18,7 +18,7 @@ in its own folder, as it reads the notes.
   `file-path <file>` prints `{"path"}`, where it lies. Each takes the file bare or as `--file=<name>`: a page
   passes it that way, because the host allows no `/` in a bare argument. `view files --folder …` lists one folder
   as JSON.
-- **Upload from a page.** aios names `files` in its own `app.json` with the optional third command `add`
+- **Upload from a page.** efex names `files` in its own `app.json` with the optional third command `add`
   (`file-add`). A page sends the bytes to `POST api/files/add`; the host holds them in a folder of its own while
   that command runs and deletes them after (see [[Files are listed, opened and added only through the app]]). In the
   context app files are added with "+" or dropped onto the list.

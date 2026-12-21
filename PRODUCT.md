@@ -14,7 +14,7 @@ to give the workspace's agent a task, and to approve what automations want to do
 
 ## Product Purpose
 
-aios composes skills into one workspace. Each skill is an app that works only in its own folder. What the
+efex composes skills into one workspace. Each skill is an app that works only in its own folder. What the
 apps share is the context of the workspace: notes in Markdown and files as they came, linked into every app's
 folder. The workspace shows the apps, lets its own agent hand tasks to the apps' agents, and reacts to the events
 the apps report. Success: the user reaches any app or the agent in one tap and never wonders what runs by itself.

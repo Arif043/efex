@@ -3,7 +3,7 @@ own stands in, so nothing here knows the CRM."""
 import sys
 from pathlib import Path as _Path
 
-sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of aios: host
+sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of efex: host
 import json
 import tempfile
 import time

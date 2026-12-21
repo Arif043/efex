@@ -7,9 +7,9 @@ Part of: [[The root]]
 Claude Code, Codex and the other kinds of agent each read an instructions file of the folder they start in
 by themselves, and also the files of the folders above. In a root, `AGENTS.md` holds the text and the files
 the other kinds read (such as `CLAUDE.md`) are links to it, so every kind reads the same text. Codex finds the
-root by `aios.json`.
+root by `efex.json`.
 
-Three choices of aios follow from this rule:
+Three choices of efex follow from this rule:
 
 - **Every app works in a folder inside the root.** Its main agent starts in the app's folder and so reads
   `AGENTS.md` of the root first (the business and the context), then the one of its own folder, which
@@ -29,7 +29,7 @@ Who reads what:
 ## See also
 
 - [[The workspace's agent starts in a folder of its own]] — the folder this rule asks for
-- [[aios writes the marked blocks of AGENTS.md, the user writes the business]] — what the root's file holds
+- [[efex writes the marked blocks of AGENTS.md, the user writes the business]] — what the root's file holds
 - [[Agents work on three levels]] — the agents that read these files
 
 Source: README.md, "Who works with a root"; lib/agents_file.py (docstring); host/instructions.py (docstring)

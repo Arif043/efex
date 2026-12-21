@@ -2,7 +2,7 @@
 
 > What every app of a root shares: notes and files in `context/` of the root, how they are written, kept, checked, found and linked from anywhere.
 
-Part of: [[aios]]
+Part of: [[efex]]
 
 ## What it is
 

@@ -4,7 +4,7 @@
 
 Part of: [[The host]]
 
-The host shows a skill in a browser. It is part of aios, written in Python 3.9+ with FastAPI and uvicorn, and depends on nothing of any skill. One host serves one skill on its own or many side by side, each below its own address:
+The host shows a skill in a browser. It is part of efex, written in Python 3.9+ with FastAPI and uvicorn, and depends on nothing of any skill. One host serves one skill on its own or many side by side, each below its own address:
 
 ```python
 from pathlib import Path
@@ -27,7 +27,7 @@ Each app is a pair: the skill folder (where `app.json` lies) and the working dir
 
 ## Why
 
-Because nothing is imported and no state is shared, two skills cannot disturb each other, and a skill may be written in any language. This is the same separation that lets [[aios is a composition root, not a platform|aios compose skills]] without knowing their insides.
+Because nothing is imported and no state is shared, two skills cannot disturb each other, and a skill may be written in any language. This is the same separation that lets [[efex is a composition root, not a platform|efex compose skills]] without knowing their insides.
 
 ## See also
 

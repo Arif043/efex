@@ -17,6 +17,7 @@ import helpers
 import inbox_commands
 import note_commands
 import record_commands
+import renamed
 import shared
 import skills
 import vault_commands
@@ -27,11 +28,11 @@ from host.widgets import listed
 from host.instructions import placed
 from root import Mount, Root, RootError
 
-HOME = Path(__file__).resolve().parent.parent  # the folder of aios itself
-SCRIPT = HOME / "scripts" / "aios.py"
+HOME = Path(__file__).resolve().parent.parent  # the folder of efex itself
+SCRIPT = HOME / "scripts" / "efex.py"
 
 
-HOST = "host"  # the setting in aios.json the running host keeps its Python in
+HOST = "host"  # the setting in efex.json the running host keeps its Python in
 
 
 def hosted(root: Root) -> None:
@@ -42,7 +43,7 @@ def hosted(root: Root) -> None:
 
 
 def python(root: Root) -> str:
-    """The Python an agent of this root is told to run aios with: the host's, as it kept it, so that a command
+    """The Python an agent of this root is told to run efex with: the host's, as it kept it, so that a command
     run by hand with another Python (python3 of Homebrew, say) does not write a line the host refuses.
     Without a host, or when its Python is gone, the one that runs this very command."""
     kept = root.setting(HOST).get("python") if root.exists() else None
@@ -60,7 +61,7 @@ def written(root: Root, title: str, mounts: list[Mount]) -> None:
     root.save(title, mounts)
     agents_file.write(root.folder, title, described(root), {"call": call(root), "home": str(HOME), "folder": shared.FOLDER, "notes": shared.NOTES, "files": shared.FILES})
     placed(root.folder / agents_file.OWN, load(HOME).instructions.format(skill=HOME, workdir=root.folder, call=call(root)))  # there before any host started
-    for folder in (root.folder, root.folder / agents_file.OWN):  # where older versions of aios put the subagents
+    for folder in (root.folder, root.folder / agents_file.OWN):  # where older versions of efex put the subagents
         helpers.cleared(HOME / "agents", folder)
     for problem in shared.linked(root):
         print(f"Not linked to the context: {problem}")
@@ -102,7 +103,7 @@ def _users(root: Root, name: str) -> list[str]:
 
 def add(root: Root, args) -> None:
     """A skill comes in as a copy in <root>/_skills/<name> and becomes an app with a folder of its own."""
-    with skills.locked(root), tempfile.TemporaryDirectory(prefix="aios-skill-") as at:
+    with skills.locked(root), tempfile.TemporaryDirectory(prefix="efex-skill-") as at:
         taken = skills.staged(root, skills.source_of(args), Path(at))
         app, mounts = load(taken), root.mounts()
         here = (skills.folder(root) / app.name).exists()
@@ -127,7 +128,7 @@ def add(root: Root, args) -> None:
 
 def update(root: Root, args) -> None:
     """A new version of a skill that is here: its folder in _skills is replaced, the folders of its apps stay."""
-    with skills.locked(root), tempfile.TemporaryDirectory(prefix="aios-skill-") as at:
+    with skills.locked(root), tempfile.TemporaryDirectory(prefix="efex-skill-") as at:
         taken = skills.staged(root, skills.source_of(args), Path(at))
         app = load(taken)
         if not (skills.folder(root) / app.name).exists():
@@ -148,7 +149,7 @@ def taken_in(root: Root) -> None:
         source = Path(mount.skill).expanduser().resolve()
         if source not in copies and source.is_dir():
             try:
-                with tempfile.TemporaryDirectory(prefix="aios-skill-") as at:
+                with tempfile.TemporaryDirectory(prefix="efex-skill-") as at:
                     taken = skills.staged(root, str(source), Path(at))
                     name = load(taken).name
                     name = next(name for name in (name, *(f"{name}-{count}" for count in range(2, 99)))
@@ -166,14 +167,19 @@ def taken_in(root: Root) -> None:
 
 
 def refresh(root: Root) -> None:
-    """Writes again what aios keeps in the root. After a new version of aios, or after aios itself was moved."""
+    """Writes again what efex keeps in the root. After a new version of efex, or after efex itself was moved."""
     written(root, root.title(), root.mounts())
 
 
 def upgraded(root: Root) -> None:
-    """A root of an older aios is brought up to this one before any command uses it: its notes move into the
-    context, and what aios keeps in the root is written again. What that says goes to the error output, so a
-    command that prints JSON still prints only JSON."""
+    """A root of an older efex is brought up to this one before any command uses it: its notes move into the
+    context, and what efex keeps in the root is written again. What that says goes to the error output, so a
+    command that prints JSON still prints only JSON. A workspace of the time efex was called aios takes the
+    new name first (renamed.py)."""
+    if renamed.taken_over(root.folder):
+        print(f"The workspace {root.folder} was made by aios: its files are called efex now.", file=sys.stderr)
+        with contextlib.redirect_stdout(sys.stderr):
+            refresh(root)
     if not root.exists():
         return
     outside = any(skills.outside(root, mount.skill) for mount in root.mounts())

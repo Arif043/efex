@@ -1,6 +1,6 @@
 // What starts an automation: its triggers, listed, and the fields to add one more. A trigger is the event of
 // an app ({ on }) or a schedule ({ cron }); with none an automation starts only by hand. It is the element
-// <aios-trigger>, which fires "triggers" with the new list whenever one is added or taken away. What stands in
+// <efex-trigger>, which fires "triggers" with the new list whenever one is added or taken away. What stands in
 // its fields and was not added yet is the trigger of an automation that has none (pending). An event is chosen in
 // a sheet of its own: first the apps that declare events, then the events of the one tapped.
 import { css, html, nothing } from "../kit/vendor/lit.js";
@@ -17,7 +17,7 @@ const WEEK = [[1, "mo"], [2, "tu"], [3, "we"], [4, "th"], [5, "fr"], [6, "sa"], 
 // A trigger as people read it: "Shop: Order paid", "Weekdays 09:00".
 export const words = (trigger, desk) => (trigger.on ? named(trigger.on, desk) : described(trigger.cron, t));
 
-export class AiosTrigger extends Page {
+export class EfexTrigger extends Page {
   // desk: the events the apps declare. apps: the apps of the root, for their icons. triggers: the list. kind: an "event" or a "schedule" is being added, or it
   // is "manual": nothing is. preset: which schedule. event: the event in the fields. picking: the sheet that
   // chooses it is open, on the list of apps ("apps") or on the events of one app (its name).
@@ -133,4 +133,4 @@ export class AiosTrigger extends Page {
   }
 }
 
-if (!customElements.get("aios-trigger")) customElements.define("aios-trigger", AiosTrigger);
+if (!customElements.get("efex-trigger")) customElements.define("efex-trigger", EfexTrigger);

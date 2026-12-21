@@ -114,7 +114,7 @@ def folder_removed(root: Root, args) -> None:
 
 def _call(root: Root, *command: str) -> str:
     """A command with the root in it, as a reviewer without the conversation can run it."""
-    parts = ["python3", str(SKILL / "scripts" / "aios.py"), "--root", str(root.folder), *command]
+    parts = ["python3", str(SKILL / "scripts" / "efex.py"), "--root", str(root.folder), *command]
     return " ".join(shlex.quote(part) for part in parts)
 
 

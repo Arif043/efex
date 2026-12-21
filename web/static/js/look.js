@@ -3,7 +3,7 @@
 // the workspace's element; the colours of the workspace and of every app inside follow it (styles.js).
 export const SCHEMES = [["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]];
 export const WALLS = [["land", "Landscape"], ["plain", "Plain"], ["own", "Own picture"]];
-const KEYS = { scheme: "aios.scheme", wall: "aios.wall", picture: "aios.wall.picture", ink: "aios.wall.ink", tune: "aios.wall.tune." };
+const KEYS = { scheme: "efex.scheme", wall: "efex.wall", picture: "efex.wall.picture", ink: "efex.wall.ink", tune: "efex.wall.tune." };
 // How a wallpaper is shown: its size in percent, the point of it that stays in sight, how dark and how soft.
 // [name, words, least, most, as it comes]. The landscape stands on its lower edge, a picture in its middle.
 export const TUNES = [["zoom", "Size", 100, 300, 100], ["x", "Left to right", 0, 100, 50], ["y", "Top to bottom", 0, 100, 50], ["dark", "Darken", 0, 80, 0], ["blur", "Soften", 0, 30, 0]];

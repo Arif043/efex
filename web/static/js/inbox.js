@@ -1,5 +1,5 @@
 // The inbox: what waits for the user. An automation that asks before it runs, a question of an app's
-// agent, a notice of what ran. Here a person stays in the loop. It is the element <aios-inbox>.
+// agent, a notice of what ran. Here a person stays in the loop. It is the element <efex-inbox>.
 import { css, html } from "../kit/vendor/lit.js";
 import { markdown } from "../kit/markdown.js";
 import { Page } from "./page.js";
@@ -24,7 +24,7 @@ const said = css`
 .said :last-child { margin-bottom: 0; }
 .said strong { color: var(--ink); font-weight: 600; }`;
 
-export class AiosInbox extends Page {
+export class EfexInbox extends Page {
   // desk: what waits, the automations and what the apps declare, as the workspace last read it.
   static properties = { ...Page.properties, desk: { attribute: false } };
   static styles = [pageStyles, said];
@@ -53,4 +53,4 @@ export class AiosInbox extends Page {
   }
 }
 
-if (!customElements.get("aios-inbox")) customElements.define("aios-inbox", AiosInbox);
+if (!customElements.get("efex-inbox")) customElements.define("efex-inbox", EfexInbox);

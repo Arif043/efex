@@ -7,13 +7,13 @@ import sys
 import unittest
 import zipfile
 
-from test_aios import CONTRACT, HOME, AiosBase
+from test_efex import CONTRACT, HOME, EfexBase
 
 import web  # noqa: E402
 from root import Root  # noqa: E402
 
 
-class TestSkills(AiosBase):
+class TestSkills(EfexBase):
     def setUp(self):
         super().setUp()
         self.run_cli("init")
@@ -33,7 +33,7 @@ class TestSkills(AiosBase):
         return sorted(path.name for path in (self.root / "_skills").iterdir() if path.name != ".lock") if (self.root / "_skills").exists() else []
 
     def apps(self):
-        return json.loads((self.root / "aios.json").read_text())["apps"]
+        return json.loads((self.root / "efex.json").read_text())["apps"]
 
     def test_a_zip_with_its_skill_in_one_folder_becomes_an_app(self):
         code, out, err = self.run_cli("add", str(self.zipped()))
@@ -101,27 +101,27 @@ class TestSkills(AiosBase):
         self.assertEqual(((self.copy / "notes.py").is_file(), (self.copy / ".git").exists()), (True, False))
 
     def test_an_older_root_takes_its_skills_in_once_and_apps_of_one_skill_share_a_copy(self):
-        stored = json.loads((self.root / "aios.json").read_text())
+        stored = json.loads((self.root / "efex.json").read_text())
         stored["apps"] = [{"name": "notes", "skill": str(self.skill), "workdir": "a"},
                           {"name": "privat", "skill": str(self.skill), "workdir": "b", "title": "Privat", "purpose": "x"}]
-        (self.root / "aios.json").write_text(json.dumps(stored))
+        (self.root / "efex.json").write_text(json.dumps(stored))
         code, _, err = self.run_cli("automations")
         self.assertIn("Skills copied into", err)
         self.assertEqual([app["skill"] for app in self.apps()], ["_skills/notes", "_skills/notes"])
         self.assertEqual(self.run_cli("automations")[2], "")  # once
         self.assertEqual(self.held(), ["notes"])
-        stored = json.loads((self.root / "aios.json").read_text())
+        stored = json.loads((self.root / "efex.json").read_text())
         stored["apps"].append({"name": "outside", "skill": str(self.skill), "workdir": "c"})
-        (self.root / "aios.json").write_text(json.dumps(stored))
+        (self.root / "efex.json").write_text(json.dumps(stored))
         named = web._named(Root(self.root), {})
         self.assertEqual((list(named), named["apps/notes"][0]), (["apps/notes", "apps/privat"], self.copy))  # nothing outside is served
 
     def test_commands_that_run_at_once_take_an_older_root_in_once(self):
         """A host runs many commands at the same moment: each finds the skills still outside, only one copies them."""
-        stored = json.loads((self.root / "aios.json").read_text())
+        stored = json.loads((self.root / "efex.json").read_text())
         stored["apps"] = [{"name": "notes", "skill": str(self.skill), "workdir": "a"}]
-        (self.root / "aios.json").write_text(json.dumps(stored))
-        script = [sys.executable, str(HOME / "scripts" / "aios.py"), "--root", str(self.root), "view", "apps"]
+        (self.root / "efex.json").write_text(json.dumps(stored))
+        script = [sys.executable, str(HOME / "scripts" / "efex.py"), "--root", str(self.root), "view", "apps"]
         running = [subprocess.Popen(script, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for _ in range(6)]
         codes = [process.wait(timeout=60) for process in running]
         for process in running:

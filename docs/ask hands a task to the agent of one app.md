@@ -6,7 +6,7 @@ Part of: [[Agents]]
 
 The workspace's agent first runs `context` (the apps of the root and how to hand them a task), then `ask`:
 
-    aios.py ask shop "Order 1042 of Reiner Winkler: he called today and wants it delivered by Friday."
+    efex.py ask shop "Order 1042 of Reiner Winkler: he called today and wants it delivered by Friday."
 
 - **The task stands alone.** The app's agent does not know the conversation it comes from. So every name, date and
   amount goes into the task, in full sentences, together with what it should answer with.
@@ -37,4 +37,4 @@ Either way the app's check runs after the answer, and the agent gets one round t
 - [[A check after every answer gives the agent one more turn]] — the round after the answer
 - [[An agent that works for another is shown in that one's chat]] — how this looks in the dashboard
 
-Source: references/delegating.md, "What the user asks", "The levels", "Limits"; `aios.py ask --help`; references/automations.md (90 seconds); lib/delegate.py
+Source: references/delegating.md, "What the user asks", "The levels", "Limits"; `efex.py ask --help`; references/automations.md (90 seconds); lib/delegate.py

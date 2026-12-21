@@ -9,7 +9,7 @@ import threading
 
 PATIENCE_SECONDS = 5
 PAUSE_SECONDS = 0.5  # lines of standard error that come closer together than this are one entry, e.g. a traceback
-RECORDED = "AIOS_STDERR"  # tells the worker its standard error is kept, so an exception is not logged twice
+RECORDED = "EFEX_STDERR"  # tells the worker its standard error is kept, so an exception is not logged twice
 
 
 class Gathered:

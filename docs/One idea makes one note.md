@@ -4,7 +4,7 @@
 
 Part of: [[The context]]
 
-These are the rules of the Zettelkasten of aios (`references/zettelkasten.md`). They hold for every note, whoever
+These are the rules of the Zettelkasten of efex (`references/zettelkasten.md`). They hold for every note, whoever
 writes it; `note-check` names what breaks them in lines that begin with `NOTE`.
 
 **Atomic.** One idea per note, usually 20 to 80 lines, never more than 200. Longer material becomes several notes

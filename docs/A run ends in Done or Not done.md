@@ -26,4 +26,4 @@ failed or was not done is put into the inbox. The record also notes that a run b
 - [[The inbox is where a person stays in the loop]] — where held and failed runs appear
 - [[The host notes what nobody else sees in the record]] — runs in the record
 
-Source: references/automations.md, "Events and automations"; lib/runner.py (`FRAME`, `DONE`, `NOT_DONE`, `HELD`); `aios.py runs --help`; README.md, "Commands" (`log`)
+Source: references/automations.md, "Events and automations"; lib/runner.py (`FRAME`, `DONE`, `NOT_DONE`, `HELD`); `efex.py runs --help`; README.md, "Commands" (`log`)

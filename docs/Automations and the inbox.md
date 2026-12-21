@@ -2,7 +2,7 @@
 
 > How the workspace's agent is started without a person asking, and where a person stays in the loop.
 
-Part of: [[aios]]
+Part of: [[efex]]
 
 ## Automations
 

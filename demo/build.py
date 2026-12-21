@@ -45,7 +45,7 @@ ENV = {**os.environ, "HOST_USER": seed.AUTHOR}
 
 
 def view(root: Path, *args: str) -> dict:
-    done = subprocess.run([sys.executable, str(HOME / "scripts" / "aios.py"), "--root", str(root), "view", *args],
+    done = subprocess.run([sys.executable, str(HOME / "scripts" / "efex.py"), "--root", str(root), "view", *args],
                           capture_output=True, text=True, check=True, env=ENV)
     return json.loads(done.stdout)
 
@@ -109,7 +109,7 @@ def opened(root: Path, name: str):
 def taken_in(root: Path, skill: Path) -> str:
     """The skill as an app of the café, its folder filled by the seed its contract names. Gives the app's name."""
     before = {mount.name for mount in Root(root).mounts()}
-    seed.aios(root, "add", str(skill))
+    seed.efex(root, "add", str(skill))
     name = next(mount.name for mount in Root(root).mounts() if mount.name not in before)
     app, cli = opened(root, name)
     demo = demo_of(app)

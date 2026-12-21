@@ -6,7 +6,7 @@ Part of: [[Agents]]
 
 A host may be given a keeper (`keeping.py`, `serve(..., keeper=…)`). For the apps it names, the host hands it every
 message of a person, what the agent answered (its events, the text in one piece) and the session the agent answered
-under. So a chat goes on where it stopped after the host started anew. aios keeps the chats with the agent of the
+under. So a chat goes on where it stopped after the host started anew. efex keeps the chats with the agent of the
 workspace, in the root's store.
 
 ## Whose chat it is

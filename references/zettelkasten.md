@@ -4,7 +4,7 @@ Every note of the workspace's context follows these rules, whoever writes it. `n
 them, in lines that begin with `NOTE`; mend what you caused.
 
 A note is one file, `<title>.md`, in `context/notes/` of the root or in a folder below it. Write and change notes
-through `aios.py note-…` only: the commands keep titles unique and let links follow a new title.
+through `efex.py note-…` only: the commands keep titles unique and let links follow a new title.
 Write with `note-add` and `note-write`, the content line by line: `--line="# Title" --line="" --line="Text"`. No
 pipes and no input redirection. Put single quotes around a line that holds a backtick or a `$`.
 

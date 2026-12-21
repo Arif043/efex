@@ -58,7 +58,7 @@ class TestLogs(unittest.TestCase):
 
     def test_what_an_app_logs_goes_to_the_file_it_was_handed_also_from_a_command_somebody_else_started(self):
         self.mounted()
-        done = Cli(load(self.folder), self.folder).call(["events"])  # not started by the host: no $AIOS_LOG
+        done = Cli(load(self.folder), self.folder).call(["events"])  # not started by the host: no $EFEX_LOG
         self.assertEqual((done.returncode, done.stderr), (2, "Error: no store\n"))
         self.assertEqual(self.spool.taken(), [{"level": "warning", "source": "post", "text": "The token ends soon."},
                                               {"level": "debug", "source": "telegram", "text": "asked Telegram"}])

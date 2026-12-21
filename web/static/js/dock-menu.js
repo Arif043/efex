@@ -1,7 +1,7 @@
 // What an app in the dock offers beyond showing it: quitting it. An app runs as its page and nothing else, so
 // to quit it is what closing its window would be: the page is taken down with all it showed, and the next start
 // builds it anew. What the app keeps, and what the host does for it without a page, goes on. It is the element
-// <aios-dock-menu>: open(app, icon) shows the menu over that icon, and "quit" names the app that was chosen.
+// <efex-dock-menu>: open(app, icon) shows the menu over that icon, and "quit" names the app that was chosen.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { say } from "./page.js";
 import { menuStyles } from "./styles-menu.js";
@@ -10,7 +10,7 @@ import { t } from "./texts.js";
 const WIDE = 210;  // as the menu is at the least (styles-menu.js)
 const ABOVE = 90;  // where the menu stands when the dock has slid below the edge: over the place the dock comes up at
 
-export class AiosDockMenu extends LitElement {
+export class EfexDockMenu extends LitElement {
   // menu: the app it is about and where it stands, or nothing while it is closed.
   static properties = { menu: { state: true } };
   static styles = [menuStyles, css`.menu { font: 0.95rem/1.3 var(--ui-font, system-ui, sans-serif); }`];
@@ -45,4 +45,4 @@ export class AiosDockMenu extends LitElement {
   }
 }
 
-if (!customElements.get("aios-dock-menu")) customElements.define("aios-dock-menu", AiosDockMenu);
+if (!customElements.get("efex-dock-menu")) customElements.define("efex-dock-menu", EfexDockMenu);

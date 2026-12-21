@@ -24,12 +24,12 @@ function browser(address) {
 }
 
 test("a place is a path below the base, and an address of before with #/ is taken over", () => {
-  browser("https://example.test/aios/#/_files/notes");
-  const host = paths("/aios/");
+  browser("https://example.test/efex/#/_files/notes");
+  const host = paths("/efex/");
   assert.equal(host.path(), "_files/notes");
-  assert.equal(host.link("_vault"), "/aios/_vault");
-  assert.equal(host.link("notes/"), "/aios/notes");
-  assert.equal(location.pathname, "/aios/_files/notes");
+  assert.equal(host.link("_vault"), "/efex/_vault");
+  assert.equal(host.link("notes/"), "/efex/notes");
+  assert.equal(location.pathname, "/efex/_files/notes");
 });
 
 test("Back walks the way taken inside a place and never leaves it", () => {

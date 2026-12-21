@@ -10,7 +10,7 @@ A host is served by uvicorn with FastAPI, and whoever uses it signs in with an a
 **Making an account.** At the terminal, one per person:
 
 ```bash
-aios.py --root ~/workspace users add anna      # asks for the password
+efex.py --root ~/workspace users add anna      # asks for the password
 ```
 
 The password is typed at the terminal: never given as an argument and never asked for in a chat. It has at least

@@ -8,9 +8,9 @@ The vault is for what must not be read by whoever gets hold of the workspace's f
 tokens, passwords.
 
 ```bash
-aios.py vault                  # the names of what is kept sealed
-aios.py vault-set google-ai    # asks for a value and seals it under the name
-aios.py vault-remove google-ai # removes an entry nothing uses
+efex.py vault                  # the names of what is kept sealed
+efex.py vault-set google-ai    # asks for a value and seals it under the name
+efex.py vault-remove google-ai # removes an entry nothing uses
 ```
 
 - **No command shows a value.** `vault-set` asks for it; it is never given as an argument. In the dashboard
@@ -27,9 +27,9 @@ aios.py vault-remove google-ai # removes an entry nothing uses
   on top what an app needs and the vault lacks, `vault` prints it as `missing:`. An entry an app names counts
   as used and is not removed. The value stands in the environment of the app's agent too: it never needs to
   read it, and its skill tells it not to.
-- **Sealed in the root, keyed elsewhere.** The entries lie sealed in `aios.sqlite` (AES-256-GCM, bound to
+- **Sealed in the root, keyed elsewhere.** The entries lie sealed in `efex.sqlite` (AES-256-GCM, bound to
   their name: an entry put under another name does not open). The key lies with the user of the computer: in
-  the keychain on macOS, otherwise in `~/.config/aios/keys` (`AIOS_KEYS` names another folder). So a copy, a
+  the keychain on macOS, otherwise in `~/.config/efex/keys` (`EFEX_KEYS` names another folder). So a copy, a
   backup or a synced folder holds nothing that opens them. It protects what is stored, not against a program
   that runs as the user.
 - A name is lower case letters, digits, `.`, `-` and `_`, e.g. `google-ai`. The names are no secret.

@@ -2,20 +2,20 @@
 reviewer of notes is there in both forms."""
 import unittest
 
-from test_aios import HOME
+from test_efex import HOME
 from test_notes import NotesBase
 
-import aios  # noqa: E402
+import efex  # noqa: E402
 from host import load  # noqa: E402
 
 
 class TestContract(NotesBase):
     def test_every_command_and_route_of_the_contract_exists(self):
-        app, known = load(HOME), set(aios.GUIDE)
+        app, known = load(HOME), set(efex.GUIDE)
         self.assertLessEqual(app.commands, known)
         self.assertLessEqual({route.args[0] for route in app.routes}, known)
         self.assertEqual(app.check, ())  # the workspace's agent is handed no open points after its answer: an app's are that app's
-        self.assertLessEqual({route.args[1] for route in app.routes if route.args[0] == "view"}, set(aios.commands.VIEWS))
+        self.assertLessEqual({route.args[1] for route in app.routes if route.args[0] == "view"}, set(efex.commands.VIEWS))
         skills = [route for route in app.routes if route.args[0] in ("add", "update")]
         self.assertEqual((len(skills), all(route.admin and route.method == "post" for route in skills)), (6, True))  # only an administrator takes apps in
 

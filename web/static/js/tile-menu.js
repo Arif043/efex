@@ -1,6 +1,6 @@
 // What a tile of an app offers beyond opening it: a second app of the same kind beside it (clone), another
 // name and purpose, and taking it out. Whoever has two apps of a kind says what each is for: the agent of the
-// workspace chooses by that. It is the element <aios-app-actions>: the menu, and the sheet of what was chosen.
+// workspace chooses by that. It is the element <efex-app-actions>: the menu, and the sheet of what was chosen.
 import { html, nothing } from "../kit/vendor/lit.js";
 import { Page, say } from "./page.js";
 import { menuStyles } from "./styles-menu.js";
@@ -49,7 +49,7 @@ function given(sheet, kind, app) {
   return { ...said, "original-purpose": field(sheet, "original").value.trim(), setup: JSON.stringify(answers) };
 }
 
-export class AiosAppActions extends Page {
+export class EfexAppActions extends Page {
   static properties = { ...Page.properties, menu: { state: true }, edit: { state: true } };
   static styles = [pageStyles, menuStyles];
 
@@ -108,4 +108,4 @@ export class AiosAppActions extends Page {
   }
 }
 
-if (!customElements.get("aios-app-actions")) customElements.define("aios-app-actions", AiosAppActions);
+if (!customElements.get("efex-app-actions")) customElements.define("efex-app-actions", EfexAppActions);

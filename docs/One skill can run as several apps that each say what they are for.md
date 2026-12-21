@@ -7,8 +7,8 @@ Part of: [[The root]]
 Example: one shop app for companies and one for private customers, both from the same skill.
 
 ```bash
-aios.py clone shop --title "Shop Wholesale" --purpose "Wholesale customers." --original-purpose "Private customers."
-aios.py describe shop --purpose "Private customers, no wholesale."
+efex.py clone shop --title "Shop Wholesale" --purpose "Wholesale customers." --original-purpose "Private customers."
+efex.py describe shop --purpose "Private customers, no wholesale."
 ```
 
 In the dashboard, a tile's menu (right mouse button, the menu key, or a long touch) offers "Clone",
@@ -24,16 +24,16 @@ The rules:
 - **The skill sets up the empty folder.** A skill that needs more than an empty folder to begin says so in
   its `app.json` under `setup`, with what to ask first:
   `"setup": {"run": ["init", "--kind={kind}"], "ask": {"kind": {"title": {"en": "Kind", "de": "Art"}, "choices": ["private", "business"]}}}`.
-  aios runs it for a clone with the answers given (`--setup '{"kind": "business"}'`, or the choices in the
+  efex runs it for a clone with the answers given (`--setup '{"kind": "business"}'`, or the choices in the
   dashboard). Without `setup` the folder stays empty.
 - `describe <name> [--title …] [--purpose …]` changes what an app is called and what it is for; `--title ""`
   gives it the title of the skill again.
 
 ## See also
 
-- [[aios holds no state of its own]] — skills hold none either, which makes this possible
+- [[efex holds no state of its own]] — skills hold none either, which makes this possible
 - [[A running host follows the apps the root names]] — a clone is there without a restart
 - [[ask hands a task to the agent of one app]] — where the purpose decides which app gets a task
-- [[aios writes the marked blocks of AGENTS.md, the user writes the business]] — the table the purpose stands in
+- [[efex writes the marked blocks of AGENTS.md, the user writes the business]] — the table the purpose stands in
 
-Source: README.md, "Several apps of one skill"; `aios.py clone --help`, `aios.py describe --help`
+Source: README.md, "Several apps of one skill"; `efex.py clone --help`, `efex.py describe --help`

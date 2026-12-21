@@ -16,7 +16,7 @@ SHARED = "*"  # in place of an account: a chat of the workspace itself, the run 
 
 
 class Chats(Keeper):
-    def __init__(self, desk: Desk, app: str = "aios") -> None:
+    def __init__(self, desk: Desk, app: str = "efex") -> None:
         self._desk, self._app = desk, app
 
     def keeps(self, app: str) -> bool:

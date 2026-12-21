@@ -2,7 +2,7 @@
 
 > How the agents of a workspace are arranged, how work is handed between them, and how a person talks to them.
 
-Part of: [[aios]]
+Part of: [[efex]]
 
 ## Levels and handing over
 

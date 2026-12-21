@@ -12,7 +12,7 @@ app, also what a command wrote that somebody else started. One file per mounted 
 knows and the app does not say.
 
 An exception no script caught is written there too, by the host's own doing (caught/sitecustomize.py): for that
-alone the processes it starts are given the file as $AIOS_LOG."""
+alone the processes it starts are given the file as $EFEX_LOG."""
 from __future__ import annotations
 
 import json
@@ -38,7 +38,7 @@ class Spool:
     def env(self) -> dict:
         """What a process of the app is started with, so an exception nobody caught is noted."""
         path = os.pathsep.join(part for part in (str(CAUGHT), os.environ.get("PYTHONPATH", "")) if part)
-        return {"AIOS_LOG": str(self._file), "PYTHONPATH": path}
+        return {"EFEX_LOG": str(self._file), "PYTHONPATH": path}
 
     def taken(self) -> list[dict]:
         """The entries logged since the last look, oldest first. A line that is no entry is left out."""

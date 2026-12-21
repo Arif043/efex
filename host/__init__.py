@@ -1,4 +1,4 @@
-"""The host of aios: shows skills in a browser through their contracts, app.json, and runs their agents.
+"""The host of efex: shows skills in a browser through their contracts, app.json, and runs their agents.
 
 It knows a skill only by that file and by its command line. agents/ talks to the coding agents and knows
 nothing of contracts or of HTTP. See README.md."""

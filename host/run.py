@@ -163,7 +163,7 @@ def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_brow
     again while the host runs, and the apps follow what it names. listen: where, and the accounts of who may
     sign in. subscriber: a function host -> events.Subscriber; with one, the apps' events are fetched and delivered.
     keeper: a keeping.Keeper; with one, the chats of the apps it names are kept. told: further values for the
-    placeholders of lifecycle.onMounted, the same for every app, e.g. {"notes": …} of aios. finder: (words, language)
+    placeholders of lifecycle.onMounted, the same for every app, e.g. {"notes": …} of efex. finder: (words, language)
     -> [{"kind", "title", "detail", "open"}], what Spotlight finds on every page (GET /spotlight); without one, nothing.
     secrets: (app, name) -> value of a secret an app's contract names, e.g. from a vault; without one, apps keep
     their secrets themselves."""

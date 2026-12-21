@@ -97,9 +97,9 @@ export const homeStyles = css`
    second one is half a beat behind and a little slower, so they do not sway as one. The picture itself jiggles,
    not the tile around it, which may be growing because it is aimed at. */
 @media (prefers-reduced-motion: no-preference) {
-  .arranging .tiles > li:not(.lifted) :is(.app-icon, .stack, aios-widget) { animation: jiggle 130ms ease-in-out infinite alternate; }
-  .arranging .tiles > li:nth-child(2n):not(.lifted) :is(.app-icon, .stack, aios-widget) { animation-duration: 150ms; animation-delay: -75ms; }
-  .ghost :is(.app-icon, .stack, aios-widget) { animation: jiggle 140ms ease-in-out infinite alternate; }  /* the one that is carried jiggles too */
+  .arranging .tiles > li:not(.lifted) :is(.app-icon, .stack, efex-widget) { animation: jiggle 130ms ease-in-out infinite alternate; }
+  .arranging .tiles > li:nth-child(2n):not(.lifted) :is(.app-icon, .stack, efex-widget) { animation-duration: 150ms; animation-delay: -75ms; }
+  .ghost :is(.app-icon, .stack, efex-widget) { animation: jiggle 140ms ease-in-out infinite alternate; }  /* the one that is carried jiggles too */
   .arranging .stack .app-icon, .ghost .stack .app-icon { animation: none; }
   @keyframes jiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 }
