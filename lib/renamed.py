@@ -13,6 +13,8 @@ from root import FILE
 
 OLD = "aios"
 NEW = "efex"
+MARKS = (agents_file.START, agents_file.END, agents_file.KNOWN_START, agents_file.KNOWN_END,
+         agents_file.WORK_START, agents_file.WORK_END)
 STORE = ("sqlite-wal", "sqlite-shm", "sqlite", "log")  # the parts of the store before the store, the list last
 
 
@@ -32,7 +34,9 @@ def taken_over(folder: Path) -> bool:
     for path in (folder / "AGENTS.md", folder / agents_file.OWN / "AGENTS.md"):
         if path.is_file() and not path.is_symlink():
             text = path.read_text(encoding="utf-8")
-            marked = text.replace(f"<!-- {OLD}:", f"<!-- {NEW}:").replace(f"<!-- /{OLD}:", f"<!-- /{NEW}:")
+            marked = text
+            for mark in MARKS:  # the whole mark: its words named aios too
+                marked = marked.replace(mark.replace(NEW, OLD), mark)
             if marked != text:
                 path.write_text(marked, encoding="utf-8")
     if (folder / f"{NEW}.sqlite").exists():

@@ -82,7 +82,8 @@ class TestRoot(EfexBase):
             (self.root / f"efex.{suffix}").rename(self.root / f"aios.{suffix}")
         (self.root / "aios.log").write_text("before\n")
         for path in (self.root / "AGENTS.md", self.root / "_agent" / "AGENTS.md"):
-            path.write_text(path.read_text().replace("<!-- efex:", "<!-- aios:").replace("<!-- /efex:", "<!-- /aios:") + "\nMine.\n")
+            path.write_text("\n".join(line.replace("efex", "aios") if line.startswith("<!--") else line
+                                       for line in path.read_text().splitlines()) + "\nMine.\n")
         code, _, err = self.run_cli("context")
         self.assertEqual(code, 0, err)
         self.assertIn("was made by aios", err)
@@ -93,8 +94,10 @@ class TestRoot(EfexBase):
         for path in (self.root / "AGENTS.md", self.root / "_agent" / "AGENTS.md"):
             text = path.read_text()
             marks = [line for line in text.splitlines() if line.startswith(("<!-- efex:", "<!-- /efex:"))]
-            self.assertEqual((len(marks) > 0, len(set(marks)) == len(marks), "<!-- aios:" in text, "<!-- /aios:" in text, "Mine." in text),
-                             (True, True, False, False, True))
+            names = [line.split(":")[1].split()[0] for line in marks]  # each block once: its start and its end
+            self.assertEqual((len(marks) > 0, len(set(marks)) == len(marks), "<!-- aios:" in text, "<!-- /aios:" in text, "Mine." in text,
+                              all("aios" not in line for line in marks), all(names.count(name) == 2 for name in names)),
+                             (True, True, False, False, True, True, True))
         self.assertNotIn("was made by aios", self.run_cli("context")[2])  # once
 
     def test_init_writes_the_root_and_the_files_for_agents(self):
