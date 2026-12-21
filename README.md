@@ -8,7 +8,7 @@ only as far as you let it.**
 
 ![The efex dashboard of a café: tiles for customers, tasks, documents, inbox and more, the assistant below](assets/dashboard.webp)
 
-efex is a workspace that runs on your own computer or server. Your business apps (a CRM, a task board, a
+efex is a workspace that runs on your own computer or server. Your business apps (customers, a task board, a
 document library, whatever you add) sit side by side as tiles, and they share one context: notes and files
 about your business. You tell the assistant what to do, in a chat or by voice, and it hands the task to the
 app that does it, using Claude Code or Codex.
