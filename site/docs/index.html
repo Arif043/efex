@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f5f7">
+    <title>Docs · efex</title>
+    <meta name="description" content="How to install efex, set up a workspace, add apps, hand work to the assistant, automate routines and run it safely.">
+    <link rel="canonical" href="https://arif043.github.io/efex/docs/">
+    <link rel="icon" href="../assets/images/favicon/favicon-96x96.png" type="image/png" sizes="96x96">
+    <link rel="icon" href="../assets/images/favicon/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/images/favicon/apple-touch-icon.png" sizes="180x180">
+    <link rel="stylesheet" href="../assets/css/efex.css">
+    <script src="../assets/js/docs.js" defer></script>
+</head>
+<body class="efex-product">
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<header class="efex-header">
+    <div class="efex-bar">
+        <a class="efex-brand" href="../" aria-label="efex – home"><img src="../assets/images/mark.svg" alt="" width="36" height="36"><span>efex</span></a>
+        <nav class="efex-nav" aria-label="Page"><a href="../#features">Features</a><a href="../#demo">Demo</a><a href="./" aria-current="page">Docs</a><a href="../#faq">FAQ</a></nav>
+        <a class="efex-back" href="https://github.com/Arif043/efex">GitHub</a>
+        <a class="efex-button efex-button-small" href="#install">Install</a>
+    </div>
+</header>
+<main class="efex-main efex-container efex-docs">
+    <div class="efex-docs-intro">
+        <p class="efex-eyebrow">Documentation</p>
+        <h1>The efex handbook.</h1>
+        <p>Everything you need to run efex: installing it, setting up a workspace, adding apps, handing work to the assistant and keeping it safe. The details of every part live in the <a href="https://github.com/Arif043/efex/tree/main/docs">notes in the repository</a>.</p>
+    </div>
+
+    <details class="efex-toc" open>
+        <summary>On this page</summary>
+        <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#workspace">The workspace</a></li>
+            <li><a href="#apps">Apps and skills</a></li>
+            <li><a href="#assistant">The assistant</a></li>
+            <li><a href="#context">The context</a></li>
+            <li><a href="#automations">Automations and the inbox</a></li>
+            <li><a href="#calls">Calls</a></li>
+            <li><a href="#vault">The vault</a></li>
+            <li><a href="#security">Accounts and security</a></li>
+            <li><a href="#service">Keep it running</a></li>
+            <li><a href="#commands">Commands</a></li>
+            <li><a href="#skill">Write your own app</a></li>
+            <li><a href="#more">Going further</a></li>
+        </ol>
+    </details>
+
+    <article class="efex-prose" id="docs-content">
+        <section id="overview" aria-labelledby="overview-heading">
+            <h2 id="overview-heading">Overview</h2>
+            <p>efex is a workspace for one business. It shows your apps as tiles in a dashboard, lets an AI assistant do the work in them, and asks you before anything that needs your word.</p>
+            <ul>
+                <li><strong>Apps</strong> are skills: folders with instructions for an agent and a contract, <code>app.json</code>, that says what the app shows. Each app works only in its own folder.</li>
+                <li><strong>The context</strong> is what all apps share: notes and files about your business.</li>
+                <li><strong>The assistant</strong> is Claude Code or Codex, running with your own account. It hands each task to the agent of the app that does it.</li>
+                <li><strong>Automations</strong> start the assistant on events of apps or by the clock; what needs your approval waits in the <strong>inbox</strong>.</li>
+            </ul>
+            <p>efex itself keeps no state. Everything of a workspace lies in one folder: plain files, Markdown and SQLite.</p>
+        </section>
+
+        <section id="install" aria-labelledby="install-heading">
+            <h2 id="install-heading">Install</h2>
+            <p>You need:</p>
+            <ul>
+                <li>macOS or Linux, Python 3.11 or newer and <a href="https://docs.astral.sh/uv/">uv</a>;</li>
+                <li><a href="https://code.claude.com/docs">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a>, installed and signed in with your own account.</li>
+            </ul>
+            <pre><code>git clone https://github.com/Arif043/efex.git &amp;&amp; cd efex
+alias efex='uv run --with-requirements requirements.txt python scripts/efex.py'
+
+efex --root ~/workspace init --title "My business"
+efex --root ~/workspace users add me     # asks for a password
+efex --root ~/workspace web --open       # http://127.0.0.1:8400</code></pre>
+            <p>The first account is an administrator. Every command explains itself with <code>--help</code>. Instead of <code>--root</code> you can set <code>EFEX_DIR</code>, or run the commands inside the workspace folder.</p>
+            <p class="efex-note">Open the dashboard on your phone and add it to the home screen: it installs as an app, on <code>localhost</code> or over HTTPS.</p>
+        </section>
+
+        <section id="workspace" aria-labelledby="workspace-heading">
+            <h2 id="workspace-heading">The workspace</h2>
+            <p>A workspace (a <em>root</em>) is a folder that lists skills as apps. What efex keeps there:</p>
+            <div class="efex-table"><table>
+                <thead><tr><th>In the folder</th><th>What it is</th></tr></thead>
+                <tbody>
+                    <tr><td><code>efex.json</code></td><td>the apps: which skill, working in which folder, called what. Written only by efex.</td></tr>
+                    <tr><td><code>AGENTS.md</code></td><td>what every agent reads: the context and the section “The business”, which you write. <code>CLAUDE.md</code> links to it.</td></tr>
+                    <tr><td><code>_agent/</code></td><td>the folder the assistant starts in, with its role and the rules of the workspace.</td></tr>
+                    <tr><td><code>efex.sqlite</code></td><td>the inbox, runs of automations, calls, events and the sealed vault.</td></tr>
+                    <tr><td><code>accounts.sqlite</code></td><td>who may sign in: hashes only.</td></tr>
+                    <tr><td><code>context/</code></td><td>the notes (Markdown, every change kept in Git) and the files of your business.</td></tr>
+                    <tr><td><code>_skills/</code></td><td>one copy of each app's skill, as it came in.</td></tr>
+                    <tr><td><code>&lt;app&gt;/</code></td><td>the working folder of each app. Only that app writes there.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Write the section “The business” in <code>AGENTS.md</code> once: what you do, for whom, how you work. Every agent reads it. Back up the whole folder and you have backed up everything.</p>
+        </section>
+
+        <section id="apps" aria-labelledby="apps-heading">
+            <h2 id="apps-heading">Apps and skills</h2>
+            <p>An app comes from a skill: a folder, a <code>.zip</code> file or a Git address. A skill is an app only if it has an <code>app.json</code>.</p>
+            <pre><code>efex add ~/skills/shop                    # take a skill in as an app
+efex update ~/skills/shop                 # a new version of it
+efex clone shop --title "Second shop" --purpose "The shop of the café in town"
+efex describe shop --purpose "Orders and customers of the web shop"
+efex remove shop                          # unhook it; its data stays</code></pre>
+            <p>Every skill is copied into <code>_skills/</code> and checked before it comes in. An app runs with the rights of the workspace, so take in only skills you trust. One skill can run as several apps, each saying what it is for.</p>
+        </section>
+
+        <section id="assistant" aria-labelledby="assistant-heading">
+            <h2 id="assistant-heading">The assistant</h2>
+            <p>Agents work on three levels, and each knows only what it needs:</p>
+            <div class="efex-table"><table>
+                <thead><tr><th>Level</th><th>Who</th><th>Knows</th></tr></thead>
+                <tbody>
+                    <tr><td>Workspace</td><td>the assistant, in the dashboard's chat or in a terminal opened in <code>_agent/</code></td><td>every app by one sentence, and your business</td></tr>
+                    <tr><td>App</td><td>the agent of one app, in the app's chat or handed a task</td><td>its skill and its folder</td></tr>
+                    <tr><td>Below</td><td>subagents a skill brings</td><td>one part of the skill's work</td></tr>
+                </tbody>
+            </table></div>
+            <p>Talk to the assistant in the dashboard, by text or by voice. It finds the app that is in charge and hands the task on. From a terminal you can do the same:</p>
+            <pre><code>efex context                                    # the apps and how to reach them
+efex ask shop "Order 1042: deliver by Friday." # a task for one app's agent
+efex ask shop --talk &lt;name&gt; "Yes, by express." # go on with that conversation</code></pre>
+            <p>Choose the agent with <code>--agent auto|claude|codex|pi</code>. In <code>auto</code> mode a conversation moves on to the next agent when one's quota is used up. After every answer the app's own check runs, and the agent gets one more turn to fix what is open.</p>
+        </section>
+
+        <section id="context" aria-labelledby="context-heading">
+            <h2 id="context-heading">The context</h2>
+            <p>The context is what your business knows: prices, processes, contacts, contracts. It is shared by every app and the assistant, so nothing needs explaining twice.</p>
+            <ul>
+                <li><strong>Notes</strong> are Markdown files in <code>context/notes/</code>, one idea each, linked by <code>[[Title]]</code>. Every change is kept as a Git version and can be restored.</li>
+                <li><strong>Files</strong> such as PDFs, pictures and tables lie in <code>context/files/</code> as they came.</li>
+                <li><strong>Spotlight</strong> (<code>⌘K</code>, <code>Ctrl+K</code> or <code>/</code>) finds notes and apps on every page and writes a link into the field you are typing in.</li>
+            </ul>
+            <p>When the assistant writes notes for you, an independent reviewer checks them before the run counts as done.</p>
+        </section>
+
+        <section id="automations" aria-labelledby="automations-heading">
+            <h2 id="automations-heading">Automations and the inbox</h2>
+            <p>An automation is a name, what starts it, a task for the assistant, and whether you confirm each run.</p>
+            <pre><code>efex automation-add --title "Thanks" --on shop:order.paid \
+  --prompt "{customer} paid {amount}. Have the shop send a thank-you."
+
+efex automation-add --title "Morning plan" --cron "0 8 * * 1-5" \
+  --prompt "Check the orders of the night and list what needs doing today."</code></pre>
+            <h3>What starts it</h3>
+            <ul>
+                <li><strong>Events</strong> of apps: <code>--on &lt;app&gt;:&lt;event&gt;</code>, narrowed with <code>--when "value&gt;=5000"</code> and active times like <code>--days mo-fr --from 08:00 --to 18:00</code>.</li>
+                <li><strong>The clock</strong>: <code>--cron</code>, or short <code>--at "08:00" --days mo-fr</code> and <code>--every 2h</code>. A time missed while efex was off is made up once.</li>
+                <li><strong>By hand</strong>: <code>automation-run &lt;name&gt;</code>.</li>
+            </ul>
+            <h3>You keep the last word</h3>
+            <p>In the default mode <code>confirm</code>, each run waits in the inbox until you say yes, and you can change the task before it runs. <code>--mode auto</code> runs at once; set it only for what may use your quota without you.</p>
+            <pre><code>efex inbox                 # what waits for you
+efex answer 3 yes          # approve item 3
+efex answer 3 no</code></pre>
+            <p>Limits keep automations from running away: events that arrive during a run start nothing (unless <code>--queue</code> lines them up), and at most 20 runs start in an hour. Automations run only while the dashboard runs; events wait in their app until then.</p>
+        </section>
+
+        <section id="calls" aria-labelledby="calls-heading">
+            <h2 id="calls-heading">Calls</h2>
+            <p>For what cannot wait, the assistant calls you. It rings in every open dashboard and on every device you switched on for calls, also on a closed phone through Web Push. When you pick up, the assistant reads its message aloud and you answer by voice.</p>
+            <pre><code>efex calls --ring on --quiet-from 20:00 --quiet-to 07:00
+efex voice --provider gemini --key google-ai   # a voice for the conversation</code></pre>
+            <p>A declined or missed call is not lost: what the assistant wanted waits in the inbox.</p>
+        </section>
+
+        <section id="vault" aria-labelledby="vault-heading">
+            <h2 id="vault-heading">The vault</h2>
+            <p>Keys of providers, tokens and passwords lie sealed in the vault under a name. A value is written and used, but never shown, not even to the assistant.</p>
+            <pre><code>efex vault                 # the names of what is kept
+efex vault-set google-ai   # asks for the value and seals it
+efex vault-remove google-ai</code></pre>
+            <ul>
+                <li>An app names the secrets it needs in its <code>app.json</code> and gets each in an environment variable; the vault page shows what is missing.</li>
+                <li>Entries are sealed with AES-256-GCM inside <code>efex.sqlite</code>. The key lies outside the workspace: in the keychain on macOS, otherwise in <code>~/.config/efex/keys</code>. A copy or backup of the folder opens nothing.</li>
+            </ul>
+        </section>
+
+        <section id="security" aria-labelledby="security-heading">
+            <h2 id="security-heading">Accounts and security</h2>
+            <pre><code>efex users add anna         # asks for a password
+efex users add boss --admin
+efex users list
+efex users remove anna</code></pre>
+            <p class="efex-note"><strong>Everyone who signs in shares the same data and the same agents.</strong> Give accounts only to people who may see everything in the workspace.</p>
+            <p>Where the dashboard is reached from decides what must stand in front of it:</p>
+            <div class="efex-table"><table>
+                <thead><tr><th>Where</th><th>Start with</th><th>In front</th></tr></thead>
+                <tbody>
+                    <tr><td>This computer and your own network</td><td>nothing more</td><td>nothing; only in a network you trust, as the password crosses it unencrypted</td></tr>
+                    <tr><td>This computer alone</td><td><code>--bind 127.0.0.1</code></td><td>nothing</td></tr>
+                    <tr><td>Your computer, for people in your VPN</td><td><code>--bind &lt;VPN address&gt;</code></td><td>nothing; the VPN encrypts</td></tr>
+                    <tr><td>A server</td><td><code>--public-name os.example.com</code></td><td>a reverse proxy that does TLS (a Caddyfile is in <code>host/deploy/</code>)</td></tr>
+                    <tr><td>Your computer, from the internet</td><td><code>--public-name &lt;name&gt;</code></td><td>a tunnel that does TLS, like Tailscale Funnel or Cloudflare Tunnel</td></tr>
+                </tbody>
+            </table></div>
+            <p>Sessions live in a cookie no script can read, and every page carries a content security policy. Found a flaw? Report it privately, see <a href="https://github.com/Arif043/efex/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+        </section>
+
+        <section id="service" aria-labelledby="service-heading">
+            <h2 id="service-heading">Keep it running</h2>
+            <p>Automations and open conversations need the dashboard to run. Install it as a service of your computer and it starts at every sign-in and again when it fell:</p>
+            <pre><code>efex service install [--port 8400]
+efex service status
+efex service remove</code></pre>
+            <ul>
+                <li>macOS uses launchd, Linux systemd of the user. On Linux, <code>loginctl enable-linger &lt;user&gt;</code> keeps it running after you sign out.</li>
+                <li>It runs as the user who installed it, because the agents need that user's sign-in to Claude Code or Codex.</li>
+                <li>After updating efex or moving its folder, run <code>service install</code> again. What the dashboard prints goes to <code>efex.log</code>; <code>efex log</code> shows what went wrong.</li>
+            </ul>
+        </section>
+
+        <section id="commands" aria-labelledby="commands-heading">
+            <h2 id="commands-heading">Commands</h2>
+            <div class="efex-table"><table>
+                <thead><tr><th>Task</th><th>Commands</th></tr></thead>
+                <tbody>
+                    <tr><td>Create or rename a workspace</td><td><code>init</code>, <code>rename</code></td></tr>
+                    <tr><td>Apps</td><td><code>add</code>, <code>update</code>, <code>clone</code>, <code>describe</code>, <code>remove</code>, <code>link</code></td></tr>
+                    <tr><td>The dashboard</td><td><code>web</code>, <code>service install|status|remove</code></td></tr>
+                    <tr><td>Accounts</td><td><code>users add|list|remove</code></td></tr>
+                    <tr><td>Hand over work</td><td><code>context</code>, <code>ask</code>, <code>check</code></td></tr>
+                    <tr><td>The inbox</td><td><code>inbox</code>, <code>answer</code></td></tr>
+                    <tr><td>Automations</td><td><code>automations</code>, <code>automation-add</code>, <code>automation-run</code>, <code>automation-pause</code>, <code>automation-resume</code>, <code>automation-remove</code>, <code>runs</code></td></tr>
+                    <tr><td>Calls</td><td><code>call</code>, <code>calls</code>, <code>pushes</code>, <code>voice</code></td></tr>
+                    <tr><td>The vault</td><td><code>vault</code>, <code>vault-set</code>, <code>vault-remove</code></td></tr>
+                    <tr><td>Notes</td><td><code>note-search</code>, <code>note-list</code>, <code>note-show</code>, <code>note-add</code>, <code>note-write</code>, <code>note-rename</code>, <code>note-move</code>, <code>note-remove</code>, <code>note-history</code>, <code>note-restore</code>, <code>folder-add</code>, <code>folder-rename</code>, <code>folder-remove</code></td></tr>
+                    <tr><td>Files</td><td><code>file-list</code>, <code>file-add</code>, <code>file-move</code>, <code>file-remove</code>, <code>file-path</code></td></tr>
+                    <tr><td>The record</td><td><code>log</code></td></tr>
+                </tbody>
+            </table></div>
+            <p><code>efex &lt;command&gt; --help</code> explains each of them.</p>
+        </section>
+
+        <section id="skill" aria-labelledby="skill-heading">
+            <h2 id="skill-heading">Write your own app</h2>
+            <p>A skill is a folder with three things:</p>
+            <ul>
+                <li><code>SKILL.md</code>: what the app's agent is to know and do.</li>
+                <li>A command line, in any language, that does the work and prints JSON for the pages.</li>
+                <li><code>app.json</code>: the contract between the skill and efex.</li>
+            </ul>
+            <pre><code>{
+  "name": "shop",
+  "title": "Shop",
+  "description": "Orders and customers of the web shop.",
+  "cli": ["python", "scripts/shop.py"],
+  "workdir": {"option": "--root"},
+  "static": "web/static",
+  "routes": [
+    {"get": "orders", "run": ["view", "orders"]},
+    {"get": "orders/{id}", "run": ["view", "order", "{id}"]}
+  ],
+  "commands": ["add", "ship"],
+  "check": {"run": ["check"], "lines": "^OPEN"}
+}</code></pre>
+            <ul>
+                <li><code>routes</code> map addresses under <code>api/</code> to commands; <code>commands</code> are what a page may run.</li>
+                <li><code>check</code> tells the agent what is still open after it answered.</li>
+                <li>Optional: <code>secrets</code> from the vault, <code>worker</code> for a process that listens, <code>webhooks</code>, <code>lifecycle</code> hooks that order runs for the app's own agents, and <code>frontend.demo</code> for the demo.</li>
+            </ul>
+            <p>efex never imports a skill's code: it reads <code>app.json</code> and calls the command line, one process per request. The full contract is in <a href="https://github.com/Arif043/efex/blob/main/host/README.md">host/README.md</a>.</p>
+        </section>
+
+        <section id="more" aria-labelledby="more-heading">
+            <h2 id="more-heading">Going further</h2>
+            <ul>
+                <li><a href="https://github.com/Arif043/efex/tree/main/docs">The notes</a>: one idea per note, from the dashboard to the design system. Open the folder as a vault in Obsidian to follow the links.</li>
+                <li><a href="https://github.com/Arif043/efex/blob/main/host/README.md">The host</a>: how apps are served, events, chats, webhooks and the design system.</li>
+                <li><a href="https://github.com/Arif043/efex/blob/main/CONTRIBUTING.md">Contributing</a> and <a href="https://github.com/Arif043/efex/issues">issues</a>.</li>
+            </ul>
+        </section>
+    </article>
+</main>
+<footer class="efex-footer efex-container"><p>efex <span>Made by Arif.</span></p><nav aria-label="Links"><a class="efex-footer-link" href="https://github.com/Arif043/efex">GitHub</a><a class="efex-footer-link" href="https://arif-it.de">arif-it.de</a><a class="efex-footer-link" href="https://arif-it.de/impressum" hreflang="de">Imprint</a><a class="efex-footer-link" href="../privacy.html">Privacy</a></nav></footer>
+</body>
+</html>
