@@ -30,7 +30,6 @@
     --text-section: clamp(2.25rem, 5vw, 4rem);
     --text-card: 1.375rem;
     --text-fact: clamp(2rem, 4vw, 3rem);
-    --text-step: clamp(4rem, 9vw, 6.5rem);
     --leading-body: 1.5;
     --leading-display: 0.98;
     --leading-section: 1.04;
@@ -70,7 +69,6 @@
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     --duration-fast: 200ms;
     --duration-ticker: 38s;
-    --duration-float: 6s;
     --duration-reveal: 700ms;
     --ease-reveal: cubic-bezier(0.25, 0.4, 0.25, 1);
     --blur-reveal: 8px;
@@ -113,23 +111,45 @@ a { color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: tra
 .efex-hero-text { min-width: 0; container-type: inline-size; }
 .efex-pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-pill); background: var(--color-surface); font-size: var(--text-small); font-weight: var(--weight-bold); }
 .efex-dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--color-lime-deep); box-shadow: 0 0 0 3px var(--color-lime); }
-/* A long word of the heading ("Automatisierungen.", about 8.5 times the font size) still fits its column. */
-.efex-hero h1 { margin-top: var(--space-6); font-family: var(--font-display); font-size: min(var(--text-display), 11.2cqi); font-weight: var(--weight-heavy); line-height: var(--leading-display); letter-spacing: var(--tracking-display); overflow-wrap: normal; }
+/* "Your business apps." (about 8.6 times the font size) stays on one line of its column. */
+.efex-hero h1 { margin-top: var(--space-6); font-family: var(--font-display); font-size: min(var(--text-display), 11.5cqi); font-weight: var(--weight-heavy); line-height: var(--leading-display); letter-spacing: var(--tracking-display); overflow-wrap: normal; }
 .efex-marker { padding-inline: 0.06em; background: linear-gradient(transparent 52%, var(--color-lime) 52%, var(--color-lime) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .efex-lead { max-width: var(--measure); margin-top: var(--space-8); font-size: var(--text-lead); line-height: 1.4; color: var(--color-muted); }
 .efex-sublead { margin-top: var(--space-4); font-size: var(--text-lead); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
 .efex-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-8); }
 
 .efex-stage { position: relative; min-width: 0; padding: var(--space-8) var(--space-2); }
-/* The real dashboard of the demo (a screenshot of the café's home screen) in an ink frame like the demo below. */
+/* Pictures of the real dashboard, with a made-up café, in an ink frame. */
 .efex-shot { max-width: 40rem; margin: 0 auto; overflow: hidden; border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-card); background: #0b1026; box-shadow: var(--shadow-hard), var(--shadow-soft); }
-.efex-shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-.efex-sticker { position: absolute; z-index: 1; padding: var(--space-2) var(--space-4); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-pill); box-shadow: var(--shadow-hard-small); font-size: var(--text-small); font-weight: var(--weight-heavy); white-space: nowrap; }
-.efex-sticker-local { top: 0; left: 0; background: var(--color-lime); transform: rotate(-8deg); }
-/* On a phone the second sticker hangs below the frame, so it leaves the assistant in the dock visible. */
-.efex-sticker-agents { right: 0; bottom: calc(-1 * var(--space-3)); background: var(--color-peach); transform: rotate(6deg); }
-/* The sparkle sits on the frame's top edge, not on the dark picture where it would vanish. */
-.efex-sparkle { position: absolute; top: 0; right: 4%; width: 2.75rem; height: 2.75rem; background: var(--color-ink); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.efex-shot img { width: 100%; }
+.efex-shot-wide { max-width: none; margin-bottom: var(--space-12); }
+
+/* The examples in the hero: what you say, what happens in the app, and what waits for your answer. */
+.efex-examples { overflow: hidden; border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-hard), var(--shadow-soft); }
+.efex-tabs { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: var(--stroke) solid var(--color-ink); background: var(--color-bg); }
+.efex-tabs button { position: relative; flex: 1 0 auto; min-height: var(--target); padding: var(--space-3) var(--space-4); border: 0; background: none; font: inherit; font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--color-muted); cursor: pointer; }
+.efex-tabs button:hover { color: var(--color-ink); }
+.efex-tabs button:focus-visible, .efex-command pre:focus-visible { outline-offset: -4px; }
+.efex-tabs button[aria-selected="true"] { background: var(--color-lime); color: var(--color-ink); }
+.efex-tabs button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto var(--space-4) var(--space-2); border-bottom: var(--stroke) solid; }
+/* All examples share one cell, so the frame keeps its height when another one is chosen. */
+.efex-example-panels { display: grid; }
+.efex-example { grid-area: 1 / 1; display: grid; gap: var(--space-4); align-content: start; min-width: 0; padding: var(--space-6); }
+.efex-example[hidden] { display: grid; visibility: hidden; }
+.efex-example strong { display: block; color: var(--color-ink); }
+.efex-step-label { display: block; margin-bottom: var(--space-1); font-size: 0.8125rem; font-weight: var(--weight-medium); color: var(--color-muted); }
+.efex-said { justify-self: end; max-width: 90%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-small) var(--radius-small) var(--space-1) var(--radius-small); background: var(--color-tint); color: var(--color-on-tint); }
+.efex-said .efex-step-label { color: var(--color-tint-soft); }
+.efex-did { display: flex; align-items: center; gap: var(--space-4); color: var(--color-muted); font-size: var(--text-small); }
+.efex-did img { flex: none; width: 3rem; border-radius: var(--radius-tile); }
+.efex-did strong, .efex-asks strong { font-size: var(--text-body); }
+.efex-asks { display: grid; gap: var(--space-3); padding: var(--space-4); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-small); background: var(--color-bg); }
+.efex-answers { display: flex; gap: var(--space-2); }
+.efex-answer { min-width: 5rem; min-height: var(--target); padding: var(--space-2) var(--space-4); border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-pill); background: var(--color-surface); font: inherit; font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--color-ink); cursor: pointer; }
+.efex-answer-yes { background: var(--color-lime); }
+.efex-answer:hover { background: var(--color-ink); color: var(--color-on-ink); }
+.efex-outcome { min-height: 1.5em; font-size: var(--text-small); font-weight: var(--weight-medium); }
+.efex-stage-note { margin-top: var(--space-6); font-size: var(--text-small); color: var(--color-muted); }
 
 /* Ticker: a tilted ink band, like a meme-coin price strip. */
 .efex-ticker { overflow: hidden; margin-block: var(--space-8); border-block: var(--stroke) solid var(--color-ink); background: var(--color-ink); color: var(--color-lime); transform: rotate(-2deg) scale(1.04); }
@@ -171,22 +191,28 @@ a { color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: tra
 
 .efex-steps { display: grid; gap: var(--space-6); counter-reset: step; }
 .efex-steps li { min-width: 0; padding: var(--space-6); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 1px 0 var(--color-line); }
-.efex-step-number { display: block; margin-bottom: var(--space-6); font-family: var(--font-display); font-size: var(--text-step); font-weight: var(--weight-heavy); line-height: 0.9; letter-spacing: var(--tracking-display); color: transparent; -webkit-text-stroke: var(--stroke) var(--color-ink); }
-.efex-steps li:nth-child(2) .efex-step-number { color: var(--color-lime); }
 .efex-steps p { margin-top: var(--space-3); color: var(--color-muted); }
 
-/* Local: Apple's dark product band. */
-/* Demo: a picture of the dashboard in a sticker frame; started, the real demo takes its place in the same frame. */
-.efex-demo { position: relative; overflow: hidden; border: var(--stroke) solid var(--color-ink); border-radius: var(--radius-card); background: #0b1026; box-shadow: var(--shadow-hard), var(--shadow-soft); }
-.efex-demo-shot { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-.efex-demo-start { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6); border-top: var(--stroke) solid var(--color-ink); background: var(--color-surface); }
-.efex-demo-note { max-width: var(--measure); font-size: var(--text-small); color: var(--color-muted); }
-.efex-demo-frame { display: block; width: 100%; height: min(85svh, 50rem); border: 0; background: #0b1026; }
-.efex-demo.is-live .efex-demo-shot, .efex-demo.is-live .efex-demo-start { display: none; }
-.efex-demo-links { margin-top: var(--space-4); }
-.efex-demo-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target); font-weight: var(--weight-bold); color: var(--color-tint); }
-.efex-demo-link:hover { color: var(--color-tint-deep); }
+.efex-steps a { color: var(--color-tint); text-underline-offset: 0.18em; }
 
+/* Install: every step with its commands and a button that copies them. */
+.efex-install li { counter-increment: step; }
+.efex-install h3::before { content: counter(step) ". "; }
+.efex-command { display: grid; margin-top: var(--space-4); overflow: hidden; border-radius: var(--radius-small); background: var(--color-ink); color: var(--color-on-ink); }
+.efex-command pre { margin: 0; overflow-x: auto; padding: var(--space-4) var(--space-4) var(--space-2); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: var(--text-small); line-height: 1.7; }
+.efex-command code { font: inherit; }
+.efex-copy { display: flex; flex-direction: row-reverse; align-items: center; gap: var(--space-3); padding: 0 var(--space-2) var(--space-2); }
+.efex-copy button { min-width: 4.5rem; min-height: 2.5rem; border: 1px solid rgb(245 245 247 / 40%); border-radius: var(--radius-pill); background: none; font: inherit; font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--color-lime); cursor: pointer; }
+.efex-copy button:hover { background: var(--color-lime); color: var(--color-ink); }
+.efex-copy button:focus-visible { outline-color: var(--color-lime); }
+.efex-copied { font-size: var(--text-small); }
+
+/* Approvals: the inbox beside what it means. */
+.efex-points { display: grid; gap: var(--space-6); margin-top: var(--space-12); }
+.efex-points h3 { font-family: var(--font-display); font-size: var(--text-card); font-weight: var(--weight-bold); line-height: 1.15; letter-spacing: var(--tracking-card); }
+.efex-points p { max-width: var(--measure); margin-top: var(--space-2); color: var(--color-muted); }
+
+/* Local: Apple's dark product band. */
 .efex-local { margin-top: var(--space-section); padding-block: var(--space-section); background: var(--color-ink); color: var(--color-on-ink); }
 .efex-local .efex-eyebrow { color: var(--color-lime); }
 .efex-local h2 span { color: var(--color-lime); }
@@ -235,30 +261,29 @@ a { color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: tra
     .efex-header { padding: var(--space-3) var(--space-6) 0; }
     .efex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .efex-call { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-12); }
-    .efex-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .efex-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .efex-faq { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-12); }
+    .efex-install li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--space-8); padding: var(--space-8); }
+    .efex-install h3, .efex-install p { grid-column: 1; }
+    .efex-install-wide h3 { align-self: start; }
+    .efex-install-wide p { grid-area: 1 / 2; margin-top: 0; }
+    .efex-install h3 { align-self: end; }
+    .efex-command { grid-area: 1 / 2 / span 2; align-self: center; margin-top: 0; }
     .efex-cta { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; padding: var(--space-16) var(--space-12); }
     .efex-cta .efex-actions { flex-direction: column; align-items: flex-start; padding-bottom: 6rem; }
     .efex-cta-mark { width: 12rem; right: 1.5rem; bottom: -2rem; }
-    .efex-demo-start { position: absolute; inset: auto 0 0; justify-items: center; padding: var(--space-16) var(--space-6) var(--space-8); border-top: 0; background: linear-gradient(to top, rgb(11 16 38 / 92%) 35%, rgb(11 16 38 / 0%)); text-align: center; }
-    .efex-demo-note { color: var(--color-on-ink); }
-    .efex-sticker-agents { bottom: var(--space-4); }
 }
 @media (min-width: 64rem) {
     .efex-nav { display: flex; gap: var(--space-1); margin-inline: auto; }
     .efex-brand { margin-right: 0; }
     .efex-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); padding-block: var(--space-16) var(--space-12); }
-    .efex-hero h1 { font-size: min(var(--text-display-wide), 11.2cqi); }
+    .efex-hero h1 { font-size: min(var(--text-display-wide), 11.5cqi); }
     .efex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .efex-sticker-local { left: -1rem; }
+    .efex-approvals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: var(--space-16); }
+    .efex-approvals .efex-heading { margin-bottom: 0; }
+    .efex-approvals .efex-shot { grid-area: 1 / 2 / span 2; align-self: center; margin: 0; }
 }
 @media (hover: none) { .efex-card:hover, .efex-button:hover { transform: none; } .efex-card:hover { box-shadow: var(--shadow-hard); } .efex-button:hover { box-shadow: var(--shadow-hard-small); } }
-@media (prefers-reduced-motion: no-preference) {
-    .efex-sticker-local { animation: efex-float var(--duration-float) ease-in-out infinite; }
-    .efex-sticker-agents { animation: efex-float var(--duration-float) ease-in-out -3s infinite; }
-    .efex-sparkle { animation: efex-spin 14s linear infinite; }
-}
 /* Scroll effects as on the homepage: blur-in reveals, a progress line under the bar, a receding hero. */
 .efex-progress { display: none; }
 .reveal:not(.is-visible) { opacity: 0; }
@@ -275,8 +300,6 @@ a { color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: tra
         @keyframes efex-curtain { from { scale: 0.92; } }
     }
 }
-@keyframes efex-float { 50% { translate: 0 -8px; } }
-@keyframes efex-spin { to { rotate: 1turn; } }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .efex-ticker-track, .efex-ring span { animation: none; }
@@ -309,6 +332,8 @@ a { color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: tra
 .efex-prose h3 { margin-top: var(--space-8); font-family: var(--font-display); font-size: var(--text-card); font-weight: var(--weight-bold); letter-spacing: var(--tracking-card); }
 .efex-prose p, .efex-prose ul, .efex-prose ol, .efex-prose pre, .efex-prose .efex-table { margin-top: var(--space-4); }
 .efex-prose ul, .efex-prose ol { padding-left: var(--space-6); }
+.efex-prose ul { list-style: disc; }
+.efex-prose ol { list-style: decimal; }
 .efex-prose li + li { margin-top: var(--space-2); }
 .efex-prose a { color: var(--color-tint); text-underline-offset: 0.18em; }
 .efex-prose code { padding: 0.1em 0.35em; border-radius: 0.375rem; background: rgb(29 29 31 / 7%); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; }

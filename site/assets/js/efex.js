@@ -1,6 +1,6 @@
 // Scrolling like the homepage: Lenis with its defaults and staggered blur-in reveals.
 // Both are skipped when reduced motion is requested; without JavaScript every element stays visible.
-const REVEAL_TARGETS = '.efex-heading, .efex-card, .efex-demo, .efex-call, .efex-steps > li, .efex-facts > div, .efex-stack, .efex-faq-list, .efex-cta > div';
+const REVEAL_TARGETS = '.efex-heading, .efex-shot, .efex-points > li, .efex-card, .efex-call, .efex-steps > li, .efex-facts > div, .efex-stack, .efex-faq-list, .efex-cta > div';
 const STAGGER_STEPS = 3;
 const STAGGER_MS = 80;
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)').matches;
@@ -36,28 +36,61 @@ function startReveals() {
     });
 }
 
-// The demo starts in its frame where there is room for the dashboard; on a phone the button opens it as a page of its own.
-// Without JavaScript the button is a plain link to the demo.
-function startDemo() {
-    const wide = matchMedia('(min-width: 48rem)');
-    document.querySelectorAll('[data-demo]').forEach((demo) => {
-        const start = demo.querySelector('[data-demo-start]');
-        start?.addEventListener('click', (event) => {
-            if (!wide.matches || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            const frame = document.createElement('iframe');
-            frame.className = 'efex-demo-frame';
-            frame.src = start.href;
-            frame.title = demo.dataset.demo;
-            frame.allow = 'fullscreen';
-            demo.append(frame);
-            demo.classList.add('is-live');
-            frame.focus();
+// The examples of the hero: tabs, of which the arrow keys choose one, and an answer that says what follows from it.
+// Without JavaScript the first example stands there to read.
+function startExamples() {
+    document.querySelectorAll('[data-examples]').forEach((examples) => {
+        const tabs = [...examples.querySelectorAll('[role="tab"]')];
+        const panels = [...examples.querySelectorAll('[role="tabpanel"]')];
+        const select = (chosen) => {
+            tabs.forEach((tab, index) => {
+                tab.setAttribute('aria-selected', String(index === chosen));
+                tab.tabIndex = index === chosen ? 0 : -1;
+                panels[index].hidden = index !== chosen;
+            });
+            examples.querySelectorAll('.efex-outcome').forEach((outcome) => { outcome.textContent = ''; });
+            const list = tabs[chosen].parentElement;  // only the row of tabs scrolls, never the page
+            list.scrollTo({ left: tabs[chosen].offsetLeft - (list.clientWidth - tabs[chosen].offsetWidth) / 2 });
+        };
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => select(index));
+            tab.addEventListener('keydown', (event) => {
+                const to = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+                if (to === undefined) return;
+                event.preventDefault();
+                select(to);
+                tabs[to].focus({ preventScroll: true });
+            });
+        });
+        examples.addEventListener('click', (event) => {
+            const answer = event.target.closest('[data-answer]');
+            if (answer) answer.closest('[role="tabpanel"]').querySelector('.efex-outcome').textContent = answer.dataset.answer;
         });
     });
 }
 
-startDemo();
+// The commands of the quick start go to the clipboard; the words beside the button say whether it worked.
+const COPIED_MS = 2000;
+function startCopying() {
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+        const said = button.nextElementSibling;
+        let timer;
+        button.addEventListener('click', async () => {
+            clearTimeout(timer);
+            let words = 'Copied';
+            try {
+                await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+            } catch {
+                words = 'Copy failed';
+            }
+            said.textContent = words;
+            timer = setTimeout(() => { said.textContent = ''; }, COPIED_MS);
+        });
+    });
+}
+
+startExamples();
+startCopying();
 if (motionAllowed) {
     startSmoothScroll();
     if ('IntersectionObserver' in window) startReveals();

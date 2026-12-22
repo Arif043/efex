@@ -18,7 +18,7 @@
 <header class="efex-header">
     <div class="efex-bar">
         <a class="efex-brand" href="../" aria-label="efex – home"><img src="../assets/images/mark.svg" alt="" width="36" height="36"><span>efex</span></a>
-        <nav class="efex-nav" aria-label="Page"><a href="../#features">Features</a><a href="../#demo">Demo</a><a href="./" aria-current="page">Docs</a><a href="../#faq">FAQ</a></nav>
+        <nav class="efex-nav" aria-label="Page"><a href="../#approvals">Approvals</a><a href="../#features">Features</a><a href="./" aria-current="page">Docs</a><a href="../#faq">FAQ</a></nav>
         <a class="efex-back" href="https://github.com/Arif043/efex">GitHub</a>
         <a class="efex-button efex-button-small" href="#install">Install</a>
     </div>
@@ -44,6 +44,7 @@
             <li><a href="#vault">The vault</a></li>
             <li><a href="#security">Accounts and security</a></li>
             <li><a href="#service">Keep it running</a></li>
+            <li><a href="#updating">Update efex</a></li>
             <li><a href="#commands">Commands</a></li>
             <li><a href="#skill">Write your own app</a></li>
             <li><a href="#more">Going further</a></li>
@@ -70,13 +71,20 @@
                 <li>macOS or Linux, Python 3.11 or newer and <a href="https://docs.astral.sh/uv/">uv</a>;</li>
                 <li><a href="https://code.claude.com/docs">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a>, installed and signed in with your own account.</li>
             </ul>
-            <pre><code>git clone https://github.com/Arif043/efex.git &amp;&amp; cd efex
-alias efex='uv run --with-requirements requirements.txt python scripts/efex.py'
-
-efex --root ~/workspace init --title "My business"
-efex --root ~/workspace users add me     # asks for a password
-efex --root ~/workspace web --open       # http://127.0.0.1:8400</code></pre>
-            <p>The first account is an administrator. Every command explains itself with <code>--help</code>. Instead of <code>--root</code> you can set <code>EFEX_DIR</code>, or run the commands inside the workspace folder.</p>
+            <pre><code>git clone --branch v0.1.0 https://github.com/Arif043/efex.git &amp;&amp; cd efex
+alias efex='uv run --with-requirements requirements.txt python scripts/efex.py'</code></pre>
+            <p>Then, as a second input, because a shell knows the new name <code>efex</code> only from the next one on:</p>
+            <pre><code>efex start</code></pre>
+            <p>It asks in which folder your workspace is to lie, makes it and opens the browser. There you:</p>
+            <ol>
+                <li>make your account. The link with which that works stands in the terminal, so nobody else in your network can be quicker;</li>
+                <li>give the workspace a name;</li>
+                <li>see whether Claude Code or Codex is installed and signed in, and what to do if not;</li>
+                <li>answer a few questions about your business and add files, such as a price list. Every app and the assistant read this.</li>
+            </ol>
+            <p>Every step can wait. At the end the assistant offers a talk, in which it asks for what it still misses. The same command opens the workspace again later.</p>
+            <p>This installs the newest <a href="https://github.com/Arif043/efex/releases">release</a>. The alias holds in this folder and this terminal; <code>efex --version</code> says which efex it is.</p>
+            <p>The first account is an administrator. Every command explains itself with <code>--help</code>. Name the workspace with <code>--root &lt;folder&gt;</code> or <code>EFEX_DIR</code>, or run the commands inside its folder; otherwise you are asked. Without a browser, <code>init</code>, <code>users add</code> and <code>web</code> do the same step by step.</p>
             <p class="efex-note">Open the dashboard on your phone and add it to the home screen: it installs as an app, on <code>localhost</code> or over HTTPS.</p>
         </section>
 
@@ -96,7 +104,7 @@ efex --root ~/workspace web --open       # http://127.0.0.1:8400</code></pre>
                     <tr><td><code>&lt;app&gt;/</code></td><td>the working folder of each app. Only that app writes there.</td></tr>
                 </tbody>
             </table></div>
-            <p>Write the section “The business” in <code>AGENTS.md</code> once: what you do, for whom, how you work. Every agent reads it. Back up the whole folder and you have backed up everything.</p>
+            <p>What you answered about your business stands in <code>AGENTS.md</code> under “The business”: what you do, for whom, how you work. Every agent reads it; you change it under Settings. Back up the whole folder and you have backed up everything.</p>
         </section>
 
         <section id="apps" aria-labelledby="apps-heading">
@@ -211,8 +219,21 @@ efex service remove</code></pre>
             <ul>
                 <li>macOS uses launchd, Linux systemd of the user. On Linux, <code>loginctl enable-linger &lt;user&gt;</code> keeps it running after you sign out.</li>
                 <li>It runs as the user who installed it, because the agents need that user's sign-in to Claude Code or Codex.</li>
-                <li>After updating efex or moving its folder, run <code>service install</code> again. What the dashboard prints goes to <code>efex.log</code>; <code>efex log</code> shows what went wrong.</li>
+                <li>After moving the folder of efex, run <code>service install</code> again. What the dashboard prints goes to <code>efex.log</code>; <code>efex log</code> shows what went wrong.</li>
             </ul>
+        </section>
+
+        <section id="updating" aria-labelledby="updating-heading">
+            <h2 id="updating-heading">Update efex</h2>
+            <p>Versions have three numbers. A new last one (0.1.1) only fixes. Until 1.0.0 a new middle one (0.2.0) may bring a change you have to react to; the <a href="https://github.com/Arif043/efex/blob/main/CHANGELOG.md">changelog</a> then names it first.</p>
+            <ol>
+                <li>Stop the dashboard: end <code>start</code> or <code>web</code>, or run <code>efex --root ~/workspace service remove</code>.</li>
+                <li>Copy the folder of your workspace. A newer efex brings it up to date by itself, but nothing leads back.</li>
+                <li>In the folder of efex, take the release you want, with its tag from the <a href="https://github.com/Arif043/efex/releases">list of releases</a>:</li>
+            </ol>
+            <pre><code>git fetch --tags &amp;&amp; git checkout &lt;tag&gt;
+efex --root ~/workspace link</code></pre>
+            <p>Then start the dashboard again with <code>start</code> or <code>service install</code>. Your data and apps stay as they are; a new version of an app comes with <code>efex update</code>.</p>
         </section>
 
         <section id="commands" aria-labelledby="commands-heading">
@@ -220,7 +241,8 @@ efex service remove</code></pre>
             <div class="efex-table"><table>
                 <thead><tr><th>Task</th><th>Commands</th></tr></thead>
                 <tbody>
-                    <tr><td>Create or rename a workspace</td><td><code>init</code>, <code>rename</code></td></tr>
+                    <tr><td>Begin, or open a workspace</td><td><code>start</code></td></tr>
+                    <tr><td>Set a workspace up by commands</td><td><code>init</code>, <code>rename</code>, <code>setup</code>, <code>business</code></td></tr>
                     <tr><td>Apps</td><td><code>add</code>, <code>update</code>, <code>clone</code>, <code>describe</code>, <code>remove</code>, <code>link</code></td></tr>
                     <tr><td>The dashboard</td><td><code>web</code>, <code>service install|status|remove</code></td></tr>
                     <tr><td>Accounts</td><td><code>users add|list|remove</code></td></tr>
