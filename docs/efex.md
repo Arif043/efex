@@ -8,7 +8,8 @@ A root is a folder that lists skills as apps. Each app works only in its own sub
 
 - [[efex is a composition root, not a platform]] — what efex is and what it is not
 - [[A root is a folder that lists skills as apps]] — the folder everything lives in
-- [[Setting up a workspace takes five steps]] — from an empty folder to a running dashboard
+- [[A new workspace is set up in the browser]] — `efex start` and what it asks
+- [[Setting up a workspace takes five steps]] — the same by commands
 - [[The dashboard has two views and a dock]] — what a person sees
 
 ## The workspace
@@ -31,3 +32,4 @@ A root is a folder that lists skills as apps. Each app works only in its own sub
 
 - [[Signing in and security]] — accounts, sessions and where a host may stand
 - [[The design system]] — one look for the workspace and every app
+- [[A release is a tag on main whose number says what breaks]] — versions and what an update asks of you

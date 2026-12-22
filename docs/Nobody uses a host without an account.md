@@ -5,9 +5,14 @@
 Part of: [[Signing in and security]]
 
 A host is served by uvicorn with FastAPI, and whoever uses it signs in with an account. This holds on
-127.0.0.1 too. A host started while nobody could sign in says so, and how an account is made.
+127.0.0.1 too. A host started while nobody has an account prints a link that makes the
+first one.
 
-**Making an account.** At the terminal, one per person:
+**The first account** is made on the page the link of the terminal opens. The key in it is new at every start, works
+once and only while nobody has an account; a host kept as a service prints it into `efex.log`. Without the link the
+page only says where to find it.
+
+**Making an account** at the terminal, one per person:
 
 ```bash
 efex.py --root ~/workspace users add anna      # asks for the password
@@ -30,6 +35,7 @@ ends. `GET /auth/me` says who you are: `{name, admin}`.
 
 - [[The first account is an administrator and the last one stays]] — who may keep the other accounts
 - [[A session lives in a cookie no script can read]] — what signing in leaves behind
+- [[A new workspace is set up in the browser]] — what follows the first account
 - [[Setting up a workspace takes five steps]] — where making an account comes in
 
 Source: host/README.md, "Signing in, and where a host may stand"; README.md, root table (`accounts.sqlite`), "Setting a workspace up" step 4, "Commands" (row "Who may sign in")

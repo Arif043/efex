@@ -77,10 +77,10 @@ class Caller:
             connection.close()
 
 
-def served(test, host: Host, accounts: Accounts) -> Caller:
+def served(test, host: Host, accounts: Accounts, first: str = "") -> Caller:
     """Serves the host until the test ends. test: a unittest.TestCase, which gets the cleanups."""
     sock = socket.create_server(("127.0.0.1", 0))
-    app = asgi_app(host, accounts, Cookies())
+    app = asgi_app(host, accounts, Cookies(), first)
     server = uvicorn.Server(uvicorn.Config(app, log_level="error", access_log=False, server_header=False,
                                            timeout_graceful_shutdown=1))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)

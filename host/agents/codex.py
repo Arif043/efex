@@ -15,6 +15,7 @@ CATALOG_SECONDS = 10
 
 class Codex(Agent):
     name, label, logo, keeps_running, asks = "codex", "Codex", "openai", False, False
+    get, sign_in = "https://github.com/openai/codex", "codex login"
     shelf = codex_roles.SHELF
 
     @classmethod
@@ -60,6 +61,12 @@ class Codex(Agent):
             for key, value in (("config_file", role["file"]), ("description", role["description"])):
                 settings += ["-c", f"agents.{name}.{key}={json.dumps(str(value))}"]
         return settings
+
+    def signed_in(self) -> bool | None:
+        done = self.asked("login", "status")
+        if done and done.returncode == 0:
+            return True
+        return False if done and "not logged in" in (done.stdout + done.stderr).lower() else None
 
     def models(self) -> tuple[Model, ...]:
         if self._models is None:

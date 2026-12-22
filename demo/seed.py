@@ -131,6 +131,7 @@ def seeded(root: Path) -> Path:
     if any(root.iterdir()):
         raise SystemExit(f"{root} is not empty")
     efex(root, "init", "--title", TITLE)
+    efex(root, "setup", "--done")
     for folder, title, text in NOTES:
         efex(root, "note-add", "--title", title, *(["--folder", folder] if folder else []), "--text", text)
     sources = root.parent / f"{root.name}-files"

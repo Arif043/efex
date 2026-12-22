@@ -17,9 +17,11 @@ file of its own under references/ and is read when its topic comes up, so the ag
 "Working here" below adds what always applies and those instructions do not say."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from host.instructions import FILES
+from root import RootError
 
 OWN = "_agent"  # the folder the workspace's agent starts in: the same name as chat.folder in app.json
 START, END = "<!-- efex:apps: written by 'efex add' and 'efex remove', do not edit -->", "<!-- /efex:apps -->"
@@ -56,6 +58,8 @@ after the command line those instructions give, e.g. `<that command line> check`
 - **An app's folder and command line are the app's.** Do not call an app's command line yourself and do not
   change files in its folder. In the folder of the workspace itself only what efex keeps lives: `AGENTS.md`,
   `efex.json`, the context, this folder. No app writes there."""
+ASKED = "_Who this workspace is for, what it sells, how it speaks. Written with the user by the agent of the workspace._"
+BUSINESS = re.compile(r"^## The business[ \t]*\n(.*?)(?=^##? |^<!-- /?efex:|\Z)", re.M | re.S)  # up to the next heading or mark
 SHARED = """# {title}
 
 This folder is a workspace: several apps, each a skill that works in its own folder. Every agent that works
@@ -66,8 +70,7 @@ here reads this file, whichever app it belongs to.
 
 ## The business
 
-_Who this workspace is for, what it sells, how it speaks. Written with the user by the agent of the workspace._
-"""
+""" + ASKED + "\n"
 MINE = """# The agent of {title}
 
 Read by the agent of the workspace alone: it starts in this folder. The apps' agents never see this file.
@@ -128,6 +131,41 @@ def _kept(path: Path, fresh: str, blocks: tuple, gone: tuple = ()) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     _linked(path.parent)
+
+
+def business(folder: Path) -> str:
+    """What the user said about the business; nothing while only the text of a new root stands there."""
+    path = folder / FILES[0]
+    found = BUSINESS.search(path.read_text(encoding="utf-8")) if path.is_file() else None
+    text = found.group(1).strip() if found else ""
+    return "" if text == ASKED else text
+
+
+def tell_business(folder: Path, text: str) -> None:
+    """Puts the user's words in that section and leaves the rest of the file. A heading in them goes below that of
+    the section, or the text would end there."""
+    if "<!-- efex:" in text or "<!-- /efex:" in text:
+        raise RootError("The text holds a mark of efex (<!-- efex: … -->). Leave it out.")
+    said = re.sub(r"^##?(?= )", "###", text.strip(), flags=re.M) or ASKED
+    path = folder / FILES[0]
+    whole = path.read_text(encoding="utf-8")
+    section = f"## The business\n\n{said}\n"
+    found = BUSINESS.search(whole)
+    if found:
+        rest = whole[found.end():]
+        whole = whole[:found.start()] + section + ("\n" + rest if rest else "")
+    else:
+        whole = whole.rstrip("\n") + "\n\n" + section
+    path.write_text(whole, encoding="utf-8")
+
+
+def renamed(folder: Path, old: str, new: str) -> None:
+    """The heading of both files names the workspace, as long as it is the one efex wrote."""
+    for path, line in ((folder / FILES[0], "# {}"), (folder / OWN / FILES[0], "# The agent of {}")):
+        lines = path.read_text(encoding="utf-8").split("\n") if path.is_file() else []
+        if line.format(old) in lines:
+            lines[lines.index(line.format(old))] = line.format(new)
+            path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def write(folder: Path, title: str, apps: list[dict], told: dict) -> None:

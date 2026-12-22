@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """efex: compose skills into one workspace and serve it. From Python 3.9, with the standard library only; the vault alone needs requirements.txt.
 
-Root: --root, otherwise $EFEX_DIR, otherwise the current folder.
+Root: --root, otherwise $EFEX_DIR, otherwise the current folder; a person at a terminal is asked where none of them is one.
 A call without a command shows the help.
 """
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -24,12 +23,15 @@ import file_commands  # noqa: E402
 import home_commands  # noqa: E402
 import inbox_commands  # noqa: E402
 import note_options  # noqa: E402
+import onboarding  # noqa: E402
 import push_commands  # noqa: E402
 import record_commands  # noqa: E402
 import service  # noqa: E402
 import vault_commands  # noqa: E402
+import version  # noqa: E402
 import voice_commands  # noqa: E402
 import web  # noqa: E402
+import where  # noqa: E402
 from host import HostError  # noqa: E402
 from host.agents import KINDS  # noqa: E402
 from host.team import add_listen_options, add_user_options  # noqa: E402
@@ -37,6 +39,7 @@ from root import Root, RootError  # noqa: E402
 
 # command: (summary, example, function)
 GUIDE = {
+    "start": ("begin here: open the dashboard of a workspace, and make the workspace if there is none yet", "start", web.start),
     "init": ("create a root in the folder", 'init --title "Agency Winkler"', commands.init),
     "add": ("take a skill into the workspace as an app: a copy of a folder, a ZIP or a Git repository goes to _skills/", "add ~/Downloads/shop.zip orders", commands.add),
     "update": ("a new version of a skill that is here, from a folder, a ZIP or a Git repository; its apps keep their folders", "update https://github.com/someone/shop.git", commands.update),
@@ -56,6 +59,7 @@ GUIDE = {
     "users": ("the accounts of the people who may sign in to the dashboard", "users add anna", web.users),
     "inbox": ("what waits for the user: approvals, questions of agents, notices", "inbox", inbox_commands.inbox),
     "answer": ("say yes or no to an item of the inbox", "answer 3 yes", inbox_commands.answer),
+    **onboarding.GUIDE,
     **automation_commands.GUIDE,
     "runs": ("what automations did", "runs --last 10", inbox_commands.runs),
     **call_commands.GUIDE,
@@ -152,6 +156,12 @@ def _web_options(p: argparse.ArgumentParser) -> None:
     add_listen_options(p)
 
 
+def _start_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--port", type=int, default=8400, help="default 8400")
+    p.add_argument("--no-open", dest="open", action="store_false", help="open no browser: the address stands in the terminal")
+    add_listen_options(p)
+
+
 def _service_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("action", choices=("install", "remove", "status"), help="install: start it now and at every sign-in to this computer. "
                                                                          "remove: stop it and take it out. status: whether it runs")
@@ -163,7 +173,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **home_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
+OPTIONS = {"start": _start_options, "init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **onboarding.OPTIONS, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **home_commands.OPTIONS, **vault_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:
@@ -171,10 +181,19 @@ def _options(name: str, p: argparse.ArgumentParser) -> None:
     OPTIONS.get(name, lambda p: None)(p)
 
 
+class Version(argparse.Action):
+    """Asks for the version only when somebody wants it: a clone asks Git for its commit."""
+
+    def __call__(self, parser, *_) -> None:
+        print(f"efex {version.named()}")
+        parser.exit()
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="efex.py", description="Compose skills into one workspace.",
                                 epilog="Every command has its own help with an example: efex.py <command> --help.")
-    p.add_argument("--root", type=Path, default=None, help="folder of the root, default $EFEX_DIR, else the current folder")
+    p.add_argument("--root", type=Path, default=None, help="folder of the workspace, default $EFEX_DIR, else the current folder; at a terminal it is asked for")
+    p.add_argument("--version", action=Version, nargs=0, help="say which efex this is and end")
     sub = p.add_subparsers(dest="command", metavar="<command>")
     for name, (summary, example, fn) in GUIDE.items():
         child = sub.add_parser(name, help=summary, description=summary[:1].upper() + summary[1:] + ".",
@@ -191,10 +210,13 @@ def main(argv: list[str] | None = None) -> int:
     if not args.command:
         p.print_help()
         return 0
-    folder = (args.root or Path(os.environ.get("EFEX_DIR") or os.environ.get("AIOS_DIR") or Path.cwd())).expanduser().resolve()
     try:
+        folder = where.folder_of(args.root, args.command)
         commands.upgraded(Root(folder))
         args.fn(Root(folder), args)
+    except (EOFError, KeyboardInterrupt):  # at a question; a host that serves ends by itself
+        print("\nNothing was done.", file=sys.stderr)
+        return 130
     except (RootError, HostError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2

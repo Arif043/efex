@@ -10,6 +10,7 @@ import time
 import webbrowser
 from dataclasses import replace
 from pathlib import Path
+from urllib.parse import quote
 
 from .agents import Pool
 
@@ -146,19 +147,21 @@ def _ended(host: Host, address: str, files: Path) -> None:
     Attachments(files).clear_all()
 
 
-def _announced(title: str, address: str, listen: Listen, people: list, open_browser: bool) -> None:
-    """Says where the host is reached and, while nobody could sign in, how an account is made."""
+def _announced(title: str, address: str, listen: Listen, key: str, first: str, open_browser: bool) -> None:
+    """Says where the host is reached and, while nobody could sign in, the link that makes the first account. Its
+    key stands after the #, so no server and no log on the way sees it. first: where that person goes on."""
     reached = [f"https://{name}/" for name in listen.names] or [f"{address}/"]
     if listen.everywhere:
         reached += [f"http://{ip}:{address.rsplit(':', 1)[1]}/  (in the network)" for ip in addresses()]
-    hint = "Sign in with an account." if people else "Nobody can sign in yet. Add an account with the command 'users add <name>'."
+    begin = f"{reached[0].split(' ')[0]}login?next={quote(first)}#key={key}" if key else ""
+    hint = f"Nobody has an account yet. Make the first one here:\n\n  {begin}\n\nThis link works once. At the terminal: users add <name>" if key else "Sign in with an account."
     print("\n".join((title, *reached, hint, "Stop with Ctrl+C.")), flush=True)
     if open_browser:
-        webbrowser.open(f"{address}/")
+        webbrowser.open(begin or f"{address}/")
 
 
 def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_browser: bool = False,
-          subscriber=None, cursors=None, keeper=None, told: dict | None = None, finder=None, secrets=None) -> int:
+          subscriber=None, cursors=None, keeper=None, told: dict | None = None, finder=None, secrets=None, first: str = "/") -> int:
     """Serves until Ctrl+C or a kill. apps: as host_of takes them, or a function that gives them: it is asked
     again while the host runs, and the apps follow what it names. listen: where, and the accounts of who may
     sign in. subscriber: a function host -> events.Subscriber; with one, the apps' events are fetched and delivered.
@@ -166,14 +169,14 @@ def serve(apps, listen: Listen, title: str, idle_seconds: float = 900, open_brow
     placeholders of lifecycle.onMounted, the same for every app, e.g. {"notes": …} of efex. finder: (words, language)
     -> [{"kind", "title", "detail", "open"}], what Spotlight finds on every page (GET /spotlight); without one, nothing.
     secrets: (app, name) -> value of a secret an app's contract names, e.g. from a vault; without one, apps keep
-    their secrets themselves."""
+    their secrets themselves. first: the page whoever makes the first account goes on to."""
     server = Server(listen.checked())
     address = f"http://{listen.local}:{server.port}"  # how the host's own agents and apps reach it
     files = Path(tempfile.mkdtemp(prefix="host-chat-"))
     host = replace(host_of({}, files, idle_seconds, address), public=f"https://{listen.names[0]}" if listen.names else address,
                    keeper=keeper, answers=Answers(), told=dict(told or {}), finder=finder, secrets=secrets)
     host = _started(replace(host, access=server.access(host.token)), apps, address, files, idle_seconds, subscriber, cursors)
-    _announced(title, address, listen, server.accounts.names(), open_browser)
+    _announced(title, address, listen, server.first, first, open_browser)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # a plain kill ends like Ctrl+C: agents closed, apps told
     try:
         server.run(host)

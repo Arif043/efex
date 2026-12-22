@@ -23,4 +23,5 @@ an agent doing what a person with an account told it to, and a skill someone too
 
 ## Supported versions
 
-Only the latest commit of `main` is supported; there are no release branches.
+Only the newest [release](https://github.com/Arif043/efex/releases) is supported: a fix comes as a new release, and there
+are no release branches. `efex --version` says which one you run.

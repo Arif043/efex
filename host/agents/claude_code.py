@@ -19,6 +19,7 @@ def tool_text(name: str, given: dict) -> str:
 
 class ClaudeCode(Agent):
     name, label, logo, keeps_running, asks = "claude", "Claude Code", "claude", True, True
+    get, sign_in = "https://code.claude.com/docs", "claude auth login"
     instructions, shelf = "CLAUDE.md", (".claude/agents", ".md")
 
     @classmethod
@@ -50,6 +51,11 @@ class ClaudeCode(Agent):
         subagents: who this agent may hand work to, name -> {"description", "prompt", "tools": [...], …}."""
         super().__init__(binary)
         self._allowed, self._models, self._subagents = tuple(allowed_tools), models, subagents or {}
+
+    def signed_in(self) -> bool | None:
+        done = self.asked("auth", "status")
+        said = json_line(done.stdout.replace("\n", " ")).get("loggedIn") if done else None
+        return said if isinstance(said, bool) else None  # an older one does not know the question
 
     def models(self) -> tuple[Model, ...]:
         return self._models

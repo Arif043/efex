@@ -102,7 +102,7 @@ class TestRoot(EfexBase):
 
     def test_init_writes_the_root_and_the_files_for_agents(self):
         self.assertEqual(self.run_cli("init", "--title", "Agency")[0], 0)
-        self.assertEqual(json.loads((self.root / "efex.json").read_text()), {"title": "Agency", "apps": [], "automations": []})
+        self.assertEqual(json.loads((self.root / "efex.json").read_text()), {"title": "Agency", "apps": [], "automations": [], "setup": {"open": True}})
         self.assertIn("# Agency", (self.root / "AGENTS.md").read_text())
         for folder in (self.root, self.root / "_agent"):
             self.assertEqual(((folder / "CLAUDE.md").is_symlink(), (folder / "CLAUDE.md").read_text()), (True, (folder / "AGENTS.md").read_text()))

@@ -31,12 +31,33 @@ You need Python 3.11 or newer, [uv](https://docs.astral.sh/uv/) (or pip), and fo
 signed in with your own account.
 
 ```bash
-git clone https://github.com/Arif043/efex.git && cd efex
+git clone --branch v0.1.0 https://github.com/Arif043/efex.git && cd efex
 alias efex='uv run --with-requirements requirements.txt python scripts/efex.py'
-efex --root ~/workspace init --title "My business"
-efex --root ~/workspace users add me        # asks for a password; the first account is an administrator
-efex --root ~/workspace web --open          # the dashboard at http://127.0.0.1:8400
 ```
+
+Then, as a second input, because a shell knows the new name `efex` only from the next one on:
+
+```bash
+efex start
+```
+
+It asks in which folder your workspace is to lie and opens the browser, where you make your account, see whether
+Claude Code or Codex is ready, and tell efex about your business. The same command opens the workspace again
+later; `efex --root <folder> start` does so without asking for the folder.
+
+This installs the newest [release](https://github.com/Arif043/efex/releases). The alias holds in this folder and
+this terminal; `efex --version` says which efex it is.
+
+**A newer version:** what changed stands in [CHANGELOG.md](CHANGELOG.md). Stop the dashboard and copy the workspace's
+folder first, because a workspace a newer efex has brought up to date does not go back. Then, in the folder of
+efex, with the number of the release you want:
+
+```bash
+git fetch --tags && git checkout <tag>
+efex --root ~/workspace link
+```
+
+Start the dashboard again, or run `service install` again if it runs as a service.
 
 efex brings its own pages: the assistant, the inbox, the context with notes and files, automations, the vault,
 the accounts and the record. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
@@ -69,7 +90,8 @@ The documentation is a Zettelkasten in [docs/](docs/): one idea per note, linked
 | `_skills/<name>/` | the skills of the apps, one copy each, as they came from a folder, a ZIP or a Git repository. Written only by `add` and `update` |
 | `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `context` to `context/` of the root |
 
-Root: `--root`, otherwise `$EFEX_DIR`, otherwise the current folder. A root of an older efex (notes in
+Root: `--root`, otherwise `$EFEX_DIR`, otherwise the current folder; if that is no root, a person at a terminal is
+asked. A root of an older efex (notes in
 `wissensbasis/`, skills outside the root) is brought up to date by the first command run on it.
 
 ## Who works with a root
@@ -94,15 +116,17 @@ the root, which the agent always reads, and by topic in `references/`, each read
 
 ## Setting a workspace up
 
-For a coding agent or a person. Every command explains itself: `python3 scripts/efex.py <command> --help`.
+A person starts with `efex start`, which asks for all of this
+([A new workspace is set up in the browser](docs/A%20new%20workspace%20is%20set%20up%20in%20the%20browser.md)). The
+same step by step, for a coding agent or a server. Every command explains itself: `python3 scripts/efex.py <command> --help`.
 
 1. Ask where the workspace lies and for what business. Then `efex.py --root <folder> init --title "<name>"`.
 2. Per skill: `efex.py --root <folder> add <skill> [<working directory>]`, the skill as a folder, a `.zip` file
    or the address of a Git repository. A skill is an app only with a contract: `add` refuses one without
    `app.json`. Do not write one for a foreign skill without the user: it decides what that skill shows and what
    its pages may run ([host/README.md](host/README.md)).
-3. Write the section "The business" in `AGENTS.md` with the user. That text is theirs: change it only with
-   them. The three marked blocks are written by efex, never by hand.
+3. Write the section "The business" in `AGENTS.md` with the user, by hand or with `business --write`. That text is
+   theirs: change it only with them. The three marked blocks are written by efex, never by hand.
 4. An account per person: `efex.py --root <folder> users add <name>` (the first one is an administrator). The
    user types the password at the terminal: never ask for it in a chat and never pass it as an argument.
 5. Keep it running: `efex.py --root <folder> service install`. The dashboard is at http://127.0.0.1:8400, and from
@@ -117,6 +141,8 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 
 | Task | Command |
 |---|---|
+| Begin: open a workspace, and make it if there is none | `start [--port 8400] [--no-open]` |
+| What a new workspace still needs, what its business is | `setup [--done]`, `business [--write]` |
 | Create a root, name it | `init [--title …]`, `rename --title …` |
 | Take a skill in as an app, or a new version of it | `add <folder, .zip or Git address> [<working directory>] [--name …] [--look]`, `update <…>` |
 | A second app of the same skill | `clone <name> --title … --purpose … [--original-purpose …] [--setup '{…}']` |
@@ -165,7 +191,7 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | `host/` | the host: serves the dashboard and every app through its contract (`app.json`), keeps the accounts, runs the agents (`host/agents/`). It is part of efex; a skill carries none of it |
 
 Tests: `python3 -m unittest discover -s tests` and `node --test tests/js/`. How to take part stands in
-[CONTRIBUTING.md](CONTRIBUTING.md), how to report a security issue in [SECURITY.md](SECURITY.md).
+[CONTRIBUTING.md](CONTRIBUTING.md), what changed in [CHANGELOG.md](CHANGELOG.md), how to report a security issue in [SECURITY.md](SECURITY.md).
 
 efex may lie anywhere. A root names it by its path, in `AGENTS.md` and in the service: after moving efex run
 `link` and `service install` for every root.

@@ -18,26 +18,30 @@
   form { width: min(100%, 360px); display: grid; gap: 20px; }
   h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
   .fields { background: var(--card); border-radius: 12px; overflow: hidden; }
-  label { display: grid; grid-template-columns: 96px 1fr; align-items: center; padding: 8px 16px; min-height: 48px; }
+  label { display: grid; grid-template-columns: 116px 1fr; align-items: center; padding: 8px 16px; min-height: 48px; }
   label + label { border-top: 0.5px solid var(--line); }
   label span { color: var(--ink); }
   input { min-width: 0; height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; outline: none; }
   label:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
   label:first-child:focus-within { border-radius: 12px 12px 0 0; }
-  label:last-child:focus-within { border-radius: 0 0 12px 12px; }
+  label:last-child:focus-within, label:has(+ [hidden]):focus-within { border-radius: 0 0 12px 12px; }
   button { min-height: 50px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   @media (prefers-color-scheme: dark) { button { color: #000; } }
   button:disabled { opacity: 0.5; cursor: default; }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  #hint { margin: -8px 4px 0; color: var(--muted); font-size: 15px; }
+  [hidden] { display: none !important; }
   #problem { min-height: 1.4em; margin: -8px 4px 0; color: var(--bad); font-size: 15px; }
 </style>
 </head>
 <body>
 <form id="sign-in" autocomplete="on">
   <h1 data-text="title">Sign in</h1>
+  <p id="hint" hidden></p>
   <div class="fields">
     <label><span data-text="name">Name</span><input name="name" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></label>
     <label><span data-text="password">Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <label id="again" hidden><span data-text="repeat">Repeat</span><input name="again" type="password" autocomplete="new-password"></label>
   </div>
   <p id="problem" role="alert"></p>
   <button data-text="go">Sign in</button>

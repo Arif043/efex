@@ -23,6 +23,7 @@ import { lens } from "./lens.js";
 import { Look } from "./look.js";
 import "./record.js";
 import "./settings.js";
+import { SETUP } from "./setup.js";
 import { smooth } from "./smooth.js";
 import { grown, slide, under } from "./slide.js";
 import { dockStyles } from "./styles-dock.js";
@@ -38,7 +39,7 @@ smooth();  // the wheel glides everywhere in the workspace, its apps too (smooth
 
 const STATE = { state: true };
 // The pages of the workspace itself, by their place in the address: the class of the section that shows each.
-const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [AUTOMATIONS.name]: "automations", [USERS.name]: "users", [FILES.name]: "files", [VAULT.name]: "vault", [RECORD.name]: "record", [SETTINGS.name]: "settings" };
+const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [AUTOMATIONS.name]: "automations", [USERS.name]: "users", [FILES.name]: "files", [VAULT.name]: "vault", [RECORD.name]: "record", [SETTINGS.name]: "settings", [SETUP.name]: "setup" };
 
 export class EfexApp extends LitElement {
   static styles = [tokens, styles, iconStyles, dockStyles, wallPicture, wallStyles];
@@ -163,7 +164,7 @@ export class EfexApp extends LitElement {
   // The place that is shown: an app on the stage, one of the workspace's own pages once what it shows is known, else the app menu.
   get at() {
     const page = OWN[this.place];
-    const needs = { inbox: this.desk, automations: this.desk, settings: this.desk, files: this.data };  // what a page shows must be read first
+    const needs = { inbox: this.desk, automations: this.desk, settings: this.desk, files: this.data, setup: this.data };  // what a page shows must be read first
     return this.app ? "stage" : page && (!(page in needs) || needs[page]) ? page : "home";
   }
 
@@ -185,6 +186,8 @@ export class EfexApp extends LitElement {
       <section class="page vault" ?hidden=${at !== "vault"}><efex-vault .host=${host} .run=${run} ?active=${at === "vault"}></efex-vault></section>
       <section class="page record" ?hidden=${at !== "record"}><efex-record .host=${host} .changed=${desk} ?active=${at === "record"}></efex-record></section>
       <section class="page files" ?hidden=${at !== "files"}>${data ? html`<efex-files .host=${host} .apps=${data.apps} .path=${this.path}></efex-files>` : nothing}</section>
+      <section class="page setup" ?hidden=${at !== "setup"}>${data ? html`<efex-setup .host=${host} .run=${run} .data=${data} .path=${at === "setup" ? this.path : SETUP.name} ?active=${at === "setup"}
+        @asked=${(event) => { host.go(AGENT, { replace: true }); this.renderRoot.querySelector("agent-chat").suggest(event.detail); }}></efex-setup>` : nothing}</section>
       <div class="page stage" ?hidden=${at !== "stage"}></div>`;
   }
 

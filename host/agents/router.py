@@ -17,6 +17,8 @@ class RoundRobin:
         usable = [agent for agent in agents if agent.in_turn and agent.available() and agent.name not in skip]
         if not usable:
             return None
+        if len(usable) > 1:  # one nobody signed in to is passed over; if that is every one, its own words say what is missing
+            usable = [agent for agent in usable if agent.ready()] or usable
         chosen = usable[self._next % len(usable)]
         self._next += 1
         return chosen

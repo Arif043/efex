@@ -446,6 +446,10 @@ export class EfexHome extends Page {
 
   get empty() {
     const { data } = this;
+    if (data.initialized && data.setup) {
+      return html`<div class="hint"><strong>${t("Set up your workspace")}</strong><span>${t("Check the assistant and tell efex about your business. It takes a few minutes.")}</span>
+        <ui-button kind="filled" @click=${() => this.host.go("_setup")}>${t("Go on")}</ui-button></div>`;
+    }
     if (data.initialized && data.apps.length) return nothing;
     return data.initialized
       ? html`<p class="hint">${t("No app yet. An administrator adds one under Settings, Apps.")}</p>`

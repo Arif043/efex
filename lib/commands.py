@@ -16,6 +16,7 @@ import file_commands
 import helpers
 import inbox_commands
 import note_commands
+import onboarding
 import record_commands
 import renamed
 import shared
@@ -71,6 +72,7 @@ def init(root: Root, args) -> None:
     if root.exists():
         raise RootError(f"{root.folder} is a root already")
     written(root, args.title or root.folder.name, [])
+    onboarding.begun(root)
     print(f"Root ready: {root.folder}")
 
 
@@ -201,6 +203,7 @@ def link(root: Root, args) -> None:
 def rename(root: Root, args) -> None:
     if not args.title.strip():
         raise RootError("A workspace needs a name")
+    agents_file.renamed(root.folder, root.title(), args.title.strip())
     root.save(args.title.strip(), root.mounts())
     print(f"The workspace is now called '{args.title.strip()}'")
 
@@ -255,7 +258,8 @@ def inbox_widget(root: Root) -> dict:
 
 SHOWN = 5  # lines of a list widget of the workspace
 VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folder), "title": root.title(), "apps": described(root),
-                                     "widgets": listed(load(HOME))},
+                                     "setup": onboarding.is_open(root), "widgets": listed(load(HOME))},
+         "setup": lambda root, args: onboarding.view(root),
          "widget-inbox": lambda root, args: inbox_widget(root),
          "check": lambda root, args: {"apps": open_points(root), "knowledge": note_commands.open_point(root)["open"].splitlines()},
          "inbox": lambda root, args: inbox_commands.view_inbox(root),

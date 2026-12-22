@@ -15,7 +15,7 @@ from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 from . import api, core, hooks
 from .access import Cookies, host_name
 from .accounts import Accounts, Throttle
-from .asgi_auth import Auth
+from .asgi_auth import Auth, First
 from .asgi_users import Users
 from .contract import HostError
 from .host import Host
@@ -206,12 +206,13 @@ def _guarded(app: FastAPI, host: Host, cookies: Cookies) -> None:
         return response
 
 
-def asgi_app(host: Host, accounts: Accounts, cookies: Cookies) -> FastAPI:
+def asgi_app(host: Host, accounts: Accounts, cookies: Cookies, first: str = "") -> FastAPI:
+    """first: the key of the link that makes the first account (asgi_auth.First); without one, only the command line does."""
     app = FastAPI(title="host", docs_url=None, redoc_url=None, openapi_url=None)
     _plain_errors(app)
     _guarded(app, host, cookies)
     throttle = Throttle()
-    app.include_router(Auth(accounts, cookies, throttle).router())
+    app.include_router(Auth(accounts, cookies, throttle, First(first)).router())
     app.include_router(Users(accounts, cookies, throttle).router())
     app.add_api_route("/health", lambda: {"ok": True}, methods=["GET"])
     app.add_api_route("/login", lambda: _file(PAGES / "login.html"), methods=["GET"])

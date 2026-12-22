@@ -1,6 +1,8 @@
 """Where a host listens and who may sign in, and the server that stands there: FastAPI on uvicorn."""
 from __future__ import annotations
 
+import errno
+import secrets
 import socket
 from dataclasses import dataclass
 from pathlib import Path
@@ -76,7 +78,13 @@ class Server:
         except ImportError as error:
             raise HostError(NEEDED) from error
         self._listen, self.accounts = listen, Accounts(listen.accounts)
-        self._socket = _socket(listen)
+        try:
+            self._socket = _socket(listen)
+        except OSError as error:
+            if error.errno != errno.EADDRINUSE:
+                raise
+            raise HostError(f"Something listens on port {listen.port} already, perhaps this workspace as a service. Take another one: --port {listen.port + 1}") from None
+        self.first = "" if self.accounts.names() else secrets.token_urlsafe(16)  # for the link that makes the first account
         self.port = self._socket.getsockname()[1]
 
     def access(self, key: str) -> Access:
@@ -86,7 +94,7 @@ class Server:
         import uvicorn
 
         from .asgi import asgi_app
-        app = asgi_app(host, self.accounts, self._listen.cookies)
+        app = asgi_app(host, self.accounts, self._listen.cookies, self.first)
         behind_proxy = bool(self._listen.names)
         config = uvicorn.Config(app, log_level="warning", access_log=False, server_header=False,
                                 proxy_headers=behind_proxy, forwarded_allow_ips="127.0.0.1",

@@ -24,6 +24,13 @@
       ]
     },
     {
+      "get": "setup",
+      "run": [
+        "view",
+        "setup"
+      ]
+    },
+    {
       "get": "check",
       "run": [
         "view",
@@ -198,6 +205,8 @@
   },
   "commands": [
     "init",
+    "setup",
+    "business",
     "rename",
     "answer",
     "automation-add",

@@ -21,6 +21,8 @@ SAID = 160  # letters of what a tool was called with, as a chat shows it
 class Pi(Agent):
     name, label, logo, keeps_running, asks, in_turn = "pi", "Pi", "pi", False, False, False
 
+    get, sign_in = "https://pi.dev", "pi auth login <provider>"
+
     @classmethod
     def briefed(cls, brief: Brief) -> "Pi":
         """Nothing of the brief can be kept: Pi has no way to be told what it may not do."""

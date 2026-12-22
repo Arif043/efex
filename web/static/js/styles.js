@@ -48,7 +48,10 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
    in the dock slides (slide.js). */
 .screen { position: relative; min-height: 0; overflow: hidden; }
 .page { position: absolute; inset: 0; overflow-y: auto; }
-.page:is(.inbox, .automations, .settings, .users, .files, .vault, .record) { padding: 28px 16px calc(48px + var(--dock-room)); display: grid; gap: 18px; align-content: start; background: var(--bg); }
+.page:is(.inbox, .automations, .settings, .users, .files, .vault, .record, .setup) { padding: 28px 16px calc(48px + var(--dock-room)); display: grid; gap: 18px; align-content: start; background: var(--bg); }
+/* The setup stands alone: nothing leads away from it but its own buttons. */
+.at-setup > :is(.dock, .edge) { display: none; }
+.page.setup { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 .page.stage { overflow: hidden; background: var(--bg); }
 /* Every app fills the stage, one over the other: while one slides out and the next slides in, both are in sight. */
 .slot { position: absolute; inset: 0; }

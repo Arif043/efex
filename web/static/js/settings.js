@@ -38,7 +38,8 @@ export class EfexSettings extends Page {
   get workspace() {
     const save = (event) => this.act("rename", [], { title: event.currentTarget.closest("ui-row").querySelector("ui-input").value.trim() });
     const name = html`<ui-input class="long" label=${t("Name")} .value=${this.data.title} @enter=${save}></ui-input><ui-button @click=${save}>${t("Save")}</ui-button>`;
-    return group("Workspace", [cell(nothing, t("Name"), "", name), cell(nothing, t("Folder"), this.data.root, nothing)]);
+    return group("Workspace", [cell(nothing, t("Name"), "", name), cell(nothing, t("Folder"), this.data.root, nothing),
+      html`<ui-row href=${this.host.link("_setup/business")} label=${t("Your business")} detail=${t("What every app and the assistant know about it")}></ui-row>`]);
   }
 
   // For an administrator first a new app, then every app with its folder and a new version of each.

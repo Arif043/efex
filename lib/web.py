@@ -2,6 +2,7 @@
 'users': who may sign in to it."""
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -10,6 +11,7 @@ from host import serve
 from host import team
 
 import commands
+import onboarding
 import push_commands
 import spotlight
 import vault_commands
@@ -66,7 +68,16 @@ def serve_root(root: Root, args) -> None:
     _keyed(root)
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
           subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk), told=told(root),
-          finder=lambda words, language: spotlight.found(root, words, language), secrets=vault_commands.kept(root))
+          finder=lambda words, language: spotlight.found(root, words, language), secrets=vault_commands.kept(root),
+          first="/_setup" if onboarding.is_open(root) else "/")
+
+
+def start(root: Root, args) -> None:
+    """The one command to begin with, and the one to come back with: a root is made if there is none, then its
+    dashboard opens. Who may sign in, the name and the business are asked there."""
+    if not root.exists():
+        commands.init(root, argparse.Namespace(title=""))
+    serve_root(root, args)
 
 
 def told(root: Root) -> dict:

@@ -25,4 +25,5 @@ Part of: [[efex]]
 
 ## Getting started
 
+- [[A new workspace is set up in the browser]] — `efex start` and what it asks
 - [[Setting up a workspace takes five steps]] — `init`, `add`, the business, accounts, the service

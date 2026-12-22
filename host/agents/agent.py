@@ -14,12 +14,14 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .events import ERROR, LIMIT, AgentError, Event
 
+ANSWER_SECONDS = 10
 DEFAULT = ""  # the model the agent picks itself
 # How a used-up quota reads in an error text, whatever agent says it.
 LIMIT_WORDS = re.compile(r"usage limit|rate limit|limit reached|quota|too many requests|\b429\b", re.IGNORECASE)
@@ -56,6 +58,8 @@ class Agent(ABC):
     asks: bool = False  # can ask for permission and take the answer (reply)
     in_turn: bool = True  # takes its turn when the choice of the agent is left open; False: only when it is named
     instructions: str = "AGENTS.md"  # the file of a folder this kind reads by itself
+    get: str = ""  # where a person finds how to install it
+    sign_in: str = ""  # what they type to sign in to it
     shelf: tuple = ()  # (folder, suffix): where below a person's folder this kind looks for subagents, e.g. (".x/agents", ".md")
 
     @classmethod
@@ -74,12 +78,33 @@ class Agent(ABC):
         Returns the files that are there now through this call. None by default."""
         return []
 
+    _ready = False
+
     def __init__(self, binary: str) -> None:
         self._binary = binary  # the program to start, found on the PATH
 
     def available(self) -> bool:
         """Can this agent be started on this computer?"""
         return shutil.which(self._binary) is not None
+
+    def signed_in(self) -> bool | None:
+        """Whether a person has signed in to it. None: this kind cannot say, or did not answer."""
+        return None
+
+    def ready(self) -> bool:
+        """Whether it can answer: it is installed, and nothing says that nobody is signed in. A yes is remembered; a
+        no is asked again, since the person may sign in meanwhile."""
+        if not self.available():
+            return False
+        self._ready = self._ready or self.signed_in() is not False
+        return self._ready
+
+    def asked(self, *args: str) -> subprocess.CompletedProcess | None:
+        """What the program answers to a short question about itself; None if it cannot be asked."""
+        try:
+            return subprocess.run([self._binary, *args], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=ANSWER_SECONDS, check=False)
+        except (OSError, subprocess.SubprocessError):
+            return None
 
     @abstractmethod
     def models(self) -> tuple[Model, ...]:
