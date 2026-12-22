@@ -23,7 +23,7 @@ design tokens.
 - `tool`: how a step of the agent is worded; `wide`, `closable`; `storage`.
 
 It sends `done` after every answer and `close` from the close button. `chat.suggest(text)` puts a text into the
-field.
+field, `chat.ask(text)` begins a new conversation with it at once.
 
 A page may hold several apps that each bring this file: the first one loaded names the element, the others use it.
 

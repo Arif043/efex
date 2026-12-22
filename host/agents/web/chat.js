@@ -12,7 +12,7 @@
 // value may be a variable of the page, "var(--accent)") · welcome { title, text } · starters [texts] ·
 // placeholder · context () => { label, prefix } | null (what the page shows now) · tool (text) => text
 // (how a step is worded) · wide (the chat is the page itself) · closable · storage (prefix in the browser).
-// Events: "done" after every answer, "close" from the close button. Method: suggest(text).
+// Events: "done" after every answer, "close" from the close button. Methods: suggest(text), ask(text).
 import { LitElement, html, nothing } from "./vendor/lit.js";
 import { ChatApi } from "./api.js";
 import { browser } from "./server.js";
@@ -105,6 +105,17 @@ export class AgentChat extends LitElement {
     this.field.value = text;
     refresh(this.field);
     this.field.focus();
+  }
+
+  // Begins a new conversation with this text, sent at once. What stands in the message field stays there.
+  // Resolves to false if no agent is there to answer: one that was installed since the page was loaded is found.
+  async ask(text) {
+    await this.ready;
+    if (!this.state.agent) await (this.ready = this.load());
+    if (!this.state.agent) return false;
+    if (this.state.messages.length) this.reset();
+    send(this, text);
+    return true;
   }
 
   reset(agent = this.state.agent) {

@@ -1,6 +1,7 @@
 """Setting a workspace up with the person who will use it: which agent can work here, and what the business is. The
-dashboard asks for both (web/static/js/setup.js) and these commands do the same at the terminal. Whether that is
-still to be offered is kept in efex.json ("setup"): a new root is open till somebody says it is done."""
+dashboard shows the first (web/static/js/setup.js); for the second the agent of the workspace asks the person in a talk
+(references/onboarding.md) and writes it with `business`. Whether that is still to be offered is kept in efex.json
+("setup"): a new root is open till the business is written or somebody says it is done."""
 from __future__ import annotations
 
 import argparse
@@ -51,17 +52,19 @@ def setup(root: Root, args) -> None:
     found = view(root)
     for one in found["assistants"]:
         print(f"{one['label']}: {_standing(one)}")
-    print("The business: " + ("written" if found["business"] else "nobody has said what it is. In the dashboard under Settings, or: business --write < <file>"))
+    print("The business: " + ("written" if found["business"] else "nobody has said what it is. The agent of the workspace asks for it, or: business --write < <file>"))
 
 
 def business(root: Root, args) -> None:
     root.title()
-    if not args.write:
+    if not (args.write or args.line):
         return print(agents_file.business(root.folder) or "Nobody has said yet what this business is.")
-    text = sys.stdin.read().strip()
+    text = ("\n".join(args.line) if args.line else sys.stdin.read()).strip()
     if len(text) > LONGEST:
         raise RootError(f"That is {len(text)} characters, more than {LONGEST}. Every agent reads this at every start: keep it short and put the rest into notes.")
     agents_file.tell_business(root.folder, text)
+    if text and is_open(root):
+        root.keep(SETTING, {"open": False})
     print("The business is written down: every agent here reads it" if text else "The business is empty again")
 
 
@@ -70,7 +73,8 @@ def _setup_options(p: argparse.ArgumentParser) -> None:
 
 
 def _business_options(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--write", action="store_true", help="replace it with the text on the standard input. The text is the user's: write what they said")
+    p.add_argument("--write", action="store_true", help="replace it with the text of --line or on the standard input. The text is the user's: write what they said")
+    p.add_argument("--line", action="append", help="one line of the text, given once per line: --line=\"**What we do:** …\" --line=\"\"")
 
 
 GUIDE = {

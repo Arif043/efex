@@ -113,6 +113,14 @@ class TestBusiness(EfexBase):
         self.assertEqual(self.written("x <!-- efex:knowledge")[0], 2)
         self.assertEqual(self.written("x" * (onboarding.LONGEST + 1))[0], 2)
 
+    def test_the_agent_writes_it_line_by_line_and_that_ends_the_setup(self):
+        is_open = lambda: json.loads((self.root / "efex.json").read_text())["setup"]["open"]  # noqa: E731
+        self.written("")
+        self.assertTrue(is_open())
+        self.assertEqual(self.run_cli("business", "--write", "--line=**What we do:** A café.", "--line=", "--line=- No dogs")[0], 0)
+        self.assertEqual(agents_file.business(self.root), "**What we do:** A café.\n\n- No dogs")
+        self.assertFalse(is_open())
+
     def test_a_new_name_reaches_the_agents_unless_the_user_wrote_another(self):
         self.run_cli("rename", "--title", "Café Morgenrot")
         self.assertTrue(self.file.read_text().startswith("# Café Morgenrot\n"))

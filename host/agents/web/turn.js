@@ -52,15 +52,18 @@ async function receive(chat, state, reply, events) {
   chat.dispatchEvent(new CustomEvent("done"));
 }
 
-export async function send(chat) {
+// Sends what stands in the message field with the files beside it, or the text that is given instead (chat.ask).
+export async function send(chat, given = "") {
   const { state } = chat;
-  const text = chat.field.value.trim() || (chat.files.length ? t("Please look at the attached files.") : "");
-  if (!text || state.busy || !state.agent || pending(chat)) return;
+  const text = given || chat.field.value.trim() || (chat.files.length ? t("Please look at the attached files.") : "");
+  if (!text || state.busy || !state.agent || (!given && pending(chat))) return;
   const reply = { role: "agent", parts: [] };
-  const files = take(chat);
+  const files = given ? [] : take(chat);
   state.messages.push({ role: "user", text, files }, reply);
-  chat.field.value = "";
-  refresh(chat.field);
+  if (!given) {
+    chat.field.value = "";
+    refresh(chat.field);
+  }
   chat.notice = "";
   const agent = chat.agents.find((item) => item.name === state.agent);
   await receive(chat, state, reply, chat.api.stream({ agent: agent.name, model: model(chat, agent)?.id || "", chat: state.id, message: chat.prompt(text), files }));

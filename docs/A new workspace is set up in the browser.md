@@ -1,6 +1,6 @@
 # A new workspace is set up in the browser
 
-> `efex start` asks for a folder and opens the dashboard, which asks the rest: the first account, the name, whether an agent can work here, and what the business is.
+> `efex start` asks for a folder and opens the dashboard, which asks the rest: the first account, the name, and whether an agent can work here; what the business is, that agent asks in a talk.
 
 Part of: [[The root]]
 
@@ -13,12 +13,14 @@ Part of: [[The root]]
 3. **The name.** It replaces the folder's name in `efex.json` and in the heading of both `AGENTS.md`.
 4. **The assistant.** Claude Code and Codex are shown as ready, not signed in or not installed, each with what to do.
    The kind of agent says so itself (`signed_in`); one that cannot tell counts as ready.
-5. **The business.** Five questions, each may stay empty. The answers become the section "The business" of
-   `AGENTS.md`, which every agent reads; files go into the context. Later it is changed under Settings, or with
-   `business --write`.
-6. **A talk.** At the end a prepared message lets the assistant ask on and write notes. The person sends it.
+5. **The business, in a talk.** A button begins a conversation with the agent of the workspace, which asks one question
+   at a time. No form: a café is asked other things than a law firm, and each question follows from the last answer. How
+   the agent leads the talk stands in `references/onboarding.md`. It writes the section "The business" of
+   `AGENTS.md`, which every agent reads, with `business --write` after the first answers and again later, so a talk that
+   breaks off loses nothing; details become notes, and attached files go into the context. Whoever has no agent, or
+   would rather write, does so by hand on the same page, which later stands under Settings.
 
-Every step can wait. Till somebody says it is done (`setup` in `efex.json`, `setup --done`), the app menu offers to
+Every step can wait. Till the business is written or somebody says it is done (`setup` in `efex.json`, `setup --done`), the app menu offers to
 go on. A root from before has no such entry and is not asked.
 
 ## See also
@@ -27,4 +29,4 @@ go on. A root from before has no such entry and is not asked.
 - [[The first account is an administrator and the last one stays]] — what the first account may do
 - [[efex writes the marked blocks of AGENTS.md, the user writes the business]] — where the answers stand
 
-Source: lib/where.py; lib/onboarding.py; host/asgi_auth.py (`First`); web/static/js/setup.js
+Source: lib/where.py; lib/onboarding.py; references/onboarding.md; host/asgi_auth.py (`First`); web/static/js/setup.js

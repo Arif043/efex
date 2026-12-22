@@ -68,7 +68,7 @@ The background is not the chat's: it shows the element it stands in.
 | `storage` | prefix of what the chat keeps in the browser, default `base` |
 
 Events: `done` after every answer, `close` from the close button. `chat.suggest(text)` puts a text into the
-field, `chat.ready` resolves when the agents are known, `chat.requestUpdate()` reads `context` again.
+field, `chat.ask(text)` begins a new conversation with it at once, `chat.ready` resolves when the agents are known, `chat.requestUpdate()` reads `context` again.
 
 A page may hold several apps that each bring this file: the first one loaded names the element, the others
 use it. Lit can be used by a skill's own pages too: `import { LitElement, html, css } from "../kit/vendor/lit.js"`.

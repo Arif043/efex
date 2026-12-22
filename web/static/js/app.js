@@ -175,7 +175,7 @@ export class EfexApp extends LitElement {
           @origin=${(event) => { this.origin = event.detail; }} @removed=${left}></efex-home>` : nothing}
         ${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</section>
       <section class="page agent" ?hidden=${at !== "agent"}>
-        <agent-chat wide .base=${host.base} .server=${host.server} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title} @done=${() => this.glance()}
+        <agent-chat wide .base=${host.base} .server=${host.server} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title} @done=${() => (data?.setup ? this.load().catch(() => {}) : this.glance())}
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
       <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<efex-inbox .run=${run} .desk=${desk}></efex-inbox>` : nothing}</section>
@@ -187,7 +187,7 @@ export class EfexApp extends LitElement {
       <section class="page record" ?hidden=${at !== "record"}><efex-record .host=${host} .changed=${desk} ?active=${at === "record"}></efex-record></section>
       <section class="page files" ?hidden=${at !== "files"}>${data ? html`<efex-files .host=${host} .apps=${data.apps} .path=${this.path}></efex-files>` : nothing}</section>
       <section class="page setup" ?hidden=${at !== "setup"}>${data ? html`<efex-setup .host=${host} .run=${run} .data=${data} .path=${at === "setup" ? this.path : SETUP.name} ?active=${at === "setup"}
-        @asked=${(event) => { host.go(AGENT, { replace: true }); this.renderRoot.querySelector("agent-chat").suggest(event.detail); }}></efex-setup>` : nothing}</section>
+        @asked=${(event) => { host.go(AGENT, { replace: true }); this.renderRoot.querySelector("agent-chat").ask(event.detail); }}></efex-setup>` : nothing}</section>
       <div class="page stage" ?hidden=${at !== "stage"}></div>`;
   }
 

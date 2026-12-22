@@ -2,14 +2,13 @@
 import { html, nothing } from "./vendor/lit.js";
 import { history } from "./history.js";
 import { icon } from "./icons.js";
+import { logo } from "./logos.js";
 import { t } from "./texts.js";
 
 const MODEL = "model";  // the model the user chose last, per agent
 // Not an agent: the server takes the agents in turn and moves on when one has used up its quota.
 export const AUTO = { name: "auto", label: "Automatic", logo: "auto", available: true, models: [] };
 
-// The maker's mark of an agent, drawn from a file in img/ through a CSS mask.
-export const logo = (agent) => html`<span class="logo ${agent.logo}" aria-hidden="true"></span>`;
 const named = (agent) => (agent === AUTO ? t(agent.label) : agent.label);
 const modelName = (model) => (model.id ? model.label : t("Default model"));
 

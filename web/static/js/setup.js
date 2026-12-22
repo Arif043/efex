@@ -1,31 +1,20 @@
-// Setting a new workspace up, in four steps: its name, an assistant that can work, what the business is, and what
-// to do first. Every step can be left for later; the app menu then offers to go on (home.js). It is the element
-// <efex-setup> at _setup, _setup/assistant, _setup/business and _setup/ready.
+// Setting a new workspace up, in three steps: its name, an assistant that can work, and a talk in which that
+// assistant asks what the business is (references/onboarding.md tells it how). Every step can be left for later; the
+// app menu then offers to go on (home.js). It is the element <efex-setup> at _setup, _setup/assistant and _setup/talk.
+// At _setup/business stands what was written about the business, to be read and changed by hand (settings.js).
+import { logo, logoStyles } from "../kit/logos.js";
 import { css, html, nothing } from "../kit/vendor/lit.js";
-import { Shelf } from "./notes/shelf.js";
+import { icon } from "./icons.js";
 import { Page, say } from "./page.js";
 import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
 
 export const SETUP = { name: "_setup" };
-const STEPS = ["", "assistant", "business", "ready"];
+const STEPS = ["", "assistant", "talk"];
+const BUSINESS = "business";
 
-// What is asked about the business. label: how the answer is headed in the text every agent reads.
-const QUESTIONS = [
-  { name: "what", ask: "What does your business do?", label: "What we do", hint: "e.g. A café with its own bakery in Freiburg, open Tuesday to Sunday", rows: 2 },
-  { name: "whom", ask: "Who are your customers?", label: "Our customers", hint: "e.g. Regulars from the quarter, and companies that order cakes", rows: 2 },
-  { name: "offer", ask: "What do you offer, and at what price?", label: "What we offer", hint: "The most important things are enough. A price list can come as a file below.", rows: 3 },
-  { name: "voice", ask: "How do you speak to customers?", label: "How we speak", hint: "e.g. Friendly and short, on first-name terms", rows: 2 },
-  { name: "care", ask: "What should the assistant always observe?", label: "Always observe", hint: "e.g. Never promise a delivery date. Discounts only after asking me.", rows: 2 },
-];
-
-// The answers as one text; a question that was left empty is left out.
-export const composed = (answers, word = t) => QUESTIONS.filter(({ name }) => answers[name]?.trim())
-  .map(({ name, label }) => `${word(label)}: ${answers[name].trim()}`).join("\n\n");
-
-const interview = () => (language === "de"
-  ? "Lern meinen Betrieb kennen. Lies zuerst, was unter „The business“ in AGENTS.md und im Kontext schon steht. Stell mir dann eine Frage nach der anderen zu dem, was dir noch fehlt: Angebote, Preise, Abläufe, Kontakte. Schreib, was du erfährst, als Notizen in den Kontext."
-  : "Get to know my business. First read what stands under “The business” in AGENTS.md and in the context. Then ask me one question at a time about what you still miss: offers, prices, processes, contacts. Write what you learn into the context as notes.");
+// The first message of the talk. How the agent leads it stands in its instructions, not here.
+const opening = () => (language === "de" ? "Lern meinen Betrieb kennen: Stell mir deine Fragen, eine nach der anderen." : "Get to know my business: ask me your questions, one at a time.");
 
 const own = css`
   :host { gap: 24px; max-width: 560px; padding-block: 12px; --ui-height: 40px; }
@@ -35,28 +24,42 @@ const own = css`
   .bar i.done { background: var(--accent); }
   h1 + p { margin-top: -14px; color: var(--muted); text-wrap: pretty; }
   h1:focus { outline: none; }
-  .questions { display: grid; gap: 18px; }
-  .question { display: grid; gap: 6px; }
-  .question > span { font-weight: 600; }
-  .files { display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: var(--radius); border: 1.5px dashed var(--line); }
-  .files ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
   footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
   footer .back { margin-right: auto; }
-  .ready { color: var(--accent); font-weight: 600; }
+  /* One assistant: its mark, its name with what is known of it, and at the right how it stands. */
+  .one { --good: light-dark(#1a7431, #4cd964); --warn: light-dark(#a04a00, #ffb057); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 14px 16px; }
+  .one + .one { box-shadow: inset 0 0.5px 0 var(--line); }
+  .mark { display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: 11px; background: var(--sunk); font-size: 1.5rem; color: var(--ink); }
+  .mark .logo { margin: 0; vertical-align: 0; }
+  .who { display: grid; gap: 2px; min-width: 0; }
+  .who strong { font-weight: 600; }
+  .stands { display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+  .stands svg.icon { width: 1.15em; height: 1.15em; stroke-width: 2.6; }
+  .ready .stands { color: var(--good); }
+  .signed-out .stands { color: var(--warn); }
+  .missing .logo { filter: grayscale(1); opacity: 0.55; }
+  .again { justify-self: start; margin-block: -12px; }
+  .todo { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  .todo code { flex: 1 1 180px; padding: 9px 12px; border-radius: 9px; background: var(--sunk); }
+  .todo small { flex-basis: 100%; }
   @media (max-width: 480px) { footer ui-button[kind="filled"] { flex: 1; } }`;
 
 export class EfexSetup extends Page {
-  // data: the root and its apps. path: the place in the address. Fires "asked" with a text for the workspace's agent.
-  static properties = { ...Page.properties, data: { attribute: false }, path: {}, active: { type: Boolean }, found: { state: true }, busy: { state: true }, answers: { state: true }, text: { state: true }, taken: { state: true } };
-  static styles = [pageStyles, own];
+  // data: the root and its apps. path: the place in the address. Fires "asked" with a text the workspace's agent is to answer.
+  static properties = { ...Page.properties, data: { attribute: false }, path: {}, active: { type: Boolean }, found: { state: true }, busy: { state: true }, text: { state: true }, copied: { state: true } };
+  static styles = [pageStyles, logoStyles, own];
 
   constructor() {
     super();
-    Object.assign(this, { path: "", active: false, found: null, busy: false, answers: {}, text: null, taken: [] });
+    Object.assign(this, { path: "", active: false, found: null, busy: false, text: "", copied: "" });
   }
 
   get step() {
-    return Math.max(0, STEPS.indexOf(this.path.split("/")[1] || ""));
+    return Math.max(0, STEPS.indexOf(this.place));
+  }
+
+  get place() {
+    return this.path.split("/")[1] || "";
   }
 
   willUpdate(changed) {
@@ -82,7 +85,7 @@ export class EfexSetup extends Page {
       return;
     }
     this.found = found;
-    if (this.text === null && found.business) this.text = found.business;
+    this.text = found.business;
   }
 
   to(step) {
@@ -95,39 +98,20 @@ export class EfexSetup extends Page {
     if (title === this.data.title || await this.act("rename", [], { title })) this.to(1);
   }
 
+  // What was written by hand. With it the setup is over (lib/onboarding.py).
   async told() {
-    const text = this.text ?? composed(this.answers);
-    if (text !== this.found?.business && (text || this.found?.business)) {
-      if (!await this.act("business", [], { write: true }, text)) return;
-      this.text = text || null;
-      this.found = { ...this.found, business: text };
-    }
-    this.to(3);
+    const begun = this.data.setup;  // read before the command: it may end the setup
+    if (this.text.trim() !== this.found.business && !await this.act("business", [], { write: true }, this.text)) return;
+    if (begun && !this.data.setup) this.host.go("", { replace: true }); else this.away();
   }
 
-  async take(files) {
-    this.problem = "";
-    this.busy = true;
-    const shelf = new Shelf(this.host.base, this.host.server);
-    for (const file of files) {
-      try {
-        this.taken = [...this.taken, await shelf.add(file, file.folder || "")];
-      } catch (error) {
-        this.problem = `${file.name}: ${error.message}`;
-      }
-    }
-    this.busy = false;
+  // From the text about the business: back to the setup while it is open, else to the settings it was opened from.
+  away() {
+    if (this.data.setup) this.to(2); else this.host.go("_settings");
   }
 
-  choose() {
-    const input = Object.assign(document.createElement("input"), { type: "file", multiple: true });
-    input.addEventListener("change", () => this.take([...input.files]));
-    input.click();
-  }
-
-  // The setup is over: the app menu offers it no more.
-  async finish(then) {
-    if (await this.act("setup", [], { done: true })) then();
+  talk() {
+    say(this, "asked", opening());
   }
 
   get able() {
@@ -150,56 +134,70 @@ export class EfexSetup extends Page {
       <ui-input label=${t("Name")} required placeholder=${t("e.g. Café Morgenrot")} .value=${this.called} @enter=${() => this.named()}></ui-input>${this.note}${this.foot(() => this.named())}`;
   }
 
+  // How an assistant stands. One that cannot say whether somebody is signed in is not called ready, but may be used.
   standing(one) {
-    if (one.installed && one.signed_in !== false) return html`<ui-row label=${one.label}><span class="ready">${one.signed_in ? t("Ready") : t("Installed")}</span></ui-row>`;
-    if (one.installed) return html`<ui-row wide label=${one.label} detail=${t("Not signed in yet. Type this in a terminal of the computer efex runs on:")}><code>${one.sign_in}</code></ui-row>`;
-    return html`<ui-row label=${one.label} detail=${t("Not installed")}><a href=${one.get} target="_blank" rel="noopener">${t("How to install")}</a></ui-row>`;
+    if (!one.installed) return { kind: "missing", word: t("Not installed"), detail: "" };
+    if (one.signed_in === false) return { kind: "signed-out", word: t("Not signed in"), detail: t("Installed") };
+    const detail = one.signed_in ? t("Installed and signed in") : t("It cannot say whether you are signed in.");
+    return { kind: one.signed_in ? "ready" : "unsure", word: one.signed_in ? t("Ready") : t("Installed"), detail: one.in_turn ? detail : `${detail} ${t("Works only when you choose it yourself.")}` };
+  }
+
+  // The browser lets a page copy only on this computer or over HTTPS: elsewhere there is no button for it.
+  async copy(text) {
+    if (await navigator.clipboard.writeText(text).then(() => true, () => false)) this.copied = text;
+  }
+
+  todo(one, kind) {
+    if (kind === "missing") return html`<div class="todo"><ui-button @click=${() => window.open(one.get, "_blank", "noopener")}>${t("How to install")}</ui-button></div>`;
+    if (kind === "signed-out") {
+      return html`<div class="todo"><small>${t("Type this in a terminal of the computer efex runs on:")}</small><code>${one.sign_in}</code>
+        ${navigator.clipboard ? html`<ui-button @click=${() => this.copy(one.sign_in)}>${this.copied === one.sign_in ? t("Copied") : t("Copy")}</ui-button>` : nothing}</div>`;
+    }
+    return nothing;
+  }
+
+  one(one) {
+    const { kind, word, detail } = this.standing(one);
+    return html`<div class="one ${kind}" role="listitem"><span class="mark">${logo(one)}</span><div class="who"><strong>${one.label}</strong>${detail ? html`<small>${detail}</small>` : nothing}</div>
+      <span class="stands">${kind === "ready" ? icon("check") : nothing}${word}</span>${this.todo(one, kind)}</div>`;
   }
 
   get assistant() {
     const said = !this.found ? t("Looking for your assistant …") : this.able ? t("Your assistant can start.") : t("Without an assistant you can look at everything, but nobody does the work. One of these is enough.");
     return html`<h1 tabindex="-1">${t("Who does the work?")}</h1><p>${t("efex works with Claude Code or Codex, with your own account.")} <span role="status">${said}</span></p>
-      ${this.found ? html`<ui-group>${this.found.assistants.map((one) => this.standing(one))}</ui-group>` : html`<ui-activity label=${said}></ui-activity>`}
-      ${this.found && !this.able ? html`<ui-button ?disabled=${this.busy} @click=${() => this.look()}>${t("Look again")}</ui-button>` : nothing}
+      ${this.found ? html`<ui-group><div role="list">${this.found.assistants.map((one) => this.one(one))}</div></ui-group>` : html`<ui-activity label=${said}></ui-activity>`}
+      ${this.found?.assistants.some((one) => ["missing", "signed-out"].includes(this.standing(one).kind)) ? html`<ui-button class="again" kind="quiet" ?disabled=${this.busy} @click=${() => this.look()}>${t("Look again")}</ui-button>` : nothing}
       ${this.note}${this.foot(() => this.to(2), this.found && !this.able ? t("Continue without") : t("Continue"))}`;
   }
 
-  question({ name, ask, hint, rows }) {
-    return html`<div class="question"><span aria-hidden="true">${t(ask)}</span><ui-text label=${t(ask)} placeholder=${t(hint)} rows=${rows} .value=${this.answers[name] || ""}
-      @input=${(event) => { this.answers = { ...this.answers, [name]: event.currentTarget.value }; }}></ui-text></div>`;
+  get talking() {
+    const later = () => this.host.go("", { replace: true });
+    return html`<h1 tabindex="-1">${t("Your assistant gets to know your business.")}</h1>
+      <p>${t("It asks one question at a time and writes down what you say, for every app to read. You can stop whenever you like, and attach files such as a price list.")}
+        ${this.found && !this.able ? html`<span role="status">${t("For that an assistant must be signed in.")}</span>` : nothing}</p>
+      ${this.note}
+      <footer><ui-button class="back" kind="quiet" @click=${() => this.to(1)}>${t("Back")}</ui-button>
+        <ui-button @click=${() => this.host.go(`${SETUP.name}/${BUSINESS}`)}>${t("Write it myself")}</ui-button>
+        ${this.found && !this.able ? html`<ui-button kind="filled" @click=${later}>${t("To the dashboard")}</ui-button>`
+          : html`<ui-button kind="filled" ?disabled=${!this.found} @click=${() => this.talk()}>${t("Begin the talk")}</ui-button>`}</footer>`;
   }
 
   get business() {
-    const asked = this.text === null ? html`<div class="questions">${QUESTIONS.map((one) => this.question(one))}</div>`
-      : html`<ui-text label=${t("Your business")} rows="10" .value=${this.text} @input=${(event) => { this.text = event.currentTarget.value; }}></ui-text>`;
-    return html`<h1 tabindex="-1">${t("Tell efex about your business.")}</h1><p>${t("Every app and the assistant read this before they work. A few words are enough; what you leave empty can follow.")}</p>
-      ${asked}
-      <ui-drop label=${t("Drop to add")} @files=${(event) => this.take(event.currentTarget.files)}><div class="files"><strong>${t("Files that belong to it")}</strong>
-        <small>${t("Price lists, contracts, opening hours: the assistant finds them in the context.")}</small>
-        ${this.taken.length ? html`<ul role="status">${this.taken.map((name) => html`<li>${name}</li>`)}</ul>` : nothing}
-        <ui-button ?disabled=${this.busy} @click=${() => this.choose()}>${t("Choose files")}</ui-button></div></ui-drop>
-      ${this.note}${this.foot(() => this.told())}`;
-  }
-
-  get ready() {
-    const told = Boolean(this.found?.business);
-    const home = () => this.finish(() => this.host.go("", { replace: true }));
-    const talk = () => this.finish(() => say(this, "asked", interview()));
-    const row = (label, good, open, step) => html`<ui-row label=${t(label)}>${good ? html`<span class="ready">${t(good)}</span>` : html`<ui-button kind="quiet" @click=${() => this.to(step)}>${t(open)}</ui-button>`}</ui-row>`;
-    return html`<h1 tabindex="-1">${this.able ? t("efex is ready.") : t("Almost ready.")}</h1>
-      <p>${this.able ? t("Best begin with a talk: the assistant asks about what it still misses and writes it into the context.") : t("As soon as an assistant is signed in, it can start.")}</p>
-      <ui-group>${row("Assistant", this.able && "Ready", "Set up", 1)}${row("Your business", told && "Written", "Tell", 2)}</ui-group>${this.note}
-      <footer><ui-button class="back" kind="quiet" @click=${() => this.to(2)}>${t("Back")}</ui-button>
-        <ui-button kind=${this.able ? nothing : "filled"} @click=${home}>${t("To the dashboard")}</ui-button>
-        ${this.able ? html`<ui-button kind="filled" @click=${talk}>${t("Begin the talk")}</ui-button>` : nothing}</footer>`;
+    return html`<h1 tabindex="-1">${t("Your business")}</h1><p>${t("Every app and the assistant read this before they work.")}</p>
+      ${this.found ? html`<ui-text label=${t("Your business")} rows="12" .value=${this.text} @input=${(event) => { this.text = event.currentTarget.value; }}></ui-text>` : nothing}
+      ${this.note}
+      <footer><ui-button class="back" kind="quiet" @click=${() => this.away()}>${t("Back")}</ui-button>
+        ${this.able ? html`<ui-button @click=${() => this.talk()}>${t("Let the assistant ask")}</ui-button>` : nothing}
+        <ui-button kind="filled" ?disabled=${this.busy || !this.found} @click=${() => this.told()}>${t("Save")}</ui-button></footer>`;
   }
 
   render() {
+    if (this.place === BUSINESS) return this.business;
     const { step } = this;
     const progress = t("Step {n} of {all}").replace("{n}", step + 1).replace("{all}", STEPS.length);
     return html`<header><div class="bar" role="img" aria-label=${progress}>${STEPS.map((_, at) => html`<i class=${at <= step ? "done" : ""}></i>`)}</div>
-      ${step < 3 ? html`<ui-button kind="quiet" @click=${() => this.host.go("", { replace: true })}>${t("Later")}</ui-button>` : nothing}</header>
-      ${[this.name, this.assistant, this.business, this.ready][step]}`;
+      <ui-button kind="quiet" @click=${() => this.host.go("", { replace: true })}>${t("Later")}</ui-button></header>
+      ${[this.name, this.assistant, this.talking][step]}`;
   }
 }
 

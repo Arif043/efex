@@ -42,7 +42,7 @@ efex start
 ```
 
 It asks in which folder your workspace is to lie and opens the browser, where you make your account, see whether
-Claude Code or Codex is ready, and tell efex about your business. The same command opens the workspace again
+Claude Code or Codex is ready, and let it ask you about your business. The same command opens the workspace again
 later; `efex --root <folder> start` does so without asking for the folder.
 
 This installs the newest [release](https://github.com/Arif043/efex/releases). The alias holds in this folder and

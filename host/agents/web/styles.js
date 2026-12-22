@@ -1,9 +1,7 @@
 // The chat's own styles. They live in its shadow root and reach nothing outside. What it looks like is
 // given by the page as design tokens; their names and defaults stand at the top of the sheet.
-import { css, unsafeCSS } from "./vendor/lit.js";
-
-const image = (name) => unsafeCSS(`url("${new URL(`./img/${name}.svg`, import.meta.url).href}")`);
-const IMAGE = { claude: image("claude"), openai: image("openai"), pi: image("pi"), auto: image("auto") };
+import { logoStyles } from "./logos.js";
+import { css } from "./vendor/lit.js";
 
 export const styles = css`
 /* Nothing shows a bar to scroll by: what scrolls is moved by the wheel, the finger or the keys. */
@@ -89,12 +87,7 @@ form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1
 .picker { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; }
 .picker.model { font-weight: 400; color: var(--muted); background: transparent; padding-inline: 8px; }
 .picker svg { width: 1rem; height: 1rem; color: var(--muted); }
-.logo { display: inline-block; width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; margin-right: 0.45em; background: currentColor; mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
-.logo.claude { background: #d97757; mask-image: ${IMAGE.claude}; -webkit-mask-image: ${IMAGE.claude}; }
-.logo.openai { mask-image: ${IMAGE.openai}; -webkit-mask-image: ${IMAGE.openai}; }
-/* Pi's mark has three colours of its own: it is shown as it is, not cut out of one colour. */
-.logo.pi { background: center / contain no-repeat ${IMAGE.pi}; mask: none; -webkit-mask: none; }
-.logo.auto { mask-image: ${IMAGE.auto}; -webkit-mask-image: ${IMAGE.auto}; }
+${logoStyles}
 .picker .logo { margin-right: 0; }
 .by { display: inline-flex; align-items: center; font-size: 0.8rem; color: var(--muted); }
 .chat > header .by { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

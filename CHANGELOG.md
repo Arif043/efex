@@ -4,6 +4,14 @@ What changed in efex, the newest version first. The numbers follow [Semantic Ver
 until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to, and it then stands first under
 **Breaking**; a new last number (0.1.1) only fixes.
 
+## Unreleased
+
+- **The assistant asks about your business.** The setup no longer has a form with fixed questions: the assistant leads
+  a talk, asks what fits your business and writes it down. You can still write it yourself, under Settings too.
+- The setup shows each assistant with its logo and whether it is installed and signed in; the command to sign in can be
+  copied.
+- `business --write` takes the text with `--line` as well, and writing it ends the setup.
+
 ## 0.1.0
 
 The first release with a number. What it holds:
