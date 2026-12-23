@@ -163,8 +163,8 @@ export class AgentChat extends LitElement {
     return send(this);
   }
 
-  answer(item, allow) {
-    return answer(this, item, allow);
+  answer(item, allow, answers) {
+    return answer(this, item, allow, answers);
   }
 
   willUpdate(changed) {

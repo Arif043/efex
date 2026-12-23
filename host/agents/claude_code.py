@@ -108,8 +108,10 @@ class ClaudeCode(Agent):
         return [Event(ASK, tool_text(request.get("tool_name", ""), given), str(data.get("request_id", "")),
                       json.dumps(given))]
 
-    def reply(self, asked: Event, allow: bool) -> str:
-        answer = ({"behavior": "allow", "updatedInput": json.loads(asked.detail)} if allow
+    def reply(self, asked: Event, allow: bool, answers: dict | None = None) -> str:
+        """answers: what the person said to the questions of AskUserQuestion, by the text of each question."""
+        given = {**json.loads(asked.detail), **({"answers": answers} if answers else {})}
+        answer = ({"behavior": "allow", "updatedInput": given} if allow
                   else {"behavior": "deny", "message": "The user said no."})
         response = {"subtype": "success", "request_id": asked.id, "response": answer}
         return json.dumps({"type": "control_response", "response": response}) + "\n"

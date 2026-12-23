@@ -27,7 +27,7 @@ export class ChatApi {
   chats() { return this.call("chat/list"); }  // the chats the server keeps for this account
   turns(chat) { return this.call(`chat/turns?chat=${encodeURIComponent(chat)}`); }
   remove(chat) { return this.call("chat/remove", { chat }); }
-  answer(chat, id, allow) { return this.call("chat/answer", { chat, id, allow }); }
+  answer(chat, id, allow, answers) { return this.call("chat/answer", { chat, id, allow, answers }); }
   attach(chat, file) { return this.call("chat/attach", file, { "X-Chat": chat, "X-Name": encodeURIComponent(file.name) }); }
   transcribe(blob) { return this.call("chat/memo", blob, { "X-Language": (navigator.language || "").slice(0, 2).toLowerCase() }); }
 

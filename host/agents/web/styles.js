@@ -131,6 +131,15 @@ ${logoStyles}
 .ask, .gate { background: var(--warn-soft); border-radius: var(--radius); padding: 12px; margin: 6px 0; display: grid; gap: 8px; }
 .ask .tool { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); }
 .ask .row { display: flex; gap: 8px; }
+.ask fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 6px; }
+.ask legend { padding: 0 0 6px; font-weight: 600; }
+.ask legend small { display: block; color: var(--muted); font-weight: 400; }
+.ask .choice { display: grid; gap: 2px; text-align: left; white-space: normal; background: var(--panel); color: var(--ink); font-weight: 400; border-radius: 10px; padding: 8px 12px; border: 1.5px solid transparent; }
+.ask .choice small { color: var(--muted); }
+.ask .choice[aria-checked="true"] { border-color: var(--accent); }
+.ask input[type="text"] { width: 100%; min-height: 34px; border: 0; border-radius: 10px; background: var(--panel); padding: 6px 12px; }
+.ask .said { display: grid; gap: 2px; }
+.ask .said span { color: var(--muted); }
 .gate.open { background: var(--bad-soft); }
 .gate pre { background: var(--panel); font-size: 12px; }
 .note { text-align: center; font-size: 0.8rem; color: var(--muted); padding-top: 4px; }

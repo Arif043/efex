@@ -134,6 +134,14 @@ class TestLiveAgents(ChatBase):
         list(events)
         self.assertFalse(self.chat.answer("c1", "r1", True))
 
+    def test_answers_to_questions_reach_the_agent(self):
+        self.turn()
+        events = self.chat.stream("staying", "Hi", "c1")
+        next(events), next(events)
+        self.assertTrue(self.chat.answer("c1", "r1", True, {"How often?": "Weekly"}))
+        self.assertTrue(self.started[0].given.endswith("<r1:True:{'How often?': 'Weekly'}>"))
+        list(events)
+
 
 class TestModelChoice(ChatBase):
     def setUp(self):

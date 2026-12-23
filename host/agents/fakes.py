@@ -71,5 +71,5 @@ class FakeAgent(Agent):
 class StayingAgent(FakeAgent):
     name, keeps_running, asks = "staying", True, True
 
-    def reply(self, asked, allow):
-        return f"<{asked.id}:{allow}>"
+    def reply(self, asked, allow, answers=None):
+        return f"<{asked.id}:{allow}:{answers}>" if answers else f"<{asked.id}:{allow}>"

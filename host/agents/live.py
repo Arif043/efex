@@ -72,12 +72,12 @@ class Running:
         except subprocess.TimeoutExpired:
             pass  # it lingers: whoever starts the next process closes this one
 
-    def answer(self, request: str, allow: bool) -> bool:
+    def answer(self, request: str, allow: bool, answers: dict | None = None) -> bool:
         """The user's yes or no to a question of the agent. False if nothing was asked under this id."""
         asked = self._asked.pop(request, None)
         if asked is None or not self.alive():
             return False
-        self._write(self.agent.reply(asked, allow))
+        self._write(self.agent.reply(asked, allow, answers))
         return True
 
     def _answer(self) -> Iterator[Event]:

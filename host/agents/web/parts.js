@@ -1,5 +1,6 @@
 // How the parts of a chat message are drawn: text, folded steps, questions, errors.
 import { html, nothing } from "./vendor/lit.js";
+import { form, questions } from "./asked.js";
 import { markdown } from "./markdown.js";
 import { looks } from "./preview.js";
 import { t } from "./texts.js";
@@ -8,6 +9,7 @@ import { marked } from "../ui/links.js";
 const ASKED = { yes: "allowed", no: "denied", closed: "not answered" };
 
 function question(item, chat) {
+  if (item.questions) return form(item, chat);
   const buttons = html`<button class="primary" @click=${() => chat.answer(item, true)}>${t("Allow")}</button>
     <button @click=${() => chat.answer(item, false)}>${t("Deny")}</button>`;
   return html`<div class="ask"><div>${t("The agent asks to run this:")}</div><div class="tool" title=${item.text}>${item.text}</div>
@@ -88,7 +90,7 @@ export function add(message, event) {
   if (event.kind === "handed") return addHanded(message, event);
   const last = message.parts[message.parts.length - 1];
   if (event.kind === "text" && last?.kind === "text") last.text += event.text;
-  else if (event.kind === "ask") message.parts.push({ kind: "ask", text: event.text, id: event.id });
+  else if (event.kind === "ask") message.parts.push({ kind: "ask", text: event.text, id: event.id, questions: questions(event.detail) });
   else if (event.kind === "gate") message.parts.push({ kind: "gate", text: event.text.split("\n").slice(1, -1).join("\n"), open: event.id === "open" });
   else if (event.kind === "by") message.parts.push({ kind: "by", text: event.text, logo: event.id });
   else if (["text", "tool", "error", "limit"].includes(event.kind)) message.parts.push({ kind: event.kind, text: event.text });

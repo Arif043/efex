@@ -38,6 +38,8 @@ const DE = {
   "Stop recording": "Aufnahme beenden",
   "Switch the agent?": "Agent wechseln?", "The new one does not know this conversation.": "Der neue kennt dieses Gespräch nicht.", "Switch": "Wechseln",
   "The agent asks to run this:": "Der Agent möchte das ausführen:",
+  "The agent has a question:": "Der Agent hat eine Frage:", "The agent has questions:": "Der Agent hat Fragen:",
+  "Something else": "Etwas anderes", "Answer": "Antworten", "Skip": "Überspringen", "skipped": "übersprungen",
   "The check found errors. The agent corrects them.": "Die Prüfung hat Fehler gefunden. Der Agent behebt sie.",
   "The microphone is not available. Allow it for this page in the browser.": "Das Mikrofon ist nicht verfügbar. Erlaube es im Browser für diese Seite.",
   "This file is no longer there.": "Diese Datei ist nicht mehr vorhanden.",

@@ -38,6 +38,15 @@ class TestAdapters(unittest.TestCase):
                          ("r1", {"behavior": "allow", "updatedInput": {"command": "rm x"}}))
         self.assertEqual(json.loads(agent.reply(asked, False))["response"]["response"]["behavior"], "deny")
 
+    def test_claude_code_takes_the_answers_to_its_questions(self):
+        asks = {"questions": [{"question": "How often?", "header": "Schedule", "multiSelect": False,
+                               "options": [{"label": "Daily", "description": "Every morning"}, {"label": "Weekly", "description": "On Monday"}]}]}
+        asked = ClaudeCode(ALLOWED).events(json.dumps({"type": "control_request", "request_id": "r2", "request": {
+            "subtype": "can_use_tool", "tool_name": "AskUserQuestion", "input": asks}}))[0]
+        self.assertEqual(json.loads(asked.detail), asks)  # the page reads the questions from it
+        yes = json.loads(ClaudeCode(ALLOWED).reply(asked, True, {"How often?": "Weekly"}))["response"]["response"]
+        self.assertEqual(yes, {"behavior": "allow", "updatedInput": {**asks, "answers": {"How often?": "Weekly"}}})
+
     def test_codex_events(self):
         agent = Codex()
         lines = [{"type": "thread.started", "thread_id": "t1"},

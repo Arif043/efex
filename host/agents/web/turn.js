@@ -77,11 +77,11 @@ export function resumed(chat, state) {
   return receive(chat, state, reply, chat.api.join(state.id));
 }
 
-// The user's yes or no to a question of the agent.
-export async function answer(chat, item, allow) {
+// The user's yes or no to a question of the agent. answers: what they said to the questions it put (asked.js).
+export async function answer(chat, item, allow, answers) {
   item.state = allow ? "yes" : "no";
   chat.requestUpdate();
-  const { answered } = await chat.api.answer(chat.state.id, item.id, allow).catch(() => ({ answered: false }));
+  const { answered } = await chat.api.answer(chat.state.id, item.id, allow, answers).catch(() => ({ answered: false }));
   if (!answered) item.state = "closed";
   chat.requestUpdate();
 }

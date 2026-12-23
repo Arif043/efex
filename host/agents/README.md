@@ -76,7 +76,9 @@ use it. Lit can be used by a skill's own pages too: `import { LitElement, html, 
 ## Events
 
 Every agent is read into the same events: `fresh` (a conversation without memory starts), `text`, `tool`
-(what the agent runs), `ask` (it wants permission; answer with `chat.answer(chat, event.id, allow)`), `error`,
+(what the agent runs), `ask` (it wants permission; answer with `chat.answer(chat, event.id, allow)`. If its `detail`, the input as JSON, holds
+`questions`, the agent asks the person something, as Claude Code's AskUserQuestion does: the chat shows each question
+with its answers to choose from, and what was said goes back as `chat.answer(chat, event.id, True, {question: answer})`), `error`,
 `gate` (the check after an answer found open work), `done`. `session` stays inside the service. With
 Every answer begins with `agent`, the name of who gives it. With `"auto"` as agent `limit` may follow (the
 label of an agent that is being left because its quota is used up), and then `agent` again for the one that

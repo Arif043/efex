@@ -122,8 +122,9 @@ class Agent(ABC):
     def events(self, line: str) -> list[Event]:
         """One line of the agent's output as events. A line that says nothing gives none."""
 
-    def reply(self, asked: Event, allow: bool) -> str:
-        """The answer to a question of the agent, for its standard input. Only where asks is True."""
+    def reply(self, asked: Event, allow: bool, answers: dict | None = None) -> str:
+        """The answer to a question of the agent, for its standard input. Only where asks is True.
+        answers: what the person said, if the agent put questions to them (`questions` in the input it asked with)."""
         raise AgentError(f"{self.label} cannot be answered")
 
     def describe(self) -> dict:

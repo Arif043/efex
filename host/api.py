@@ -120,7 +120,9 @@ def _changed(host, mount, request: Request) -> Json:
 
 def _answer(host, mount, request: Request) -> Json:
     body = request.json()
-    return Json({"answered": mount.chat.answer(str(body.get("chat", "")), str(body.get("id", "")), body.get("allow") is True)})
+    said = body.get("answers") if isinstance(body.get("answers"), dict) else {}
+    answers = {str(question): str(answer) for question, answer in said.items()}  # to questions the agent put
+    return Json({"answered": mount.chat.answer(str(body.get("chat", "")), str(body.get("id", "")), body.get("allow") is True, answers)})
 
 
 def _end(host, mount, request: Request) -> Json:

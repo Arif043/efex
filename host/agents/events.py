@@ -16,7 +16,7 @@ class Event:
     kind: str
     text: str = ""
     id: str = ""  # ASK: the request the answer belongs to
-    detail: str = ""  # ASK: the tool input as JSON, handed back unchanged when the user allows
+    detail: str = ""  # ASK: the tool input as JSON, handed back when the user allows; `questions` in it are put to the person
 
 
 class AgentError(Exception):

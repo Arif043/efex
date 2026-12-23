@@ -170,9 +170,10 @@ class AgentChat:
         if chat and self.memory and talk.session:
             self.memory.remember(chat, talk.agent.name, talk.session)
 
-    def answer(self, chat: str, request: str, allow: bool) -> bool:
+    def answer(self, chat: str, request: str, allow: bool, answers: dict | None = None) -> bool:
+        """answers: what the person said to questions the agent put, by the text of each question."""
         talk = self._active.get(chat)
-        return bool(talk and talk.running.answer(request, allow))
+        return bool(talk and talk.running.answer(request, allow, answers))
 
     def stop(self, chat: str = "") -> bool:
         """End the answer that is being written. The conversation goes on with the next message."""
