@@ -6,7 +6,7 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
-- **A Skillstore.** A new tile lists the apps efex offers; an administrator sees what an app brings and takes it in
+- **A Skill Store.** A new tile shows the apps efex offers, all side by side or by category; an administrator sees what an app brings and takes it in
   with a press. From a terminal: `store` and `store-add <name>`. The catalog comes with efex for now.
 - **Backups.** A new page, Backups, and the commands `backup`, `backups`, `backup-restore` and `backup-remove` save
   the data of every app, the context and what else the workspace keeps into `_backups/` and bring an app or the

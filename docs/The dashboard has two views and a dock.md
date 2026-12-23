@@ -12,7 +12,7 @@ workspace itself:
 - Inbox, with the number of what waits for a yes
 - Automation
 - Files: what the apps keep as files, one place per app that has any; the context's files are in Context
-- Skillstore: the apps efex offers, taken in with a press ([[The Skillstore offers the apps efex provides]])
+- Skill Store: the apps efex offers, taken in with a press ([[The Skill Store offers the apps efex provides]])
 - Vault: keys of providers and tokens, by name
 - Record: what the host saw of the apps, for administrators only
 - Users: who may sign in, for an administrator

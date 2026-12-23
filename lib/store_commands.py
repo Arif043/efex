@@ -1,4 +1,4 @@
-"""Commands for the Skillstore (store.py): list what it offers, and take one of its apps into the workspace. An
+"""Commands for the Skill Store (store.py): list what it offers, and take one of its apps into the workspace. An
 app of the store comes in exactly as any other, through 'add': the store only knows where it lies."""
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _add_options(p) -> None:
 
 
 GUIDE = {
-    "store": ("the apps the Skillstore offers, and which of them are here", "store", listed),
-    "store-add": ("take an app of the Skillstore into the workspace", "store-add shop", add),
+    "store": ("the apps the Skill Store offers, and which of them are here", "store", listed),
+    "store-add": ("take an app of the Skill Store into the workspace", "store-add shop", add),
 }
 OPTIONS = {"store-add": _add_options}

@@ -1,4 +1,4 @@
-"""The Skillstore: a catalog names the apps efex offers, the store shows which are here, and one of them comes
+"""The Skill Store: a catalog names the apps efex offers, the store shows which are here, and one of them comes
 into the workspace as any other app does."""
 import json
 import os

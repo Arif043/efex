@@ -1,4 +1,4 @@
-"""The Skillstore: the apps efex offers, as a catalog. A catalog is a JSON file, {"apps": [...]}; each entry names
+"""The Skill Store: the apps efex offers, as a catalog. A catalog is a JSON file, {"apps": [...]}; each entry names
 an app (the name in its app.json), what people read of it, and its source: what 'add' takes, the address of a Git
 repository or a folder beside the catalog. An entry without a source is announced and cannot be taken yet.
 
@@ -29,7 +29,7 @@ def offered() -> list[dict]:
     try:
         entries = json.loads(file.read_text(encoding="utf-8")).get("apps", [])
     except (OSError, ValueError, AttributeError) as error:
-        raise RootError(f"The catalog of the Skillstore cannot be read ({file}): {error}") from None
+        raise RootError(f"The catalog of the Skill Store cannot be read ({file}): {error}") from None
     found = []
     for entry in entries:
         if not isinstance(entry, dict) or not NAME.fullmatch(str(entry.get("name", ""))) or not entry.get("title"):
@@ -43,7 +43,7 @@ def offered() -> list[dict]:
 def entry_of(name: str) -> dict:
     found = next((entry for entry in offered() if entry["name"] == name), None)
     if found is None:
-        raise RootError(f"The Skillstore offers no app '{name}'. See 'store'.")
+        raise RootError(f"The Skill Store offers no app '{name}'. See 'store'.")
     return found
 
 
@@ -51,7 +51,7 @@ def source_of(entry: dict) -> str:
     """What 'add' takes for this entry: a Git address as it is, a folder or a ZIP as a path beside the catalog."""
     source = entry["source"]
     if not source:
-        raise RootError(f"'{entry['name']}' is announced in the Skillstore, but cannot be taken yet.")
+        raise RootError(f"'{entry['name']}' is announced in the Skill Store, but cannot be taken yet.")
     return source if skills.is_git(source) else str((catalog_file().parent / source).resolve())
 
 

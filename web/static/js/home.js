@@ -1,6 +1,6 @@
 // The app menu: one tile per app, as on a phone's home screen. Ten tiles are the workspace's own:
 // the context every app shares (notes and files), the inbox, with the number of what waits, the automations, the files
-// of the apps, the Skillstore, the vault, the backups, the record, the users and the settings. A tile is dragged to another place, or onto
+// of the apps, the Skill Store, the vault, the backups, the record, the users and the settings. A tile is dragged to another place, or onto
 // another tile to make a folder of the two (drag.js, folders.js); this browser keeps how they are arranged
 // (layout.js). Beside the tiles lie the widgets chosen in this browser (widget.js): the right mouse button or a
 // long touch beside the tiles opens their gallery (widget-menu.js). The menu has pages, as on a phone (pages.js):
@@ -28,7 +28,7 @@ import "./widget-menu.js";
 export const NOTES = { name: "_notes", title: "Context", icon: "notes", colour: "#8b5cf6", picture: picture("knowledge"), base: "", module: "js/notes/app.js" };
 export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#ff453a", picture: picture("inbox") };
 export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#f76707", picture: picture("users") };
-export const STORE = { name: "_store", title: "Skillstore", icon: "bag", colour: "#0a84ff", picture: picture("store") };
+export const STORE = { name: "_store", title: "Skill Store", icon: "bag", colour: "#0a84ff", picture: picture("store") };
 export const VAULT = { name: "_vault", title: "Vault", icon: "lock", colour: "#b07a45", picture: picture("vault") };
 export const BACKUPS = { name: "_backups", title: "Backups", icon: "archive", colour: "#2f9e8f" };
 export const AUTOMATIONS = { name: "_automations", title: "Automation", icon: "bolt", colour: "#f97316", picture: picture("automations") };

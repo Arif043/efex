@@ -18,7 +18,7 @@ Part of: [[efex]]
 
 ## Apps
 
-- [[The Skillstore offers the apps efex provides]] — a catalog of apps, taken in with a press
+- [[The Skill Store offers the apps efex provides]] — a catalog of apps, taken in with a press
 
 ## Keys
 
