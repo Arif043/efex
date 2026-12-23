@@ -27,6 +27,7 @@ import note_options  # noqa: E402
 import onboarding  # noqa: E402
 import push_commands  # noqa: E402
 import record_commands  # noqa: E402
+import releases  # noqa: E402
 import service  # noqa: E402
 import store_commands  # noqa: E402
 import vault_commands  # noqa: E402
@@ -72,6 +73,7 @@ GUIDE = {
     **store_commands.GUIDE,
     **backup_commands.GUIDE,
     **record_commands.GUIDE,
+    **releases.GUIDE,
     **note_options.GUIDE,
     **file_commands.GUIDE,
 }
@@ -134,7 +136,7 @@ def _ask_options(p: argparse.ArgumentParser) -> None:
 
 def _view_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("what", choices=sorted(commands.VIEWS), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs. "
-                                                               "notes, note <id>, graph, search --text: the notes of the context. files --folder: its files. voice <call>: a session for a call. vault: its names. store: what the Skill Store offers. backups: the backups. log: the record")
+                                                               "notes, note <id>, graph, search --text: the notes of the context. files --folder: its files. voice <call>: a session for a call. vault: its names. store: what the Skill Store offers. backups: the backups. about: which efex this is. updates: the newest release, asked of GitHub. log: the record")
     p.add_argument("id", nargs="?", help="note: its id. voice: the number of the call")
     p.add_argument("--text", help="search: the words. version: the version")
     p.add_argument("--folder", help="files: the folder, from the top down; left out: the top")

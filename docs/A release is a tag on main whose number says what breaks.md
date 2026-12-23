@@ -19,6 +19,10 @@ change:
 
 - **One number, in `lib/version.py`.** `efex.py --version` prints it, and for a clone that has moved on since the
   release also the commit. A test holds README, website and changelog to the same number.
+- **Efex says when a newer one is out, if asked.** Settings, About efex, shows the version and a button "Check for
+  updates"; `efex.py updates` does the same. Both ask GitHub for the newest release, only on that press or command, and
+  send nothing about the workspace. Nothing is installed: an update may bring a root forward for good, so a
+  person does it, as README.md says.
 - **No release branches.** Only the newest release gets fixes, as a new release.
 - **A root goes forward, not back.** The first command of a newer efex brings an older root up to date. Nothing
   leads back, so a copy of the root is made before an update.
@@ -28,4 +32,4 @@ change:
 - [[efex holds no state of its own]] — why a new version reaches every root
 - [[app.json is the contract between a skill and a host]] — what a skill relies on
 
-Source: lib/version.py; CHANGELOG.md; CONTRIBUTING.md, "Releasing"; .github/workflows/release.yml
+Source: lib/version.py; lib/releases.py; web/static/js/about.js; CHANGELOG.md; CONTRIBUTING.md, "Releasing"; .github/workflows/release.yml

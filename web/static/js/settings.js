@@ -1,8 +1,10 @@
 // The settings of the workspace, as grouped lists: its name, how it looks on this device, its apps, when the
-// agent may call and whose voice it has. An administrator adds an app there and updates one (install.js). It is
+// agent may call, whose voice it has, and which efex this is. An administrator adds an app there and updates one (install.js). It is
 // the element <efex-settings>.
 import { html, nothing } from "../kit/vendor/lit.js";
+import { about } from "./about.js";
 import { Accounts } from "./accounts.js";
+import { Api } from "./api.js";
 import { calling } from "./calling.js";
 import "./install.js";
 import { voicing } from "./voicing.js";
@@ -21,12 +23,15 @@ const cell = (lead, title, detail, trail) => html`<ui-row label=${title} detail=
 export class EfexSettings extends Page {
   // data: the root and its apps. desk: when the agent may call and its voice. worn: the look that is worn, look:
   // who changes it (look.js). dockMode: how the dock behaves; another one is asked for with the event "dock".
+  // about, updates: which efex this is, and what a search for a newer one came to (about.js).
   static properties = { ...Page.properties, data: { attribute: false }, desk: { attribute: false }, worn: { attribute: false },
-    look: { attribute: false }, dockMode: {}, admin: { state: true } };
+    look: { attribute: false }, dockMode: {}, admin: { state: true }, about: { state: true }, updates: { state: true } };
   static styles = [pageStyles, iconStyles, wallPicture];
 
   connectedCallback() {
     super.connectedCallback();
+    this.api = new Api(this.host.base, this.host.server);
+    this.api.get("about").then((found) => { this.about = found; }, () => {});
     new Accounts(this.host.server).myself().then((me) => { this.admin = Boolean(me.admin); }, () => {});  // only an administrator takes apps in
   }
 
@@ -53,7 +58,7 @@ export class EfexSettings extends Page {
   }
 
   render() {
-    return html`<h1>${t("Settings")}</h1>${this.workspace}${display(this)}${this.apps}${calling(this)}${voicing(this)}${this.note}
+    return html`<h1>${t("Settings")}</h1>${this.workspace}${display(this)}${this.apps}${calling(this)}${voicing(this)}${about(this)}${this.note}
       <efex-install base=${this.host.base} .server=${this.host.server}></efex-install>`;
   }
 }

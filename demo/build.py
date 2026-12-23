@@ -32,6 +32,7 @@ from host.cli import Cli  # noqa: E402
 from host.contract import load  # noqa: E402
 from host.routes import PLACE, fill, filled  # noqa: E402
 from root import Root  # noqa: E402
+from version import VERSION  # noqa: E402
 
 SHOWN_ROOT = "~/Workspaces/Café Lindenblatt"  # where the demo's workspace seems to lie
 # What the vault of the café holds by name; values are never shown, not even in a real workspace.
@@ -76,7 +77,8 @@ def recorded(root: Path) -> dict:
     notes = view(root, "notes")
     get = {"apps": view(root, "apps"), "check": view(root, "check"), "inbox": view(root, "inbox"), "notes": notes,
            "graph": view(root, "graph"), "removed-notes": view(root, "removed"), "log": view(root, "log"),
-           "vault": {**view(root, "vault"), "entries": VAULT}, "store": view(root, "store"), "backups": view(root, "backups"), "widgets/inbox": view(root, "widget-inbox")}
+           "vault": {**view(root, "vault"), "entries": VAULT}, "store": view(root, "store"), "backups": view(root, "backups"),
+           "about": {"version": VERSION}, "updates": {"latest": VERSION, "newer": False}, "widgets/inbox": view(root, "widget-inbox")}
     for note in notes["notes"]:
         get[f"notes/{note['id']}"] = view(root, "note", note["id"])
         versions = view(root, "history", note["id"])

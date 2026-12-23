@@ -134,6 +134,11 @@ const GERMAN = {
   "1 automation": "1 Automatisierung", "{n} automations": "{n} Automatisierungen", "{n} paused": "{n} pausiert", "Last run": "Letzter Lauf", "Running now": "Läuft gerade",
   "{n} of the last {all} runs done": "{n} der letzten {all} Läufe erledigt", "Done the last time.": "Zuletzt erledigt.", "Not done the last time.": "Zuletzt nicht erledigt.",
   "Failed the last time.": "Zuletzt fehlgeschlagen.", "Stopped the last time.": "Zuletzt abgebrochen.", "Paused": "Pausiert", "{n} characters": "{n} Zeichen", "Remove automation": "Automatisierung entfernen",
+  "About efex": "Über efex", "Version": "Version", "Updates": "Updates", "Check for updates": "Nach Updates suchen", "Looking for updates …": "Suche nach Updates …",
+  "efex {version} is out.": "efex {version} ist verfügbar.", "You have the newest version.": "Du hast die neueste Version.", "No release is out yet.": "Es ist noch keine Version veröffentlicht.",
+  "What is new": "Was ist neu", "How to update": "So aktualisierst du", "efex asks GitHub only when you press the button.": "efex fragt nur bei GitHub nach, wenn du auf den Knopf drückst.",
+  "An update is installed on the computer efex runs on. Copy the folder of the workspace first.": "Ein Update wird auf dem Rechner installiert, auf dem efex läuft. Kopiere vorher den Ordner des Arbeitsbereichs.",
+  "GitHub could not be reached. Try again when this computer is online.": "GitHub ist nicht erreichbar. Versuch es noch einmal, wenn dieser Rechner online ist.",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

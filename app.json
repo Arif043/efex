@@ -231,6 +231,20 @@
       ]
     },
     {
+      "get": "about",
+      "run": [
+        "view",
+        "about"
+      ]
+    },
+    {
+      "get": "updates",
+      "run": [
+        "view",
+        "updates"
+      ]
+    },
+    {
       "get": "store",
       "run": [
         "view",

@@ -16,6 +16,8 @@ rules that always apply and the exact command line. Every command explains itsel
   ("Add app …", or "Update" in the row of an app), from a ZIP file or a Git address, and sees there first what the
   app brings. From the command line: see
   `delegating.md`, "Hook this skill in".
+- **"Which version is this" / "is there an update":** `updates` says both; it asks GitHub for the newest release. In
+  the dashboard: Settings, About efex. It installs nothing; the user updates as `README.md` of efex says.
 - **Starting, stopping, moving the dashboard:** `README.md` of efex, "The service".
 
 ## The files of the context

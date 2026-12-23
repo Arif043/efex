@@ -46,7 +46,8 @@ Claude Code or Codex is ready, and let it ask you about your business. The same 
 later; `efex --root <folder> start` does so without asking for the folder.
 
 This installs the newest [release](https://github.com/Arif043/efex/releases). The alias holds in this folder and
-this terminal; `efex --version` says which efex it is.
+this terminal; `efex --version` says which efex it is, and `efex updates`
+or Settings, About efex, whether a newer one is out.
 
 **A newer version:** what changed stands in [CHANGELOG.md](CHANGELOG.md). Stop the dashboard and copy the workspace's
 folder first, because a workspace a newer efex has brought up to date does not go back. Then, in the folder of
@@ -161,6 +162,7 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | Calling the user | `call --reason … --text …`, `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]`, `pushes`, `voice --provider gemini --key <entry>` / `voice --off` |
 | The record of what nobody else sees | `log [--last N] [--app <name>] [--level warning\|error]` |
 | The vault (no command shows a value) | `vault`, `vault-set <name>`, `vault-remove <name>` |
+| Which efex this is and whether a newer one is out | `--version`, `updates` |
 | Backups of the apps' data and the workspace's own | `backup [app]`, `backups`, `backup-restore <id> [app]`, `backup-restore <id> --workspace`, `backup-remove <id>` |
 | The notes of the context | `note-search`, `note-list`, `note-show`, `note-resolve`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `note-history`, `note-restore`, `folder-add`, `folder-rename`, `folder-remove` |
 | The files of the context | `file-list [--text …]`, `file-add --from <path> [--folder …] [--name …]`, `file-move`, `file-remove`, `file-path` |

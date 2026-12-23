@@ -40,7 +40,7 @@ class Voice(Protocol):
 STORES = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt")
 
 
-def _trusting() -> ssl.SSLContext:
+def trusting() -> ssl.SSLContext:
     context = ssl.create_default_context()
     if not context.cert_store_stats()["x509_ca"]:
         for store in filter(lambda path: Path(path).is_file(), STORES):
@@ -52,7 +52,7 @@ def _posted(url: str, body: dict, headers: dict) -> dict:
     """The provider's answer. What it refuses is raised with its own words, e.g. that the key is not valid."""
     request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json", **headers})
     try:
-        with urllib.request.urlopen(request, timeout=20, context=_trusting()) as answer:
+        with urllib.request.urlopen(request, timeout=20, context=trusting()) as answer:
             return json.loads(answer.read())
     except urllib.error.HTTPError as refused:
         words = refused.read().decode("utf-8", "replace")

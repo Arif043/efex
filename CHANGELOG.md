@@ -6,6 +6,8 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **About efex.** The settings end with the version of efex and a button that looks for a newer release; from a terminal: `updates`.
+  GitHub is asked only then, and nothing is installed by itself.
 - **A Skill Store.** A new tile shows the apps efex offers, all side by side or by category; an administrator sees what an app brings and takes it in
   with a press. From a terminal: `store` and `store-add <name>`. The catalog comes with efex for now.
 - **Automations at a glance.** The page of the automations says at the top how they stand, with a ring of how many of the last runs did

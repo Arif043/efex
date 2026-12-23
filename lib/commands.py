@@ -20,6 +20,7 @@ import inbox_commands
 import note_commands
 import onboarding
 import record_commands
+import releases
 import renamed
 import shared
 import skills
@@ -272,4 +273,6 @@ VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folde
          "vault": lambda root, args: vault_commands.view(root),
          "store": lambda root, args: store.view(root),
          "backups": lambda root, args: backup_commands.view(root),
+         "about": lambda root, args: releases.about(),
+         "updates": lambda root, args: releases.found(),
          "voice": lambda root, args: voice_commands.session(root, int(args.id or 0)), **note_commands.VIEWS, **file_commands.VIEWS, **note_commands.past_views()}
