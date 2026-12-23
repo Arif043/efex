@@ -1,6 +1,6 @@
-// The app menu: one tile per app, as on a phone's home screen. Eight tiles are the workspace's own:
+// The app menu: one tile per app, as on a phone's home screen. Nine tiles are the workspace's own:
 // the context every app shares (notes and files), the inbox, with the number of what waits, the automations, the files
-// of the apps, the vault, the record, the users and the settings. A tile is dragged to another place, or onto
+// of the apps, the vault, the backups, the record, the users and the settings. A tile is dragged to another place, or onto
 // another tile to make a folder of the two (drag.js, folders.js); this browser keeps how they are arranged
 // (layout.js). Beside the tiles lie the widgets chosen in this browser (widget.js): the right mouse button or a
 // long touch beside the tiles opens their gallery (widget-menu.js). The menu has pages, as on a phone (pages.js):
@@ -29,6 +29,7 @@ export const NOTES = { name: "_notes", title: "Context", icon: "notes", colour: 
 export const INBOX = { name: "_inbox", title: "Inbox", icon: "inbox", colour: "#ff453a", picture: picture("inbox") };
 export const USERS = { name: "_users", title: "Users", icon: "customers", colour: "#f76707", picture: picture("users") };
 export const VAULT = { name: "_vault", title: "Vault", icon: "lock", colour: "#b07a45", picture: picture("vault") };
+export const BACKUPS = { name: "_backups", title: "Backups", icon: "archive", colour: "#2f9e8f" };
 export const AUTOMATIONS = { name: "_automations", title: "Automation", icon: "bolt", colour: "#f97316", picture: picture("automations") };
 export const RECORD = { name: "_record", title: "Record", icon: "list", colour: "#64748b", picture: picture("record") };
 export const FILES = { name: "_files", title: "Files", icon: "folder", colour: "#f5b014", picture: picture("files") };
@@ -41,7 +42,7 @@ const SIDE = 44;      // pixels at each side of the pages where a tile that is c
 const CELLS = { narrow: { row: 92, gapX: 6, gapY: 26, wide: false }, wide: { cell: 112, row: 104, gapX: 12, gapY: 34, wide: true } };
 const cells = () => CELLS[matchMedia("(min-width: 720px)").matches ? "wide" : "narrow"];
 // The workspace's own tiles, each with where it leads.
-const OWN = [[NOTES, `${NOTES.name}/`], [INBOX, INBOX.name], [AUTOMATIONS, AUTOMATIONS.name], [FILES, FILES.name], [VAULT, VAULT.name], [RECORD, RECORD.name], [USERS, USERS.name], [SETTINGS, SETTINGS.name]];
+const OWN = [[NOTES, `${NOTES.name}/`], [INBOX, INBOX.name], [AUTOMATIONS, AUTOMATIONS.name], [FILES, FILES.name], [VAULT, VAULT.name], [BACKUPS, BACKUPS.name], [RECORD, RECORD.name], [USERS, USERS.name], [SETTINGS, SETTINGS.name]];
 
 export class EfexHome extends Page {
   // data: the root and its apps. open: name -> how many points an app's check reports, the number on its tile. waiting: how much waits in the inbox.

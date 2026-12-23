@@ -11,7 +11,7 @@ from pathlib import Path
 
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
-KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle", "webhooks", "secrets", "widgets")
+KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle", "webhooks", "secrets", "widgets", "backup")
 FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}")  # one folder below the working directory
 ORIGIN = re.compile(r"(https|wss)://[a-z0-9.-]+(:\d+)?")  # another server a page may talk to: no path, no wildcard
 ENV = re.compile(r"[A-Z][A-Z0-9_]{0,60}")  # a variable of the environment a secret is given in
@@ -86,6 +86,8 @@ class App:
     files_add: tuple = ()        # takes the file at {path} into {folder} under {name}: a page may add files (shelf.py)
     secrets: dict = field(default_factory=dict)  # name -> Secret: values the composer keeps for the app, e.g. a key (cli.py)
     widgets: tuple = ()          # Widget: small views of the app a home screen may show (widgets.py)
+    backup_save: tuple = ()      # writes a copy of everything the app keeps into the empty folder {folder}
+    backup_restore: tuple = ()   # brings the app back to the copy that lies in {folder}
 
 
 def _route(entry: dict) -> Route:
@@ -137,6 +139,18 @@ def _widgets(path: Path, given) -> tuple:
     return tuple(found)
 
 
+def _backup(path: Path, given) -> tuple:
+    """(save, restore), or two empty commands for an app that names none. One without the other is refused: a
+    copy nobody can bring back helps nobody."""
+    if given is None:
+        return (), ()
+    commands = [given.get(name) for name in ("save", "restore")] if isinstance(given, dict) else [None, None]
+    if not all(isinstance(args, list) and args and any("{folder}" in str(part) for part in args) for args in commands):
+        raise HostError(f"{path}: 'backup' needs the commands 'save' and 'restore', each a list that takes the folder "
+                        "as {folder}, e.g. [\"backup\", \"--to={folder}\"]")
+    return tuple(tuple(str(part) for part in args) for args in commands)
+
+
 def _folder(path: Path, given) -> str:
     if given and not FOLDER.fullmatch(str(given)):
         raise HostError(f"{path}: 'chat.folder' is the name of one folder below the working directory, not {given!r}")
@@ -184,4 +198,4 @@ def load(folder: Path) -> App:
                _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")),
                tuple(str(part) for part in lifecycle.get("onTick") or []), tuple(str(part) for part in lifecycle.get("onResult") or []),
                _webhooks(path, data.get("webhooks")), tuple(files.get("add") or []), _secrets(path, data.get("secrets")),
-               _widgets(path, data.get("widgets")))
+               _widgets(path, data.get("widgets")), *_backup(path, data.get("backup")))

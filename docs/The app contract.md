@@ -31,6 +31,10 @@ Part of: [[efex]]
 
 - [[Files are listed, opened and added only through the app]] — `files.list`, `files.open` and the optional `files.add`
 
+## Backups
+
+- [[Every app writes its own backup into a folder it is given]] — `backup.save` and `backup.restore`, and where efex keeps the copies
+
 ## The home screen
 
 - [[A widget shows an app on the home screen after a template]] — `widgets`: a command, a template and its sizes

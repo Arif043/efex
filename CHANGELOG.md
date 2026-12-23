@@ -6,6 +6,12 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **Backups.** A new page, Backups, and the commands `backup`, `backups`, `backup-restore` and `backup-remove` save
+  the data of every app, the context and what else the workspace keeps into `_backups/` and bring an app or the
+  workspace back to a copy. An app takes part by
+  naming `backup.save` and `backup.restore` in its `app.json`; one that names none is shown as not saved. The page says at a glance how
+  safe the data is and draws the size of each backup, what it is made of and on which days one was made. What an app has to say
+  about its copy (a line `NOTE: …`) is shown, and one app that refuses does not keep the others from coming back.
 - **The assistant asks about your business.** The setup no longer has a form with fixed questions: the assistant leads
   a talk, asks what fits your business and writes it down. You can still write it yourself, under Settings too.
 - The setup shows each assistant with its logo and whether it is installed and signed in; the command to sign in can be

@@ -46,6 +46,15 @@ with `vault-set <name>` in a terminal. Never ask for a key in the chat, and neve
 An app that names a secret in its contract takes it from the entry `<app>.<secret>`, e.g. `blog.key`; what an app
 needs and the vault lacks, `vault` prints as `missing:`.
 
+## Backups
+
+`backup` saves the data of every app into `_backups/` of the workspace: each app writes its own copy, and one that
+names no backup in its `app.json` is listed as not saved. `backups` lists them. `backup-restore <id> [app]` replaces
+what an app holds now with its copy: only on the user's yes, naming the app and the backup. `backup-remove <id>` only
+on the user's yes too. In the dashboard an administrator does the same under Backups. A backup of the whole
+workspace also holds what efex itself keeps; `backup-restore <id> --workspace` brings back the context, the inbox,
+the chats, the vault, the business and the automations, on the user's yes only. The apps and the accounts stay.
+
 ## What efex writes
 
 - `efex.json` and the marked blocks of `AGENTS.md` are written by efex only. Never change them by hand.
