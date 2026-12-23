@@ -68,7 +68,7 @@ class TestUsersOverHttp(unittest.TestCase):
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.accounts = testing.test_accounts(folder)  # anna, the first account: an administrator
         self.accounts.add("ben", BEN)
-        host = Host(testing.KEY, {}, Transcriber(None, None, None), access=testing.test_access(self.accounts))
+        host = Host(testing.KEY, {}, Transcriber(None), access=testing.test_access(self.accounts))
         self.anna = testing.served(self, host, self.accounts)
         self.ben = testing.Caller(self.anna.port)
         self.addCleanup(self.ben.close)

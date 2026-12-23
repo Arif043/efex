@@ -29,7 +29,7 @@ for event in chat.stream("claude", "What is in this folder?", chat="c1", model="
 ## The chat for a page: `web/`
 
 The same chat for every skill: agent and model menus, the conversation with folded steps, questions for
-permission, attached files with previews, voice memos. It is one custom element, `<agent-chat>`, written
+permission, attached files with previews, dictation. It is one custom element, `<agent-chat>`, written
 with [Lit](https://lit.dev) (`web/vendor/lit.js`, the official single file, BSD-3-Clause; no build, no npm).
 The host serves the folder below every app at `kit/`.
 

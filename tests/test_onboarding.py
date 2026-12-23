@@ -180,7 +180,7 @@ class TestAssistants(unittest.TestCase):
 class TestFirstAccount(unittest.TestCase):
     def setUp(self):
         self.accounts = Accounts(Path(self.enterContext(tempfile.TemporaryDirectory())) / "accounts.sqlite")
-        host = Host(testing.KEY, {}, Transcriber(None, None, None), access=testing.test_access(self.accounts))
+        host = Host(testing.KEY, {}, Transcriber(None), access=testing.test_access(self.accounts))
         self.caller = testing.served(self, host, self.accounts, first="the-link")
 
     def begin(self, key="the-link", name="anna", password=PHRASE, **given):

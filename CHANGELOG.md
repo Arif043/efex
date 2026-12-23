@@ -6,6 +6,11 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **Dictation in the chat.** The microphone button writes the words into the message field while they are spoken, and
+  Enter sends them. Speech recognition now comes with efex (`pywhispercpp` in `requirements.txt`) and uses a stronger
+  model, `large-v3-turbo`: a host fetches it once when it starts (574 MB, into `~/.cache/whisper/`). `whisper-cli` and
+  `ffmpeg` are no longer needed, and a model of your own is named in `$EFEX_WHISPER_MODEL` instead of
+  `$CRM_WHISPER_MODEL`. The sound still never leaves the computer of the host.
 - **About efex.** The settings end with the version of efex and a button that looks for a newer release; from a terminal: `updates`.
   GitHub is asked only then, and nothing is installed by itself.
 - **A Skill Store.** A new tile shows the apps efex offers, all side by side or by category; an administrator sees what an app brings and takes it in

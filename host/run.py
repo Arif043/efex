@@ -137,6 +137,7 @@ def _started(host: Host, apps, address: str, files: Path, idle_seconds: float, s
     host.mounting.settle(host.mounts, strict=True)
     threading.Thread(target=_events_forever, args=(host,), daemon=True).start()
     threading.Thread(target=_sweep_forever, args=(host,), daemon=True).start()
+    threading.Thread(target=host.speech.prepare, daemon=True).start()  # the model for dictation, if it is not there yet
     return host
 
 

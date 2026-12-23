@@ -12,7 +12,7 @@ Part of: [[The host]]
 | `POST chat/answer`, `chat/stop`, `chat/end` | answer a permission question, stop the answer, end the conversation |
 | `GET chat/list`, `chat/turns`, `POST chat/remove`, `chat/join` | the kept chats of the account, what was said in one, remove one, read the answer that is coming |
 | `POST chat/attach`, `chat/file` | a file for the chat (the body), and that file again for a preview |
-| `POST chat/memo` | a recording, answered with its text (`speech.py`: whisper.cpp and ffmpeg on this computer) |
+| `POST chat/memo` | what was spoken, as sound of 16 kHz in 16-bit numbers, answered with its text (`speech.py`: whisper.cpp on this computer) |
 
 The chat of `agents/web/` is served below every app at `kit/`, e.g. `kit/chat.js`, and the widgets of the design system below `ui/`.
 

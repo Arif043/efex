@@ -304,7 +304,7 @@ class TestMounted(SkillBase):
         self.heard = Heard()
         self.pump = Pump(self.heard)
         accounts = testing.test_accounts(self.skill)
-        host = Host(testing.KEY, {"apps/notes": mount}, Transcriber(None, None, None), self.pump, testing.test_access(accounts),
+        host = Host(testing.KEY, {"apps/notes": mount}, Transcriber(None), self.pump, testing.test_access(accounts),
                     changes=Changes())
         self.caller = testing.served(self, host, accounts)
         self.caller.sign_in()

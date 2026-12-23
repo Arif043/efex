@@ -1,5 +1,8 @@
 // The user's turn in a call: the microphone listens until they have spoken and fallen silent, as on a phone,
-// and hands back what was recorded. Nobody spoke: nothing comes back.
+// and hands back what was recorded, as the sound speech recognition reads (kit/sound.js). Nobody spoke: nothing
+// comes back.
+import { pcm, samplesOf } from "../kit/sound.js";
+
 const LOOK_MS = 100;
 const LOUD = 0.025;        // how loud a voice is, of 1; below it is the room
 const SILENCE_MS = 1400;   // this long quiet after words: the user is done
@@ -34,8 +37,13 @@ export class Ear {
     return () => { clearInterval(this.timer); audio.close(); stream.getTracks().forEach((track) => track.stop()); };
   }
 
-  // Resolves to the recording of what the user said, or to null if they said nothing or it was called off.
+  // Resolves to the sound of what the user said, or to null if they said nothing or it was called off.
   async hear() {
+    const recording = await this.recorded();
+    return recording && pcm(await samplesOf(recording));
+  }
+
+  async recorded() {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const [parts, recorder] = [[], new MediaRecorder(stream)];
     Object.assign(this, { recorder, spoke: false });

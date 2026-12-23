@@ -1,5 +1,7 @@
 # What efex needs beyond the standard library: the host is served with FastAPI and uvicorn (host/),
-# the vault seals its entries with cryptography (lib/vault.py).
+# the vault seals its entries with cryptography (lib/vault.py), and what is spoken into the chat is written down
+# on this computer by whisper.cpp, which pywhispercpp brings (host/speech.py).
 fastapi>=0.115
 uvicorn>=0.30
 cryptography>=42
+pywhispercpp>=1.5

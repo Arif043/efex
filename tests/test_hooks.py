@@ -87,7 +87,7 @@ class TestHooks(HooksBase):
 class TestHooksServed(HooksBase):
     def test_anybody_may_call_a_webhook_and_the_app_is_looked_at_afterwards(self):
         accounts = testing.test_accounts(self.folder)
-        host = Host(testing.KEY, {"apps/post": self.mount}, Transcriber(None, None, None), None, testing.test_access(accounts), hooks=Hooks())
+        host = Host(testing.KEY, {"apps/post": self.mount}, Transcriber(None), None, testing.test_access(accounts), hooks=Hooks())
         object.__setattr__(host, "wake", self.woken.append)
         outsider = testing.served(self, host, accounts)  # no session
         status, text, _ = outsider.call("/apps/post/hooks/telegram/main", {"text": "hello"}, headers={"x-secret": "right"}, origin=False)

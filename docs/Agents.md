@@ -21,5 +21,6 @@ Part of: [[efex]]
 ## Chats
 
 - [[Every app has the same chat in its page]] — the one chat element every app shows
+- [[What is spoken into the chat is written down while it is spoken]] — dictation, on the computer of the host
 - [[An app sets up its chat with its agent as the CRM does]] — every app has the chat; how the CRM sets it up
 - [[Kept chats go on without a reader]] — chats that survive a new start of the host and a closed page

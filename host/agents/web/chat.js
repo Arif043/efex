@@ -26,6 +26,7 @@ import { language, t } from "./texts.js";
 import { sure } from "../ui/ask.js";
 import { linkStyles, refresh } from "../ui/links.js";
 import { answer, send } from "./turn.js";
+import { stop } from "./voice.js";
 
 const fresh = (agent = "") => ({ id: crypto.randomUUID(), agent, messages: [] });
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -51,6 +52,11 @@ export class AgentChat extends LitElement {
     this.api = new ChatApi(this.base, this.server);  // server: the one the page was handed (server.js)
     this.state = this.stored();
     this.ready = this.load();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    stop(this);  // the microphone does not stay open behind a page that is gone
   }
 
   // Asks the server which agents there are. Resolves when the chat can be used.

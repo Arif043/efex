@@ -31,7 +31,7 @@ class TestOverHttp(unittest.TestCase):
         self.accounts = testing.test_accounts(folder)
         self.asked = []
         finder = lambda words, language: self.asked.append((words, language)) or [{"kind": "note", "title": "Preise", "detail": "", "open": "/n"}]  # noqa: E731
-        host = Host(testing.KEY, {}, Transcriber(None, None, None), access=testing.test_access(self.accounts), finder=finder)
+        host = Host(testing.KEY, {}, Transcriber(None), access=testing.test_access(self.accounts), finder=finder)
         self.anna = testing.served(self, host, self.accounts)
         self.nobody = testing.Caller(self.anna.port)
         self.addCleanup(self.nobody.close)

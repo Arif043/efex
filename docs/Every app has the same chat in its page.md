@@ -5,7 +5,7 @@
 Part of: [[Agents]]
 
 The chat for a page lives in `host/agents/web/`. It is the same for every skill: agent and model menus, the
-conversation with folded steps, questions for permission, attached files with previews, and voice memos. It is one
+conversation with folded steps, questions for permission, attached files with previews, and dictation. It is one
 custom element, `<agent-chat>`, written with Lit (`web/vendor/lit.js`, the official single file; no build, no npm).
 The host serves the folder below every app at `kit/`, for example `kit/chat.js`.
 
@@ -30,14 +30,15 @@ A page may hold several apps that each bring this file: the first one loaded nam
 ## Behind it
 
 The element talks to the addresses the host adds to every app: `POST chat` answers as a stream of events,
-`chat/answer`, `chat/stop` and `chat/end` handle a question, a stop and the end; `chat/attach` and `chat/memo` take
-files and recordings (the memo is written down by whisper.cpp and ffmpeg on this computer).
+`chat/answer`, `chat/stop` and `chat/end` handle a question, a stop and the end; `chat/attach` takes files, and
+`chat/memo` writes down what is spoken ([[What is spoken into the chat is written down while it is spoken]]).
 
 ## See also
 
 - [[An app sets up its chat with its agent as the CRM does]] — every app has this chat; the CRM as the example
 - [[The chat takes its look as design tokens]] — how the chat follows the page's look
 - [[The host adds the chat and run addresses to every app]] — the addresses the chat uses
+- [[What is spoken into the chat is written down while it is spoken]] — the microphone button
 - [[Kept chats go on without a reader]] — the list of chats in a kept chat
 - [[The agents kit talks to Claude Code, Codex and Pi alike]] — the service behind the element
 

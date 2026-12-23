@@ -9,7 +9,7 @@ from urllib.parse import unquote
 from .contract import HostError
 from .core import FilePart, Json, Request
 
-MAX_MEMO = 200_000_000
+MAX_MEMO = 16000 * 2 * 300  # five minutes of sound as speech.py reads it
 MAX_PREVIEW = 100_000_000   # a preview is loaded into the page as a whole
 TEXT_SHOWN = 64_000
 # Only kinds a browser shows without running anything. SVG is left out: it can carry script.
@@ -28,7 +28,8 @@ def attach(host, mount, request: Request) -> Json:
 
 
 def memo(host, mount, request: Request) -> Json:
-    """A recording becomes text for the message field. Nothing of it is kept."""
+    """What was spoken becomes text for the message field: the body is sound as speech.py reads it. Nothing of it
+    is kept."""
     if request.length > MAX_MEMO:
         raise HostError("Recording too long")
     return Json({"text": host.speech.text(request.stream.read(request.length), request.headers.get("x-language") or "")})
