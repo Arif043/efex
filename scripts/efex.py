@@ -15,6 +15,7 @@ sys.path.insert(0, str(HOME / "lib"))
 sys.path.insert(0, str(HOME))  # host
 
 import automation_commands  # noqa: E402
+import backup_commands  # noqa: E402
 import call_commands  # noqa: E402
 import clones  # noqa: E402
 import commands  # noqa: E402
@@ -69,6 +70,7 @@ GUIDE = {
     **push_commands.GUIDE,
     **vault_commands.GUIDE,
     **store_commands.GUIDE,
+    **backup_commands.GUIDE,
     **record_commands.GUIDE,
     **note_options.GUIDE,
     **file_commands.GUIDE,
@@ -132,7 +134,7 @@ def _ask_options(p: argparse.ArgumentParser) -> None:
 
 def _view_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("what", choices=sorted(commands.VIEWS), help="apps: the root and its apps. check: what is open per app. inbox: what waits, automations, runs. "
-                                                               "notes, note <id>, graph, search --text: the notes of the context. files --folder: its files. voice <call>: a session for a call. vault: its names. store: what the Skillstore offers. log: the record")
+                                                               "notes, note <id>, graph, search --text: the notes of the context. files --folder: its files. voice <call>: a session for a call. vault: its names. store: what the Skillstore offers. backups: the backups. log: the record")
     p.add_argument("id", nargs="?", help="note: its id. voice: the number of the call")
     p.add_argument("--text", help="search: the words. version: the version")
     p.add_argument("--folder", help="files: the folder, from the top down; left out: the top")
@@ -175,7 +177,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"start": _start_options, "init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **onboarding.OPTIONS, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **home_commands.OPTIONS, **vault_commands.OPTIONS, **store_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
+OPTIONS = {"start": _start_options, "init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **onboarding.OPTIONS, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **home_commands.OPTIONS, **vault_commands.OPTIONS, **store_commands.OPTIONS, **backup_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:

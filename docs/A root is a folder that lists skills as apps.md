@@ -20,6 +20,7 @@ What lies in a root:
 | `efex.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault | efex only |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable | `users` and the app Users |
 | `_skills/<name>/` | the skills of the apps, one copy each; nothing outside is served | `add` and `update` only |
+| `_backups/<id>/` | the backups: one folder per app that was saved, `_workspace` for what efex itself keeps, and `backup.json` | `backup`, each app through its own command |
 | `<folder>/` per app | the working directory of that skill, with a link `context` to `context/` of the root | that skill only |
 
 An app in `efex.json` has a name (lower case letters, digits and hyphens, none of the first parts of the host's own addresses such as `api` or `kit`, since it is the app's place on the dashboard), the folder of its skill

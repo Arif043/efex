@@ -76,7 +76,7 @@ def recorded(root: Path) -> dict:
     notes = view(root, "notes")
     get = {"apps": view(root, "apps"), "check": view(root, "check"), "inbox": view(root, "inbox"), "notes": notes,
            "graph": view(root, "graph"), "removed-notes": view(root, "removed"), "log": view(root, "log"),
-           "vault": {**view(root, "vault"), "entries": VAULT}, "store": view(root, "store"), "widgets/inbox": view(root, "widget-inbox")}
+           "vault": {**view(root, "vault"), "entries": VAULT}, "store": view(root, "store"), "backups": view(root, "backups"), "widgets/inbox": view(root, "widget-inbox")}
     for note in notes["notes"]:
         get[f"notes/{note['id']}"] = view(root, "note", note["id"])
         versions = view(root, "history", note["id"])

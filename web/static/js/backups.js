@@ -1,0 +1,203 @@
+// The app "Backups": copies of what the apps and the workspace itself keep, made on a click and kept in one place of the workspace. Every app
+// writes its own copy (its contract names the commands under "backup"); an app that names none is said so here,
+// so nobody takes it for saved. An app is brought back to a copy on a yes: what it holds now is replaced.
+// At the top it says how safe the data is; the drawings show what the backups are made of and when they were made
+// (backup-charts.js). Only an administrator sees and does this. It is the element <efex-backups>, which asks the workspace for the
+// backups whenever it comes into sight.
+import { css, html, nothing } from "../kit/vendor/lit.js";
+import { Api } from "./api.js";
+import { amount, chartStyles, colour, columns, days, ring, titled } from "./backup-charts.js";
+import { OWN, daysBetween, partsOf, series, standing } from "./backup-figures.js";
+import { icon } from "./icons.js";
+import { Page } from "./page.js";
+import { pageStyles } from "./styles-page.js";
+import { language, t } from "./texts.js";
+import { sure } from "../ui/ask.js";
+
+const moment = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+const clock = new Intl.DateTimeFormat(language, { timeStyle: "short" });
+const ago = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
+const COLUMNS = 14, WEEKS = 14;  // how far back the drawings look
+const LISTED = 5;  // backups in the list till all of them are asked for
+const act = (text, run, kind = "", busy = false) => html`<ui-button kind=${kind || nothing} ?disabled=${busy} @click=${run}>${t(text)}</ui-button>`;
+const capital = (word) => word.charAt(0).toLocaleUpperCase(language) + word.slice(1);
+
+// A moment as one says it: "Today, 10:15", and by its date once it is longer ago than a day.
+function when(made, now = new Date()) {
+  const date = new Date(made), past = daysBetween(date, now);
+  return past === 0 || past === 1 ? `${capital(ago.format(-past, "day"))}, ${clock.format(date)}` : moment.format(date);
+}
+
+const own = css`
+  :host { max-width: 880px; gap: 16px; --ui-box: 18px; }
+  ui-group { --ui-size: 15px; --ui-small: 12.5px; --ui-pad: 18px; --ui-row: 54px; --ui-height: 32px; }
+  .ends.all { justify-content: center; }
+  .card { min-width: 0; display: grid; align-content: start; gap: 16px; padding: 18px; border-radius: 18px; background: var(--panel); box-shadow: 0 0 0 0.5px var(--line); }
+  h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
+  h2 + small { display: block; margin-top: 2px; }
+  .state { --state: light-dark(#1f8a3b, #34c759); --state-word: light-dark(#1a7431, #4cd964); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; padding: 22px; }
+  .state:is(.none, .old, .part) { --state: light-dark(#d98200, #ff9f0a); --state-word: light-dark(#8f4300, #ffb057); }
+  .state.failed { --state: light-dark(#d70015, #ff453a); --state-word: var(--bad); }
+  .says { flex: 1 1 170px; min-width: 0; display: grid; gap: 4px; }
+  .says h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+  .says p { color: var(--muted); text-wrap: pretty; }
+  .says .word { color: var(--state-word); font-size: 0.85rem; font-weight: 650; display: inline-flex; align-items: center; gap: 5px; }
+  .word svg.icon { width: 1.1em; height: 1.1em; stroke-width: 2.8; }
+  .state > ui-button { --ui-height: 44px; --ui-pad: 20px; --ui-radius: 12px; }
+  .state ui-progress { flex-basis: 100%; }
+  .two { display: grid; gap: 16px; }
+  .told ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .told li { display: grid; gap: 2px; }
+  .told b { font-weight: 600; }
+  .told span { color: var(--muted); overflow-wrap: anywhere; }
+  .told .bad { color: var(--bad); }
+  @media (min-width: 760px) { .two { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); } }
+  @media (max-width: 480px) { .state > ui-button { flex: 1 1 100%; } .card { padding: 16px; } }
+  .piece { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 12px var(--ui-pad); min-height: 52px; box-sizing: border-box; }
+  .piece + .piece { box-shadow: inset 0 0.5px 0 var(--line); }
+  .piece .name { display: flex; justify-content: space-between; gap: 12px; }
+  .piece .name span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .piece .bar { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
+  .piece .bar i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--fill-part); }
+  .piece > div { display: grid; gap: 6px; min-width: 0; }
+  .piece .bad { color: var(--bad); }
+  .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px var(--ui-pad); box-shadow: inset 0 0.5px 0 var(--line); }`;
+
+export class EfexBackups extends Page {
+  // active: the page is shown. open: the id of the backup whose parts are shown. every: the list shows all of them. held: the backups and the apps. notice: what was done last. told: what the apps said about it, as {notes, failed}. busy: a backup is made or brought back.
+  static properties = { ...Page.properties, active: { type: Boolean }, held: { state: true }, notice: { state: true }, told: { state: true }, busy: { state: true }, open: { state: true }, every: { state: true } };
+  static styles = [pageStyles, chartStyles, own];
+
+  constructor() {
+    super();
+    Object.assign(this, { held: null, notice: "", told: null, busy: false, open: "", every: false });
+  }
+
+  updated(changed) {
+    if (changed.has("active") && this.active) this.look();
+  }
+
+  get api() {
+    return new Api(this.host.base, this.host.server);
+  }
+
+  async look() {
+    this.held = await this.api.get("backups").catch((error) => { this.problem = error.message; return this.held; });
+  }
+
+  // One thing done to the backups, one at a time. said: what to tell the user if it went well.
+  async work(path, body, said) {
+    Object.assign(this, { problem: "", notice: "", told: null, busy: true });
+    const done = await this.api.call(path, body).catch((error) => { this.problem = error.message; return null; });
+    this.busy = false;
+    await this.look();
+    this.notice = done ? said : "";
+    this.told = done;
+    await this.updateComplete;
+    this.renderRoot.querySelector("h1")?.scrollIntoView({ block: "nearest" });  // what came of it stands at the top of the page
+  }
+
+  async restore(made, app) {
+    const what = app ? app.title : t("every app saved in it");
+    const asked = `${t("Restore from this backup?")} ${what}, ${moment.format(new Date(made.made))}`;
+    if (!await sure(this, asked, { detail: t("What the app holds now is replaced by the copy."), yes: t("Restore"), no: t("Cancel"), bad: true })) return;
+    await this.work("backups/restore", { id: made.id, app: app ? app.name : "" }, "Restored.");
+  }
+
+  async restoreWorkspace(made) {
+    const asked = `${t("Restore from this backup?")} ${t("Workspace")}, ${moment.format(new Date(made.made))}`;
+    const detail = t("The context, inbox, chats, vault, business and automations are replaced by the copy. The apps and the accounts stay as they are.");
+    if (await sure(this, asked, { detail, yes: t("Restore"), no: t("Cancel"), bad: true })) await this.work("backups/restore-workspace", { id: made.id }, "Restored.");
+  }
+
+  async discard(made) {
+    if (await sure(this, `${t("Remove this backup?")} ${moment.format(new Date(made.made))}`, { yes: t("Remove"), no: t("Cancel"), bad: true })) {
+      await this.work("backups/remove", { id: made.id }, "Backup removed.");
+    }
+  }
+
+  // Opens a backup from its column, and brings it into sight.
+  async choose(id) {
+    this.open = this.open === id ? "" : id;
+    if (this.held.backups.findIndex((made) => made.id === id) >= LISTED) this.every = true;
+    await this.updateComplete;
+    if (this.open) this.renderRoot.querySelector("ui-fold[open]")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  // One part of a backup: how much of it that is, or why it is not in it. An app that is gone cannot be brought back.
+  piece(made, part, most, slots) {
+    const name = titled(part);
+    if (part.state !== "saved") {
+      const why = part.state === "failed" ? html`<small class="bad">${t("Not saved")}: ${part.error}</small>` : html`<small>${t("Cannot be saved yet")}</small>`;
+      return html`<div class="piece" role="listitem"><div><span>${name}</span>${why}</div></div>`;
+    }
+    const here = part.name === OWN || this.held.apps.some((app) => app.name === part.name && app.backs);
+    const back = () => (part.name === OWN ? this.restoreWorkspace(made) : this.restore(made, part));
+    return html`<div class="piece" role="listitem"><div><div class="name"><span>${name}</span><span>${amount(part.bytes)}</span></div>
+        <div class="bar" aria-hidden="true"><i style="width: ${most ? (part.bytes / most) * 100 : 0}%; --fill-part: ${colour(slots.get(part.name) || 0)}"></i></div>
+        ${part.name === OWN ? html`<small>${t("Context, inbox, vault, accounts, settings")}</small>` : nothing}${(part.notes || []).map((note) => html`<small>${note}</small>`)}</div>
+      ${here ? act("Restore", back, "", this.busy) : html`<small>${t("No longer here")}</small>`}</div>`;
+  }
+
+  backup(made, slots) {
+    const parts = partsOf(made);
+    const saved = parts.filter((part) => part.state === "saved"), failed = parts.length - saved.length - parts.filter((part) => part.state === "none").length;
+    const most = Math.max(0, ...saved.map((part) => part.bytes));
+    const apps = saved.filter((part) => part.name !== OWN).length;
+    const detail = [apps ? `${apps} ${t(apps === 1 ? "app" : "apps")}` : "", saved.length > apps ? t("Workspace") : "", failed ? `${failed} ${t("not saved")}` : ""].filter(Boolean).join(" · ");
+    return html`<ui-fold label=${when(made.made)} detail=${detail} meta=${amount(made.bytes)} .open=${made.id === this.open} @toggle=${(event) => { this.open = event.currentTarget.open ? made.id : ""; }}>
+      ${made.id === this.open ? html`<div role="list">${parts.map((part) => this.piece(made, part, most, slots))}</div>
+        <div class="ends">${act("Remove backup", () => this.discard(made), "bad", this.busy)}${apps > 1 ? act("Restore all apps", () => this.restore(made, null), "", this.busy) : nothing}</div>` : nothing}</ui-fold>`;
+  }
+
+  // What the apps said when they were brought back: what they held back, and which of them refused.
+  get answers() {
+    const named = (name) => this.held.apps.find((app) => app.name === name)?.title || name;
+    const lines = [...Object.entries(this.told?.failed || {}).map(([name, why]) => [name, why, "bad"]),
+      ...Object.entries(this.told?.notes || {}).flatMap(([name, notes]) => notes.map((note) => [name, note, ""]))];
+    return lines.length ? html`<section class="card told" role="status"><h2>${t("Good to know")}</h2><ul>
+      ${lines.map(([name, line, kind]) => html`<li><b>${named(name)}</b><span class=${kind}>${kind ? `${t("Not restored")}: ` : ""}${line}</span></li>`)}</ul></section>` : nothing;
+  }
+
+  // How safe the data is, in words, and the one thing to do here.
+  get state() {
+    const { kind, last, days: past, failed, without, saved, all } = standing(this.held);
+    const said = {
+      none: ["Not saved", "Nothing is saved yet.", t("One click makes a copy of your data.")],
+      failed: ["Look here", "The last backup is not complete.", `${t("Not saved")}: ${failed.map(titled).join(", ")}`],
+      old: ["Time for a new one", "Your last backup is old.", ""],
+      part: ["Partly saved", "Not everything is saved.", ""],
+      good: ["Saved", "Your data is saved.", ""],
+    }[kind];
+    const lately = last ? `${t("Last backup")}: ${past > 1 ? ago.format(-past, "day") : when(last.made)}` : "";
+    const missing = without.length ? `${t("Cannot be saved yet")}: ${without.map((app) => app.title).join(", ")}` : "";
+    return html`<section class="card state ${kind}">${ring(saved, all)}
+      <div class="says"><span class="word">${kind === "good" ? icon("check") : nothing}${t(said[0])}</span><h2>${t(said[1])}</h2>
+        ${[said[2], lately, missing].filter(Boolean).map((line) => html`<p>${line}</p>`)}</div>
+      ${act(this.busy ? "Working …" : "Back up now", () => this.work("backups/make", {}, "Backup made."), "filled", this.busy)}
+      ${this.busy ? html`<ui-progress label=${t("Working …")}></ui-progress>` : nothing}</section>`;
+  }
+
+  // The drawings, once there is a backup to draw.
+  drawings(parts) {
+    const { backups } = this.held;
+    return html`<div class="two">
+      <section class="card"><div><h2>${t("Size of your backups")}</h2><small>${t("Choose a column to see what is in it.")}</small></div>${columns(backups.slice(0, COLUMNS).reverse(), parts, this.open, (id) => this.choose(id))}</section>
+      <section class="card"><div><h2>${t("When backups were made")}</h2><small>${t("The last {n} weeks").replace("{n}", WEEKS)}</small></div>${days(backups, WEEKS)}</section></div>`;
+  }
+
+  render() {
+    if (!this.held) return html`<h1>${t("Backups")}</h1>${this.note}`;
+    const { backups, apps, folder } = this.held;
+    const parts = series(backups, apps);
+    const slots = new Map(parts.map((part) => [part.name, part.slot]));
+    const sum = backups.reduce((all, made) => all + made.bytes, 0);
+    return html`<h1>${t("Backups")}</h1>${this.note}${this.notice ? html`<ui-note role="status">${t(this.notice)}</ui-note>` : nothing}${this.answers}${this.state}
+      ${backups.length ? html`${this.drawings(parts)}
+        <ui-group heading=${`${t("All backups")} · ${backups.length} · ${amount(sum)}`}>${(this.every ? backups : backups.slice(0, LISTED)).map((made) => this.backup(made, slots))}
+          ${backups.length > LISTED && !this.every ? html`<div class="ends all">${act("Show all", () => { this.every = true; }, "quiet")}</div>` : nothing}</ui-group>` : nothing}
+      <p class="foot">${t("The copies lie in the workspace itself. Copy the folder elsewhere to be safe if this computer is lost.")} <code>${folder}</code></p>`;
+  }
+}
+
+if (!customElements.get("efex-backups")) customElements.define("efex-backups", EfexBackups);

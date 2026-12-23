@@ -26,6 +26,7 @@ The host reads `app.json` instead of importing code ([[The host reaches a skill 
 | `connect` | other servers the app's pages may talk to (`https` or `wss` and a host) | [[The frontend of an app is a module that is mounted]] |
 | `files` | `list`, `open`, optional `add`: commands through which a page shows the app's files and may add one | [[Files are listed, opened and added only through the app]] |
 | `secrets` | values the composer keeps for the app, e.g. a key, each given in an environment variable the contract names | [[The vault keeps keys sealed and shows no value]] |
+| `backup` | `save` and `restore`: commands that write a copy of everything the app keeps into a folder they are given, and bring it back | [[Every app writes its own backup into a folder it is given]] |
 | `widgets` | small views of the app on the home screen, each a command and a template (`number`, `list`) | [[A widget shows an app on the home screen after a template]] |
 
 `image` names a square picture below `static` for the app's tile, without rounded corners; `icon` names a drawing a host may use when there is no picture. Everything else (`icon`, `image`, `frontend`, pages) is passed on unread under `app` in `api/chat/info`, for a dashboard.

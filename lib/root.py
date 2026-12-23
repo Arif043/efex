@@ -95,6 +95,13 @@ class Root:
         kept = before.get("automations", []) if automations is None else automations
         self._write({**before, "title": title, "apps": [mount.stored() for mount in mounts], "automations": kept})
 
+    def take(self, saved: dict) -> None:
+        """Takes what a backup kept beside the apps: the title, the automations and the settings. The apps and
+        what the host keeps here (its Python) stay as they are now: a list of before may name skills that are gone."""
+        now = self._data()
+        stay = {key: now[key] for key in ("apps", "host") if key in now}
+        self._write({**{key: value for key, value in saved.items() if key not in ("apps", "host")}, **stay})
+
     def keep(self, name: str, setting: dict) -> None:
         self._write({**self._data(), name: setting})
 

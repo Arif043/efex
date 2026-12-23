@@ -12,6 +12,8 @@ from dataclasses import replace
 from pathlib import Path
 
 import agents_file
+import backup_commands
+import backups
 import file_commands
 import helpers
 import inbox_commands
@@ -96,6 +98,8 @@ def _workdir(root: Root, given: str, mounts: list[Mount]) -> Path:
         raise RootError(f"{shared.folder(root)} is the context of the workspace. Give the app a folder of its own.")
     if workdir == skills.folder(root).resolve() or skills.folder(root).resolve() in workdir.parents:
         raise RootError(f"{skills.folder(root)} holds the skills of the workspace. Give the app a folder of its own.")
+    if workdir == backups.folder(root).resolve() or backups.folder(root).resolve() in workdir.parents:
+        raise RootError(f"{backups.folder(root)} holds the backups of the workspace. Give the app a folder of its own.")
     return workdir
 
 
@@ -267,4 +271,5 @@ VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folde
          "log": lambda root, args: record_commands.view(root),
          "vault": lambda root, args: vault_commands.view(root),
          "store": lambda root, args: store.view(root),
+         "backups": lambda root, args: backup_commands.view(root),
          "voice": lambda root, args: voice_commands.session(root, int(args.id or 0)), **note_commands.VIEWS, **file_commands.VIEWS, **note_commands.past_views()}

@@ -121,6 +121,51 @@
       ]
     },
     {
+      "get": "backups",
+      "admin": true,
+      "run": [
+        "view",
+        "backups"
+      ]
+    },
+    {
+      "post": "backups/make",
+      "admin": true,
+      "run": [
+        "backup",
+        "--json"
+      ]
+    },
+    {
+      "post": "backups/restore",
+      "admin": true,
+      "run": [
+        "backup-restore",
+        "{id}",
+        "--app={app=}",
+        "--json"
+      ]
+    },
+    {
+      "post": "backups/restore-workspace",
+      "admin": true,
+      "run": [
+        "backup-restore",
+        "{id}",
+        "--workspace",
+        "--json"
+      ]
+    },
+    {
+      "post": "backups/remove",
+      "admin": true,
+      "run": [
+        "backup-remove",
+        "{id}",
+        "--json"
+      ]
+    },
+    {
       "get": "voice/{id}",
       "run": [
         "view",

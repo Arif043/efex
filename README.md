@@ -60,7 +60,7 @@ efex --root ~/workspace link
 Start the dashboard again, or run `service install` again if it runs as a service.
 
 efex brings its own pages: the assistant, the inbox, the context with notes and files, automations, the Skillstore,
-the vault, the accounts and the record. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
+the vault, backups, the accounts and the record. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
 `app.json` that says what the app shows and which commands its pages may run. Take one in with
 `efex --root ~/workspace add <folder, .zip or Git address>`; how to write one stands in
 [host/README.md](host/README.md). To keep the dashboard running in the background, use `service install`.
@@ -87,6 +87,7 @@ The documentation is a Zettelkasten in [docs/](docs/): one idea per note, linked
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
 | `context/notes/` | the notes of the context: one Markdown file per note, in folders, every change kept as a Git version. Written through efex and by people |
 | `context/files/` | the files of the context as they came: PDFs, pictures, tables, in folders. Kept without versions. Written through efex and by people |
+| `_backups/<id>/` | the backups: a copy of every app's data, each written by the app itself, and of what efex keeps (context, `efex.sqlite`, accounts, `efex.json`, `AGENTS.md`). Made by `backup` |
 | `_skills/<name>/` | the skills of the apps, one copy each, as they came from a folder, a ZIP or a Git repository. Written only by `add` and `update` |
 | `<folder>/` per app | the working directory of that skill. Only that skill writes there. It holds a link `context` to `context/` of the root |
 
@@ -160,6 +161,7 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | Calling the user | `call --reason … --text …`, `calls [--ring on\|off] [--quiet-from HH:MM --quiet-to HH:MM]`, `pushes`, `voice --provider gemini --key <entry>` / `voice --off` |
 | The record of what nobody else sees | `log [--last N] [--app <name>] [--level warning\|error]` |
 | The vault (no command shows a value) | `vault`, `vault-set <name>`, `vault-remove <name>` |
+| Backups of the apps' data and the workspace's own | `backup [app]`, `backups`, `backup-restore <id> [app]`, `backup-restore <id> --workspace`, `backup-remove <id>` |
 | The notes of the context | `note-search`, `note-list`, `note-show`, `note-resolve`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `note-history`, `note-restore`, `folder-add`, `folder-rename`, `folder-remove` |
 | The files of the context | `file-list [--text …]`, `file-add --from <path> [--folder …] [--name …]`, `file-move`, `file-remove`, `file-path` |
 
