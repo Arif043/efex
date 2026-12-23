@@ -26,6 +26,13 @@ the others in `--ui-font`). Colours are written with `light-dark()`, so they fol
 dark. No widget shows a bar to scroll by: what scrolls is moved by the wheel, the finger or the keys. A ring in
 the accent shows where the keyboard is.
 
+**The workspace's own pages are roomier at a desk.** Settings, Inbox, Automation, Backups and the other pages of
+the workspace itself hold lists a person reads rather than tools a person works in, so with a pointer they set
+larger sizes than an app does: `--ui-size` 15px, `--ui-small` 12.5px, `--ui-row` 54px, `--ui-height` 32px,
+`--ui-radius` 9px, `--ui-pad` 18px, and `--ui-box` 18px, on one measure of 760px (`--page-width`). They are set
+once, for all of these pages, in `web/static/js/styles.js`; no page sets sizes of its own. On a touch screen they
+take the sizes above as they are.
+
 This follows from who uses the workspace: one person who opens it on a phone as often as on a desktop. The
 dashboard is built mobile first and responsive, with the feel of iOS.
 
@@ -34,4 +41,4 @@ dashboard is built mobile first and responsive, with the feel of iOS.
 - [[Every app builds from the widgets of the design system]] — the widgets that take these sizes
 - [[The dashboard can be installed as an app on a phone]] — the phone this density is for
 
-Source: host/README.md, "The design system" (rules); host/web/ui/tokens.js; host/web/ui/input.js (styles on a touch screen); PRODUCT.md ("Users", "Capabilities and Constraints", "Brand Commitments")
+Source: host/README.md, "The design system" (rules); host/web/ui/tokens.js; web/static/js/styles.js (the workspace's own pages); host/web/ui/input.js (styles on a touch screen); PRODUCT.md ("Users", "Capabilities and Constraints", "Brand Commitments")

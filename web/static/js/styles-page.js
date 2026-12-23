@@ -2,12 +2,13 @@
 // and the accent come down to it as variables of the workspace (styles.js).
 import { css } from "../kit/vendor/lit.js";
 
-// A page: a column on the measure of the settings of a phone, with the type of the workspace.
+// A page: a column on the measure of the settings of a phone, with the type of the workspace. A page of the
+// workspace itself is as wide as --page-width says (styles.js), where its sizes are set too.
 export const pageStyles = css`
 /* Nothing shows a bar to scroll by: what scrolls is moved by the wheel, the finger or the keys. */
 :host, * { scrollbar-width: none; }
 :host::-webkit-scrollbar, ::-webkit-scrollbar { display: none; }
-:host { display: grid; gap: 18px; align-content: start; width: 100%; max-width: 680px; margin-inline: auto; }
+:host { display: grid; gap: 18px; align-content: start; width: 100%; max-width: var(--page-width, 680px); margin-inline: auto; }
 *, *::before { box-sizing: border-box; }
 [hidden] { display: none !important; }
 ::selection { background: var(--accent-soft); }

@@ -12,6 +12,8 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
   their task. Only a run that was not done, failed or is at work is marked; the list shows a few runs till all are asked for, or only
   those that were not done. A long prompt and a long answer show their first lines, the rest on a press, so the history of an
   automation stands on the first screen. "Remove automation" moved to the foot of the page.
+- **One size for every page of the workspace.** Settings, Inbox, Users, Vault, Files and Record take the larger words, higher rows and
+  rounder boxes that Backups and Automation had, on one width; on a phone all of them take the sizes of a touch screen.
 - **Long words in the design system.** `<ui-more>` cuts words that may be long after their first lines and shows the rest on a press.
 - **Drawings in the design system.** `<ui-ring>`, `<ui-meter>`, `<ui-columns>` and `<ui-days>` draw numbers for every app:
   how many of a whole, one share, what things are made of, the days something happened. `<ui-card>` takes a line under

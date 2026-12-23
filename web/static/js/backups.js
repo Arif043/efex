@@ -23,9 +23,8 @@ const LISTED = 5;  // backups in the list till all of them are asked for
 const act = (text, run, kind = "", busy = false) => html`<ui-button kind=${kind || nothing} ?disabled=${busy} @click=${run}>${t(text)}</ui-button>`;
 
 const own = css`
-  :host { max-width: 880px; gap: 16px; --ui-box: 18px; }
-  ui-group { --ui-size: 15px; --ui-small: 12.5px; --ui-pad: 18px; --ui-row: 54px; --ui-height: 32px; }
-  ui-card { --ui-pad: 18px; --ui-gap: 16px; }
+  :host { max-width: 880px; }
+  ui-card { --ui-gap: 16px; }
   ui-card.state { --ui-pad: 22px; }
   .state { --word: var(--ui-ok); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
   .state:is(.none, .old, .part) { --word: var(--ui-warn); }
@@ -44,7 +43,7 @@ const own = css`
   .told span { color: var(--muted); overflow-wrap: anywhere; }
   .told .bad { color: var(--bad); }
   @media (min-width: 760px) { .two { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); } }
-  @media (max-width: 480px) { .state > ui-button { flex: 1 1 100%; } ui-card { --ui-pad: 16px; } }
+  @media (max-width: 480px) { .state > ui-button { flex: 1 1 100%; } ui-card.state { --ui-pad: 16px; } }
   .ends.all { justify-content: center; }
   .piece { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 12px var(--ui-pad); min-height: 52px; box-sizing: border-box; }
   .piece + .piece { box-shadow: inset 0 0.5px 0 var(--line); }

@@ -1,7 +1,7 @@
 // The settings of the workspace, as grouped lists: its name, how it looks on this device, its apps, when the
 // agent may call and whose voice it has. An administrator adds an app there and updates one (install.js). It is
 // the element <efex-settings>.
-import { css, html, nothing } from "../kit/vendor/lit.js";
+import { html, nothing } from "../kit/vendor/lit.js";
 import { Accounts } from "./accounts.js";
 import { calling } from "./calling.js";
 import "./install.js";
@@ -17,14 +17,13 @@ import { t } from "./texts.js";
 const group = (title, rows, foot) => html`<ui-group heading=${t(title)} foot=${typeof foot === "string" ? foot : nothing}>${rows}
   ${foot && typeof foot !== "string" ? html`<p slot="foot" class="foot">${foot}</p>` : nothing}</ui-group>`;
 const cell = (lead, title, detail, trail) => html`<ui-row label=${title} detail=${detail || nothing}>${lead === nothing ? nothing : html`<span slot="lead">${lead}</span>`}${trail}</ui-row>`;
-const own = css`:host { gap: 24px; }`;
 
 export class EfexSettings extends Page {
   // data: the root and its apps. desk: when the agent may call and its voice. worn: the look that is worn, look:
   // who changes it (look.js). dockMode: how the dock behaves; another one is asked for with the event "dock".
   static properties = { ...Page.properties, data: { attribute: false }, desk: { attribute: false }, worn: { attribute: false },
     look: { attribute: false }, dockMode: {}, admin: { state: true } };
-  static styles = [pageStyles, iconStyles, wallPicture, own];
+  static styles = [pageStyles, iconStyles, wallPicture];
 
   connectedCallback() {
     super.connectedCallback();
