@@ -17,7 +17,11 @@ export const tokens = css`
   --ui-raised: light-dark(#ffffff, #5c5c63); --ui-knob: light-dark(#ffffff, #dcdce0);
   /* A link to a note, [[Title]], wherever it is written or shown (links.js): the accent, on a ground of it. */
   --ui-link: var(--ui-accent); --ui-link-ground: color-mix(in srgb, var(--ui-accent) 22%, transparent);
-  --ui-bad: light-dark(#c9001a, #ff6b61); --ui-warn: light-dark(#a04a00, #ffb057);
+  --ui-bad: light-dark(#c9001a, #ff6b61); --ui-warn: light-dark(#a04a00, #ffb057); --ui-ok: light-dark(#1a7431, #4cd964);
+  /* The colours of a drawing (charts.js): five series and the rest, and a day the darker the more happened on it. They were
+     checked for eyes that see colours differently, on the ground of a card by day and by night. */
+  --ui-series-1: light-dark(#257de0, #338ced); --ui-series-2: light-dark(#f47230, #e76624); --ui-series-3: light-dark(#00b894, #00a888); --ui-series-4: light-dark(#f2a600, #d28e05);
+  --ui-series-5: light-dark(#ee7fac, #e24d8b); --ui-series-rest: #8e8e93; --ui-day-1: light-dark(#84b9f3, #1757ac); --ui-day-2: light-dark(#257de0, #338ced); --ui-day-3: light-dark(#0f4a96, #9dc8f7);
   --ui-lift: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16);
   /* What lies over or beside a page and lets it shine through: a sidebar, a tab bar, something that floats. */
   --ui-material: light-dark(rgb(249 249 249 / 0.78), rgb(30 30 30 / 0.72)); --ui-blur: blur(20px);

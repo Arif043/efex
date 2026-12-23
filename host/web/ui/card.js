@@ -1,21 +1,26 @@
-// <ui-card heading meta>: one thing that stands on its own: a title, a small word beside it (a time), what
-// it says, and in the slot "actions" what can be done about it.
+// <ui-card heading detail meta>: one thing that stands on its own: a title, a small line under it, a small word
+// beside it (a time), what it says, and in the slot "actions" what can be done about it. Without a title it is the
+// box alone. --ui-gap: the room between its parts (10px).
 // <ui-note kind="ok|bad">: a line that tells what happened or what went wrong.
 // <ui-empty heading text>: what a place says while nothing is in it.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { control } from "./tokens.js";
 
 export class UiCard extends LitElement {
-  static properties = { heading: {}, meta: {} };
+  static properties = { heading: {}, detail: {}, meta: {}, acts: { state: true } };
   static styles = [control, css`
-    :host { display: grid; gap: 10px; padding: var(--ui-pad); border-radius: var(--ui-box); background: var(--ui-group); box-shadow: 0 0 0 0.5px var(--ui-line); }
+    :host { display: grid; gap: var(--ui-gap, 10px); min-width: 0; padding: var(--ui-pad); border-radius: var(--ui-box); background: var(--ui-group); box-shadow: 0 0 0 0.5px var(--ui-line); }
     header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    header div { display: grid; gap: 2px; min-width: 0; }
     b { font-weight: 600; overflow-wrap: anywhere; }
+    header span { font-size: var(--ui-small); color: var(--ui-muted); }
     small { font-size: var(--ui-small); color: var(--ui-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .acts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }`];
+    .acts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+    .acts[hidden] { display: none; }`];
 
   render() {
-    return html`<header><b>${this.heading}</b>${this.meta ? html`<small>${this.meta}</small>` : nothing}</header><slot></slot><div class="acts"><slot name="actions"></slot></div>`;
+    const head = this.heading || this.meta ? html`<header><div><b>${this.heading}</b>${this.detail ? html`<span>${this.detail}</span>` : nothing}</div>${this.meta ? html`<small>${this.meta}</small>` : nothing}</header>` : nothing;
+    return html`${head}<slot></slot><div class="acts" ?hidden=${!this.acts}><slot name="actions" @slotchange=${(event) => { this.acts = event.target.assignedElements().length > 0; }}></slot></div>`;
   }
 }
 

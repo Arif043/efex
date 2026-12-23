@@ -19,6 +19,7 @@ Part of: [[efex]]
 - [[What went wrong stays until it is dealt with]] — a banner, a toast or a note
 - [[A day is chosen from a month]] — a date picker, with a time
 - [[Things side by side stand in a table]] — columns, sorted by a press
+- [[Numbers are drawn where a glance says more]] — a ring, a bar, stacked columns, the days of the last weeks
 - [[One design system has two densities]] — compact with a pointer, larger on a touch screen
 - [[The chat takes its look as design tokens]] — how a page styles the shared chat
 

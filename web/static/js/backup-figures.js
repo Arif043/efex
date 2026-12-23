@@ -51,29 +51,6 @@ export function cut(made, parts) {
   return parts.filter((part) => sums.get(part.name)).map((part) => ({ ...part, bytes: sums.get(part.name) }));
 }
 
-// The lines of a scale from nothing to above the largest value: two to five steps, at round numbers.
-export function scale(most) {
-  if (!(most > 0)) return [0, 1];
-  const rough = most / 4, ten = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 5, 10].map((times) => times * ten).find((size) => size >= rough);
-  return Array.from({ length: Math.ceil(most / step) + 1 }, (_, at) => at * step);
-}
-
-// The last weeks as columns of seven days from Monday on: { date, count, ahead }. ahead: a day still to come.
-export function calendar(backups, weeks, now = new Date()) {
-  const counts = new Map();
-  for (const made of backups) {
-    const day = midnight(new Date(made.made)).getTime();
-    counts.set(day, (counts.get(day) || 0) + 1);
-  }
-  const today = midnight(now);
-  const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) - 7 * (weeks - 1));
-  return Array.from({ length: weeks }, (_, week) => Array.from({ length: 7 }, (__, day) => {
-    const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + week * 7 + day);
-    return { date, count: counts.get(date.getTime()) || 0, ahead: date > today };
-  }));
-}
-
 // Bytes as [number, unit], as people read them.
 export function measured(bytes) {
   const units = ["B", "kB", "MB", "GB"];

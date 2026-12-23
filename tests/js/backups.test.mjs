@@ -1,7 +1,9 @@
-// What the page of the backups says and draws (web/static/js/backup-figures.js).
+// What the page of the backups says and draws (web/static/js/backup-figures.js), and what the drawings of the design
+// system work out for it (host/web/ui/figures.js).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OTHER, OWN, calendar, cut, measured, scale, series, standing } from "../../web/static/js/backup-figures.js";
+import { OTHER, OWN, cut, measured, series, standing } from "../../web/static/js/backup-figures.js";
+import { calendar, scale } from "../../host/web/ui/figures.js";
 
 const NOW = new Date(2026, 11, 23, 12);
 const part = (name, bytes, state = "saved") => ({ name, title: name.toUpperCase(), state, bytes, error: state === "failed" ? "locked" : "" });
@@ -40,7 +42,7 @@ test("a scale ends above the largest value at a round number", () => {
 });
 
 test("the calendar begins on a Monday, ends in this week and counts by the day", () => {
-  const weeks = calendar([made("2026-12-22T08:00:00", []), made("2026-12-22T09:00:00", [])], 14, NOW);
+  const weeks = calendar(["2026-12-22T08:00:00", new Date(2026, 11, 22, 9)], 14, NOW);
   assert.deepEqual([weeks.length, weeks[0][0].date.getDay(), weeks[13][1].count, weeks[13][2].ahead, weeks[13][3].ahead], [14, 1, 2, false, true]);
 });
 

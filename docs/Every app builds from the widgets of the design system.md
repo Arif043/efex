@@ -19,7 +19,7 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 - `<ui-select>` (one of many, a pop-up), `<ui-segmented>` (one of a few, all in sight), `<ui-toggles>` (any number
   of a few), `<ui-switch>` (on or off), `<ui-slider>` (a value on a line).
 - `<ui-input>` (one line) and `<ui-text>` (several lines, growing); `check()` says whether they are filled as they must be.
-- `<ui-fold>` (a row that opens), `<ui-sheet>` (something to settle over the page), `<ui-card>` (one thing on its own).
+- `<ui-fold>` (a row that opens), `<ui-sheet>` (something to settle over the page), `<ui-card>` (one thing on its own, or a box under a title).
 - `<ui-tag>`, `<ui-note>` and `<ui-empty>`: a marking word, a line that says what happened, what an empty place says.
 - `<ui-split>`, `<ui-sidebar>` and `<ui-icon>`: the frame of an app, its places, and the icons they show ([[An app is framed by a split view with a sidebar]]).
 - `<ui-page>` and `<ui-list-detail>`: a page under a large title ([[A page stands under a large title]]), a list beside what is open of it ([[A list and what is open of it stand side by side]]).
@@ -33,6 +33,7 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 - `<ui-banner>`: what went wrong, at the foot of the app until it is dealt with ([[What went wrong stays until it is dealt with]]).
 - `<ui-date>` and `<ui-time>`: a day chosen from a month, with `time` also its time ([[A day is chosen from a month]]), a time of the day.
 - `<ui-table>`: things compared in columns, sorted by a press ([[Things side by side stand in a table]]).
+- `<ui-ring>`, `<ui-meter>`, `<ui-columns>` and `<ui-days>`: numbers as a drawing ([[Numbers are drawn where a glance says more]]).
 
 **Reading them.** What was chosen is read from the element: `event.target.value` (`checked` for a switch,
 `values` for toggles). The widgets are no fields of a `<form>`: each gets a `name`, and they are read where the

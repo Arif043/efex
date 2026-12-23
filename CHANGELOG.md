@@ -8,6 +8,9 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 - **A Skill Store.** A new tile shows the apps efex offers, all side by side or by category; an administrator sees what an app brings and takes it in
   with a press. From a terminal: `store` and `store-add <name>`. The catalog comes with efex for now.
+- **Drawings in the design system.** `<ui-ring>`, `<ui-meter>`, `<ui-columns>` and `<ui-days>` draw numbers for every app:
+  how many of a whole, one share, what things are made of, the days something happened. `<ui-card>` takes a line under
+  its title (`detail`) and is the box alone without a title.
 - **Backups.** A new page, Backups, and the commands `backup`, `backups`, `backup-restore` and `backup-remove` save
   the data of every app, the context and what else the workspace keeps into `_backups/` and bring an app or the
   workspace back to a copy. An app takes part by

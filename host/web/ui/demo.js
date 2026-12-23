@@ -9,7 +9,7 @@ const PEOPLE = [["Anna Meyer", "Meyer Bau"], ["Ben Brandt", "Brandt Elektro"], [
 const DAYS = [["mo", "Mo"], ["tu", "Tu"], ["we", "We"], ["th", "Th"], ["fr", "Fr"]];
 
 class UiDemo extends LitElement {
-  static properties = { way: { state: true }, size: { state: true }, on: { state: true }, name: { state: true }, days: { state: true }, asking: { state: true }, place: { state: true }, beside: { state: true }, person: { state: true }, said: { state: true }, chosen: { state: true }, count: { state: true }, share: { state: true }, talk: { state: true }, typed: { state: true }, dropped: { state: true }, time: { state: true }, note: { state: true }, day: { state: true }, moment: { state: true }, wrong: { state: true } };
+  static properties = { column: { state: true }, way: { state: true }, size: { state: true }, on: { state: true }, name: { state: true }, days: { state: true }, asking: { state: true }, place: { state: true }, beside: { state: true }, person: { state: true }, said: { state: true }, chosen: { state: true }, count: { state: true }, share: { state: true }, talk: { state: true }, typed: { state: true }, dropped: { state: true }, time: { state: true }, note: { state: true }, day: { state: true }, moment: { state: true }, wrong: { state: true } };
   static styles = [tokens, css`
     :host { display: block; min-height: 100vh; padding: 32px 16px; background: var(--ui-ground); font: var(--ui-size)/1.3 var(--ui-font); color: var(--ui-ink); }
     main { max-width: 620px; margin: 0 auto; display: grid; gap: 24px; }
@@ -26,7 +26,7 @@ class UiDemo extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { way: "auto", size: 40, on: true, name: "Workspace", days: ["mo", "tu"], asking: false, place: "people", beside: false, person: "", said: "", chosen: "", count: 5, share: 0.4,
+    Object.assign(this, { way: "auto", size: 40, on: true, name: "Workspace", days: ["mo", "tu"], asking: false, place: "people", beside: false, person: "", said: "", chosen: "", count: 5, share: 0.4, column: "",
       talk: [["in", "Hello, are you open on Saturday?"], ["out", "Yes, from 9 to 14.", "Agent"]], typed: "", dropped: "", day: "2026-12-08", moment: "2026-12-08T14:30", wrong: "", time: "09:30", note: "Called about the offer, see [[Meyer Bau]]." });
     install();  // ⌘K, Ctrl+K or / opens it, as on every page of the host
   }
@@ -115,6 +115,14 @@ class UiDemo extends LitElement {
         <ui-table sortable label="Offers" .columns=${[{ label: "Offer" }, { label: "Provider" }, { label: "Price per kWp", num: true }, { label: "Warranty", num: true }]}
           .rows=${[["Solar basic", "Meyer Bau", { show: "1.290 €", by: 1290 }, { show: "10 years", by: 10 }], ["Roof plus", "Brandt Elektro", { show: "1.140 €", by: 1140 }, { show: "25 years", by: 25 }],
             ["Sun 12", "Vogel & Söhne", { show: "1.420 €", by: 1420 }, { show: "15 years", by: 15 }]]}></ui-table></ui-group>
+      <ui-card heading="Drawings" detail="A ring, columns of what things are made of, the days something happened, and a bar.">
+        <div style="display: flex; align-items: center; gap: 16px"><ui-ring value="3" total="4" label="3 of 4 saved"></ui-ring><ui-ring kind="warn" value="1" total="4" style="--ui-ring: 64px"></ui-ring>
+          <div style="flex: 1; display: grid; gap: 8px"><ui-meter value="0.8" series="1"></ui-meter><ui-meter value="0.35" series="2"></ui-meter><ui-meter value="0.1"></ui-meter></div></div>
+        <ui-columns label="Sales" .series=${[{ name: "shop", title: "Shop" }, { name: "fair", title: "Fair" }, { name: "rest", title: "Others", rest: true }]} .value=${this.column}
+          .columns=${[["Mon", 12, 4, 1], ["Tue", 18, 0, 2], ["Wed", 9, 7, 0], ["Thu", 22, 5, 3], ["Fri", 15, 9, 1]].map(([label, shop, fair, rest]) => ({ id: label, label, title: label, values: { shop, fair, rest } }))}
+          @change=${(event) => { this.column = event.target.value; }}></ui-columns>
+        <ui-days style="max-width: 240px" weeks="10" none="None" more="3 or more a day" empty="nothing" label="The days of the last 10 weeks"
+          .dates=${[0, 0, 1, 3, 3, 3, 8, 9, 15, 22, 23, 40].map((ago) => new Date(Date.now() - ago * 86_400_000))}></ui-days></ui-card>
       <ui-group heading="Dropped files"><ui-drop label="Drop to add" @files=${(event) => { this.dropped = event.target.files.map((file) => file.name).join(", "); }}>
         ${this.dropped || "Drag files from the desktop here."}</ui-drop></ui-group>
       <ui-toast text=${this.said} @close=${() => { this.said = ""; }}></ui-toast>
