@@ -113,6 +113,9 @@ const GERMAN = {
   "For that an assistant must be signed in.": "Dafür muss ein Assistent angemeldet sein.", "Write it myself": "Selbst schreiben",
   "Every app and the assistant read this before they work.": "Alle Apps und der Assistent lesen das, bevor sie arbeiten.", "Let the assistant ask": "Den Assistenten fragen lassen",
   "To the dashboard": "Zum Dashboard", "Begin the talk": "Gespräch beginnen",
+  "Open": "Öffnen", "Get": "Laden", "Soon": "Bald", "Search apps": "Apps suchen", "Nothing found.": "Nichts gefunden.", "Adding …": "Wird hinzugefügt …",
+  "Apps for your workspace, made by efex. Each brings its own pages and its own agent.": "Apps für deinen Arbeitsbereich, von efex gemacht. Jede bringt ihre eigenen Seiten und ihren eigenen Agenten mit.",
+  "Customers": "Kunden", "Organisation": "Organisation", "Marketing": "Marketing", "Research": "Recherche",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

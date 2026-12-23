@@ -184,6 +184,31 @@
         "--git={address}",
         "--json"
       ]
+    },
+    {
+      "get": "store",
+      "run": [
+        "view",
+        "store"
+      ]
+    },
+    {
+      "post": "store/look",
+      "admin": true,
+      "run": [
+        "store-add",
+        "{name}",
+        "--look"
+      ]
+    },
+    {
+      "post": "store/add",
+      "admin": true,
+      "run": [
+        "store-add",
+        "{name}",
+        "--json"
+      ]
     }
   ],
   "files": {

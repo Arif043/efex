@@ -15,7 +15,7 @@ import "./call.js";
 import { TOKENS, worded } from "./chat-look.js";
 import { AGENT, away, dock, dockMode, keptDock, mark, startable } from "./dock.js";
 import "./files.js";
-import { AUTOMATIONS, FILES, INBOX, NOTES, RECORD, SETTINGS, USERS, VAULT } from "./home.js";
+import { AUTOMATIONS, FILES, INBOX, NOTES, RECORD, SETTINGS, STORE, USERS, VAULT } from "./home.js";
 import { rise } from "./home-motion.js";
 import "./inbox.js";
 import { ownMenu } from "./lead.js";
@@ -23,6 +23,7 @@ import { lens } from "./lens.js";
 import { Look } from "./look.js";
 import "./record.js";
 import "./settings.js";
+import "./store.js";
 import { SETUP } from "./setup.js";
 import { smooth } from "./smooth.js";
 import { grown, slide, under } from "./slide.js";
@@ -39,7 +40,7 @@ smooth();  // the wheel glides everywhere in the workspace, its apps too (smooth
 
 const STATE = { state: true };
 // The pages of the workspace itself, by their place in the address: the class of the section that shows each.
-const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [AUTOMATIONS.name]: "automations", [USERS.name]: "users", [FILES.name]: "files", [VAULT.name]: "vault", [RECORD.name]: "record", [SETTINGS.name]: "settings", [SETUP.name]: "setup" };
+const OWN = { [AGENT]: "agent", [INBOX.name]: "inbox", [AUTOMATIONS.name]: "automations", [USERS.name]: "users", [FILES.name]: "files", [STORE.name]: "store", [VAULT.name]: "vault", [RECORD.name]: "record", [SETTINGS.name]: "settings", [SETUP.name]: "setup" };
 
 export class EfexApp extends LitElement {
   static styles = [tokens, styles, iconStyles, dockStyles, wallPicture, wallStyles];
@@ -183,6 +184,7 @@ export class EfexApp extends LitElement {
       <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<efex-settings .host=${host} .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
         .dockMode=${this.dockMode} @installed=${() => this.load().catch(() => {})} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></efex-settings>` : nothing}</section>
       <section class="page users" ?hidden=${at !== "users"}><efex-users .host=${host} ?active=${at === "users"}></efex-users></section>
+      <section class="page store" ?hidden=${at !== "store"}><efex-store .host=${host} .apps=${data?.apps || []} ?active=${at === "store"} @installed=${() => this.load().catch(() => {})}></efex-store></section>
       <section class="page vault" ?hidden=${at !== "vault"}><efex-vault .host=${host} .run=${run} ?active=${at === "vault"}></efex-vault></section>
       <section class="page record" ?hidden=${at !== "record"}><efex-record .host=${host} .changed=${desk} ?active=${at === "record"}></efex-record></section>
       <section class="page files" ?hidden=${at !== "files"}>${data ? html`<efex-files .host=${host} .apps=${data.apps} .path=${this.path}></efex-files>` : nothing}</section>

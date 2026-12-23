@@ -22,7 +22,7 @@ async function sent(server, base, path, file, body) {
 }
 
 // What the skill may do beyond showing its pages, one line each; nothing for what it does not bring.
-function brought(seen) {
+export function brought(seen) {
   const lines = [
     [seen.commands.length, "Commands its pages may run", seen.commands.join(", ")],
     [seen.webhooks.length, "Addresses anybody outside may call", seen.webhooks.join(", ")],

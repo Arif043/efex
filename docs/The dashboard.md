@@ -16,6 +16,10 @@ Part of: [[efex]]
 - [[The dashboard can be installed as an app on a phone]] — a web app on the home screen
 - [[The demo runs the dashboard against a server in memory]] — a folder of static files with a made-up café, for a page that shows efex
 
+## Apps
+
+- [[The Skillstore offers the apps efex provides]] — a catalog of apps, taken in with a press
+
 ## Keys
 
 - [[The vault keeps keys sealed and shows no value]] — keys of providers and tokens, by name only

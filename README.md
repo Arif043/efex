@@ -59,8 +59,8 @@ efex --root ~/workspace link
 
 Start the dashboard again, or run `service install` again if it runs as a service.
 
-efex brings its own pages: the assistant, the inbox, the context with notes and files, automations, the vault,
-the accounts and the record. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
+efex brings its own pages: the assistant, the inbox, the context with notes and files, automations, the Skillstore,
+the vault, the accounts and the record. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
 `app.json` that says what the app shows and which commands its pages may run. Take one in with
 `efex --root ~/workspace add <folder, .zip or Git address>`; how to write one stands in
 [host/README.md](host/README.md). To keep the dashboard running in the background, use `service install`.
@@ -148,6 +148,7 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | A second app of the same skill | `clone <name> --title … --purpose … [--original-purpose …] [--setup '{…}']` |
 | What an app is called and what it is for | `describe <name> [--title …] [--purpose …]` |
 | Unhook an app (its data stays) | `remove <name>` |
+| The Skillstore: the apps efex offers | `store`, `store-add <name>` |
 | Write again what efex keeps in a root | `link` |
 | Keep the dashboard running, or serve it until the command ends | `service install [--port 8400]`, `service status`, `service remove`; `web [--port 8400] [--open]` |
 | Who may sign in | `users add <name> [--admin]`, `users list`, `users remove <name>` |

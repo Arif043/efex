@@ -6,6 +6,8 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **A Skillstore.** A new tile lists the apps efex offers; an administrator sees what an app brings and takes it in
+  with a press. From a terminal: `store` and `store-add <name>`. The catalog comes with efex for now.
 - **The assistant asks about your business.** The setup no longer has a form with fixed questions: the assistant leads
   a talk, asks what fits your business and writes it down. You can still write it yourself, under Settings too.
 - The setup shows each assistant with its logo and whether it is installed and signed in; the command to sign in can be

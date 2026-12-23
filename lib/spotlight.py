@@ -13,7 +13,7 @@ MOST_NOTES = 8
 # The workspace's own pages: place in the address, picture, title in English and German (as on their tiles).
 OWN = [("_notes/", "knowledge", "Context", "Kontext"), ("_inbox", "inbox", "Inbox", "Eingang"),
        ("_automations", "automations", "Automation", "Automatisierung"), ("_files", "files", "Files", "Dateien"),
-       ("_vault", "vault", "Vault", "Tresor"), ("_record", "record", "Record", "Protokoll"),
+       ("_store", "store", "Skillstore", "Skillstore"), ("_vault", "vault", "Vault", "Tresor"), ("_record", "record", "Record", "Protokoll"),
        ("_users", "users", "Users", "Benutzer"), ("_settings", "settings", "Settings", "Einstellungen")]
 
 

@@ -1,0 +1,121 @@
+{
+  "apps": [
+    {
+      "name": "crm",
+      "title": "CRM",
+      "description": {
+        "en": "Customer records with a journal, reminders with a due day, deals in a pipeline and documents.",
+        "de": "Kundenakten mit Verlauf, Wiedervorlagen mit Datum, Deals in einer Pipeline und Dokumenten."
+      },
+      "category": "Customers",
+      "icon": "customers",
+      "colour": "#0a84ff",
+      "source": "https://github.com/Arif043/crm-skill.git"
+    },
+    {
+      "name": "kommunikation",
+      "title": { "en": "Communication", "de": "Kommunikation" },
+      "description": {
+        "en": "Messages of customers from Telegram and WhatsApp in one inbox; an agent drafts or sends the answers.",
+        "de": "Nachrichten von Kunden aus Telegram und WhatsApp in einem Eingang; ein Agent entwirft oder sendet die Antworten."
+      },
+      "category": "Customers",
+      "icon": "messages",
+      "colour": "#34a853",
+      "source": "https://github.com/Arif043/kommunikation-skill.git"
+    },
+    {
+      "name": "instagram",
+      "title": "Instagram",
+      "description": {
+        "en": "Direct messages of one Instagram account: an agent reads them in the browser and drafts or sends the answers.",
+        "de": "Direktnachrichten eines Instagram-Kontos: Ein Agent liest sie im Browser und entwirft oder sendet die Antworten."
+      },
+      "category": "Customers",
+      "icon": "instagram",
+      "colour": "#ff375f",
+      "source": "https://github.com/Arif043/instagram-skill.git"
+    },
+    {
+      "name": "kanban",
+      "title": "Kanban",
+      "description": {
+        "en": "A board of cards in columns. Its agent works on the cards it is given and hands the result back for review.",
+        "de": "Ein Board mit Karten in Spalten. Sein Agent bearbeitet die Karten, die er bekommt, und gibt das Ergebnis zur Prüfung zurück."
+      },
+      "category": "Organisation",
+      "icon": "board",
+      "colour": "#5e5ce6",
+      "source": "https://github.com/Arif043/kanban-skill.git"
+    },
+    {
+      "name": "documents",
+      "title": { "en": "Documents", "de": "Dokumente" },
+      "description": {
+        "en": "A library of invoices, contracts and letters that its agent sorts into categories by itself.",
+        "de": "Eine Ablage für Rechnungen, Verträge und Briefe, die ihr Agent selbst in Kategorien sortiert."
+      },
+      "category": "Organisation",
+      "icon": "folder",
+      "colour": "#ff9f0a",
+      "source": "https://github.com/Arif043/documents-skill.git"
+    },
+    {
+      "name": "vizyon-blog",
+      "title": "Blog",
+      "description": {
+        "en": "Blog posts for a website run by Vizyon CMS: written as drafts, read by a person and published on their word.",
+        "de": "Blogbeiträge für eine Website mit Vizyon CMS: als Entwurf geschrieben, von einem Menschen gelesen und auf sein Wort veröffentlicht."
+      },
+      "category": "Marketing",
+      "icon": "file",
+      "colour": "#30a8c7",
+      "source": "https://github.com/Arif043/vizyon-blog-skill.git"
+    },
+    {
+      "name": "suchfragen",
+      "title": { "en": "Search questions", "de": "Suchfragen" },
+      "description": {
+        "en": "What people ask about a keyword, read from the autocomplete of Google, YouTube, Bing and Amazon.",
+        "de": "Was Menschen zu einem Suchbegriff fragen, gelesen aus der Autovervollständigung von Google, YouTube, Bing und Amazon."
+      },
+      "category": "Marketing",
+      "icon": "list",
+      "colour": "#af52de",
+      "source": "https://github.com/Arif043/suchfragen.git"
+    },
+    {
+      "name": "marketing",
+      "title": "Marketing",
+      "description": {
+        "en": "A marketing engineer for one product: finds threads in forums where it truly helps and writes an open, honest answer.",
+        "de": "Ein Marketing-Ingenieur für ein Produkt: findet Threads in Foren, in denen es wirklich hilft, und schreibt eine offene, ehrliche Antwort."
+      },
+      "category": "Marketing",
+      "colour": "#f97316",
+      "source": ""
+    },
+    {
+      "name": "recherche",
+      "title": { "en": "Research", "de": "Recherche" },
+      "description": {
+        "en": "Researches a topic into a checked report with sources: goal, questions, strategy and runs per topic.",
+        "de": "Recherchiert ein Thema zu einem geprüften Bericht mit Belegen: Ziel, Leitfragen, Strategie und Läufe je Thema."
+      },
+      "category": "Research",
+      "colour": "#34a853",
+      "source": "https://github.com/Arif043/recherche.git"
+    },
+    {
+      "name": "app-trends",
+      "title": { "en": "App trends", "de": "App-Trends" },
+      "description": {
+        "en": "Finds trends for app ideas in the App Store charts, reviews, Product Hunt and Show HN and scores them.",
+        "de": "Findet Trends für App-Ideen in den App-Store-Charts, Bewertungen, Product Hunt und Show HN und bewertet sie."
+      },
+      "category": "Research",
+      "colour": "#ff375f",
+      "source": ""
+    }
+  ]
+}
