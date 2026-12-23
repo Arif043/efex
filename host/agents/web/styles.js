@@ -116,7 +116,21 @@ ${logoStyles}
 .md > :last-child { margin-bottom: 0; }
 .md > :first-child { margin-top: 0; }
 .md ul, .md ol { margin: 0 0 0.6em; padding-left: 1.3em; }
-.md h1, .md h2, .md h3 { margin: 0.9em 0 0.3em; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.md li > ul, .md li > ol { margin-bottom: 0; }
+.md h2, .md h3, .md h4 { margin: 0.9em 0 0.3em; font-size: 1rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.md h2 { font-size: 1.2rem; }
+.md h3 { font-size: 1.08rem; }
+.md a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.md blockquote { margin: 0 0 0.6em; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.md hr { border: 0; border-top: 0.5px solid var(--line); margin: 0.9em 0; }
+.md .table { overflow-x: auto; margin: 0 0 0.6em; }
+.md table { border-collapse: collapse; font-size: 0.92em; }
+.md th, .md td { text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-bottom: 0.5px solid var(--line); }
+.md th { font-weight: 600; white-space: nowrap; }
+.md tr > :last-child { padding-right: 0; }
+.md tbody tr:last-child td { border-bottom: 0; }
+.md .right { text-align: right; }
+.md .center { text-align: center; }
 .md code { background: var(--sunk); padding: 1px 5px; border-radius: 5px; }
 .md pre code { background: none; padding: 0; }
 .tool { font: 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); background: var(--sunk); border-radius: 8px; padding: 5px 9px; margin: 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
