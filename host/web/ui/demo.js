@@ -146,6 +146,8 @@ class UiDemo extends LitElement {
           <aside slot="aside">What stands beside the page.</aside></ui-split></div></ui-group>
       <ui-group heading="Icons"><div class="icons">${Object.keys(ICONS).map((name) => html`<ui-icon name=${name} title=${name}></ui-icon>`)}</div></ui-group>
       <ui-card heading="A card" meta="10:42">What stands on its own, with what can be done about it.<ui-button slot="actions">No</ui-button><ui-button slot="actions" kind="filled">Allow</ui-button></ui-card>
+      <ui-card heading="Long words" detail="Cut after their first lines until they are asked for."><ui-more lines="3" more="Show more" less="Show less">
+        <p style="margin: 0; white-space: pre-wrap">${"You are the assistant of the café and write the plan of the week every Monday. Read the shifts, check that each one is taken, and name who stands in where somebody is missing. ".repeat(5)}</p></ui-more></ui-card>
       <ui-note>Kept.</ui-note><ui-note kind="bad">That did not work.</ui-note>
       <ui-empty heading="Nothing waits." text="What a place says while nothing is in it."></ui-empty>
       <ui-sheet heading="A sheet" ?open=${this.asking} @close=${() => { this.asking = false; }}>

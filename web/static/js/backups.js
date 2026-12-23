@@ -7,8 +7,9 @@
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { amount, columnsOf, seriesOf, titled } from "./backup-charts.js";
-import { OWN, daysBetween, partsOf, series, standing } from "./backup-figures.js";
+import { OWN, partsOf, series, standing } from "./backup-figures.js";
 import { icon } from "./icons.js";
+import { when } from "./moments.js";
 import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
@@ -16,18 +17,10 @@ import { sure } from "../ui/ask.js";
 import { calendar } from "../ui/figures.js";
 
 const moment = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
-const clock = new Intl.DateTimeFormat(language, { timeStyle: "short" });
 const ago = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
 const COLUMNS = 14, WEEKS = 14;  // how far back the drawings look
 const LISTED = 5;  // backups in the list till all of them are asked for
 const act = (text, run, kind = "", busy = false) => html`<ui-button kind=${kind || nothing} ?disabled=${busy} @click=${run}>${t(text)}</ui-button>`;
-const capital = (word) => word.charAt(0).toLocaleUpperCase(language) + word.slice(1);
-
-// A moment as one says it: "Today, 10:15", and by its date once it is longer ago than a day.
-function when(made, now = new Date()) {
-  const date = new Date(made), past = daysBetween(date, now);
-  return past === 0 || past === 1 ? `${capital(ago.format(-past, "day"))}, ${clock.format(date)}` : moment.format(date);
-}
 
 const own = css`
   :host { max-width: 880px; gap: 16px; --ui-box: 18px; }

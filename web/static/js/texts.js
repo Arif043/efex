@@ -127,6 +127,13 @@ const GERMAN = {
   "Open": "Öffnen", "Get": "Laden", "Soon": "Bald", "Search apps": "Apps suchen", "Nothing found.": "Nichts gefunden.", "Adding …": "Wird hinzugefügt …",
   "Discover": "Entdecken", "Categories": "Kategorien", "Featured": "Empfohlen", "All apps": "Alle Apps", "Results": "Ergebnisse",
   "Customers": "Kunden", "Organisation": "Organisation", "Marketing": "Marketing", "Research": "Recherche",
+  "Last runs": "Letzte Läufe", "Not done": "Nicht erledigt", "Show all {n}": "Alle {n} zeigen", "Show more": "Mehr anzeigen", "Show less": "Weniger anzeigen", "Show": "Anzeigen",
+  "Took": "Dauer", "No answer.": "Keine Antwort.", "The agent is still at work.": "Der Agent arbeitet noch.", "No runs yet": "Noch keine Läufe", "Nothing ran yet.": "Noch nichts gelaufen.",
+  "A run shows here as soon as an automation started.": "Ein Lauf erscheint hier, sobald eine Automatisierung gestartet ist.", "All done": "Alles erledigt", "Everything runs.": "Alles läuft.",
+  "One automation needs a look.": "Eine Automatisierung braucht einen Blick.", "{n} automations need a look.": "{n} Automatisierungen brauchen einen Blick.", "Not done the last time": "Zuletzt nicht erledigt",
+  "1 automation": "1 Automatisierung", "{n} automations": "{n} Automatisierungen", "{n} paused": "{n} pausiert", "Last run": "Letzter Lauf", "Running now": "Läuft gerade",
+  "{n} of the last {all} runs done": "{n} der letzten {all} Läufe erledigt", "Done the last time.": "Zuletzt erledigt.", "Not done the last time.": "Zuletzt nicht erledigt.",
+  "Failed the last time.": "Zuletzt fehlgeschlagen.", "Stopped the last time.": "Zuletzt abgebrochen.", "Paused": "Pausiert", "{n} characters": "{n} Zeichen", "Remove automation": "Automatisierung entfernen",
   "mo": "Mo", "tu": "Di", "we": "Mi", "th": "Do", "fr": "Fr", "sa": "Sa", "su": "So",
 };
 const german = (navigator.language || "en").toLowerCase().startsWith("de");

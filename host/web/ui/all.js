@@ -21,6 +21,7 @@ import "./input.js";
 import "./listdetail.js";
 import "./menu.js";
 import "./messages.js";
+import "./more.js";
 import "./page.js";
 import "./placeholder.js";
 import "./progress.js";

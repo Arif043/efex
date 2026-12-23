@@ -220,6 +220,7 @@ static styles = [tokens, css`:host { --ui-accent: #6b4ee6; --ui-fill: #6b4ee6; }
 | `<ui-fold label detail meta open>` | a row that opens to show what belongs to it, a step further in; the slot `actions` takes what can be done with it | `toggle` |
 | `<ui-sheet heading open wide>` | something to settle over the page; its buttons go into the slots `start` and `end` | `close` |
 | `<ui-card heading detail meta>` | one thing on its own, with what can be done about it in the slot `actions`; `detail` a small line under the title; without a title the box alone; `--ui-gap` the room between its parts | |
+| `<ui-more lines more less open>` | words that may be long (a prompt, an answer), cut after their first `lines` (6) and fading out there; a button with the words of `more` and `less` shows all and cuts again; what is only a little longer shows whole, without a button | `toggle` |
 | `<ui-tag kind>` | a word that marks something (`accent`, `warn`, `bad`) | |
 | `<ui-note kind>` · `<ui-empty heading text>` | a line that says what happened (`bad`: what went wrong) · what a place says while it is empty | |
 | `<ui-split aside-open aside-main>` | the frame of an app: the slot `sidebar`, the page, the slot `aside` (e.g. the chat); `aside-open` shows the aside beside the page, `aside-main` puts it in the middle with the page as a rail beside it. Up to 1100px wide the aside lies over the page, up to 720px the sidebar is the tab bar | |

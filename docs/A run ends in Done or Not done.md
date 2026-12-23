@@ -23,6 +23,7 @@ failed or was not done is put into the inbox. The record also notes that a run b
 ## See also
 
 - [[A run does its task and arranges nothing]] — what the agent is told before the task
+- [[The page of the automations stays short however much ran]] — how the dashboard shows the runs
 - [[The inbox is where a person stays in the loop]] — where held and failed runs appear
 - [[The host notes what nobody else sees in the record]] — runs in the record
 

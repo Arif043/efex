@@ -8,6 +8,11 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 - **A Skill Store.** A new tile shows the apps efex offers, all side by side or by category; an administrator sees what an app brings and takes it in
   with a press. From a terminal: `store` and `store-add <name>`. The catalog comes with efex for now.
+- **Automations at a glance.** The page of the automations says at the top how they stand, with a ring of how many of the last runs did
+  their task. Only a run that was not done, failed or is at work is marked; the list shows a few runs till all are asked for, or only
+  those that were not done. A long prompt and a long answer show their first lines, the rest on a press, so the history of an
+  automation stands on the first screen. "Remove automation" moved to the foot of the page.
+- **Long words in the design system.** `<ui-more>` cuts words that may be long after their first lines and shows the rest on a press.
 - **Drawings in the design system.** `<ui-ring>`, `<ui-meter>`, `<ui-columns>` and `<ui-days>` draw numbers for every app:
   how many of a whole, one share, what things are made of, the days something happened. `<ui-card>` takes a line under
   its title (`detail`) and is the box alone without a title.
