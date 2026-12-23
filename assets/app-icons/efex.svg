@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- The icon of the workspace itself, in the style of PROMPTS.md: full square, white motif, light from above.
-       Motif: the grid of apps, its fourth tile a four-pointed sparkle. Rendered to web/static/img/app-*.png. -->
-  <defs>
-    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B86FF"/><stop offset="1" stop-color="#2A2FA6"/></linearGradient>
-    <radialGradient id="light" cx="0.5" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity="0.28"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="motif" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9ECFF"/></linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#10135a" flood-opacity="0.32"/></filter>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#ground)"/>
-  <rect width="1024" height="1024" fill="url(#light)"/>
-  <g fill="url(#motif)" filter="url(#shadow)">
-    <rect x="232" y="232" width="250" height="250" rx="62"/>
-    <rect x="542" y="232" width="250" height="250" rx="62"/>
-    <rect x="232" y="542" width="250" height="250" rx="62"/>
-    <path d="M667 532 C683 620 714 651 802 667 C714 683 683 714 667 802 C651 714 620 683 532 667 C620 651 651 620 667 532 Z"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="ground" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7B86FF"/><stop offset="1" stop-color="#2A2FA6"/></linearGradient><radialGradient id="light" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="motif" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9ECFF"/></linearGradient><filter id="shadow" width="140%" height="150%" x="-20%" y="-20%"><feDropShadow dx="0" dy="18" flood-color="#10135a" flood-opacity=".32" stdDeviation="16"/></filter></defs><rect width="1024" height="1024" fill="url(#ground)"/><rect width="1024" height="1024" fill="url(#light)"/><g fill="url(#motif)" filter="url(#shadow)"><rect width="250" height="250" x="232" y="232" rx="62"/><rect width="250" height="250" x="542" y="232" rx="62"/><rect width="250" height="250" x="232" y="542" rx="62"/><path d="M667 532 C683 620 714 651 802 667 C714 683 683 714 667 802 C651 714 620 683 532 667 C620 651 651 620 667 532 Z"/></g></svg>
