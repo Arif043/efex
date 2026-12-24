@@ -1,5 +1,16 @@
 // The words of the context app in Turkish (kit/language.js): the English text of the code, and how it reads in Turkish.
 export const templates = {
+  "What connects to ": "Şununla hangi bağlantılar var: ",
+  "Check for conflicting statements about ": "Şu konudaki çelişkileri kontrol et: ",
+  "What do we still need to decide about ": "Şu konuda daha neleri kararlaştırmalıyız: ",
+  "Suggest how to tidy up the notes without changing them.": "Notları değiştirmeden nasıl düzenleyebileceğimizi öner.",
+  "Check": "Denetle",
+  "Filter issues": "Sorunları filtrele",
+  "Duplicate titles": "Yinelenen başlıklar",
+  "Missing link targets": "Eksik bağlantı hedefleri",
+  "Unlinked notes": "Bağlantısız notlar",
+  "Long notes": "Uzun notlar",
+  "No note issues found.": "Notlarda sorun bulunamadı.",
   "Chat with the agent": "Ajanla sohbet", "About": "Konu", "Message to the agent, e.g. something to note": "Ajana mesaj, örn. not edilecek bir şey",
   "What should the context know?": "Bağlam neyi bilmeli?",
   "Ask what is known, or say what to write down. The agent keeps the rules of the Zettelkasten.": "Neyin bilindiğini sor ya da neyin not edileceğini söyle. Ajan Zettelkasten kurallarına uyar.",

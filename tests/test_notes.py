@@ -129,10 +129,33 @@ class TestLinks(NotesBase):
         self.assertIn("is there 2 times", out)
         self.assertIn("Allein", self.run_cli("note-list", "--alone")[1])
 
+    def test_sidebar_issues_follow_edits_and_match_the_check(self):
+        number = self.note("Entwurf", "[[Plan#Start|Details]]\n" + "Zeile\n" * 200)
+        issues = self.view("notes")["issues"]
+        self.assertEqual(len(issues), len(self.open_notes()))
+        self.assertEqual([i for i in issues if i.get("id") == number], [
+            {"id": number, "title": "Entwurf", "kind": "missing", "target": "Plan"},
+            {"id": number, "title": "Entwurf", "kind": "alone"},
+            {"id": number, "title": "Entwurf", "kind": "long", "lines": 201, "limit": 200},
+        ])
+        self.run_cli("note-write", number, "--text", "[[Mahnwesen]]\n" + "Zeile\n" * 199)
+        self.assertFalse(any(i.get("id") == number for i in self.view("notes")["issues"]))
+
+    def test_ambiguous_titles_show_paths_without_an_edit_link(self):
+        self.note("Plan", "[[Mahnwesen]]")
+        (self.base / "Archiv").mkdir()
+        (self.base / "Archiv" / "plan.md").write_text("[[Alt]]")
+        issues = [i for i in self.view("notes")["issues"] if i["title"].lower() == "plan"]
+        self.assertEqual(issues, [
+            {"title": "Plan", "kind": "duplicate", "paths": ["Plan.md", "Archiv/plan.md"]},
+            {"title": "plan", "folder": "Archiv", "kind": "missing", "target": "Alt"},
+        ])
+
     def test_one_note_alone_is_no_fault(self):
         self.run_cli("note-remove", self.detail)
         self.run_cli("note-write", self.overview, "--text", "Nur diese eine.")
         self.assertEqual(self.open_notes(), [])
+        self.assertEqual(self.view("notes")["issues"], [])
 
 
 class TestFolders(NotesBase):

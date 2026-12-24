@@ -17,8 +17,8 @@ substance, split or merged. Not needed for a sentence the user dictated word for
 2. `efex.py note-review "<title>" ["<title>" …]` with every note written or changed prints the review package.
 3. Start the reviewer: the agent `knowledge-reviewer` in Claude Code, `knowledge_reviewer` in Codex. It gets only the
    lines `Note:`, `Check:`, `Search:`, `Rules:`, `Example:` of the package, the user's words or the source verbatim,
-   and the list of what was written. Nothing from the conversation. Where no subagent can be started, the writer
-   goes through the reviewer's seven points itself and reports a self-review, never `approve`.
+   and the list of what was written, including the original text for substantive edits and the agreed brief for a batch. Nothing from the conversation. Where no subagent can be started, the writer
+   runs `note-review --self` with the changed titles, goes through the reviewer's seven points itself and reports a self-review, never `approve`.
 
 **The verdict.**
 

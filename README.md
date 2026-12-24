@@ -165,6 +165,7 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | The vault (no command shows a value) | `vault`, `vault-set <name>`, `vault-remove <name>` |
 | Which efex this is and whether a newer one is out | `--version`, `updates` |
 | Backups of the apps' data and the workspace's own | `backup [app]`, `backups`, `backup-restore <id> [app]`, `backup-restore <id> --workspace`, `backup-remove <id>` |
+| [Finding connections and checking notes](docs/The%20context%20agent%20compares%20evidence%20before%20editing.md) | `note-similar`, `note-related`, `note-duplicates`, `note-health`, `note-sources`, `note-impact`, `note-audit`, `note-check`, `note-rule` |
 | The notes of the context | `note-search`, `note-list`, `note-show`, `note-resolve`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `note-history`, `note-restore`, `folder-add`, `folder-rename`, `folder-remove` |
 | The files of the context | `file-list [--text …]`, `file-add --from <path> [--folder …] [--name …]`, `file-move`, `file-remove`, `file-path` |
 

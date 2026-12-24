@@ -47,7 +47,10 @@ span[slot="lead"] { display: flex; color: var(--link); }
 .side h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
 .adding { display: grid; gap: 8px; padding-bottom: 12px; }
 .adding div { display: flex; justify-content: flex-end; gap: 6px; }
-.side .search { display: flex; margin-bottom: 12px; }
+.side .search { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.search ui-input { flex: 1; min-width: 0; }
+.scroll ui-group + ui-group { margin-top: 16px; }
+.paths { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; color: var(--muted); }
 .adding ui-input, .adding ui-select { display: flex; }
 .scroll { overflow-y: auto; flex: 1; padding-bottom: 16px; }
 

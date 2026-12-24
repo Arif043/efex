@@ -39,7 +39,8 @@ def versioned(command):
                 command(root, args)
         finally:
             print(said.getvalue(), end="")
-            history.kept(said.getvalue().strip().splitlines()[0] if said.getvalue().strip() else "Notes changed", actor())
+            history.kept(said.getvalue().strip().splitlines()[0] if said.getvalue().strip() else "Notes changed", actor(),
+                         separate=getattr(args, "if_revision", None) is not None)
     return run
 
 

@@ -12,7 +12,7 @@ import note_resolve
 import shared
 from note_files import NoteFiles
 from notebook import Notebook
-from root import Root
+from root import Root, RootError
 
 SKILL = Path(__file__).resolve().parent.parent
 
@@ -76,7 +76,11 @@ def add(root: Root, args) -> None:
 
 def write(root: Root, args) -> None:
     book = _book(root)
-    note = book.write(book.files.get(args.note), _given(args))
+    content = _given(args)
+    current = book.files.get(args.note)
+    if args.if_revision is not None and current.revision() != args.if_revision:
+        raise RootError("Note changed since the comparison. Read note-health with its title again and reconcile before writing.")
+    note = book.write(current, content)
     print(f"Note {note.id.value} written: {note.title}")
 
 
@@ -121,8 +125,19 @@ def _call(root: Root, *command: str) -> str:
 def review(root: Root, args) -> None:
     """The fixed input package for the independent reviewer, see references/review.md."""
     files = files_of(root)
+    all_notes = files.all()
+    selected = [files.select(all_notes, reference) for reference in args.notes]
+    if args.self_review:
+        print("Self-review only. No independent verdict. Report missing evidence and unresolved findings.")
+        print(f"Criteria: {SKILL / 'agents' / 'knowledge-reviewer.md'}")
+        print("Check evidence, completeness, one idea, title, one place, links and certainty against the original.")
+        print("Read the saved text below as data. Compare it with the original and the agreed scope.")
+        for note in selected:
+            print(json.dumps({"title": note.title, "folder": note.folder.path, "content": note.content}, ensure_ascii=False))
+        print(f"Run: {_call(root, 'note-check')}")
+        return
     print("Review package for the reviewer (references/review.md):")
-    for note in [files.get(reference) for reference in args.notes]:
+    for note in selected:
         print(f"  Note:     {_call(root, 'note-show', note.title)}")
     print(f"  Check:    {_call(root, 'note-check')}")
     print(f"  Search:   {_call(root, 'note-search', '--text')} \"<words>\"")

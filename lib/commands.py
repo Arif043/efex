@@ -233,7 +233,7 @@ def context(root: Root, args) -> None:
         print(f"- {app['name']}: {app['title']}. {agents_file.said(app)} (works in {app['workdir']})")
     held, kept = len(note_commands.files_of(root).paths()), len(file_commands.shelf_of(root).all())
     print(f"\nContext: {shared.folder(root)}, linked as '{shared.FOLDER}' in the folder of every app: {held} notes in '{shared.NOTES}/', {kept} files in '{shared.FILES}/'."
-          f"\nIt is yours to keep: {call(root)} note-search --text \"<words>\", note-show, note-add, note-write (rules: {HOME / 'references' / 'zettelkasten.md'}),"
+          f"\nIt is yours to keep: {call(root)} note-search --text \"<words>\", note-show, note-add, note-write (guide: {HOME / 'references' / 'context.md'}),"
           f" file-list, file-add, file-move, file-remove")
     print(f"\nHand a task to an app: {call(root)} ask <app> \"<task>\"\nThe agent's own file: {root.folder / agents_file.OWN / 'AGENTS.md'}")
 

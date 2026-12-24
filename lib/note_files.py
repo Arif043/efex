@@ -47,10 +47,16 @@ class NoteFiles:
 
     def get(self, reference: str) -> Note:
         """The note an exact title names, or an id."""
-        wanted, notes = " ".join(str(reference).split()), self.all()
+        return self.select(self.all(), reference)
+
+    @staticmethod
+    def select(notes: list[Note], reference: str) -> Note:
+        wanted = " ".join(str(reference).split())
         named = [note for note in notes if note.title.casefold() == wanted.casefold()] or [note for note in notes if note.id.value == wanted]
         if not named:
             raise RootError(f"No note {reference!r}")
+        if len(named) != 1:
+            raise RootError(f"Ambiguous note {reference!r}. Check paths with note-health first.")
         return named[0]
 
     def found(self, words: str, limit: int = 30) -> list[Note]:

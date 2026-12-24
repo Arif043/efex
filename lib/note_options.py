@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 
+import agents_file
+import note_audit
 import note_commands as notes
 import note_versions as past
 
@@ -11,6 +13,14 @@ LINES = 'the content line by line, for a call that must stay on one line: --line
 
 # command: (summary, example, function)
 GUIDE = {
+    "note-similar": ("up to 20 lexical matches with shared terms", 'note-similar --text "Zahlungsfrist Rechnung"', note_audit.report),
+    "note-related": ("direct links, shared neighbours and shared terms", 'note-related "Mahnwesen"', note_audit.report),
+    "note-duplicates": ("candidate pairs with overlapping body text", "note-duplicates", note_audit.report),
+    "note-health": ("workspace findings and optional pre-edit text, revision and references", 'note-health "Mahnwesen"', note_audit.report),
+    "note-sources": ("explicit source labels in one note or all notes", 'note-sources "Mahnwesen"', note_audit.report),
+    "note-impact": ("references affected by changing a note", 'note-impact "Mahnwesen"', note_audit.report),
+    "note-audit": ("health, duplicate candidates and optional snapshot comparison", 'note-audit --begin "Check payment terms"', note_audit.report),
+    "note-rule": ("keep a user-confirmed preference in the workspace", 'note-rule --text "Keep effective dates." --confirmed', agents_file.context_rule),
     "note-list": ("every note of the context with how it is linked", "note-list --alone", notes.listed),
     "note-show": ("one note with its links and what links to it", 'note-show "Rechnungen werden nach 14 Tagen gemahnt"', notes.show),
     "note-search": ("notes that hold all the words", 'note-search --text "Mahnung Frist"', notes.search),
@@ -58,6 +68,7 @@ def _add(p: argparse.ArgumentParser) -> None:
 
 def _write(p: argparse.ArgumentParser) -> None:
     _note(p)
+    p.add_argument("--if-revision", help="refuse to overwrite a changed note, using the revision from note-health <title>")
     _content(p)
 
 
@@ -77,6 +88,7 @@ def _restore(p: argparse.ArgumentParser) -> None:
 
 
 def _review(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--self", dest="self_review", action="store_true", help="no independent reviewer available: print the self-review checklist")
     p.add_argument("notes", nargs="+", help="exact titles of the notes written or changed in this run")
 
 
@@ -89,6 +101,30 @@ def _folder_rename(p: argparse.ArgumentParser) -> None:
     p.add_argument("--to", required=True, help='the new path, from the top down: "Books/Dunning"')
 
 
-OPTIONS = {"note-list": _list, "note-show": _note, "note-search": _search, "note-resolve": _content, "note-add": _add, "note-write": _write,
+def _audit(p: argparse.ArgumentParser) -> None:
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--begin", metavar="BRIEF", help="keep a baseline and the agreed brief in this workspace")
+    group.add_argument("--runs", action="store_true", help="find saved audit briefs and run ids after an interruption")
+    p.add_argument("--before", metavar="TITLE", help="with --since, recover the original text only if its revision matches")
+    group.add_argument("--since", metavar="RUN", help="compare with a baseline from --begin")
+    group.add_argument("--gate", action="store_true", help="stable structural findings for the host, exit 1 if any")
+
+
+def _rule(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--text", required=True, help="the rule as agreed with the user")
+    p.add_argument("--confirmed", required=True, action="store_true", help="the user explicitly confirmed this permanent rule")
+
+
+def _similar(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--text", required=True, help="words to compare with titles and bodies")
+
+
+def _optional_note(p: argparse.ArgumentParser) -> None:
+    p.add_argument("note", nargs="?", help="an exact title or id, omit for all notes")
+
+
+OPTIONS = {"note-audit": _audit, "note-rule": _rule, "note-health": _optional_note, "note-sources": _optional_note, "note-similar": _similar,
+           "note-related": _note, "note-impact": _note,
+           "note-list": _list, "note-show": _note, "note-search": _search, "note-resolve": _content, "note-add": _add, "note-write": _write,
            "note-rename": _rename, "note-move": _move, "note-remove": _note, "note-history": _note, "note-restore": _restore, "note-review": _review,
            "folder-add": _folder, "folder-rename": _folder_rename, "folder-remove": _folder}

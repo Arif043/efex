@@ -25,7 +25,7 @@ from .contract import HostError
 PASSED_ON = ("model", "effort", "maxTurns")  # further fields of the head, handed on as they are
 
 
-def _parsed(file: Path) -> tuple[str, dict]:
+def _parsed(file: Path, *, for_forms: bool = False) -> tuple[str, dict]:
     """Name and definition of the subagent a file describes."""
     text = file.read_text(encoding="utf-8")
     if not text.startswith("---\n") or "\n---\n" not in text[4:]:
@@ -36,6 +36,9 @@ def _parsed(file: Path) -> tuple[str, dict]:
         raise HostError(f"{file}: a subagent needs a name, a description and what it is told")
     tools = [tool.strip() for tool in fields.get("tools", "").split(",") if tool.strip()]
     more = {key: fields[key] for key in PASSED_ON if fields.get(key)}
+    # Only generated role files use this restriction. Keep the Claude API's tool list unchanged.
+    if for_forms and fields.get("sandbox") == "read-only":
+        more["sandbox"] = "read-only"
     return fields["name"], {"description": fields["description"], "prompt": prompt.strip(), **({"tools": tools} if tools else {}), **more}
 
 
@@ -47,7 +50,7 @@ def subagents(skill: Path, folder: str) -> dict:
 
 def forms(folder: Path) -> dict:
     """file -> text: what the kinds of agents need beside the subagents of the folder to read them."""
-    helpers = subagents(folder.parent, folder.name)
+    helpers = dict(_parsed(file, for_forms=True) for file in sorted(folder.glob("*.md")))
     return {file: text for kind in KINDS for file, text in kind.forms(folder, helpers).items()}
 
 

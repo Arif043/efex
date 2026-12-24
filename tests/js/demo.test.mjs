@@ -160,3 +160,16 @@ test("what an app's demo module does not take is refused, and an app without one
   const failing = withApp({ ran: () => { throw new Error("No card 9"); } });
   assert.equal((await (await failing.fetch(`${at}run`, { method: "POST", body: JSON.stringify({ command: "move", positional: ["9"] }) })).json()).error, "No card 9");
 });
+
+test("the context check follows broken and repaired links in the demo", async () => {
+  const demo = server();
+  assert.deepEqual((await got(demo, "notes")).issues, []);
+  await ran(demo, "note-write", ["a1"], {}, "[[Torte]]");
+  assert.deepEqual((await got(demo, "notes")).issues, [
+    { kind: "missing", id: "a1", title: "Café", target: "Torte" },
+    { kind: "alone", id: "a1", title: "Café" },
+    { kind: "alone", id: "b2", title: "Kuchen" },
+  ]);
+  await ran(demo, "note-write", ["a1"], {}, "[[Kuchen]]");
+  assert.deepEqual((await got(demo, "notes")).issues, []);
+});

@@ -88,7 +88,9 @@ class TestUsersOverHttp(unittest.TestCase):
         self.assertEqual(self.ben.call("/auth/users", {"name": "cara", "password": BEN})[0], 403)
         self.assertEqual(self.ben.call("/auth/users/anna/remove", {})[0], 403)
         self.assertEqual(self.ben.call("/auth/users/ben/role", {"admin": True})[0], 403)
-        self.assertEqual(testing.Caller(self.anna.port).call("/auth/users")[0], 401)
+        guest = testing.Caller(self.anna.port)
+        self.addCleanup(guest.close)
+        self.assertEqual(guest.call("/auth/users")[0], 401)
 
     def test_an_administrator_adds_an_account_that_can_sign_in(self):
         self.assertEqual(self.anna.call("/auth/users", {"name": "Cara", "password": BEN})[0], 200)

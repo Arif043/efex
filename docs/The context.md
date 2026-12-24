@@ -11,6 +11,7 @@ Part of: [[efex]]
 
 ## How notes are kept
 
+- [[The context agent compares evidence before editing]] — finding related claims, checking sources and comparing a batch
 - [[Every change of a note is kept as a Git version]] — the past of every note, and how to go back
 - [[An independent reviewer judges new and rewritten notes]] — the check after notes were written
 
@@ -28,3 +29,11 @@ Part of: [[efex]]
 ## Its own app
 
 - [[The context app keeps its own accent and a serif for notes]] — what the app does not take from the design system
+
+In **Context**, choose **Notes** and then **Check** beside search. Its number counts findings, so one note
+may contribute several. Filter by title or missing target and open the source note to fix a link. The list
+updates after saving. Duplicate titles show their relative file paths because their shared id cannot identify
+a single file. Choose **Check** again to return to the folder tree and the previous search.
+
+The `issues` in `view notes` are the note findings of `note-check`. Workspace setup problems are separate.
+The independent review still checks whether the text matches its source.

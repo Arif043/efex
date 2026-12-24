@@ -95,5 +95,9 @@ class Note:
     def id(self) -> NoteId:
         return NoteId.of_title(self.title)
 
+    def revision(self) -> str:
+        """Fingerprint of the Markdown as a writer read it, independent of Git availability."""
+        return hashlib.sha256(self.content.encode()).hexdigest()
+
     def lines(self) -> int:
         return len(self.content.splitlines())

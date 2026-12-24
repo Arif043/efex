@@ -15,7 +15,7 @@ def _counts(links: list[Link]) -> tuple[dict, dict, dict]:
     for link in links:
         source = link.source.id.value
         if link.target is None:
-            missing.setdefault(source, []).append(link.title)
+            missing.setdefault((link.source.folder.path, link.source.title), []).append(link.title)
             continue
         out[source] = out.get(source, 0) + 1
         back[link.target.id.value] = back.get(link.target.id.value, 0) + 1
@@ -25,10 +25,10 @@ def _counts(links: list[Link]) -> tuple[dict, dict, dict]:
 def notes(files: NoteFiles) -> dict:
     """All the notes without contents. A note nothing links to and that links to nothing stands alone."""
     found = files.all()
-    out, back, _ = _counts(between(found))
+    out, back, missing = _counts(between(found))
     listed = [{"id": n.id.value, "title": n.title, "links": out.get(n.id.value, 0), "backlinks": back.get(n.id.value, 0),
                "lines": n.lines(), "updated": n.updated, "folder": n.folder.path} for n in found]
-    return {"notes": listed, "folders": [folder.path for folder in files.folders()]}
+    return {"notes": listed, "issues": _issues(found, out, back, missing), "folders": [folder.path for folder in files.folders()]}
 
 
 def _named(note: Note) -> dict:
@@ -68,26 +68,45 @@ def found(files: NoteFiles, words: str) -> dict:
     return {"notes": [{**_named(n), "excerpt": _excerpt(n, words)} for n in files.found(words)]}
 
 
-def _twice(files: NoteFiles) -> list[str]:
-    """Titles that are there more than once: someone put a file beside the notes that names an existing one."""
-    held = {}
-    for path in files.paths():
-        held.setdefault(path.stem.casefold(), []).append(path)
-    return [f"{MARK} {paths[0].stem}: is there {len(paths)} times ({', '.join(str(path.relative_to(files.folder)) for path in paths)}); "
-            "a title is there once: merge them" for paths in held.values() if len(paths) > 1]
+def _issues(found: list[Note], out: dict, back: dict, missing: dict) -> list[dict]:
+    """The sidebar and note-check use the same snapshot, including files added outside efex."""
+    groups = {}
+    for note in found:
+        groups.setdefault(note.title.casefold(), []).append(note)
+    issues = []
+    for group in groups.values():
+        if len(group) > 1:
+            paths = ["/".join(filter(None, (n.folder.path, f"{n.title}.md"))) for n in group]
+            issues.append({"kind": "duplicate", "title": group[0].title, "paths": paths})
+    for n in found:
+        key = n.id.value
+        # A title shared by several files cannot safely open one of them by id.
+        source = _named(n) if len(groups[n.title.casefold()]) == 1 else {"title": n.title, "folder": n.folder.path}
+        issues.extend({**source, "kind": "missing", "target": title} for title in missing.get((n.folder.path, n.title), []))
+        if len(found) > 1 and not out.get(key) and not back.get(key):
+            issues.append({**source, "kind": "alone"})
+        if n.lines() > LONG_LINES:
+            issues.append({**source, "kind": "long", "lines": n.lines(), "limit": LONG_LINES})
+    return issues
+
+
+def _message(issue: dict) -> str:
+    if issue["kind"] == "duplicate":
+        paths = issue["paths"]
+        return f"is there {len(paths)} times ({', '.join(paths)}); a title is there once: merge them"
+    if issue["kind"] == "missing":
+        return f"links to [[{issue['target']}]], which does not exist"
+    if issue["kind"] == "alone":
+        return "stands alone: it links to no note and no note links to it"
+    return f"has {issue['lines']} lines, more than {issue['limit']}: split it into several notes"
+
+
+def issues(found: list[Note], links: list[Link]) -> list[dict]:
+    return _issues(found, *_counts(links))
 
 
 def open_lines(files: NoteFiles) -> list[str]:
     """What breaks the rules of the Zettelkasten: links to nothing, notes that stand alone, notes too long,
     a title that is there twice."""
     found = files.all()
-    out, back, missing = _counts(between(found))
-    lines = _twice(files)
-    for n in found:
-        head, key = f"{MARK} {n.title}:", n.id.value
-        lines += [f"{head} links to [[{title}]], which does not exist" for title in missing.get(key, [])]
-        if len(found) > 1 and not out.get(key) and not back.get(key):
-            lines.append(f"{head} stands alone: it links to no note and no note links to it")
-        if n.lines() > LONG_LINES:
-            lines.append(f"{head} has {n.lines()} lines, more than {LONG_LINES}: split it into several notes")
-    return lines
+    return [f"{MARK} {issue['title']}: {_message(issue)}" for issue in issues(found, between(found))]

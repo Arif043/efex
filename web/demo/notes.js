@@ -37,9 +37,15 @@ export class DemoNotes {
   // The views, in the form the host gives them.
   listed() {
     const notes = [...this.notes.values()].sort((a, b) => a.title.localeCompare(b.title, "de")).map((note) => ({
-      id: note.id, title: note.title, links: this.linked(note).links.length, backlinks: this.backlinks(note).length,
+      id: note.id, title: note.title, links: this.linked(note).links.filter((target) => target.id !== note.id).length, backlinks: this.backlinks(note).length,
       lines: note.content.split("\n").length, updated: note.updated, folder: note.folder }));
-    return { initialized: true, root: this.root, folders: [...this.folders].sort(), notes };
+    const issues = [];
+    for (const { id, title, lines, links, backlinks } of notes) {
+      for (const target of this.linked(this.notes.get(id)).missing) issues.push({ kind: "missing", id, title, target });
+      if (notes.length > 1 && !links && !backlinks) issues.push({ kind: "alone", id, title });
+      if (lines > 200) issues.push({ kind: "long", id, title, lines, limit: 200 });
+    }
+    return { initialized: true, root: this.root, folders: [...this.folders].sort(), notes, issues };
   }
 
   shown(id) {

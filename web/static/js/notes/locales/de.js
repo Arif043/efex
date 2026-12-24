@@ -1,5 +1,16 @@
 // The words of the context app in German (kit/language.js): the English text of the code, and how it reads in German.
 export const templates = {
+  "What connects to ": "Welche Zusammenhänge gibt es mit ",
+  "Check for conflicting statements about ": "Prüfe auf Widersprüche zum Thema ",
+  "What do we still need to decide about ": "Was müssen wir noch klären zum Thema ",
+  "Suggest how to tidy up the notes without changing them.": "Schlag vor, wie wir die Notizen aufräumen können. Ändere noch nichts.",
+  "Check": "Prüfen",
+  "Filter issues": "Hinweise filtern",
+  "Duplicate titles": "Doppelte Titel",
+  "Missing link targets": "Fehlende Linkziele",
+  "Unlinked notes": "Unverknüpfte Notizen",
+  "Long notes": "Lange Notizen",
+  "No note issues found.": "Keine Hinweise zu den Notizen.",
   "Chat with the agent": "Chat mit dem Agenten", "About": "Zu", "Message to the agent, e.g. something to note": "Nachricht an den Agenten",
   "What should the context know?": "Was soll der Kontext wissen?",
   "Ask what is known, or say what to write down. The agent keeps the rules of the Zettelkasten.": "Frag, was bekannt ist, oder sag, was notiert werden soll. Der Agent hält die Regeln des Zettelkastens ein.",

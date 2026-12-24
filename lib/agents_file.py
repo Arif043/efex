@@ -178,3 +178,28 @@ def write(folder: Path, title: str, apps: list[dict], told: dict) -> None:
           gone=((START, END), (WORK_START, WORK_END)))
     _kept(folder / OWN / "AGENTS.md", MINE.format(title=title, **marks),
           ((START, END, _table(apps)), (WORK_START, WORK_END, WORK.format(**told))))
+
+
+def context_rule(root, args) -> None:
+    """Keep only a confirmed user preference outside the generated blocks."""
+    root.title()
+    rule = args.text.strip()
+    if not rule or len(rule) > 500 or len(rule.splitlines()) != 1 or "<!--" in rule:
+        raise RootError("Give one confirmed rule of at most 500 characters without markup comments")
+    path = root.folder / FILES[0]
+    if path.is_symlink() or not path.is_file():
+        raise RootError("No regular workspace AGENTS.md. Run link first.")
+    whole = path.read_text(encoding="utf-8")
+    heading = "## Rules for the context"
+    section = re.search(r"^## Rules for the context[ \t]*$(.*?)(?=^##? |^<!-- |\Z)", whole, re.M | re.S)
+    line = "- " + rule
+    if section and line in section[1].splitlines():
+        print("Context rule already present.")
+        return
+    if section:
+        end = section.end()
+        whole = whole[:end].rstrip("\n") + f"\n{line}\n\n" + whole[end:]
+    else:
+        whole = whole.rstrip("\n") + f"\n\n{heading}\n\n{line}\n"
+    path.write_text(whole, encoding="utf-8")
+    print("Context rule saved.")

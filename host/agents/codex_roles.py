@@ -22,10 +22,11 @@ def form(name: str, definition: dict) -> str:
     if "'''" in definition["prompt"]:
         raise AgentError(f"{name}: what a subagent is told must not contain three single quotes in a row")
     effort = definition.get("effort") if definition.get("effort") in EFFORTS else "medium"
+    sandbox = 'sandbox_mode = "read-only"\n' if definition.get("sandbox") == "read-only" else ""
     described = definition["description"].replace("\\", "\\\\").replace('"', '\\"')
     return (f'{WRITTEN}{name}.md. Change that file, then write this one again.\n'
             f'name = "{role_name(name)}"\ndescription = "{described}"\nmodel_reasoning_effort = "{effort}"\n'
-            f"developer_instructions = '''\n{definition['prompt']}\n'''\n")
+            f"{sandbox}developer_instructions = '''\n{definition['prompt']}\n'''\n")
 
 
 def forms(folder: Path, helpers: dict) -> dict:

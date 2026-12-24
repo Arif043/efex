@@ -5,6 +5,7 @@ from pathlib import Path as _Path
 sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # the folder of efex: host
 import shutil
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,7 +46,8 @@ class TestAccounts(AccountsBase):
 
     def test_the_file_holds_neither_password_nor_session_key_and_only_the_owner_reads_it(self):
         key = self.accounts.open("anna")
-        kept = " ".join(str(row) for table in ("accounts", "sessions") for row in sqlite3.connect(self.file).execute(f"select * from {table}"))
+        with closing(sqlite3.connect(self.file)) as db:
+            kept = " ".join(str(row) for table in ("accounts", "sessions") for row in db.execute(f"select * from {table}"))
         self.assertNotIn(PASSWORD, kept)
         self.assertNotIn(key, kept)
         self.assertEqual(self.file.stat().st_mode & 0o777, 0o600)

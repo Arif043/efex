@@ -11,6 +11,9 @@ pipes and no input redirection. Put single quotes around a line that holds a bac
 The files of the context, in `context/files/`, are no notes: these rules are not about them. How they are kept
 stands in `dashboard.md` beside this file.
 
+For the full intake decision and the agreed scope of batches use context/intake.md. Read
+context/quality.md immediately before composing text. Keep explicit source labels with their claims.
+
 ## Before anything
 
 - **Search before you write.** Knowledge lives in one place: a second note on the same idea is a fault.
@@ -25,7 +28,13 @@ stands in `dashboard.md` beside this file.
 - **"Note that …"** Search, extend or write, link both ways, `note-check`. More than one note: tell the split first.
   The closest of the files in `examples/` beside this folder shows the form. After new or rewritten notes the
   independent reviewer judges: `review.md` beside this file.
-- **"Tidy up."** `note-check` and `note-list --alone`. Propose what to link, split or merge; do it on the user's yes.
+- **"Tidy up", "Why does Check show three?", "Which links are broken?"** Run `note-check`. For the sidebar's
+  count use the `issues` array of `view notes`. Count findings, since one note can have several. Group them by
+  missing target, unlinked note, duplicate title or excessive length. Name the source and the missing target.
+  For duplicate titles give both paths and resolve the ambiguity before writing by title or id.
+  Read the affected notes before proposing links, splits or merges. Apply a proposal only on the user's yes.
+  Repeat the check and report which findings remain. A missing link alone is no evidence for the contents
+  of a new note.
 - **"Take in my vault" / notes from elsewhere:** the folder is plain Markdown. Copy the files into
   `context/notes/` on the user's yes (a title that exists already is named by `note-check`), or open the folder as a
   vault in Obsidian. Then `note-check`, and ask before mending many.
@@ -45,7 +54,7 @@ stands in `dashboard.md` beside this file.
 - A link is a wiki link with the exact title: `[[Title]]`, `[[Title|other words]]`, `[[Title#Heading]]`.
 - Link only to notes that exist (you saw them in `note-list`, `note-search` or `note-show`) or that you write in the same
   answer. Never invent a target: `note-check` reports every link to nothing.
-- **No note alone.** Every new note links to at least one related note, and the most related note or overview
+- **No note alone.** A first note can stand alone. Never force an unrelated link. Where related material exists, every new note links to at least one related note, and the most related note or overview
   links back to it. Add that link yourself with `note-write`.
 - A new title for a note: `note-rename`. Links to it follow by themselves; never fix them by hand.
 

@@ -52,14 +52,14 @@ class History:
         began, saved, now = datetime.fromisoformat(last[0]), datetime.fromisoformat(last[1]), datetime.now().astimezone()
         return staged == before and len(staged) == 1 and now - saved < PAUSE and now - began < LONGEST
 
-    def kept(self, what: str, who: str) -> bool:
+    def kept(self, what: str, who: str, *, separate: bool = False) -> bool:
         """Keeps everything that changed as one version. False if nothing changed, or nothing can be kept."""
         if not self.ready():
             return False
         self._git("add", "--all")
         if self._git("diff", "--cached", "--quiet").returncode == 0:
             return False
-        more = ["--amend", "--no-edit"] if self._joins(what, who) else ["--message", what]  # its beginning stays the version's time
+        more = ["--amend", "--no-edit"] if not separate and self._joins(what, who) else ["--message", what]  # its beginning stays the version's time
         return self._git("commit", "--quiet", f"--author={who} <efex@localhost>", *more, who=who).returncode == 0
 
     def of(self, path: str) -> list[dict]:

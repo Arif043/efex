@@ -6,6 +6,16 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **Context resumes an interrupted edit.** Find the original brief with `note-audit --runs` and recover
+  verified pre-edit text with `note-audit --since RUN --before "Title"`. Guarded writes keep separate
+  versions. The agent checks saved work and flags conflicting edits before continuing.
+- **Context checks the previous wording before an edit.** `note-health "Title"` supplies the original text,
+  references and revision. `note-write --if-revision` rejects a stale revision. The reviewer now requests
+  missing comparison text, and cleanup advice distinguishes equal wording from equal applicability.
+- **Context can trace a decision and check a collection.** Choose **Check** beside search to find broken links,
+  duplicate titles, long notes and notes without connections. Ask the agent to compare sources, explain links,
+  identify open questions or propose a cleanup. The host checks for new structural issues after an answer.
+  A title shared by several files now requires disambiguation before a command can edit a note by title or id.
 - **A chat still knows you after a break.** The chat in an app's page began a new conversation when nobody wrote for 15
   minutes: the agent no longer knew the messages above. Now the pause only ends the agent's process, and the next message
   goes on in the same conversation, as the chat with the workspace's agent already did. A chat nobody went on with for a

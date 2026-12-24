@@ -11,7 +11,8 @@ import { t } from "./texts.js";
 const TOKENS = { panel: "var(--side)", sunk: "var(--field)", ink: "var(--ink)", muted: "var(--muted)", line: "var(--sep)",
   accent: "var(--link)", accentSoft: "var(--accent-soft)", fill: "var(--ui-accent)", fillInk: "var(--on-accent)",
   bad: "var(--bad)", material: "var(--group)", radius: "12px" };
-const STARTERS = ["What do we know about ", "Note that ", "Which notes stand alone?", "Tidy up: what is missing, what is there twice?"];
+const STARTERS = ["Note that ", "What do we know about ", "What connects to ", "Check for conflicting statements about ",
+  "What do we still need to decide about ", "Suggest how to tidy up the notes without changing them."];
 const KEY = "efex.notes.chat";
 
 // Whether the chat stood open when this browser last showed the app.
