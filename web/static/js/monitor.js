@@ -22,7 +22,8 @@ const percent = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximu
 const whole = new Intl.NumberFormat(locale);
 const filled = (text, values) => Object.entries(values).reduce((said, [name, value]) => said.replace(`{${name}}`, value), text);
 // How much of the table a window has room for: below 700 pixels the process with its buttons under its name and
-// what it takes in one column, the memory under the processor, below 1040 also its app and how it stands, above that every column.
+// what it takes in one column, the memory under the processor; below 1040 how it stands and its figures in columns
+// of their own, its app and its process number under its name; above that every column.
 const narrow = matchMedia("(max-width: 700px)");
 const middling = matchMedia("(max-width: 1040px)");
 // How a row stands, as a tag: its words and its kind.
@@ -39,10 +40,11 @@ const own = css`
   .figure small { text-wrap: pretty; }
   .figure ui-meter { margin: 4px 0 2px; }
   .proc { display: grid; gap: 1px; min-width: 140px; }
-  .proc b { font-weight: 600; }
+  .proc b { font-weight: 600; overflow-wrap: break-word; }
   .proc small { overflow-wrap: anywhere; }
   .proc code { color: var(--muted); }
   .of { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+  .of > span:not(.app-icon) { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .of .app-icon.small { width: 22px; border-radius: 5px; flex-shrink: 0; }
   .acts { display: flex; gap: 2px; margin-inline-start: -10px; white-space: nowrap; }
   ui-table td { vertical-align: middle; }
@@ -51,7 +53,6 @@ const own = css`
   .took { display: grid; gap: 1px; }
   @media (max-width: 700px) {
     .proc { min-width: 0; }
-    .proc b { overflow-wrap: break-word; }
     .acts { flex-wrap: wrap; }
     ui-table td { vertical-align: top; }
   }
@@ -63,7 +64,7 @@ export class EfexMonitor extends Page {
   // active: the page is shown. apps: the apps of the workspace, for their names and pictures. workspace: what the
   // workspace is called. held: what the host said runs. lost: why it could not be asked. notice: what was done last.
   // busy: something is being stopped or started. slim: the window is narrow, so the table shows the process and its
-  // figures only. tight: it has no room for every column, so the process number stands under the name.
+  // figures only. tight: it has no room for every column, so the app and the process number stand under the name.
   static properties = { ...Page.properties, active: { type: Boolean }, apps: { attribute: false }, workspace: {}, held: { state: true },
     lost: { state: true }, notice: { state: true }, busy: { state: true }, slim: { state: true }, tight: { state: true } };
   static styles = [pageStyles, iconStyles, own];
@@ -171,7 +172,7 @@ export class EfexMonitor extends Page {
     const [words, kind] = STATES[row.state] || [row.state, ""];
     const said = row.state === "ended" ? `${t(words)} (${row.code})` : t(words);
     const tag = html`<ui-tag kind=${kind || nothing}>${row.state === "answering" ? html`<ui-activity></ui-activity>` : nothing}${said}</ui-tag>`;
-    const of = html`<span class="of">${appIcon(app, "small")}<span>${app.title}</span></span>`;
+    const of = html`<span class="of">${appIcon(app, "small")}<span title=${app.title}>${app.title}</span></span>`;
     const acts = html`<div class="acts">${actionsOf(row).map((action) => html`<ui-button kind=${ACTS[action][1] || "quiet"} ?disabled=${this.busy}
       @click=${() => this.press(row, action)}>${t(ACTS[action][0])}</ui-button>`)}</div>`;
     const cpu = { show: row.cpu === undefined ? "–" : `${percent.format(row.cpu)} %`, by: row.cpu ?? -1 };
@@ -179,7 +180,10 @@ export class EfexMonitor extends Page {
     const what = (more, under = nothing) => ({ show: html`<div class="proc"><b>${name}</b><small>${more}</small>${under}</div>`, by: `${name} ${app.title}` });
     if (this.slim) return [what(html`${app.title} · ${said}`, acts), { show: html`<div class="took"><span>${cpu.show}</span><small>${memory.show}</small></div>`, by: cpu.by }];
     const state = { show: tag, by: t(words) };
-    if (this.tight) return [what(row.pid ? html`${does} · ${t("PID")} ${row.pid}` : does), { show: of, by: app.title }, state, cpu, memory, acts];
+    if (this.tight) {  // the app stands under the name, where the window has no room for a column of its own
+      const about = row.kind === HOST ? does : html`${app.title} · ${does}`;
+      return [what(row.pid ? html`${about} · ${t("PID")} ${row.pid}` : about), state, cpu, memory, acts];
+    }
     const since = row.began ? { show: lasted(Math.max(0, Math.round(now - row.began))), by: now - row.began } : { show: "–", by: -1 };
     return [what(does), { show: of, by: app.title }, state, cpu, memory, { show: row.pid ?? "–", by: row.pid ?? 0 }, since, acts];
   }
@@ -187,9 +191,8 @@ export class EfexMonitor extends Page {
   get columns() {
     const figures = [{ label: t("CPU"), num: true }, { label: t("Memory"), num: true }];
     if (this.slim) return [{ label: t("Process") }, figures[0]];
-    const first = [{ label: t("Process") }, { label: t("App") }, { label: t("State") }, ...figures];
-    if (this.tight) return [...first, { label: t("Manage") }];
-    return [...first, { label: t("PID"), num: true }, { label: t("Running for"), num: true }, { label: t("Manage") }];
+    if (this.tight) return [{ label: t("Process") }, { label: t("State") }, ...figures, { label: t("Manage") }];
+    return [{ label: t("Process") }, { label: t("App") }, { label: t("State") }, ...figures, { label: t("PID"), num: true }, { label: t("Running for"), num: true }, { label: t("Manage") }];
   }
 
   // What all of it takes together: of the processor, of the memory, how many processes, and since when efex runs.
