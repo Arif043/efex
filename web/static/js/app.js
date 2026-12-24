@@ -36,6 +36,7 @@ import { styles } from "./styles.js";
 import "./users.js";
 import "./vault.js";
 import { language, t } from "./texts.js";
+import { spokenIn } from "./titles.js";
 
 smooth();  // the wheel glides everywhere in the workspace, its apps too (smooth.js)
 
@@ -77,7 +78,9 @@ export class EfexApp extends LitElement {
   async load() {
     const data = await this.api.get("apps");
     // An app's picture lies with the app: its address is the app's own, below the workspace's.
-    const pictured = (app) => ({ ...app, picture: app.image ? `${this.host.base}${app.base}${app.image}` : "" });
+    // Its title may come per language (titles.js): every page of the workspace reads it as a text, in the reader's.
+    const pictured = (app) => ({ ...app, title: spokenIn(app.title, language) || app.name, kind: spokenIn(app.kind, language),
+      picture: app.image ? `${this.host.base}${app.base}${app.image}` : "" });
     this.data = { ...data, apps: data.apps.map(pictured) };
     await this.glance();
   }

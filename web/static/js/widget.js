@@ -14,12 +14,13 @@ import { browser } from "../kit/server.js";
 import { appIcon } from "./icons.js";
 import { iconStyles } from "./styles-page.js";
 import { language, t } from "./texts.js";
+import { spokenIn } from "./titles.js";
 
 const LINES = { small: 2, medium: 3, large: 8 };  // lines of a list widget in each size
 const seen = new Map();  // what each widget showed last: shown at once when the menu is drawn anew, then looked at again
 
-// A title as a contract gives it: a text, or one per language.
-export const spoken = (title) => (title && typeof title === "object" ? title[language] || title.en || Object.values(title)[0] || "" : String(title || ""));
+// A title as a contract gives it: a text, or one per language (titles.js).
+export const spoken = (title) => spokenIn(title, language);
 
 export class EfexWidget extends LitElement {
   static properties = { spec: { attribute: false }, go: { attribute: false }, data: { state: true }, failed: { state: true } };

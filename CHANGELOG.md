@@ -6,6 +6,9 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **Fixed: an app whose title comes per language no longer empties the home screen.** An `app.json` with
+  `"title": {"en": …, "de": …}` was taken in, but the home screen and the settings then drew nothing. The workspace now
+  reads such a title in the reader's language, as it does for widgets and events.
 - **Chats you find again.** A chat with the workspace's agent is no longer listed by how its first message begins: after
   the first answer an agent names it in a few words. Each chat shows the apps that worked in it and how it stands (working,
   waits for you, failed). A new chat shows the four chats used last to go on with; "Chats" shows all of them by day, with a
