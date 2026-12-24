@@ -6,6 +6,14 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **Breaking: no app can be named `processes`.** The address `/processes` now belongs to the host. A workspace with an
+  app of that name gives it another one in `efex.json` (`"name"`).
+- **Activity Monitor ("Systemanzeige"): see what your apps keep running.** A new tile for administrators lists every
+  background service of an app and every agent at work or waiting, with processor, memory, process number and how long it
+  runs; efex itself stands first. The table sorts by any column and looks again every three seconds. Stop a service,
+  start it again or restart it, and end an agent or a run that hangs: the conversation of an agent that waited is kept,
+  a run that was ended is reported to its app as failed, and every such step is noted in the record with your name.
+  Spotlight finds the page by its name.
 - **Context resumes an interrupted edit.** Find the original brief with `note-audit --runs` and recover
   verified pre-edit text with `note-audit --since RUN --before "Title"`. Guarded writes keep separate
   versions. The agent checks saved work and flags conflicting edits before continuing.

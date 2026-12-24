@@ -41,6 +41,11 @@ def _order(raw) -> dict | None:
     return {**order, **{key: value for key, value in driver.items() if value}}
 
 
+def chat_of(order: dict) -> str:
+    """The chat a run works in, with the agent that does it."""
+    return f"order-{order['id']}"[:64]
+
+
 class Orders:
     def __init__(self, ran=lambda *told: None, clock=time.time, start=None) -> None:
         """ran: (app, order, state, answer), told after every run, e.g. to whoever shows what ran.
@@ -52,6 +57,8 @@ class Orders:
         self._busy: set = set()               # prefixes with a run at work
         self._begun: dict[str, list] = {}     # prefix -> when its runs of the last hour began
         self._helpers: dict = {}              # (prefix, subagent) -> its chat
+        self._working: dict[str, dict] = {}   # prefix -> the order at work
+        self._stopped: set = set()            # (prefix, id) of runs that were ended on purpose
 
     def look(self, host, prefix: str, mount) -> None:
         """Asks the app what it wants done, and begins the next run if none of its runs is at work."""
@@ -77,7 +84,8 @@ class Orders:
             return None
         self._busy.add(prefix)
         self._begun[prefix] = [*begun, self._clock()]
-        return self._waiting[prefix].pop(0)
+        self._working[prefix] = self._waiting[prefix].pop(0)
+        return self._working[prefix]
 
     def _chat(self, prefix: str, mount, agent: str):
         if not agent:
@@ -88,7 +96,7 @@ class Orders:
 
     def _worked(self, prefix: str, mount, order: dict) -> tuple[str, str]:
         """One turn of the agent. A permission it asks for is refused: nobody watches this turn."""
-        name, said = f"order-{order['id']}"[:64], []
+        name, said = chat_of(order), []
         try:
             chat = self._chat(prefix, mount, order["agent"])
             by = order.get("by") or AUTO  # a model without an agent is no driver: the agents in turn take their own
@@ -99,6 +107,8 @@ class Orders:
             chat.end(name)
         except Exception as error:  # noqa: BLE001  a run that breaks is reported to the app, never raised into the host
             return "failed", "".join([*said, f"\n[{error}]"]).strip()
+        if (prefix, order["id"]) in self._stopped:  # what it said till then is no result
+            return "failed", "".join([*said, "\n[The run was stopped before it was done.]"]).strip()
         return "done", "".join(said).strip() or "(no answer)"
 
     def _told(self, host, mount, order: dict, state: str, answer: str) -> bool:
@@ -120,10 +130,31 @@ class Orders:
         taken = not mount.app.on_result or self._told(host, mount, order, state, answer)
         with self._lock:
             self._busy.discard(prefix)
+            self._working.pop(prefix, None)
+            self._stopped.discard((prefix, order["id"]))
             if taken:  # an app that did not take the result still lists the order: it is not done again and again
                 self._known.discard((prefix, order["id"]))
         self._ran(mount.name, order, state, answer)
         host.wake(mount)  # what the run changed is told, and the app is asked for its next order
+
+    def standing(self, prefix: str) -> dict:
+        """How the orders of an app stand: {"working": the order at work or None, "waiting": the ids not begun yet}."""
+        with self._lock:
+            return {"working": self._working.get(prefix), "waiting": [order["id"] for order in self._waiting.get(prefix, [])]}
+
+    def helpers(self, prefix: str) -> dict:
+        """The subagents of an app that worked on an order of their own, by name: the chat of each."""
+        with self._lock:
+            return {agent: chat for (held, agent), chat in self._helpers.items() if held == prefix}
+
+    def stop(self, prefix: str, mount) -> bool:
+        """Ends the run of this app that is at work. The app is told it failed: what the agent said till then is
+        no result. Whether a run was at work."""
+        with self._lock:
+            order = self._working.get(prefix)
+            if order:
+                self._stopped.add((prefix, order["id"]))
+        return bool(order) and self._chat(prefix, mount, order["agent"]).stop(chat_of(order))
 
     def forget(self, prefix: str) -> None:
         """An app leaves the host: what waited is dropped, its helpers end."""

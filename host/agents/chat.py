@@ -223,6 +223,21 @@ class AgentChat:
         """End the conversation of this chat for good."""
         return any([self.stop(chat), self._pool.close(chat)])
 
+    def running(self) -> list[dict]:
+        """The agents that run for this chat's conversations now, one for each with a living process:
+        {"chat", "agent", "label", "model", "pid", "began", "answering"}. answering: it works on a message;
+        otherwise it waits for the next one until its idle time is up. began: when its process started, in
+        seconds since 1970. For whoever shows what runs beside its program."""
+        active = dict(self._active)
+        waiting = [(chat, talk) for chat, talk in self._pool.held() if chat not in active]
+        return [{"chat": chat, "agent": talk.agent.name, "label": talk.agent.label, "model": talk.model, "pid": talk.running.pid,
+                 "began": talk.running.began, "answering": chat in active}
+                for chat, talk in [*active.items(), *waiting] if talk.running and talk.running.alive()]
+
+    def rest(self, chat: str = "") -> bool:
+        """Ends the process of a chat nobody is answering in. Its conversation goes on with the next message."""
+        return chat not in self._active and self._pool.rest(chat)
+
     def sweep(self) -> int:
         return self._pool.sweep()
 

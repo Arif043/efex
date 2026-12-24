@@ -160,6 +160,23 @@ values in the query): the host holds it in a folder of its own while the command
 An app whose `app.json` is another file than when it was mounted, because a new version of its skill replaced the
 old one, is mounted anew.
 
+## What runs beside the host
+
+A command of an app ends with its request. What outlives one is kept by the host alone: the workers of the apps, the
+processes of the agents (of a chat, of a helper, of a run an app ordered) and the runs that wait. `Processes(host)`
+(`processes.py`) lists them with what each takes, counted with every process it started: processor in percent of one
+core between two looks, memory in bytes, read from `ps` on macOS and from `/proc` on Linux.
+
+| Address | What it does |
+|---|---|
+| `GET /processes` | `{measured, cores, host, apps: [{prefix, name, title, waiting, processes}]}` |
+| `POST /processes/stop` | `{app, kind: "worker"}` ends a worker until it is started; `{app, kind: "agent", chat, helper}` ends an agent's process |
+| `POST /processes/start` | `{app}` starts the app's worker, anew if it runs |
+
+Only an administrator is answered, and never an agent's token. An agent that waited loses its process and keeps its
+conversation; one that answered stops there; a run an app ordered is reported to the app as failed. Each is noted in
+the record with who did it. In efex this is the page "Activity Monitor".
+
 ## Work an app orders for its own agents
 
 Two kinds of automation meet in a host. What whoever composes the apps sets up starts *their* agent on an event of
@@ -518,6 +535,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `listen.py` | `Listen`: where, and the accounts; `Server`: uvicorn on that address |
 | `team.py` | the options `--bind`, `--public-name` and the command `users` for a skill's command line |
 | `workers.py` | the commands apps keep running beside the host |
+| `processes.py`, `asgi_processes.py` | what runs beside the host, with processor and memory, and its addresses under `/processes` |
 | `hooks.py` | the webhooks of the apps: the call to the command, its answer back, the limits |
 | `answers.py` | the answers of kept chats, which go on without a reader and can be read again while they come |
 | `keeping.py` | chats that are kept: what a keeper is asked, and the recording of an answer |

@@ -62,7 +62,7 @@ efex --root ~/workspace link
 Start the dashboard again, or run `service install` again if it runs as a service.
 
 efex brings its own pages: the assistant, the inbox, the context with notes and files, automations, the Skill Store,
-the vault, backups, the accounts and the record. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
+the vault, backups, the accounts, the record and an activity monitor for what the apps keep running. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
 `app.json` that says what the app shows and which commands its pages may run. Take one in with
 `efex --root ~/workspace add <folder, .zip or Git address>`; how to write one stands in
 [host/README.md](host/README.md). To keep the dashboard running in the background, use `service install`.

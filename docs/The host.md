@@ -14,6 +14,7 @@ Part of: [[efex]]
 - [[Apps keep their events and the host fetches them after a cursor]] — declared events, checked and handed to one subscriber
 - [[An app wakes the host with a call that carries nothing]] — the call that only says "look"
 - [[The host notes what nobody else sees in the record]] — broken callbacks, worker output, runs, an app's own log file
+- [[The activity monitor shows what runs beside the host and ends it]] — workers and agents with processor and memory, stopped by an administrator
 
 ## Work an app orders
 

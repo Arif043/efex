@@ -1,6 +1,6 @@
 # Prompts for the app icons
 
-Sixteen icons in one style, for the tiles of the app menu and for the dock. Each prompt is the shared style
+Seventeen icons in one style, for the tiles of the app menu and for the dock. Each prompt is the shared style
 followed by the motif of one icon. Generate each as its own image and save it under the name given.
 
 | Icon | File | Shown |
@@ -14,6 +14,7 @@ followed by the motif of one icon. Generate each as its own image and save it un
 | Files | `web/static/img/icons/files.png` (efex) | app menu, dock |
 | Vault | `web/static/img/icons/vault.png` (efex) | app menu, dock |
 | Backups | `web/static/img/icons/backups.png` (efex) | app menu, dock |
+| Activity Monitor | `web/static/img/icons/monitor.png` (efex) | app menu, dock |
 | Users | `web/static/img/icons/users.png` (efex) | app menu, dock |
 | Kanban | `web/static/img/icon.png` (kanban skill) | app menu, dock |
 | Communication | `web/static/img/icon.png` (kommunikation skill) | app menu, dock |
@@ -110,6 +111,15 @@ a slightly narrower box, a thin even gap between the two, and on the front of th
 arrow pointing straight down, the gap and the arrow cut out so the green ground shows through.
 ```
 
+### Activity Monitor (`monitor.png`)
+
+```
+Ground: charcoal, from #565C66 at the top to #15171B at the bottom.
+Motif: a rounded square panel, a little wider than high, and across its middle one thick rounded pulse
+line, flat at both ends with one tall peak and one deep dip between them, cut out so the charcoal ground
+shows through.
+```
+
 ### Users (`users.png`)
 
 ```
@@ -168,6 +178,9 @@ with nothing coming out of it.
 
 The first five pictures were made from these prompts on 2026-11-29 with the image generation of Codex, the
 other six on 2026-11-30.
+
+The Activity Monitor is drawn too, in the same style, from `monitor.svg` here: its prompt above says what it
+shows, should it be generated one day. After a change: `rsvg-convert -w 256 -h 256 assets/app-icons/monitor.svg -o web/static/img/icons/monitor.png`
 
 The icon of the workspace itself is drawn, not generated: `efex.svg` here, the grid of apps with a sparkle as
 its fourth tile on indigo. It is what a phone or a computer shows once the workspace is installed as an app.

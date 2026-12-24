@@ -16,10 +16,12 @@ from . import api, core, hooks
 from .access import Cookies, host_name
 from .accounts import Accounts, Throttle
 from .asgi_auth import Auth, First
+from .asgi_processes import Running
 from .asgi_users import Users
 from .contract import HostError
 from .host import Host
 from .core import ERRORS, event_line
+from .processes import Processes
 from .static import TYPES, content_type, entry_page, first_bytes, shared_file, static_file
 
 PAGES = Path(__file__).resolve().parent / "web"
@@ -214,6 +216,7 @@ def asgi_app(host: Host, accounts: Accounts, cookies: Cookies, first: str = "") 
     throttle = Throttle()
     app.include_router(Auth(accounts, cookies, throttle, First(first)).router())
     app.include_router(Users(accounts, cookies, throttle).router())
+    app.include_router(Running(host, accounts, Processes(host)).router())
     app.add_api_route("/health", lambda: {"ok": True}, methods=["GET"])
     app.add_api_route("/login", lambda: _file(PAGES / "login.html"), methods=["GET"])
     app.add_api_route("/login.js", lambda: _file(PAGES / "login.js"), methods=["GET"])

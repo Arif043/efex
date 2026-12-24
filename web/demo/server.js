@@ -3,10 +3,12 @@
 // automations and the home screen change as a person changes them and are forgotten when the page is opened again.
 // What a demo cannot do (an account, a key in the vault, an app taken in, a file added) is refused with a word why.
 // An address it does not know is said in the console, so a page that asks for something new is noticed.
+// What runs in the background is made up (processes.js): no process of anybody's computer is shown.
 // An app of the café is answered from what was read of it (data.apps[name]); what its page runs goes to the app's own
 // demo module (frontend.demo.module of its app.json), which changes those answers as its command line would.
 import { events } from "./answers.js";
 import { DemoNotes } from "./notes.js";
+import { DemoProcesses } from "./processes.js";
 
 // What it says to what a demo cannot do, in every language the pages speak (kit/language.js).
 const REFUSALS = { en: "Not possible in the demo.", de: "In der Demo nicht möglich.", tr: "Demoda mümkün değil." };
@@ -40,6 +42,7 @@ export class DemoServer {
     this.recorded = structuredClone(data);
     this.recorded.apps ||= {};
     this.notes = new DemoNotes(this.recorded.get);
+    this.processes = new DemoProcesses(this.recorded.get.apps?.apps || []);
     this.homes = new Map();
     this.readers = new Set();
     // The members a page uses, bound, so the server can be handed on as it is or spread into another object.
@@ -74,6 +77,9 @@ export class DemoServer {
     const address = new URL(url, globalThis.location?.href || "http://demo.test/");
     const method = (init.method || "GET").toUpperCase();
     if (address.pathname.startsWith("/auth/")) return this.auth(address.pathname.slice(6), method);
+    if (address.pathname === "/processes" && method === "GET") return json(this.processes.listed());
+    if (address.pathname === "/processes/stop") return json(this.processes.stop(read(init.body)));
+    if (address.pathname === "/processes/start") return json(this.processes.start(read(init.body)));
     const app = address.pathname.startsWith(`${this.base}apps/`) && address.pathname.slice(this.base.length).match(/^apps\/([^/]+)\/api\/(.*)$/);
     if (app && app[1] in this.recorded.apps) return this.app(app[1], method, decodeURIComponent(app[2]), address.searchParams, init.body);
     const below = `${this.base}api/`;

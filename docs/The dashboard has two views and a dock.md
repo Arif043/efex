@@ -4,7 +4,7 @@
 
 Part of: [[The dashboard]]
 
-**The app menu** is a grid of tiles like a phone's home screen: one tile per app, plus nine tiles of the
+**The app menu** is a grid of tiles like a phone's home screen: one tile per app, plus eleven tiles of the
 workspace itself:
 
 - Context ("Kontext"): the notes (all notes, one note read or written, the graph of its links) and the files of
@@ -14,7 +14,9 @@ workspace itself:
 - Files: what the apps keep as files, one place per app that has any; the context's files are in Context
 - Skill Store: the apps efex offers, taken in with a press ([[The Skill Store offers the apps efex provides]])
 - Vault: keys of providers and tokens, by name
+- Backups: copies of the workspace, made and brought back
 - Record: what the host saw of the apps, for administrators only
+- Activity Monitor ("Systemanzeige"): what the apps keep running, with processor and memory, stopped and started by an administrator
 - Users: who may sign in, for an administrator
 - Settings: the workspace's name, how it looks on this device, its apps, when the agent may call and its voice
 
@@ -66,8 +68,9 @@ the screen is wide, its row is wiped sideways.
 - [[The workspace's agent starts in a folder of its own]] — the agent behind the chat
 - [[The inbox is where a person stays in the loop]] — the tile with the count
 - [[The host notes what nobody else sees in the record]] — the tile Record
+- [[The activity monitor shows what runs beside the host and ends it]] — the tile Activity Monitor
 - [[Files are listed, opened and added only through the app]] — the tile Files
 - [[The context app keeps its own accent and a serif for notes]] — the tile Context
 - [[A widget shows an app on the home screen after a template]] — the widgets beside the tiles
 
-Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, pages.js, layout.js, drag.js, widget.js, widget-menu.js, dock.js, dock-menu.js, smooth.js, display.js, settings.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md
+Source: PRODUCT.md, "Capabilities and Constraints"; web/static/js/app.js, home.js, pages.js, layout.js, drag.js, widget.js, widget-menu.js, dock.js, dock-menu.js, smooth.js, display.js, settings.js, monitor.js; README.md, "Several apps of one skill", "Commands" (the record); references/dashboard.md

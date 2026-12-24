@@ -173,3 +173,20 @@ test("the context check follows broken and repaired links in the demo", async ()
   await ran(demo, "note-write", ["a1"], {}, "[[Kuchen]]");
   assert.deepEqual((await got(demo, "notes")).issues, []);
 });
+
+test("what runs in the background is made up from the apps, and a service that is stopped can be started again", async () => {
+  const demo = withApp(undefined);
+  const listed = async () => (await demo.fetch("/processes")).json();
+  const post = (path, body) => demo.fetch(`/processes/${path}`, { method: "POST", body: JSON.stringify(body) }).then((response) => response.json());
+  const first = await listed();
+  assert.deepEqual(first.apps.map((app) => [app.prefix, app.processes.map((one) => `${one.kind}:${one.state}`)]),
+    [["", ["agent:idle"]], ["apps/board", ["worker:running", "agent:answering"]]]);
+  assert.equal(first.host.all.processes, 1 + 3 + 1 + 4);
+  assert.deepEqual(await post("stop", { app: "apps/board", kind: "worker" }), { stopped: true });
+  assert.deepEqual(await post("stop", { app: "apps/board", kind: "agent", chat: "order-7", helper: "" }), { stopped: true });
+  assert.deepEqual((await listed()).apps[1].processes.map((one) => [one.state, one.pid]), [["stopped", undefined]]);
+  assert.deepEqual(await post("stop", { app: "apps/board", kind: "worker" }), { stopped: false });
+  assert.deepEqual(await post("start", { app: "apps/board" }), { started: true });
+  assert.equal((await listed()).apps[1].processes[0].state, "running");
+  assert.equal((await demo.fetch("/processes/stop", { method: "POST", body: JSON.stringify({ app: "apps/none" }) })).status, 400);
+});

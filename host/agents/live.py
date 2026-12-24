@@ -23,13 +23,18 @@ class Running:
     """One started agent. A turn writes one message and reads until the agent says it is done."""
 
     def __init__(self, agent, process) -> None:
-        self.agent, self._process = agent, process
+        self.agent, self._process, self.began = agent, process, time.time()
         self._busy, self._writing = threading.Lock(), threading.Lock()
         self._asked: dict[str, Event] = {}
         self._closed = self._spent = False
 
     def alive(self) -> bool:
         return self._process.poll() is None
+
+    @property
+    def pid(self) -> int | None:
+        """Which process of this computer it is, for whoever shows what runs."""
+        return getattr(self._process, "pid", None)
 
     def ready(self) -> bool:
         """Whether it takes another message: it runs, and is not an agent that answered its one turn."""
@@ -151,6 +156,21 @@ class Pool:
         if found:
             found.close()
         return found is not None
+
+    def held(self) -> list[tuple[str, Conversation]]:
+        """The kept conversations by chat, as they stand now, without taking one."""
+        with self._lock:
+            return [(chat, talk) for chat, (talk, _) in self._kept.items()]
+
+    def rest(self, chat: str) -> bool:
+        """Ends the process of one kept conversation before its idle time is up. The conversation stays and goes
+        on under its session with the next message. Whether a process ended."""
+        with self._lock:  # under the lock, as a sweep: a conversation that is taken meanwhile is not closed under its turn
+            talk = self._kept[chat][0] if chat in self._kept else None
+            running = bool(talk and talk.running and talk.running.alive())
+            if running:
+                talk.close()
+        return running
 
     def sweep(self) -> int:
         """Ends the processes of the conversations that sat idle and forgets those nobody went on with for long.

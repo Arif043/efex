@@ -18,7 +18,7 @@ MARKERS = (FILE,)  # what marks a root for an agent that looks for the folder it
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
 # The first parts of the host's own addresses: an app's name is the first part of its place on the dashboard
 # (/<name>/…), so it must not be one of them (web/static/js/router.js keeps the same list).
-RESERVED = ("api", "apps", "auth", "changes", "health", "hooks", "img", "js", "kit", "login", "spotlight", "ui")
+RESERVED = ("api", "apps", "auth", "changes", "health", "hooks", "img", "js", "kit", "login", "processes", "spotlight", "ui")
 
 
 class RootError(Exception):

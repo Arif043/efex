@@ -9,12 +9,12 @@ Part of: [[The dashboard]]
 | Address | Place |
 |---|---|
 | `/` | the app menu |
-| `/_agent`, `/_inbox`, `/_automations`, `/_files[/<app>[/<folder>]]`, `/_vault`, `/_record`, `/_users`, `/_settings` | the workspace's own pages |
+| `/_agent`, `/_inbox`, `/_automations`, `/_files[/<app>[/<folder>]]`, `/_vault`, `/_record`, `/_monitor`, `/_users`, `/_settings` | the workspace's own pages |
 | `/_notes[/n/<id>\|/f/<file>\|/a]` | the context: its notes, a note, its files, its agent |
 | `/<app>[/<path>]` | an app; what follows its name is the app's own (`host.path()`) |
 
 The workspace's own places begin with `_`, which no app name can. The first parts of the host's own addresses
-(`api`, `apps`, `auth`, `changes`, `health`, `hooks`, `img`, `js`, `kit`, `login`, `spotlight`, `ui`) are no app
+(`api`, `apps`, `auth`, `changes`, `health`, `hooks`, `img`, `js`, `kit`, `login`, `processes`, `spotlight`, `ui`) are no app
 name either: a root refuses them, with `add --name` as with `clone` (`lib/root.py`). An address of before, `/#/_vault`, is
 taken over as `/_vault` when it is opened.
 

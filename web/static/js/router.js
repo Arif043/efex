@@ -10,7 +10,7 @@
 
 // The first parts of an address that are the host's and never a place of the workspace (lib/root.py keeps app
 // names off them): a link there is followed as it is.
-export const RESERVED = ["api", "apps", "auth", "changes", "health", "hooks", "img", "js", "kit", "login", "spotlight", "ui"];
+export const RESERVED = ["api", "apps", "auth", "changes", "health", "hooks", "img", "js", "kit", "login", "processes", "spotlight", "ui"];
 
 const placeOf = (path) => path.split("/")[0];
 

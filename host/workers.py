@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import subprocess
 import threading
+import time
 
 PATIENCE_SECONDS = 5
 PAUSE_SECONDS = 0.5  # lines of standard error that come closer together than this are one entry, e.g. a traceback
@@ -37,6 +38,7 @@ class Workers:
     def __init__(self, mounts: dict, start=subprocess.Popen, note=lambda *told: None) -> None:
         """note: (app, level, source, text), told what a worker prints and that it ended (host.py: note)."""
         self._mounts, self._start, self._running, self._note = mounts, start, {}, note  # prefix -> process
+        self._began: dict[str, float] = {}  # prefix -> when its worker was started, in seconds since 1970
 
     def start(self, prefix: str, mount) -> None:
         """A worker that cannot start, or ends by itself, stops nothing: its app says what it misses."""
@@ -48,6 +50,7 @@ class Workers:
             self._running[prefix] = self._start(mount.cli.command(list(mount.app.worker)), **heard)
         except OSError as error:
             return self._note(mount.name, "error", "worker", f"It could not be started: {error}")
+        self._began[prefix] = time.time()
         if getattr(self._running[prefix], "stdout", None):  # a process that prints: it is listened to until it ends
             threading.Thread(target=self._heard, args=(mount.name, self._running[prefix]), daemon=True).start()
             threading.Thread(target=self._faults, args=(mount.name, self._running[prefix].stderr), daemon=True).start()
@@ -72,6 +75,18 @@ class Workers:
             self.start(prefix, mount)
         return self
 
+    def listed(self) -> dict:
+        """The workers that were started, by the prefix of their app: {"pid", "began", "code"}. code: None while it
+        runs, else what it ended with. One that was ended on purpose, or never started, is not listed."""
+        return {prefix: {"pid": getattr(process, "pid", None), "began": self._began.get(prefix, 0.0),
+                         "code": getattr(process, "poll", lambda: None)()}
+                for prefix, process in list(self._running.items())}
+
+    def restart(self, prefix: str, mount) -> None:
+        """The worker of one app anew: the one that runs is ended first."""
+        self.end(prefix)
+        self.start(prefix, mount)
+
     def _ended(self, processes: list) -> None:
         for process in processes:
             process.terminate()
@@ -83,8 +98,9 @@ class Workers:
 
     def end(self, prefix: str) -> None:
         """The worker of one app, when that app leaves the host."""
+        self._began.pop(prefix, None)
         self._ended([self._running.pop(prefix)] if prefix in self._running else [])
 
     def stop(self) -> None:
         self._ended(list(self._running.values()))
-        self._running = {}
+        self._running, self._began = {}, {}

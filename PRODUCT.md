@@ -40,7 +40,7 @@ control comes from the host's design system (`host/web/ui/`).
   hidden".
 - The app menu is a grid of tiles like a phone's home screen: one per app, with the number of points its check
   reports, plus eight tiles of the workspace: Context ("Kontext"), Inbox (with a count of what
-  waits), Automation, Files, Vault, Record (administrators only), Users and Settings. Tiles can be dragged and
+  waits), Automation, Files, Vault, Record and Activity Monitor (administrators only), Users and Settings. Tiles can be dragged and
   put into folders; an app's tile has a menu with "Clone", "Name and purpose" and "Remove".
 - The context has a tile of its own, with a segmented control "Notes | Files | Agent" ("Notizen | Dateien | Agent")
   under its title. Agent: the chat with the workspace's agent fills the middle; it is the same conversation as the

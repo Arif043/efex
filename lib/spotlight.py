@@ -20,6 +20,7 @@ OWN = [("_notes/", "knowledge", {"en": "Context", "de": "Kontext", "tr": "Bağla
        ("_vault", "vault", {"en": "Vault", "de": "Tresor", "tr": "Kasa"}),
        ("_backups", "backups", {"en": "Backups", "tr": "Yedekler"}),
        ("_record", "record", {"en": "Record", "de": "Protokoll", "tr": "Kayıt defteri"}),
+       ("_monitor", "monitor", {"en": "Activity Monitor", "de": "Systemanzeige", "tr": "Etkinlik Monitörü"}),
        ("_users", "users", {"en": "Users", "de": "Benutzer", "tr": "Kullanıcılar"}),
        ("_settings", "settings", {"en": "Settings", "de": "Einstellungen", "tr": "Ayarlar"})]
 
