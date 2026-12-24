@@ -48,7 +48,6 @@ function startExamples() {
                 tab.tabIndex = index === chosen ? 0 : -1;
                 panels[index].hidden = index !== chosen;
             });
-            examples.querySelectorAll('.efex-outcome').forEach((outcome) => { outcome.textContent = ''; });
             const list = tabs[chosen].parentElement;  // only the row of tabs scrolls, never the page
             list.scrollTo({ left: tabs[chosen].offsetLeft - (list.clientWidth - tabs[chosen].offsetWidth) / 2 });
         };
@@ -63,8 +62,23 @@ function startExamples() {
             });
         });
         examples.addEventListener('click', (event) => {
-            const answer = event.target.closest('[data-answer]');
-            if (answer) answer.closest('[role="tabpanel"]').querySelector('.efex-outcome').textContent = answer.dataset.answer;
+            const button = event.target.closest('[data-answer], [data-replay]');
+            if (!button) return;
+            const decision = button.closest('.efex-decision');
+            const prompt = decision.querySelector('.efex-asks');
+            const outcome = decision.querySelector('.efex-outcome');
+            const replay = button.hasAttribute('data-replay');
+            prompt.hidden = !replay;
+            outcome.hidden = replay;
+            if (replay) {
+                prompt.querySelector('button').focus({ preventScroll: true });
+                return;
+            }
+            const title = outcome.querySelector('strong');
+            title.textContent = button.dataset.result;
+            outcome.querySelector('p').textContent = button.dataset.answer;
+            outcome.classList.toggle('approved', button.classList.contains('efex-answer-yes'));
+            title.focus({ preventScroll: true });
         });
     });
 }
@@ -89,6 +103,31 @@ function startCopying() {
     });
 }
 
+function startMenu() {
+    const button = document.querySelector('.efex-menu');
+    if (!button) return;
+    const nav = document.getElementById(button.getAttribute('aria-controls'));
+    const close = () => button.setAttribute('aria-expanded', 'false');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+        button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+    });
+    document.addEventListener('click', (event) => {
+        if (!button.contains(event.target)) close();
+    });
+    document.addEventListener('focusin', (event) => {
+        if (event.target !== button && !nav.contains(event.target)) close();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+            close();
+            button.focus();
+        }
+    });
+    matchMedia('(min-width: 64rem)').addEventListener('change', close);
+}
+
+startMenu();
 startExamples();
 startCopying();
 if (motionAllowed) {

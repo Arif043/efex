@@ -28,8 +28,14 @@
 <header class="efex-header">
     <div class="efex-bar">
         <a class="efex-brand" href="./" aria-label="efex – home"><img src="assets/images/mark.svg" alt="" width="36" height="36"><span>efex</span></a>
-        <nav class="efex-nav" aria-label="Page"><a href="#approvals">Approvals</a><a href="#features">Features</a><a href="#start">Get started</a><a href="docs/">Docs</a><a href="#faq">FAQ</a></nav>
-        <a class="efex-back" href="https://github.com/Arif043/efex">GitHub</a>
+        <button type="button" class="efex-menu" aria-expanded="false" aria-controls="page-nav" hidden>Menu</button>
+        <nav class="efex-nav" id="page-nav" aria-label="Page">
+            <a href="#approvals">Approvals</a>
+            <a href="#features">Features</a>
+            <a href="docs/">Docs</a>
+            <a href="#faq">FAQ</a>
+            <a href="https://github.com/Arif043/efex">GitHub</a>
+        </nav>
         <a class="efex-button efex-button-small" href="#start">Get started</a>
         <span class="efex-progress" aria-hidden="true"></span>
     </div>
@@ -39,50 +45,93 @@
         <div class="efex-hero-text">
             <p class="efex-pill"><span class="efex-dot" aria-hidden="true"></span>Open source · AGPL-3.0</p>
             <h1 id="efex-heading">Your business apps.<br>Run by AI.<br><span class="efex-marker">Approved by you.</span></h1>
-            <p class="efex-lead">efex is a self-hosted AI assistant that does the work of your business – in your own apps, with your own knowledge, and only as far as you let it.</p>
-            <div class="efex-actions"><a class="efex-button" href="#start">Get started</a><a class="efex-button efex-button-ghost" href="https://github.com/Arif043/efex">View on GitHub <span aria-hidden="true">↗</span></a></div>
+            <p class="efex-lead">efex is a self-hosted AI assistant. Add skills to manage orders, file invoices or run routines. You choose what needs approval.</p>
+            <div class="efex-actions"><a class="efex-button" href="#start">Get started</a><a class="efex-button efex-button-ghost" href="https://github.com/Arif043/efex">GitHub <span aria-hidden="true">↗</span></a></div>
         </div>
         <div class="efex-stage">
             <div class="efex-examples" data-examples>
-                <div class="efex-tabs" role="tablist" aria-label="Examples"><button type="button" role="tab" id="example-tab-1" aria-selected="true">An order</button><button type="button" role="tab" id="example-tab-2" aria-selected="false" tabindex="-1">An invoice</button><button type="button" role="tab" id="example-tab-3" aria-selected="false" tabindex="-1">A routine</button></div>
+                <div class="efex-tabs" role="tablist" aria-label="Examples">
+                    <button type="button" role="tab" id="example-tab-1" aria-controls="example-1" aria-selected="true">Invoices</button>
+                    <button type="button" role="tab" id="example-tab-2" aria-controls="example-2" aria-selected="false" tabindex="-1">Shipping</button>
+                    <button type="button" role="tab" id="example-tab-3" aria-controls="example-3" aria-selected="false" tabindex="-1">Sales</button>
+                </div>
                 <div class="efex-example-panels">
                     <div class="efex-example" role="tabpanel" id="example-1" aria-labelledby="example-tab-1">
-                        <p class="efex-said"><span class="efex-step-label">You say</span>“Order 1042 has to arrive by Friday. Let Anna know.”</p>
-                        <div class="efex-did"><img src="assets/images/icons/apps.webp" alt="" width="192" height="192"><p><span class="efex-step-label">The shop app</span><strong>Order 1042 moved to Friday</strong>Anna Berger, 3 items</p></div>
-                        <div class="efex-asks">
-                            <p><span class="efex-step-label">Waits in your inbox</span><strong>The shop asks</strong>Send Anna the new delivery date?</p>
-                            <div class="efex-answers"><button type="button" class="efex-answer" data-answer="Not sent. The order keeps its new date.">No</button><button type="button" class="efex-answer efex-answer-yes" data-answer="Allowed. Anna gets the new date.">Allow</button></div>
-                            <p class="efex-outcome" role="status"></p>
+                        <p class="efex-said">“Check Friday’s payments for duplicates.”</p>
+                        <div class="efex-finding">
+                            <p><strong>€4,820</strong>at risk of being paid twice</p>
+                            <img src="assets/images/demo-bills.svg" alt="" width="140" height="120">
+                        </div>
+                        <p class="efex-evidence">Invoice 817 from Bergfeld is in Friday’s payment batch. The bank ledger shows it cleared on Monday.</p>
+                        <div class="efex-decision">
+                            <div class="efex-asks">
+                                <p>Hold invoice 817 and alert finance?</p>
+                                <div class="efex-answers">
+                                    <button type="button" class="efex-answer" data-answer="Invoice 817 stays in Friday’s batch. Finance hasn’t been notified." data-result="Payment still scheduled">Decline</button>
+                                    <button type="button" class="efex-answer efex-answer-yes" data-answer="Invoice 817 is out of Friday’s batch. Finance received the matching bank entry." data-result="Payment on hold">Hold payment</button>
+                                </div>
+                            </div>
+                            <div class="efex-outcome" hidden>
+                                <strong tabindex="-1"></strong>
+                                <p></p>
+                                <button type="button" data-replay>Try again</button>
+                            </div>
                         </div>
                     </div>
                     <div class="efex-example" role="tabpanel" id="example-2" aria-labelledby="example-tab-2" hidden>
-                        <p class="efex-said"><span class="efex-step-label">You say</span>“Here is the invoice from Bergfeld Roastery.”</p>
-                        <div class="efex-did"><img src="assets/images/icons/files.webp" alt="" width="192" height="192"><p><span class="efex-step-label">The documents app</span><strong>Filed under Invoices</strong>Bergfeld Roastery, €312, due on 30 January</p></div>
-                        <div class="efex-asks">
-                            <p><span class="efex-step-label">Waits in your inbox</span><strong>The documents ask</strong>Add a task to pay it by 30 January?</p>
-                            <div class="efex-answers"><button type="button" class="efex-answer" data-answer="No task. The invoice stays filed.">No</button><button type="button" class="efex-answer efex-answer-yes" data-answer="Allowed. The task is on your list.">Allow</button></div>
-                            <p class="efex-outcome" role="status"></p>
+                        <p class="efex-said">“Our truck broke down. Who needs a backup?”</p>
+                        <div class="efex-finding">
+                            <p><strong>18 orders</strong>will miss tomorrow’s delivery</p>
+                            <img src="assets/images/demo-parcel.svg" alt="" width="140" height="120">
+                        </div>
+                        <p class="efex-evidence">I checked the delivery routes. A local courier can take all 18 orders by 4 pm for €126 total.</p>
+                        <div class="efex-decision">
+                            <div class="efex-asks">
+                                <p>Book the courier and notify all 18 customers?</p>
+                                <div class="efex-answers">
+                                    <button type="button" class="efex-answer" data-answer="All 18 orders remain on the delayed route. No messages went out." data-result="No courier booked">Decline</button>
+                                    <button type="button" class="efex-answer efex-answer-yes" data-answer="The courier is booked for 4 pm. All 18 customers received new tracking links." data-result="Pickup confirmed">Book for €126</button>
+                                </div>
+                            </div>
+                            <div class="efex-outcome" hidden>
+                                <strong tabindex="-1"></strong>
+                                <p></p>
+                                <button type="button" data-replay>Try again</button>
+                            </div>
                         </div>
                     </div>
                     <div class="efex-example" role="tabpanel" id="example-3" aria-labelledby="example-tab-3" hidden>
-                        <p class="efex-said"><span class="efex-step-label">You say</span>“Prepare the coffee order every Friday at 8.”</p>
-                        <div class="efex-did"><img src="assets/images/icons/settings.webp" alt="" width="192" height="192"><p><span class="efex-step-label">Automations</span><strong>Coffee order, Fridays at 8:00</strong>Asks you before every run</p></div>
-                        <div class="efex-asks">
-                            <p><span class="efex-step-label">Waits in your inbox</span><strong>Coffee order</strong>12 kg house blend and 3 kg espresso, delivery on Tuesday.</p>
-                            <div class="efex-answers"><button type="button" class="efex-answer" data-answer="Skipped. It asks again next Friday.">No</button><button type="button" class="efex-answer efex-answer-yes" data-answer="Running. The order goes to the roastery.">Run it</button></div>
-                            <p class="efex-outcome" role="status"></p>
+                        <p class="efex-said">“Which quotes are about to expire?”</p>
+                        <div class="efex-finding">
+                            <p><strong>€32,600</strong>in quotes expire tomorrow</p>
+                            <img src="assets/images/demo-plane.svg" alt="" width="140" height="120">
+                        </div>
+                        <p class="efex-evidence">I found 12 open quotes. Five customers already replied, so I drafted seven personal follow-ups.</p>
+                        <div class="efex-decision">
+                            <div class="efex-asks">
+                                <p>Send the seven drafts from your inbox?</p>
+                                <div class="efex-answers">
+                                    <button type="button" class="efex-answer" data-answer="The drafts are ready for review in your inbox. No emails went out." data-result="Seven drafts saved">Decline</button>
+                                    <button type="button" class="efex-answer efex-answer-yes" data-answer="Each customer received their quote and a personal note. The other five were skipped." data-result="Seven emails sent">Send 7 emails</button>
+                                </div>
+                            </div>
+                            <div class="efex-outcome" hidden>
+                                <strong tabindex="-1"></strong>
+                                <p></p>
+                                <button type="button" data-replay>Try again</button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <p class="efex-stage-note">Made-up examples. Business apps are skills that you add to efex.</p>
+            <p class="efex-stage-note">Interactive demo with sample data. No real actions are taken.</p>
         </div>
     </section>
 
-    <div class="efex-ticker" aria-hidden="true"><div class="efex-ticker-track"><span>Customers</span><span>Tasks</span><span>Documents</span><span>AI assistant</span><span>Notes</span><span>Routines</span><span>Approvals</span><span>On your machine</span><span>Customers</span><span>Tasks</span><span>Documents</span><span>AI assistant</span><span>Notes</span><span>Routines</span><span>Approvals</span><span>On your machine</span></div></div>
+    <div class="efex-ticker" aria-hidden="true"><div class="efex-ticker-track"><span>Customers</span><span>Tasks</span><span>Documents</span></div></div>
 
     <section class="efex-section efex-container efex-approvals" id="approvals" aria-labelledby="approvals-heading">
-        <div class="efex-heading"><p class="efex-eyebrow">Approvals</p><h2 id="approvals-heading">It does the work.<br>You say yes.</h2><p>What needs your approval waits in one inbox. You read what is about to happen, change it if you like, and decide.</p></div>
+        <div class="efex-heading"><h2 id="approvals-heading">Review requests.<br>Approve or decline.</h2><p>What needs your approval waits in one inbox. You read what is about to happen, change it if you like, and decide.</p></div>
         <figure class="efex-shot"><img src="assets/images/inbox.webp" alt="The inbox of efex: a weekly plan and a coffee order wait, each with its task in a text field and the buttons No and Run it" width="1750" height="1400" loading="lazy"></figure>
         <ul class="efex-points">
             <li><h3>Asking first is the default</h3><p>A routine waits for your yes every time, until you allow it to run by itself.</p></li>
@@ -92,7 +141,7 @@
     </section>
 
     <section class="efex-section efex-container" id="features" aria-labelledby="features-heading">
-        <div class="efex-heading"><p class="efex-eyebrow">What efex takes off your hands</p><h2 id="features-heading">Everything in one place.<br>Nothing gets lost.</h2><p>Customers, tasks, documents and what you know about your business live together. The assistant knows all of it and keeps your back free.</p></div>
+        <div class="efex-heading"><h2 id="features-heading">Everything in one place.<br>Nothing gets lost.</h2><p>Customers, tasks, documents and what you know about your business live together. The assistant knows all of it and keeps your back free.</p></div>
         <figure class="efex-shot efex-shot-wide"><img src="assets/images/dashboard.webp" alt="The home screen of efex: tiles for customers, tasks, documents, context, inbox, automation and more, the assistant in the dock below" width="2000" height="1250" loading="lazy"></figure>
         <div class="efex-grid">
             <article class="efex-card"><div class="efex-card-top"><img src="assets/images/icons/apps.webp" alt="" width="192" height="192" loading="lazy"><span class="efex-tag">Apps</span></div><h3>Your tools at a glance.</h3><p>Like the home screen of your phone: a tile for every kind of work, whether customers, tasks or documents. One tap and you are in.</p></article>
@@ -103,39 +152,39 @@
             <article class="efex-card"><div class="efex-card-top"><img src="assets/images/icons/vault.webp" alt="" width="192" height="192" loading="lazy"><span class="efex-tag">Security</span></div><h3>Keys kept safe.</h3><p>Passwords and access to other services are sealed in a vault. efex can use them, but shows them to no one.</p></article>
         </div>
         <article class="efex-call">
-            <div><p class="efex-eyebrow">Calls</p><h3>When it matters, it rings.</h3><p>If the assistant urgently needs you, it calls you, and you simply answer with your voice. You decide when it may disturb you.</p></div>
+            <div><h3>When it’s urgent, efex calls.</h3><p>If the assistant urgently needs you, it calls you, and you simply answer with your voice. You decide when it may disturb you.</p></div>
             <div class="efex-ring" aria-hidden="true"><span></span><span></span><img src="assets/images/icons/agent.webp" alt="" width="192" height="192" loading="lazy"></div>
         </article>
     </section>
 
     <section class="efex-section efex-container" id="start" aria-labelledby="steps-heading">
-        <div class="efex-heading"><p class="efex-eyebrow">In three steps</p><h2 id="steps-heading">From clone<br>to your own efex.</h2></div>
+        <div class="efex-heading"><h2 id="steps-heading">Set up efex<br>in three steps.</h2></div>
         <ol class="efex-steps efex-install">
             <li><h3>Get efex</h3><p>You need Python 3.11 or newer, <a href="https://docs.astral.sh/uv/">uv</a>, and Claude Code or Codex, signed in with your own account.</p><div class="efex-command"><pre tabindex="0" aria-label="Commands: Get efex"><code id="command-1">git clone --branch v0.1.0 https://github.com/Arif043/efex.git &amp;&amp; cd efex
 alias efex='uv run --with-requirements requirements.txt python scripts/efex.py'</code></pre><span class="efex-copy"><button type="button" data-copy="command-1" aria-label="Copy the commands: Get efex">Copy</button><span class="efex-copied" role="status"></span></span></div></li>
-            <li><h3>Start it</h3><p>efex asks in which folder your workspace is to lie, and opens the browser.</p><div class="efex-command"><pre tabindex="0" aria-label="Command: Start it"><code id="command-2">efex start</code></pre><span class="efex-copy"><button type="button" data-copy="command-2" aria-label="Copy the command: Start it">Copy</button><span class="efex-copied" role="status"></span></span></div></li>
-            <li class="efex-install-wide"><h3>Tell it about your business</h3><p>In the browser you make your account, see whether your assistant is ready and let it ask: what you do, for whom, and what it should always observe. Then you hand over the first task.</p></li>
+            <li><h3>Start it</h3><p>Choose a folder for your workspace. efex then opens in your browser.</p><div class="efex-command"><pre tabindex="0" aria-label="Command: Start it"><code id="command-2">efex start</code></pre><span class="efex-copy"><button type="button" data-copy="command-2" aria-label="Copy the command: Start it">Copy</button><span class="efex-copied" role="status"></span></span></div></li>
+            <li class="efex-install-wide"><h3>Tell it about your business</h3><p>Create your account and check that your assistant is connected. Tell it who you work with and which rules to follow, then give it your first task.</p></li>
         </ol>
         <div class="efex-actions efex-start-actions"><a class="efex-button" href="docs/#install">Read the docs</a><a class="efex-button efex-button-ghost" href="docs/#skill">Write an app</a></div>
     </section>
 
     <section class="efex-local" aria-labelledby="local-heading">
         <div class="efex-container">
-            <div class="efex-heading"><p class="efex-eyebrow">At home with you</p><h2 id="local-heading">Your data.<br><span>With you.</span></h2><p>efex runs on your own computer or server instead of someone else's cloud. What you put into it belongs to you and stays with you.</p></div>
+            <div class="efex-heading"><h2 id="local-heading">Your data.<br><span>With you.</span></h2><p>Your workspace lives on your computer or server. When you use AI, your chosen provider receives the task and its context.</p></div>
             <dl class="efex-facts">
-                <div><dt>Your machine</dt><dd>Everything runs with you, not on someone else's servers.</dd></div>
-                <div><dt>1 folder</dt><dd>All of a workspace lies in one place and is easy to back up.</dd></div>
+                <div><dt>Your machine</dt><dd>You host the efex app and its database.</dd></div>
+                <div><dt>1 folder</dt><dd>Back up your workspace by copying one folder.</dd></div>
                 <div><dt>Open</dt><dd>Plain files and SQLite, and the code is open source. Take your data anywhere.</dd></div>
             </dl>
         </div>
     </section>
 
     <section class="efex-section efex-container efex-faq" id="faq" aria-labelledby="faq-heading">
-        <div class="efex-heading"><p class="efex-eyebrow">Good to know</p><h2 id="faq-heading">Still have<br>a question?</h2><p>Here are a few answers. For anything else, open an issue on GitHub.</p></div>
+        <div class="efex-heading"><h2 id="faq-heading">Still have<br>a question?</h2><p>Here are a few answers. For anything else, open an issue on GitHub.</p></div>
         <div class="efex-faq-list">
             <details><summary>Is efex free?</summary><p>Yes. efex is open source under the GNU AGPL-3.0: you may use, change and pass it on. Whoever offers a changed efex to others over a network must offer them its source as well. The AI runs on your own Claude or Codex account.</p></details>
             <details><summary>Which AI is behind it?</summary><p>The assistant works with Claude Code by Anthropic or Codex by OpenAI. You choose which one, and you can switch for a single task.</p></details>
-            <details><summary>Is my data in a cloud?</summary><p>No, it lies on your own computer or server. Only what the assistant has to read for a task goes to the AI provider for that task. Nothing is kept on your phone.</p></details>
+            <details><summary>What does the AI provider receive?</summary><p>Your workspace is stored locally. Anthropic or OpenAI processes your prompts and any context the assistant sends, which can include content from your files.</p></details>
             <details><summary>Can my team work with it?</summary><p>Yes. Every person gets an account of their own, and everyone works with the same customers, tasks and documents. Before you open efex beyond your own computer, put a reverse proxy or a VPN in front of it.</p></details>
             <details><summary>Do I need technical knowledge?</summary><p>To install it yourself, you should be at home in a terminal. Once it runs, you use it like an app: tap, read, approve, or just write to the assistant.</p></details>
         </div>
@@ -143,7 +192,7 @@ alias efex='uv run --with-requirements requirements.txt python scripts/efex.py'<
 
     <section class="efex-container efex-cta-wrap" id="setup" aria-labelledby="project-heading">
         <div class="efex-cta">
-            <div><p class="efex-eyebrow">Your efex</p><h2 id="project-heading">Rather have it set up for you?</h2><p>Arif, who builds efex, sets it up for your business, with the apps and routines that save you the most time.</p></div>
+            <div><h2 id="project-heading">Rather have it set up for you?</h2><p>Arif, who builds efex, sets it up for your business, with the apps and routines that save you the most time.</p></div>
             <div class="efex-actions"><a class="efex-button efex-button-ink" href="https://arif-it.de/efex" hreflang="de">Work with Arif</a><a class="efex-mail" href="https://github.com/Arif043/efex/issues">Or open an issue</a></div>
             <img class="efex-cta-mark" src="assets/images/mark.svg" alt="" width="160" height="160" loading="lazy">
         </div>
