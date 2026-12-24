@@ -72,6 +72,7 @@ class TestEfex(unittest.TestCase):
         self.assertEqual([i["open"] for i in spotlight.found(self.root, "settings", "en")], ["/_settings"])
         self.assertEqual([i["title"] for i in spotlight.found(self.root, "ayar", "tr-TR")], ["Ayarlar"])
         self.assertEqual([i["title"] for i in spotlight.found(self.root, "kasa", "fr")], ["Vault"])  # found by any name, shown in English
+        self.assertEqual([(i["title"], i["open"], i["picture"]) for i in spotlight.found(self.root, "backup", "de")], [("Backups", "/_backups", "/img/icons/backups.png")])
 
     def test_nothing_for_no_words(self):
         self.assertEqual(spotlight.found(self.root, "  "), [])

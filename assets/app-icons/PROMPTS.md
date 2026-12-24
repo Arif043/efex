@@ -1,6 +1,6 @@
 # Prompts for the app icons
 
-Fifteen icons in one style, for the tiles of the app menu and for the dock. Each prompt is the shared style
+Sixteen icons in one style, for the tiles of the app menu and for the dock. Each prompt is the shared style
 followed by the motif of one icon. Generate each as its own image and save it under the name given.
 
 | Icon | File | Shown |
@@ -13,6 +13,7 @@ followed by the motif of one icon. Generate each as its own image and save it un
 | Context | `web/static/img/icons/knowledge.png` (efex) | app menu, dock |
 | Files | `web/static/img/icons/files.png` (efex) | app menu, dock |
 | Vault | `web/static/img/icons/vault.png` (efex) | app menu, dock |
+| Backups | `web/static/img/icons/backups.png` (efex) | app menu, dock |
 | Users | `web/static/img/icons/users.png` (efex) | app menu, dock |
 | Kanban | `web/static/img/icon.png` (kanban skill) | app menu, dock |
 | Communication | `web/static/img/icon.png` (kommunikation skill) | app menu, dock |
@@ -98,6 +99,15 @@ Motif: a closed folder seen from the front, with a small rounded tab on the uppe
 Ground: bronze, from #D9A86C at the top to #8A5626 at the bottom.
 Motif: the round door of a safe seen from the front, with a round dial in its centre and three short
 spokes of a handle, the dial and the gaps cut out so the bronze ground shows through.
+```
+
+### Backups (`backups.png`)
+
+```
+Ground: deep fir green, from #3FA37C at the top to #0E4A35 at the bottom.
+Motif: a closed archive box seen straight from the front, a wide flat lid with rounded corners resting on
+a slightly narrower box, a thin even gap between the two, and on the front of the box one short, thick
+arrow pointing straight down, the gap and the arrow cut out so the green ground shows through.
 ```
 
 ### Users (`users.png`)

@@ -16,7 +16,7 @@ comes after a newer question is dropped. What is found is decided by the compose
 (`serve(..., finder=)`); without one the host finds nothing. In efex that finder is `lib/spotlight.py`:
 
 - **Apps and pages first, at most 5.** The workspace's own pages by their English, German or Turkish name (Context,
-  Inbox, Automation, Files, Vault, Record, Users, Settings), then the apps by title, name or purpose. An app's
+  Inbox, Automation, Files, Skill Store, Vault, Backups, Record, Users, Settings), then the apps by title, name or purpose. An app's
   detail line is its purpose.
 - **Then notes, at most 8,** found by their words; the detail line is an excerpt.
 - Empty words find nothing, and a root that cannot be read finds nothing rather than failing the page.
