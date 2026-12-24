@@ -32,11 +32,15 @@ export class EfexWidget extends LitElement {
     .face { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; height: 100%; box-sizing: border-box; padding: 14px 15px; text-align: left;
       font: inherit; color: inherit; background: none; border: 0; width: 100%; cursor: pointer; }
     .head { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
-    .head .app-icon.small { width: 20px; border-radius: 6px; font-size: 0.7rem; }
+    .head .app-icon.small { flex: none; width: 20px; border-radius: 6px; font-size: 0.7rem; }
     .head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .head .more { margin-left: auto; flex: none; font-weight: 500; }
-    .value { font-size: 2.6rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .number { display: grid; align-content: end; gap: 4px; min-height: 0; }
+    .value { font-size: 2.6rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .number { display: grid; grid-auto-rows: max-content; align-content: end; gap: 4px; min-height: 0; min-width: 0; overflow: hidden; }
+    /* Words too long for a widget are cut, never drawn over its title or out of it. */
+    .value, .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .number .detail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+    :host([size="small"]) .number .detail { -webkit-line-clamp: 1; line-clamp: 1; }  /* a small one has room for one line under its label */
     .label { font-weight: 600; }
     .detail, .empty { color: var(--muted); font-size: 0.8rem; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 2px; min-height: 0; overflow: hidden; }
@@ -46,7 +50,11 @@ export class EfexWidget extends LitElement {
     li .detail { font-size: 0.74rem; }
     .empty { align-self: center; justify-self: center; text-align: center; }
     @media (hover: hover) { li button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); } }
-    :host([size="medium"]) .value, :host([size="large"]) .value { font-size: 3.2rem; }`];
+    :host([size="medium"]) .value, :host([size="large"]) .value { font-size: 3.2rem; }
+    /* A value of many signs, as a time or a sum, is written smaller so it is read whole; only then is it cut. */
+    .value.long { font-size: 1.75rem; } .value.longer { font-size: 1.25rem; }
+    :host([size="medium"]) .value.longer, :host([size="large"]) .value.longer { font-size: 2.2rem; }
+    :host([size="medium"]) .value.long, :host([size="large"]) .value.long { font-size: 3.2rem; }`];
 
   connectedCallback() {
     super.connectedCallback();
@@ -97,7 +105,8 @@ export class EfexWidget extends LitElement {
 
   get number() {
     const { value, label, detail } = this.data;
-    return html`<div class="number"><span class="value">${value || "–"}</span>${label ? html`<span class="label">${label}</span>` : nothing}
+    const length = value.length > 9 ? "longer" : value.length > 5 ? "long" : "";
+    return html`<div class="number"><span class="value ${length}">${value || "–"}</span>${label ? html`<span class="label">${label}</span>` : nothing}
       ${detail ? html`<span class="detail">${detail}</span>` : nothing}</div>`;
   }
 

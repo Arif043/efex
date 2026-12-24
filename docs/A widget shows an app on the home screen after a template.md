@@ -26,7 +26,8 @@ route's does. The host hands on only the fields the template knows, each as text
 lines that have a title. A command that fails or prints no object gives an error, and the record notes it.
 
 **On the home screen** the right mouse button, or a long touch, beside the tiles offers "Add widgets …". The
-gallery that opens shows every widget of the workspace and its apps as it is now, in the size chosen. On a
+gallery that opens shows every widget of the workspace and its apps side by side, each as it is now in the size chosen,
+with its whole title under it; a press on one, or on its plus, adds it. On a
 widget the same gesture offers its other sizes and "Remove widget". A widget is dragged like a tile. Nothing goes
 into a widget, and a widget goes into no folder. A new widget takes the first free place on the page in sight; one made larger stays where it is and the others
 make room; one higher than a

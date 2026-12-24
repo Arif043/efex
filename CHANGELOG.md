@@ -6,6 +6,9 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **The gallery of widgets shows them side by side.** "Add widgets …" opened one long column with much empty room. Now the
+  widgets of an app stand in a grid, each with its whole title under it and its sizes as small drawings; a press on a widget or
+  on its plus adds it. In a number widget a long value is written smaller and long words are cut instead of running over its title.
 - **Fixed: an app whose title comes per language no longer empties the home screen.** An `app.json` with
   `"title": {"en": …, "de": …}` was taken in, but the home screen and the settings then drew nothing. The workspace now
   reads such a title in the reader's language, as it does for widgets and events.
