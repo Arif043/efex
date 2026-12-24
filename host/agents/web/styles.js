@@ -133,10 +133,7 @@ ${logoStyles}
 .stand.working { color: var(--accent); }
 .stand.waiting { color: var(--warn); }
 .stand.failed { color: var(--bad); }
-.find { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: var(--sunk); border-radius: calc(min(var(--round), 22px)); color: var(--muted); }
-.find:focus-within { outline: 3px solid var(--accent-soft); }
-.find input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; color: var(--ink); }
-.find input::placeholder { color: var(--muted); }
+.find { display: flex; flex: none; }
 .chat > header button[aria-pressed="true"] { background: var(--sunk); padding-inline: 12px; }
 .msg { max-width: 100%; overflow-wrap: anywhere; }
 .msg.user { align-self: flex-end; background: var(--fill); color: var(--accent-ink); padding: 8px 14px; border-radius: 20px 20px 6px 20px; white-space: pre-wrap; max-width: 82%; }

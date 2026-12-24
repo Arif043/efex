@@ -52,7 +52,7 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
    measure. With a finger the sizes of the design system for a touch screen stand as they are. */
 .page:is(.inbox, .automations, .settings, .users, .files, .store, .vault, .backups, .record, .setup) { --page-width: 760px; --ui-box: 18px; }
 @media not (pointer: coarse) {
-  .page:is(.inbox, .automations, .settings, .users, .files, .store, .vault, .backups, .record, .setup) { --ui-size: 15px; --ui-small: 12.5px; --ui-pad: 18px; --ui-row: 54px; --ui-height: 32px; --ui-radius: 9px; }
+  .page:is(.agent, .inbox, .automations, .settings, .users, .files, .store, .vault, .backups, .record, .setup) { --ui-size: 15px; --ui-small: 12.5px; --ui-pad: 18px; --ui-row: 54px; --ui-height: 32px; --ui-radius: 9px; }
 }
 .page:is(.inbox, .automations, .settings, .users, .files, .store, .vault, .backups, .record, .setup) { padding: 28px 16px calc(48px + var(--dock-room)); display: grid; gap: 18px; align-content: start; background: var(--bg); }
 /* The setup stands alone: nothing leads away from it but its own buttons. */

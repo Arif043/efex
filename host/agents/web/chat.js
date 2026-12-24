@@ -189,7 +189,8 @@ export class AgentChat extends LitElement {
   }
 
   updated(changed) {
-    if (changed.has("view") && this.view && matchMedia("(pointer: fine)").matches) this.renderRoot.querySelector(".find input")?.focus();
+    const find = changed.has("view") && this.view && matchMedia("(pointer: fine)").matches && this.renderRoot.querySelector(".find");
+    if (find) find.updateComplete.then(() => find.focus());  // the field draws itself first: only then is there something to type in
     const log = this.renderRoot.querySelector(".log");
     if (log && this.following !== false) log.scrollTop = log.scrollHeight;
   }

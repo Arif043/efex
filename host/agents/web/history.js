@@ -1,5 +1,5 @@
 // The chats the server keeps for this account: the last ones before the first message of a new chat, all of them
-// with a field to search in under "Chats", and a chat taken up again. Only where the server keeps chats (chat/info
+// with the design system's field to search in under "Chats", and a chat taken up again. Only where the server keeps chats (chat/info
 // says so); elsewhere a chat lives in its tab.
 import { html, nothing } from "./vendor/lit.js";
 import { moved } from "./attach.js";
@@ -7,6 +7,8 @@ import { icon } from "./icons.js";
 import { days, stand, when } from "./listed.js";
 import { locale, t } from "./texts.js";
 import { sure } from "../ui/ask.js";
+import "../ui/icons.js";
+import "../ui/input.js";
 import { resumed, settled, taken } from "./turn.js";
 
 const RECENT = 4;  // chats a new chat offers to go on with
@@ -129,7 +131,7 @@ export function overview(chat) {
   const group = ({ name, chats: held }) => html`<section><h2>${t(name)}</h2>
     <ul>${held.map((kept) => row(chat, kept, { named: !["Today", "Yesterday"].includes(name), more: true }))}</ul></section>`;
   return html`<div class="chats" @keydown=${(event) => { if (event.key === "Escape" && !chat.menu) browse(chat, false); }}>
-    <label class="find">${icon("search")}<input type="search" placeholder=${t("Search chats")} aria-label=${t("Search chats")} .value=${chat.find}
-      @input=${(event) => sought(chat, event.target.value)}></label>
+    <ui-input class="find" type="search" label=${t("Search chats")} placeholder=${t("Search chats")} .value=${chat.find}
+      @input=${(event) => sought(chat, event.currentTarget.value)}><ui-icon slot="lead" name="search"></ui-icon></ui-input>
     ${!chats ? nothing : chats.length ? days(chats).map(group) : none()}</div>`;
 }
