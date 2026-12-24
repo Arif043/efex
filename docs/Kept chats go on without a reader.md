@@ -18,7 +18,8 @@ A chat belongs to the account that began it. In a kept chat:
 - `GET chat/turns?chat=…` gives what was said;
 - `POST chat/remove` removes one.
 
-The chat page then shows "Chats", a list from which a chat is taken up again.
+The chat page shows the chats used last before the first message of a new chat, and all of them under "Chats"
+([[A kept chat is found by its name, its app and how it stands]]).
 
 ## The answer does not hang on the page
 
@@ -31,6 +32,7 @@ The chat of an app that is not kept ends its answer with its reader.
 ## See also
 
 - [[Every app has the same chat in its page]] — the chat these addresses serve
+- [[A kept chat is found by its name, its app and how it stands]] — what the list of chats shows
 - [[The host adds the chat and run addresses to every app]] — the full list of chat addresses
 - [[Everyone who signs in shares the same data and agents]] — accounts on one host
 

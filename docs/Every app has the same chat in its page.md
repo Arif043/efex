@@ -21,6 +21,7 @@ design tokens.
 - `welcome`, `starters`, `placeholder`: the words before the first message.
 - `context`: what the page shows now, as a label under the field with a checkbox and a prefix before the message.
 - `tool`: how a step of the agent is worded; `wide`, `closable`; `storage`.
+- `named`, `pictured`: what an app is called and the address of its picture, by its name.
 
 It sends `done` after every answer and `close` from the close button. `chat.suggest(text)` puts a text into the
 field, `chat.ask(text)` begins a new conversation with it at once.
@@ -39,7 +40,8 @@ The element talks to the addresses the host adds to every app: `POST chat` answe
 - [[The chat takes its look as design tokens]] — how the chat follows the page's look
 - [[The host adds the chat and run addresses to every app]] — the addresses the chat uses
 - [[What is spoken into the chat is written down while it is spoken]] — the microphone button
-- [[Kept chats go on without a reader]] — the list of chats in a kept chat
+- [[Kept chats go on without a reader]] — chats the server keeps
+- [[A kept chat is found by its name, its app and how it stands]] — the list of chats in a kept chat
 - [[The agents kit talks to Claude Code, Codex and Pi alike]] — the service behind the element
 
 Source: host/agents/README.md, "The chat for a page: `web/`"; host/README.md, "What the host adds to every app"

@@ -43,6 +43,30 @@ class TestChat(ChatBase):
         events = list(self.chat(FakeProcess(["not logged in\n"], code=1)).stream("fake", "Hi"))
         self.assertEqual(events[2:], [Event(ERROR, "not logged in"), Event(DONE)])
 
+    def test_an_aside_is_one_answer_as_text_that_no_conversation_keeps(self):
+        asked = FakeProcess(["id t9\n", "say Card\n", "say board\n"])
+        chat = self.chat(asked)
+        self.agent.quick = "big"
+        self.assertEqual(chat.aside("Name it"), "Cardboard")
+        self.assertEqual((asked.given, self.agent.started), ("Name it", [("", "big")]))  # no preamble, the quick model
+
+    def test_an_aside_only_speaks_and_is_nothing_where_it_fails(self):
+        for lines, code in ((["say I look\n", "ask r1\n", "say never\n"], 0), (["not logged in\n"], 1)):
+            self.assertEqual(self.chat(FakeProcess(lines, code)).aside("Name it"), "")
+        chat = self.chat()
+        self.agent.in_turn = False  # nobody to ask
+        self.assertEqual(chat.aside("Name it"), "")
+
+    def test_an_aside_goes_first_to_the_agent_that_is_named_and_on_to_the_next_that_answers(self):
+        fake, staying, started = FakeAgent(), StayingAgent(), []
+
+        def spawn(command, **given):
+            started.append(command[0])
+            return FakeProcess(["say I am\n", "end\n"] if len(started) > 1 else ["not logged in\n"], 0 if len(started) > 1 else 1)
+        staying.command = lambda session, model: ["staying"]
+        chat = AgentChat([fake, staying], Pool(), self.store, spawn=spawn)
+        self.assertEqual((chat.aside("Name it", "staying"), started), ("I am", ["staying", "fake"]))
+
     def test_unknown_agent_and_empty_message_are_refused(self):
         chat = self.chat(FakeProcess([]))
         for name, message in (("other", "Hi"), ("fake", "  ")):

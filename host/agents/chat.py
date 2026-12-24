@@ -11,13 +11,16 @@ from __future__ import annotations
 
 import os
 import subprocess
+import threading
 from pathlib import Path
 from typing import Callable, Iterator
 
 from .agent import Agent
-from .events import AGENT, ERROR, FRESH, GATE, LIMIT, SESSION, TEXT, AgentError, Event
+from .events import AGENT, DONE, ERROR, FRESH, GATE, LIMIT, SESSION, TEXT, AgentError, Event
 from .live import Conversation, Pool, Running
 from .router import AUTO, RoundRobin, handover
+
+ASIDE_SECONDS = 90  # how long an answer beside the conversations may take
 
 
 class AgentChat:
@@ -48,10 +51,11 @@ class AgentChat:
             raise AgentError(f"Agent '{name}' is not installed on this computer")
         return agent
 
-    def _start(self, talk: Conversation, chat: str = "") -> Running:
-        """chat: told to the agent's commands as HOST_CHAT, so what they start can say whom it works for."""
+    def _start(self, talk: Conversation, chat: str = "", command: list[str] | None = None) -> Running:
+        """chat: told to the agent's commands as HOST_CHAT, so what they start can say whom it works for.
+        command: the command line, where it is not the one of the conversation."""
         cwd = self._cwd if self._cwd.is_dir() else Path.home()
-        process = self._spawn(talk.agent.command(talk.session, talk.model), cwd=cwd,
+        process = self._spawn(command or talk.agent.command(talk.session, talk.model), cwd=cwd,
                               env={**os.environ, **(self._env() if callable(self._env) else self._env), "HOST_CHAT": chat}, text=True, stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         return Running(talk.agent, process)
@@ -169,6 +173,38 @@ class AgentChat:
             self._pool.keep(chat, talk)
         if chat and self.memory and talk.session:
             self.memory.remember(chat, talk.agent.name, talk.session)
+
+    def aside(self, message: str, first: str = "") -> str:
+        """One answer beside every conversation, as text. An agent that takes turns gives it with its quickest model,
+        without the preamble, the check or a conversation that is kept: the one named as first if it is there, e.g.
+        the one a chat was answered by, else the next that answers. It only speaks: a kind that can be started
+        without tools is (Agent.speaking), and an agent that begins to do something all the same, asks, fails or
+        takes too long is closed, as is every other when it has answered. No agent there, or none that answers: ""."""
+        able = [agent for agent in self._agents.values() if agent.in_turn and agent.available()]
+        for agent in sorted(able, key=lambda agent: agent.name != first):  # the first one first, the others as they stand
+            said = self._spoken(agent, message)
+            if said.strip():
+                return said
+        return ""
+
+    def _spoken(self, agent: Agent, message: str) -> str:
+        """What one agent says to a question beside the conversations, or "" if it did not just answer."""
+        talk, said, whole = Conversation(agent, model=agent.quick), [], False
+        late = threading.Timer(ASIDE_SECONDS, talk.close)
+        try:
+            talk.running = self._start(talk, command=agent.speaking(agent.quick))
+            late.start()
+            for event in talk.running.turn(message):
+                whole = event.kind == DONE and not talk.running.stopped
+                if event.kind not in (SESSION, TEXT):
+                    break
+                said.append(event.text if event.kind == TEXT else "")
+        except (AgentError, OSError):
+            return ""
+        finally:
+            late.cancel()
+            talk.close()
+        return "".join(said) if whole else ""
 
     def answer(self, chat: str, request: str, allow: bool, answers: dict | None = None) -> bool:
         """answers: what the person said to questions the agent put, by the text of each question."""

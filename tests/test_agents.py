@@ -63,6 +63,16 @@ class TestAdapters(unittest.TestCase):
         self.assertEqual(ClaudeCode(ALLOWED).command("", "")[-3:], ["--allowedTools", *ALLOWED])
         self.assertNotIn("--allowedTools", ClaudeCode().command("", ""))
 
+    def test_an_agent_that_is_only_asked_something_is_started_without_its_tools(self):
+        asked = ClaudeCode(ALLOWED).speaking("haiku")
+        self.assertEqual((asked[-5:], "--allowedTools" in asked), (["--tools", "", "--no-session-persistence", "--model", "haiku"], False))
+
+    def test_codex_answers_a_question_beside_the_conversations_with_its_newest_luna_and_changes_nothing(self):
+        codex = Codex(models=(Model("", "Default"), Model("gpt-6.2-sol", "Sol"), Model("gpt-6-luna", "Luna"), Model("gpt-5.6-luna", "Luna")))
+        self.assertEqual((codex.quick, Codex(models=(Model("", "Default"),)).quick), ("gpt-6-luna", ""))
+        asked = codex.speaking(codex.quick)
+        self.assertEqual((asked[1], asked[-3:], 'sandbox_mode="read-only"' in asked, "--ephemeral" in asked), ("exec", ["-m", "gpt-6-luna", "-"], True, True))
+
     def test_codex_is_told_its_subagents_for_this_start_only(self):
         roles = {"note_worker": {"description": 'Writes "one" note.', "file": "/skill/agents/note_worker.toml"}}
         command = Codex(models=(Model("", "Default"),), subagents=roles).command("", "")

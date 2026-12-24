@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 from typing import Callable, Iterator
 
-from .agents import ERROR, Event
+from .agents import ASK, ERROR, HANDED, Event
 
 
 class Answer:
@@ -24,6 +24,12 @@ class Answer:
         with self._more:
             self._ended = True
             self._more.notify_all()
+
+    def waits(self) -> bool:
+        """Whether it stands at a question: the agent, or one that works for it, asked and nothing came since."""
+        with self._more:
+            last = self._events[-1] if self._events else None
+        return bool(last) and ASK in (last.kind, last.id if last.kind == HANDED else "")
 
     def read(self) -> Iterator:
         """Every event from the first one, then those that still come, until the answer ended."""

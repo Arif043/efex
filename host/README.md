@@ -78,8 +78,20 @@ A host may be given a keeper (`keeping.py`, `serve(..., keeper=…)`). For the a
 message of a person and what the agent answered (its events, text in one piece), and the session the agent
 answered under, so a chat goes on where it stopped after the host started anew. A chat belongs to the account
 that began it. `GET chat/info` says `"kept": true` there, `GET chat/list` lists the chats of the account,
-`GET chat/turns?chat=…` gives what was said, `POST chat/remove` removes one. The chat page then shows "Chats": the
-list, from which a chat is taken up again. efex keeps the chats with the agent of the workspace, in the root's store.
+`GET chat/turns?chat=…` gives what was said, `POST chat/remove` removes one. efex keeps the chats with the agent of
+the workspace, in the root's store.
+
+`chat/list` gives of every chat `id`, `title`, `changed`, `apps` (the names of the apps whose agents worked in it)
+and `state`: `"working"` while an answer is coming, `"waiting"` while that answer stands at a question, `"failed"`
+if the last answer ended in an error or with work the check still found open, else `""`. `?find=…` lists only the
+chats with these words in their name or in what was said. The chat page shows the chats used last before the first
+message of a new chat, and all of them under "Chats", by day and with a field to search in.
+
+A chat is listed by a name. Until its first answer is there, that is how its first message begins. Then the host asks
+an agent once for a few words that say what the chat is about (`keeping.named`, `AgentChat.aside`): the agent that
+answered the chat, else the next that takes turns, with its quickest model (Claude Code: Haiku, Codex: Luna) and
+without its tools. The pages of the app hear of the name over
+`/changes`. No agent, or no usable answer: the chat keeps the name it has, and is asked for again after its next answer.
 
 The answer in a kept chat does not hang on the page that asked (`answers.py`): the agent works to the end when
 the page is loaded anew, closed or cut off, and `chat/stop` is what stops it. `chat/turns` and `chat/list` say
@@ -333,7 +345,7 @@ it runs without a `module`, or what the module does not take, is refused with "N
 | `POST run` | a command of `commands`: `{command, positional, options, stdin}` |
 | `POST chat` | a message to the agent, answered as a stream of events (see `agents/README.md`) |
 | `POST chat/answer`, `chat/stop`, `chat/end` | a permission question, stop the answer, end the conversation |
-| `GET chat/list`, `chat/turns`, `POST chat/remove`, `chat/join` | the kept chats of the account, what was said in one, remove one, read the answer that is coming (see "Chats that are kept") |
+| `GET chat/list`, `chat/turns`, `POST chat/remove`, `chat/join` | the kept chats of the account (`?find=` words to find them by), what was said in one, remove one, read the answer that is coming (see "Chats that are kept") |
 | `POST chat/attach`, `chat/file` | a file for the chat (the body), and that file again for a preview |
 | `POST chat/memo` | what was spoken, as sound of 16 kHz in 16-bit numbers, answered with its text (`speech.py`: whisper.cpp on this computer) |
 

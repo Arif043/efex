@@ -6,20 +6,22 @@
 // It draws into its own shadow root, so its styles and those of the page never meet. What it looks
 // like comes from the page as design tokens (styles.js names them). The server keeps the conversation
 // under the id of this chat; this tab keeps the id and what was shown. A server may keep the chats of an account
-// besides: then they are listed under "Chats" and taken up again there (history.js).
+// besides: then a new chat shows the last ones to go on with, and "Chats" all of them (history.js).
 //
 // Properties: base (where the app is served) · server (whom it asks, server.js; the browser's if none) · tokens (design tokens; a
 // value may be a variable of the page, "var(--accent)") · welcome { title, text } · starters [texts] ·
 // placeholder · context () => { label, prefix } | null (what the page shows now) · tool (text) => text
-// (how a step is worded) · wide (the chat is the page itself) · closable · storage (prefix in the browser).
+// (how a step is worded) · named, pictured (name of an app) => its title, the address of its picture · wide (the
+// chat is the page itself) · closable · storage (prefix in the browser).
 // Events: "done" after every answer, "close" from the close button. Methods: suggest(text), ask(text).
 import { LitElement, html, nothing } from "./vendor/lit.js";
 import { ChatApi } from "./api.js";
 import { browser } from "./server.js";
 import { addFiles, moved } from "./attach.js";
+import { watch } from "./changes.js";
 import { composer } from "./compose.js";
 import { choices, header, menu } from "./head.js";
-import { opened, refreshed } from "./history.js";
+import { browse, listed, opened, overview, recent, refreshed } from "./history.js";
 import { bubble, closeQuestions } from "./parts.js";
 import { styles } from "./styles.js";
 import { language, t } from "./texts.js";
@@ -36,15 +38,16 @@ const GIVEN = { attribute: false };
 export class AgentChat extends LitElement {
   static styles = [linkStyles, styles];
   static properties = { base: {}, placeholder: {}, storage: {}, wide: { type: Boolean, reflect: true }, closable: { type: Boolean },
-    tokens: GIVEN, welcome: GIVEN, starters: GIVEN, context: GIVEN, tool: GIVEN, named: GIVEN,
-    agents: STATE, kept: STATE, notice: STATE, files: STATE, menu: STATE, look: STATE, recording: STATE, speech: STATE, withContext: STATE };
+    tokens: GIVEN, welcome: GIVEN, starters: GIVEN, context: GIVEN, tool: GIVEN, named: GIVEN, pictured: GIVEN,
+    agents: STATE, kept: STATE, chats: STATE, view: STATE, find: STATE, notice: STATE, files: STATE, menu: STATE, look: STATE, recording: STATE, speech: STATE, withContext: STATE };
 
   constructor() {
     super();
-    Object.assign(this, { base: "/", server: browser, tokens: {}, welcome: {}, starters: [], agents: [], files: [], kept: false, live: new Map(), notice: "",
+    Object.assign(this, { base: "/", server: browser, tokens: {}, welcome: {}, starters: [], agents: [], files: [], kept: false, chats: null, view: "", find: "", live: new Map(), notice: "",
       menu: null, look: null, recording: "idle", speech: false, withContext: true, state: fresh() });
     this.addEventListener("dragover", (event) => event.preventDefault());
     this.addEventListener("drop", (event) => { event.preventDefault(); addFiles(this, event.dataTransfer.files); });
+    this.addEventListener("done", () => listed(this));  // an answer is out: its chat is the one used last
   }
 
   connectedCallback() {
@@ -57,6 +60,7 @@ export class AgentChat extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     stop(this);  // the microphone does not stay open behind a page that is gone
+    this.unwatch?.();
   }
 
   // Asks the server which agents there are. Resolves when the chat can be used.
@@ -69,7 +73,10 @@ export class AgentChat extends LitElement {
     if (!usable.includes(this.state.agent)) this.state = fresh((usable.includes(kept) ? kept : usable[0]) || "");
     closeQuestions(this.state.messages);
     this.agents = choices(info.agents);
-    if (this.kept) await refreshed(this);
+    if (!this.kept) return;
+    this.unwatch?.();
+    this.unwatch = watch(this.base, () => listed(this));  // the server says when a chat has got its name
+    await Promise.all([refreshed(this), listed(this)]);
   }
 
   key(name) {
@@ -107,6 +114,7 @@ export class AgentChat extends LitElement {
 
   // Puts a text into the message field, for the user to complete and send.
   async suggest(text) {
+    this.view = "";
     await this.updateComplete;
     this.field.value = text;
     refresh(this.field);
@@ -129,6 +137,7 @@ export class AgentChat extends LitElement {
     this.state = fresh(agent);
     this.save();
     this.requestUpdate();
+    browse(this, false);
     moved(this);
   }
 
@@ -143,6 +152,7 @@ export class AgentChat extends LitElement {
   // A menu under the button that opened it. A click elsewhere or Escape closes it.
   // Shows the kept chat of this name, e.g. the run of an automation.
   show(id) {
+    this.view = "";
     return opened(this, id);
   }
 
@@ -178,7 +188,8 @@ export class AgentChat extends LitElement {
     for (const [name, value] of Object.entries(this.tokens || {})) this.style.setProperty(`--chat-${kebab(name)}`, value);
   }
 
-  updated() {
+  updated(changed) {
+    if (changed.has("view") && this.view && matchMedia("(pointer: fine)").matches) this.renderRoot.querySelector(".find input")?.focus();
     const log = this.renderRoot.querySelector(".log");
     if (log && this.following !== false) log.scrollTop = log.scrollHeight;
   }
@@ -186,15 +197,17 @@ export class AgentChat extends LitElement {
   welcomed() {
     const { title, text } = this.welcome || {};
     return html`<div class="welcome">${title ? html`<h1>${title}</h1>` : nothing}${text ? html`<p class="muted">${text}</p>` : nothing}
-      <div class="starters">${(this.starters || []).map((starter) => html`<button type="button" @click=${() => this.suggest(starter)}>${starter}</button>`)}</div></div>`;
+      <div class="starters">${(this.starters || []).map((starter) => html`<button type="button" @click=${() => this.suggest(starter)}>${starter}</button>`)}</div>
+      ${recent(this)}</div>`;
   }
 
   render() {
     const empty = this.state.agent ? this.welcomed() : html`<div class="empty">${t("No agent is installed. The pages work without one.")}</div>`;
-    return html`<div class="chat" lang=${language}>
+    const said = () => html`<div class="log">${this.state.messages.length ? this.state.messages.map((message) => bubble(message, this)) : empty}
+        ${this.busy ? html`<div class="working">${t("working")}</div>` : nothing}</div>`;
+    return html`<div class="chat ${this.view ? "listing" : ""}" lang=${language}>
       ${header(this)}
-      <div class="log">${this.state.messages.length ? this.state.messages.map((message) => bubble(message, this)) : empty}
-        ${this.busy ? html`<div class="working">${t("working")}</div>` : nothing}</div>
+      ${this.view === "chats" ? overview(this) : said()}
       ${composer(this)}${menu(this)}
       ${this.look ? html`<div class="preview" role="tooltip" style=${this.look.style}>${this.look.body}</div>` : nothing}
     </div>`;

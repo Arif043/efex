@@ -25,7 +25,8 @@ export class ChatApi {
   info() { return this.call("chat/info"); }
   stop(chat) { return this.call("chat/stop", { chat }); }
   end(chat) { return this.call("chat/end", { chat }); }
-  chats() { return this.call("chat/list"); }  // the chats the server keeps for this account
+  // The chats the server keeps for this account. find: only those with these words in their name or in what was said.
+  chats(find = "") { return this.call(`chat/list${find ? `?find=${encodeURIComponent(find)}` : ""}`); }
   turns(chat) { return this.call(`chat/turns?chat=${encodeURIComponent(chat)}`); }
   remove(chat) { return this.call("chat/remove", { chat }); }
   answer(chat, id, allow, answers) { return this.call("chat/answer", { chat, id, allow, answers }); }

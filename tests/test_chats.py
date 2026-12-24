@@ -15,7 +15,7 @@ from host.agents.fakes import FakeAgent, FakeProcess
 from host.answers import Answers
 from host.api import handle
 from host.core import Request
-from host.keeping import recorded
+from host.keeping import named, recorded
 
 
 class TestChats(DeskBase):
@@ -31,6 +31,53 @@ class TestChats(DeskBase):
         for other in (lambda: kept.turns("c1", "ben"), lambda: kept.begin("c1", "ben", "auto", "mine now", []), lambda: kept.remove("c1", "ben")):
             with self.assertRaisesRegex(HostError, "another account"):
                 other()
+
+    def test_a_chat_is_listed_with_its_apps_and_how_its_last_answer_ended(self):
+        kept, text = Chats(self.desk), lambda words: {"kind": "text", "text": words, "id": "", "detail": ""}
+        kept.begin("c1", "anna", "auto", "Write a post", [])
+        kept.answered("c1", [{"kind": "handed", "text": "draft", "id": "tool", "detail": "blog"}, {"kind": "handed", "text": "", "id": "done", "detail": "blog"},
+                             {"kind": "error", "text": "The site did not answer", "id": "", "detail": ""}])
+        self.assertEqual([(chat["apps"], chat["state"]) for chat in kept.listed("anna")], [(["blog"], "failed")])
+        kept.begin("c1", "anna", "auto", "Again, and put a card on the board", [])
+        kept.answered("c1", [{"kind": "handed", "text": "card", "id": "tool", "detail": "kanban"}, text("Done.")])
+        self.assertEqual([(chat["apps"], chat["state"]) for chat in kept.listed("anna")], [(["blog", "kanban"], "")])
+
+    def test_chats_are_found_by_their_name_and_by_what_was_said(self):
+        kept = Chats(self.desk)
+        for chat, message, answer in (("c1", "Write a post", "It says \"50%\" of all cafés"), ("c2", "Who is due today?", "Nobody.")):
+            kept.begin(chat, "anna", "auto", message, [])
+            kept.answered(chat, [{"kind": "text", "text": answer, "id": "", "detail": ""}])
+        found = lambda words: sorted(chat["id"] for chat in kept.listed("anna", words))  # noqa: E731
+        self.assertEqual([found(words) for words in ("", "post", "cafés", '"50%"', "5_%", "due TODAY", "board")], [["c1", "c2"], ["c1"], ["c1"], ["c1"], [], ["c2"], []])
+
+    def test_a_chat_is_called_by_how_it_began_until_an_agent_named_it_once(self):
+        kept, asked = Chats(self.desk), []
+        kept.begin("c1", "anna", "auto", "Erstelle eine neue Automatisierung, die Blog-Beiträge über das Thema KI schreibt", [])
+        self.assertEqual(kept.listed("anna")[0]["title"], "Erstelle eine neue Automatisierung, die Blog-Beiträge über…")
+        self.assertFalse(named(kept, "c1", asked.append))  # nothing answered yet: nobody is asked
+        kept.answered("c1", [{"kind": "tool", "text": "efex automations", "id": "", "detail": ""}, {"kind": "text", "text": "It runs every Monday.", "id": "", "detail": ""}])
+        self.assertTrue(named(kept, "c1", lambda words: asked.append(words) or '\n **"Blog-Automatisierung anlegen."**\nMore words.'))
+        self.assertTrue(asked[0].endswith("Request: Erstelle eine neue Automatisierung, die Blog-Beiträge über das Thema KI schreibt\n\nAnswer: It runs every Monday."))
+        self.assertEqual(kept.listed("anna")[0]["title"], "Blog-Automatisierung anlegen")
+        self.assertFalse(named(kept, "c1", asked.append))  # it has its name
+        self.assertEqual(len(asked), 1)
+
+    def test_an_answer_that_is_no_name_leaves_the_chat_as_it_was_called(self):
+        kept = Chats(self.desk)
+        kept.begin("c1", "anna", "auto", "Hello", [])
+        kept.answered("c1", [{"kind": "text", "text": "Hi.", "id": "", "detail": ""}])
+        for said in ("", "I would call this conversation a first greeting between a person and the agent of the workspace."):
+            self.assertFalse(named(kept, "c1", lambda words: said))
+        self.assertEqual(kept.listed("anna")[0]["title"], "Hello")
+
+    def test_a_store_of_before_learns_the_apps_and_the_state_from_what_was_said(self):
+        with self.desk.db() as conn:
+            conn.executescript("drop table chats; create table chats (id text primary key, user text not null, title text not null, asked text not null, "
+                               "agent text not null default '', session text not null default '', created text not null, changed text not null);")
+            conn.execute("insert into chats (id, user, title, asked, created, changed) values ('c1', 'anna', 'Old', 'auto', '2026-01-01', '2026-01-01')")
+            conn.execute("insert into chat_turns (chat, role, body) values ('c1', 'agent', ?)",
+                         ['{"events": [{"kind": "handed", "text": "x", "id": "tool", "detail": "crm"}, {"kind": "gate", "text": "open", "id": "open", "detail": ""}]}'])
+        self.assertEqual([(chat["title"], chat["apps"], chat["state"]) for chat in Chats(self.desk).listed("anna")], [("Old", ["crm"], "failed")])
 
     def test_a_removed_chat_is_gone_with_what_was_said(self):
         kept = Chats(self.desk)
@@ -126,6 +173,37 @@ class TestKeptApi(DeskBase):
         turns = self.ask("GET", "chat/turns", "anna", query={"chat": "c1"}).data
         self.assertEqual((turns["running"], turns["turns"][1]["events"][0]["text"]), (False, "one two"))
         self.assertEqual(list(self.ask("POST", "chat/join", "anna", {"chat": "c1"}).events), [])  # nothing is coming
+
+    def test_a_chat_that_was_answered_gets_its_name_from_an_agent_and_its_pages_hear_of_it(self):
+        told, asked = [], []
+        self.mount.chat.aside = lambda words, first: asked.append(first) or "A greeting"
+        self.host.keeper.remember = lambda chat, agent, session: None
+        self.host.keeper.memory = lambda chat: ("codex", "s1")  # who answered is asked first
+        self.host.changed = told.append
+        reader = self.ask("POST", "chat", "anna", {"agent": "auto", "message": "Hello", "chat": "c1"}).events
+        list(reader)
+        for _ in range(200):  # the name comes after the answer, in its thread
+            if told:
+                break
+            threading.Event().wait(0.01)
+        self.assertEqual(([chat["title"] for chat in self.ask("GET", "chat/list", "anna").data["chats"]], told, asked), (["A greeting"], [self.mount], ["codex"]))
+
+    def test_the_list_says_how_a_chat_stands_and_finds_by_words(self):
+        go = threading.Event()
+
+        def asking(agent, message, chat, model):
+            yield Event("text", "May I?")
+            yield Event("ask", "rm x", "r1", "{}")
+            go.wait(5)
+            yield Event("error", "It broke")
+        self.mount.chat.stream = asking
+        reader = self.ask("POST", "chat", "anna", {"agent": "auto", "message": "Tidy up", "chat": "c1"}).events
+        self.assertEqual([next(reader).kind for _ in range(2)], ["text", "ask"])
+        listed = lambda **query: [(chat["id"], chat["state"]) for chat in self.ask("GET", "chat/list", "anna", query=query).data["chats"]]  # noqa: E731
+        self.assertEqual(listed(), [("c1", "waiting")])
+        go.set()
+        list(reader)
+        self.assertEqual((listed(), listed(find="broke"), listed(find="nothing of this")), ([("c1", "failed")], [("c1", "failed")], []))
 
     def test_an_agent_that_works_for_another_chat_is_not_kept(self):
         list(self.ask("POST", "chat", "", {"agent": "auto", "message": "task", "chat": "ask-1", "for": "c1"}).events)

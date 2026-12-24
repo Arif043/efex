@@ -3,13 +3,21 @@
 A host has a keeper or none (whoever starts it gives one). The keeper says for which apps it keeps chats. Of
 those the host hands it every message of a person and what the agent answered, and asks it under which session
 the agent knows a chat, so a conversation goes on after a new start. A chat belongs to the account that began
-it: nobody else reads it, goes on with it or removes it."""
+it: nobody else reads it, goes on with it or removes it.
+
+A chat is listed by a name. Until its first answer is there that is how its first message begins; then an agent is
+asked for a few words that say what it is about (named), once for every chat."""
 from __future__ import annotations
 
-from typing import Iterator
+from typing import Callable, Iterator
 
 from .agents import DONE, HANDED, SESSION, TEXT, Event
 from .contract import HostError
+
+NAME = 60  # letters of a chat's name at most
+NAMING = ("Name the conversation below in at most six words, in the language it is held in, so that the person finds it "
+          "again in a list. Answer with the name alone: no quotation marks, no full stop, nothing before or after it. "
+          "Read nothing and run nothing for it.\n\n")
 
 
 class Keeper:
@@ -29,9 +37,19 @@ class Keeper:
     def remember(self, chat: str, agent: str, session: str) -> None:
         """The agent and its session the chat was answered under just now."""
 
-    def listed(self, user: str) -> list[dict]:
-        """The chats of this account, the one used last first."""
+    def listed(self, user: str, find: str = "") -> list[dict]:
+        """The chats of this account, the one used last first: {"id", "title", "changed", "apps", "state"}. apps: the
+        names of the apps whose agents worked in it. state: "failed" if the last answer ended in an error, else "".
+        find: only those with these words in their name or in what was said."""
         return []
+
+    def unnamed(self, chat: str) -> str:
+        """What a chat that has no name of its own yet began with, the first message and the answer to it. Named
+        already, or not answered yet: ""."""
+        return ""
+
+    def name(self, chat: str, title: str) -> None:
+        """The name the chat is listed by from now on."""
 
     def turns(self, chat: str, user: str) -> dict:
         """What was said in a chat of this account. Raises HostError for any other chat."""
@@ -39,6 +57,23 @@ class Keeper:
 
     def remove(self, chat: str, user: str) -> bool:
         return False
+
+
+def _title(said: str) -> str:
+    """The name in what an agent answered: its first line without marks around it. Too long to be a name: none."""
+    line = next((line for line in said.splitlines() if line.strip()), "")
+    title = " ".join(line.split()).strip("\"'`*#„“”‚‘’«» ").rstrip(".")
+    return title if len(title) <= NAME else ""
+
+
+def named(keeper: Keeper, chat: str, ask: Callable[[str], str]) -> bool:
+    """Gives a chat that was answered and has no name of its own one. ask: puts a question to an agent and returns
+    what it said. Whether the chat has a new name."""
+    began = keeper.unnamed(chat)
+    title = _title(ask(NAMING + began)) if began else ""
+    if title:
+        keeper.name(chat, title)
+    return bool(title)
 
 
 def _joins(last: dict | None, event: Event) -> bool:

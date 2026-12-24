@@ -7,7 +7,7 @@ from pathlib import Path
 from . import files, shelf, widgets
 from .contract import HostError
 from .core import NOT_FOUND, Events, Json, Request
-from .keeping import recorded
+from .keeping import named, recorded
 from .routes import filled, find
 
 
@@ -66,7 +66,16 @@ def _chat(host, mount, request: Request) -> Events:
     if not keeper:
         return Events(events, lambda: host.wake(mount))
     # a kept chat is answered to the end, with or without its reader (answers.py)
-    return Events(host.answers.begin(chat, recorded(keeper, chat, events), lambda: host.wake(mount)).read())
+    return Events(host.answers.begin(chat, recorded(keeper, chat, events), lambda: _ended(host, mount, keeper, chat)).read())
+
+
+def _ended(host, mount, keeper, chat: str) -> None:
+    """The answer in a kept chat is out: the app is looked at, and a chat that has no name yet gets one from an
+    agent, first of the one that answered it. Its pages hear of the name (chat/list)."""
+    host.wake(mount)
+    aside, by = getattr(mount.chat, "aside", None), (keeper.memory(chat) or ("", ""))[0]  # asked first: the agent that answered
+    if aside and named(keeper, chat, lambda words: aside(words, by)) and hasattr(host, "changed"):
+        host.changed(mount)
 
 
 def _joined(host, mount, request: Request) -> Events:
@@ -81,8 +90,16 @@ def _joined(host, mount, request: Request) -> Events:
 
 def _chats(host, mount, request: Request) -> Json:
     keeper = _keeper(host, mount)
-    chats = keeper.listed(request.user) if keeper else []
-    return Json({"chats": [{**chat, "running": bool(host.answers.running(chat["id"]))} for chat in chats]})
+    chats = keeper.listed(request.user, str(request.query.get("find", ""))[:100]) if keeper else []
+    return Json({"chats": [{**chat, **_state(host, chat)} for chat in chats]})
+
+
+def _state(host, chat: dict) -> dict:
+    """How a kept chat stands: an answer is coming ("working"), it stands at a question ("waiting"), or what the
+    keeper says of its last answer."""
+    answer = host.answers.running(chat["id"])
+    state = ("waiting" if answer.waits() else "working") if answer else chat.get("state", "")
+    return {"running": bool(answer), "state": state}
 
 
 def _turns(host, mount, request: Request) -> Json:

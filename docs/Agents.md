@@ -24,3 +24,4 @@ Part of: [[efex]]
 - [[What is spoken into the chat is written down while it is spoken]] — dictation, on the computer of the host
 - [[An app sets up its chat with its agent as the CRM does]] — every app has the chat; how the CRM sets it up
 - [[Kept chats go on without a reader]] — chats that survive a new start of the host and a closed page
+- [[A kept chat is found by its name, its app and how it stands]] — what the list of kept chats shows, and how a chat gets its name

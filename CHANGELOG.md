@@ -6,6 +6,11 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **Chats you find again.** A chat with the workspace's agent is no longer listed by how its first message begins: after
+  the first answer an agent names it in a few words. Each chat shows the apps that worked in it and how it stands (working,
+  waits for you, failed). A new chat shows the four chats used last to go on with; "Chats" shows all of them by day, with a
+  field that searches their names and what was said. Removing a chat moved into a menu at the end of its row. The name
+  costs one short question per chat to the agent that answered it, asked with its quickest model (Haiku, Luna) and without tools.
 - **Turkish, and a language to choose.** The workspace, the chat, the context, the sign-in page and the pushes of a call now speak
   Turkish beside German and English. Settings, Display, "Language" chooses one for this browser; without a choice it is the
   browser's own, as before. Dates and numbers are written as where the reader lives. A skill's pages take the language from

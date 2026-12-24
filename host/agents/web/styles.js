@@ -19,6 +19,7 @@ export const styles = css`
    --chat-line        hairlines               --chat-accent  links, quiet buttons, the tick in a menu
    --chat-fill        the send button and the user's messages     --chat-fill-ink   text on them
    --chat-accent-soft focus ring              --chat-warn-soft, --chat-bad, --chat-bad-soft   notes and errors
+   --chat-warn        a chat that waits for the person
    --chat-material    background of a menu    --chat-shadow  of what floats
    --chat-radius      corners of notes        --chat-round   corners of buttons and the field
    --chat-font        typeface; by default the page's
@@ -31,7 +32,7 @@ export const styles = css`
   --muted: var(--chat-muted, rgb(110 110 115)); --line: var(--chat-line, rgb(60 60 67 / 0.18));
   --accent: var(--chat-accent, #005fcc); --fill: var(--chat-fill, #005fcc); --accent-ink: var(--chat-fill-ink, #ffffff);
   --accent-soft: var(--chat-accent-soft, rgb(0 95 204 / 0.2)); --warn-soft: var(--chat-warn-soft, rgb(255 149 0 / 0.16));
-  --bad: var(--chat-bad, #c9001a); --bad-soft: var(--chat-bad-soft, rgb(255 59 48 / 0.14));
+  --warn: var(--chat-warn, light-dark(#b25000, #ff9f0a)); --bad: var(--chat-bad, #c9001a); --bad-soft: var(--chat-bad-soft, rgb(255 59 48 / 0.14));
   --material: var(--chat-material, var(--panel)); --shadow: var(--chat-shadow, 0 12px 40px rgb(0 0 0 / 0.16));
   --radius: var(--chat-radius, 14px); --round: var(--chat-round, 999px);
 }
@@ -64,7 +65,7 @@ label.check { display: flex; align-items: center; gap: 10px; }
 .chat > header .gap { flex: 1; }
 .log { flex: 1; overflow: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }
-:host([wide]) .chat > header, :host([wide]) .log, :host([wide]) form { width: 100%; max-width: 780px; margin-inline: auto; }
+:host([wide]) .chat > header, :host([wide]) .log, :host([wide]) .chats, :host([wide]) form { width: 100%; max-width: 780px; margin-inline: auto; }
 :host([wide]) .close { display: none; }
 .compose { display: flex; align-items: flex-end; gap: 8px; background: var(--sunk); border-radius: calc(min(var(--round), 22px)); padding: 5px; }
 .compose .ui-linked { flex: 1; min-width: 0; }
@@ -97,7 +98,7 @@ ${logoStyles}
 .menu .item:last-child { border-bottom: 0; }
 .menu .item > button { border-bottom: 0; min-width: 0; }
 .menu .item > button > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.menu .item > .drop { flex: 0 0 44px; width: 44px; padding: 0; justify-content: center; align-items: center; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+.menu .item > button.bad { color: var(--bad); }
 .menu { max-height: min(70vh, 520px); overflow-y: auto; }
 .menu .chosen { flex: 0 0 16px; color: var(--accent); font-weight: 700; }
 .menu button small { display: block; }
@@ -106,6 +107,37 @@ ${logoStyles}
 .welcome { margin: auto 0; padding: 12px 0 28px; display: grid; gap: 10px; }
 .starters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .starters button { white-space: normal; text-align: left; border-radius: calc(min(var(--round), 16px)); padding: 9px 14px; }
+/* The kept chats: the last ones under the welcome, all of them in place of the conversation. */
+.chat.listing form { display: none; }
+/* Nothing stands under the list, so its end leaves room for what a page lays over its foot, a dock. */
+.chats { flex: 1; overflow: auto; padding: 8px 16px 96px; display: flex; flex-direction: column; gap: 20px; }
+.recent { margin-top: 26px; display: grid; gap: 4px; }
+.chats section { display: grid; gap: 4px; }
+.recent h2, .chats h2 { margin: 0; font-size: 0.8rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.recent ul, .chats ul { list-style: none; margin: 0 -10px; padding: 0; display: grid; }
+.recent > button { justify-self: start; margin-left: -8px; }
+.kept { display: flex; align-items: center; gap: 2px; border-radius: 12px; }
+.kept .open { flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 7px 10px; text-align: left; background: transparent; color: var(--ink);
+  font-weight: 400; border-radius: 12px; }
+.kept.shown { background: var(--sunk); }
+.kept .words { min-width: 0; display: grid; gap: 1px; }
+.kept b, .kept small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kept b { font-weight: 500; }
+.kept small { color: var(--muted); }
+.kept .more { flex: none; margin-right: 6px; color: var(--muted); }
+.tile { flex: none; width: 34px; height: 34px; display: grid; place-items: center; overflow: hidden; border-radius: 22.5%; background: var(--sunk); color: var(--muted); font-weight: 600; }
+.tile img { display: block; width: 100%; height: 100%; }
+.tile svg.icon { width: 18px; height: 18px; }
+.stand { font-weight: 500; }
+.stand::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.stand.working { color: var(--accent); }
+.stand.waiting { color: var(--warn); }
+.stand.failed { color: var(--bad); }
+.find { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: var(--sunk); border-radius: calc(min(var(--round), 22px)); color: var(--muted); }
+.find:focus-within { outline: 3px solid var(--accent-soft); }
+.find input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; color: var(--ink); }
+.find input::placeholder { color: var(--muted); }
+.chat > header button[aria-pressed="true"] { background: var(--sunk); padding-inline: 12px; }
 .msg { max-width: 100%; overflow-wrap: anywhere; }
 .msg.user { align-self: flex-end; background: var(--fill); color: var(--accent-ink); padding: 8px 14px; border-radius: 20px 20px 6px 20px; white-space: pre-wrap; max-width: 82%; }
 /* On the filled bubble a link keeps the bubble's words, on a lighter ground. */
@@ -167,13 +199,17 @@ ${logoStyles}
 @media (hover: hover) {
   button:hover:not(:disabled) { filter: brightness(0.94); }
   .menu button:hover { background: var(--sunk); }
+  .kept:hover { background: var(--sunk); }
+  .kept button:hover:not(:disabled) { filter: none; }
+  .kept .more { opacity: 0; }
+  .kept:hover .more, .kept .more:focus-visible { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
   button { transition: transform 120ms, filter 120ms; }
   button:active:not(:disabled) { transform: scale(0.96); }
   .working::after { content: "…"; animation: blink 1.2s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .handed.live > summary i { animation: pulse 0.9s ease-in-out infinite alternate; }
+  .handed.live > summary i, .stand.working::before { animation: pulse 0.9s ease-in-out infinite alternate; }
   @keyframes pulse { to { opacity: 0.3; } }
   .menu { animation: pop 140ms cubic-bezier(0.2, 0.9, 0.3, 1); transform-origin: top right; }
   @keyframes pop { from { opacity: 0; transform: scale(0.9); } }

@@ -20,7 +20,7 @@ def tool_text(name: str, given: dict) -> str:
 class ClaudeCode(Agent):
     name, label, logo, keeps_running, asks = "claude", "Claude Code", "claude", True, True
     get, sign_in = "https://code.claude.com/docs", "claude auth login"
-    instructions, shelf = "CLAUDE.md", (".claude/agents", ".md")
+    instructions, shelf, quick = "CLAUDE.md", (".claude/agents", ".md"), "haiku"
 
     @classmethod
     def briefed(cls, brief: Brief) -> "ClaudeCode":
@@ -60,10 +60,16 @@ class ClaudeCode(Agent):
     def models(self) -> tuple[Model, ...]:
         return self._models
 
+    def _spoken(self) -> list[str]:
+        """How it is started without a terminal, whatever it may do: messages in and events out as lines of JSON."""
+        return [self._binary, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages"]
+
+    def speaking(self, model: str) -> list[str]:
+        argv = [*self._spoken(), "--tools", "", "--no-session-persistence"]  # no tool at all, and no session on the disk
+        return [*argv, "--model", model] if self.checked(model) else argv
+
     def command(self, session: str, model: str) -> list[str]:
-        argv = [self._binary, "-p", "--input-format", "stream-json", "--output-format", "stream-json",
-                "--verbose", "--include-partial-messages",
-                "--permission-mode", "manual", "--permission-prompt-tool", "stdio"]
+        argv = [*self._spoken(), "--permission-mode", "manual", "--permission-prompt-tool", "stdio"]
         if self.checked(model):
             argv += ["--model", model]
         if session:

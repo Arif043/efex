@@ -64,6 +64,7 @@ The background is not the chat's: it shows the element it stands in.
 | `welcome`, `starters`, `placeholder` | the words before the first message |
 | `context` | `() => ({ label, prefix })` or `null`: what the page shows now. The label stands under the field with a checkbox, the prefix goes before the message |
 | `tool` | `(text) => text`: how a step of the agent is worded |
+| `named`, `pictured` | `(name) => text`: what an app is called and the address of its picture, for the agents that work for this one and for the list of kept chats |
 | `wide`, `closable` | the chat is the page itself and keeps its content to a readable width; a close button is shown |
 | `storage` | prefix of what the chat keeps in the browser, default `base` |
 
@@ -126,6 +127,15 @@ turn with that text. If the gate still returns text afterwards, a second `gate` 
 reports it, and the service stops there. It works like a stop hook, but for every agent and without touching
 their hook settings. An answer that was stopped is not sent back.
 
+## A question beside the conversations
+
+`chat.aside(message, first="")` returns one answer as text, e.g. a name for a conversation. An agent that takes
+turns gives it with its quickest model (`quick`: Claude Code's `haiku`, the newest `…-luna` of Codex's catalog),
+without the preamble, the check or a conversation that is kept: the one named as `first` if it is there, else the
+next that answers. It only speaks: a kind says how it is started for that (`speaking`; Claude Code with
+`--tools ""`, Codex in a read-only sandbox, neither with a session on the disk), and an agent that begins to do
+something all the same, asks, fails or takes longer than 90 seconds is closed. If none answers, the answer is `""`.
+
 ## Models
 
 `agent.models()` lists what may be chosen, the first entry is the agent's own default (`""`). Claude Code
@@ -144,7 +154,8 @@ starts, so no text from a request reaches the command line as an option.
 
 Subclass `Agent`, pass the program's name to `super().__init__`, and implement `models`, `command`, `encode`
 and `events`. Set `keeps_running` if one
-process serves several turns, and `asks` with `reply` if it can ask for permission.
+process serves several turns, and `asks` with `reply` if it can ask for permission. `quick` names its quickest
+model and `speaking` the command line without its tools, for a question beside the conversations.
 
 To be used by whoever builds on these agents, say besides what the kind makes of a `Brief` (`briefed`: the one
 command line it may run, the tools, the helpers, the network, where it may write), which file of a folder it

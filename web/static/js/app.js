@@ -177,7 +177,8 @@ export class EfexApp extends LitElement {
           @origin=${(event) => { this.origin = event.detail; }} @removed=${left}></efex-home>` : nothing}
         ${this.problem ? html`<ui-note kind="bad">${this.problem}</ui-note>` : nothing}</section>
       <section class="page agent" ?hidden=${at !== "agent"}>
-        <agent-chat wide .base=${host.base} .server=${host.server} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title} @done=${() => (data?.setup ? this.load().catch(() => {}) : this.glance())}
+        <agent-chat wide .base=${host.base} .server=${host.server} .tokens=${TOKENS} .tool=${worded} .named=${(name) => data?.apps.find((app) => app.name === name)?.title}
+          .pictured=${(name) => data?.apps.find((app) => app.name === name)?.picture} @done=${() => (data?.setup ? this.load().catch(() => {}) : this.glance())}
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
       <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<efex-inbox .run=${run} .desk=${desk}></efex-inbox>` : nothing}</section>

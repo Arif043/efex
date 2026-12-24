@@ -12,6 +12,7 @@ from .events import DONE, SESSION, TEXT, TOOL, Event
 
 CATALOG_SECONDS = 10
 
+QUICK = "-luna"  # how the name of a model of its quick line ends, e.g. gpt-6-luna
 
 class Codex(Agent):
     name, label, logo, keeps_running, asks = "codex", "Codex", "openai", False, False
@@ -83,6 +84,15 @@ class Codex(Agent):
         listed = [m for m in json_line(done.stdout).get("models", []) if isinstance(m, dict)]
         return [Model(str(m["slug"]), str(m.get("display_name") or m["slug"]))
                 for m in listed if m.get("slug") and m.get("visibility") == "list"]
+
+    @property
+    def quick(self) -> str:
+        """Luna, its small and quick line: the newest one of its catalog, which lists the newest first. None there: its own choice."""
+        return next((model.id for model in self.models() if model.id.endswith(QUICK)), DEFAULT)
+
+    def speaking(self, model: str) -> list[str]:
+        argv = [self._binary, "exec", "--json", "--skip-git-repo-check", "-c", 'sandbox_mode="read-only"', "--ephemeral"]  # it changes nothing, and leaves no session
+        return [*argv, "-m", model, "-"] if self.checked(model) else [*argv, "-"]
 
     def command(self, session: str, model: str) -> list[str]:
         head = [self._binary, "exec", "resume"] if session else [self._binary, "exec"]
