@@ -28,7 +28,7 @@ Called when the app leaves the host: nobody is to be called any more, and the ap
 ## The rest of the lifecycle
 
 - `lifecycle.onTick` and `lifecycle.onResult` let the app order runs for its own agents ([[An app orders runs for its own agents through onTick]]).
-- `worker` (beside `lifecycle`) names a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill. A worker also starts or ends with its app when the app comes into a running host or leaves it.
+- `workers` (beside `lifecycle`) names the commands the host starts with itself and ends with itself, each by a name in lower case: `{"listen": ["listen"]}` for an app that waits for messages, `{"listen": ["listen"], "sync": ["sync", "--every=60"]}` for one that keeps two running. Each is a process of its own, must end on a plain kill, and is noted in the record under its name (`worker sync`). Workers also start or end with their app when the app comes into a running host or leaves it.
 
 A callback that breaks is noted in the record. An app that cannot be mounted while the host runs is left out and tried again; at the start it is an error.
 

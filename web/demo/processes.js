@@ -1,5 +1,6 @@
 // What runs in the background of the demo, made up from the apps of the café: the agent of the workspace, which
-// waits for the next message, and for the apps a service that listens and an agent at work. Nothing runs: the
+// waits for the next message, and for the apps a service that listens and an agent at work; the first app keeps
+// two services, each under a name of its own. Nothing runs: the
 // figures move a little from look to look, as those of real processes do, and what a person stops or starts stays so
 // until the page is opened again. It answers as the host does at /processes (host/processes.py).
 const MB = 1024 * 1024;
@@ -19,9 +20,11 @@ export class DemoProcesses {
     this.apps = [{ prefix: "", name: "efex", title: "Workspace", waiting: 0,
       processes: [agent({ state: "idle", chat: "c-plan", pid: 5120, began: now() - 240, cpu: 0.4, memory: 212 * MB, processes: 3 })] }];
     apps.forEach((app, at) => {
-      const worker = { kind: "worker", state: "running", command: "listen", pid: 4730 + at * 11, began: began + 2, cpu: 0.3, memory: (38 + at * 9) * MB, processes: 1 };
+      const worker = { kind: "worker", name: "listen", state: "running", command: "listen", pid: 4730 + at * 11, began: began + 2, cpu: 0.3, memory: (38 + at * 9) * MB, processes: 1 };
       const busy = agent({ agent: "codex", label: "Codex", state: "answering", chat: "order-7", run: "7", pid: 5200 + at * 13, began: now() - 95, cpu: 31, memory: 264 * MB, processes: 4 });
-      this.apps.push({ prefix: `apps/${app.name}`, name: app.name, title: app.title, waiting: at === 0 ? 1 : 0, processes: at === 0 ? [worker, busy] : [worker] });
+      const second = { ...worker, name: "reminders", command: "remind --every=60", pid: worker.pid + 3, cpu: 0.1, memory: 31 * MB };
+      this.apps.push({ prefix: `apps/${app.name}`, name: app.name, title: app.title, waiting: at === 0 ? 1 : 0,
+        processes: at === 0 ? [worker, second, busy] : [worker] });
     });
   }
 
@@ -36,10 +39,13 @@ export class DemoProcesses {
     return { measured: true, cores: 8, host: { ...this.host, ...own, all }, apps };
   }
 
-  found({ app = "", kind = "worker", chat = "", helper = "" }) {
+  // A worker is found by its name, the only one of an app also without; an agent by its chat and the helper it is.
+  found({ app = "", kind = "worker", name = "", chat = "", helper = "" }) {
     const held = this.apps.find((one) => one.prefix === app);
     if (!held) throw new Error("No such app");
-    return [held, held.processes.find((one) => one.kind === kind && (kind === "worker" || ((one.chat || "") === chat && (one.helper || "") === helper)))];
+    const workers = held.processes.filter((one) => one.kind === "worker");
+    if (kind === "worker") return [held, workers.find((one) => one.name === name) || (!name && workers.length === 1 ? workers[0] : undefined)];
+    return [held, held.processes.find((one) => one.kind === kind && (one.chat || "") === chat && (one.helper || "") === helper)];
   }
 
   // A service that is stopped stays listed, to be started again; an agent that is ended is gone.

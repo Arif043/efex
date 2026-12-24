@@ -6,8 +6,16 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **Breaking: `worker` is gone from `app.json`, name the command under `workers`.** Write
+  `"workers": {"listen": ["listen"]}` where the contract had `"worker": ["listen"]`; the name is yours to choose, in
+  lower case. An app that still names `worker` is not mounted and says so. In the record a worker's entries now stand
+  under `worker <name>`, and `add --look --json` lists `workers`, each command as one text, where it had `worker`.
 - **Breaking: no app can be named `processes`.** The address `/processes` now belongs to the host. A workspace with an
   app of that name gives it another one in `efex.json` (`"name"`).
+- **An app can keep several background services running.** An `app.json` names them under `workers`, each by a
+  name: `{"listen": ["listen"], "sync": ["sync", "--every=60"]}`. Each is a process of its own, noted in the record
+  under its name (`worker sync`), and a line of its own in the Activity Monitor, stopped and started apart from the
+  others.
 - **Activity Monitor ("Systemanzeige"): see what your apps keep running.** A new tile for administrators lists every
   background service of an app and every agent at work or waiting, with processor, memory, process number and how long it
   runs; efex itself stands first. The table sorts by any column and looks again every three seconds. Stop a service,

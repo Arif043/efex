@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { actionsOf, named, rowsOf, totals, waiting } from "../../web/static/js/monitor-figures.js";
 
 const MB = 1024 * 1024;
-const worker = (more = {}) => ({ kind: "worker", state: "running", command: "listen", pid: 300, began: 990, cpu: 2, memory: 30 * MB, processes: 2, ...more });
+const worker = (more = {}) => ({ kind: "worker", name: "listen", state: "running", command: "listen", pid: 300, began: 990, cpu: 2, memory: 30 * MB, processes: 2, ...more });
 const agent = (more = {}) => ({ kind: "agent", state: "idle", agent: "claude", label: "Claude Code", model: "", chat: "c-1", helper: "", run: "", pid: 500, began: 995, cpu: 40, memory: 200 * MB, processes: 3, ...more });
 const shown = (apps = []) => ({ measured: true, cores: 4, apps,
   host: { pid: 1, began: 900, cpu: 2, memory: 80 * MB, processes: 1, all: { cpu: 44, memory: 310 * MB, processes: 6 } } });
@@ -13,7 +13,7 @@ const post = (processes, waits = 0) => ({ prefix: "apps/post", name: "post", tit
 
 test("every process is a row, the host first, and a row keeps its key from look to look", () => {
   const rows = rowsOf(shown([post([worker(), agent(), agent({ chat: "order-7", helper: "writer" })])]));
-  assert.deepEqual(rows.map((row) => row.key), ["host", "apps/post|worker||", "apps/post|agent||c-1", "apps/post|agent|writer|order-7"]);
+  assert.deepEqual(rows.map((row) => row.key), ["host", "apps/post|worker|listen||", "apps/post|agent|||c-1", "apps/post|agent||writer|order-7"]);
   assert.deepEqual([rows[0].kind, rows[0].app, rows[0].cpu, "all" in rows[0]], ["host", null, 2, false]);
   assert.deepEqual(rows[1].app, { prefix: "apps/post", name: "post", title: "Post" });
 });
@@ -30,10 +30,16 @@ test("a worker that runs is started anew or stopped, one that does not is starte
   assert.deepEqual([host, running, stopped, ended, idle].map(actionsOf), [[], ["restart", "stop"], ["start"], ["start"], ["end"]]);
 });
 
-test("a row is named to the host by its app, its kind, its chat and the subagent it is", () => {
+test("a row is named to the host by its app and its kind, a worker by its name, an agent by its chat and the subagent it is", () => {
   const [, service, helper] = rowsOf(shown([post([worker(), agent({ chat: "order-7", helper: "writer" })])]));
-  assert.deepEqual(named(service), { app: "apps/post", kind: "worker", chat: "", helper: "" });
-  assert.deepEqual(named(helper), { app: "apps/post", kind: "agent", chat: "order-7", helper: "writer" });
+  assert.deepEqual(named(service), { app: "apps/post", kind: "worker", name: "listen", chat: "", helper: "" });
+  assert.deepEqual(named(helper), { app: "apps/post", kind: "agent", name: "", chat: "order-7", helper: "writer" });
+});
+
+test("several workers of one app are rows of their own, each under its name", () => {
+  const [, listen, sync] = rowsOf(shown([post([worker(), worker({ name: "sync", command: "sync --every=60" })])]));
+  assert.deepEqual([listen.key, sync.key], ["apps/post|worker|listen||", "apps/post|worker|sync||"]);
+  assert.deepEqual(named(sync), { app: "apps/post", kind: "worker", name: "sync", chat: "", helper: "" });
 });
 
 test("the runs that wait are counted by app", () => {

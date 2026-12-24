@@ -180,13 +180,14 @@ test("what runs in the background is made up from the apps, and a service that i
   const post = (path, body) => demo.fetch(`/processes/${path}`, { method: "POST", body: JSON.stringify(body) }).then((response) => response.json());
   const first = await listed();
   assert.deepEqual(first.apps.map((app) => [app.prefix, app.processes.map((one) => `${one.kind}:${one.state}`)]),
-    [["", ["agent:idle"]], ["apps/board", ["worker:running", "agent:answering"]]]);
-  assert.equal(first.host.all.processes, 1 + 3 + 1 + 4);
-  assert.deepEqual(await post("stop", { app: "apps/board", kind: "worker" }), { stopped: true });
+    [["", ["agent:idle"]], ["apps/board", ["worker:running", "worker:running", "agent:answering"]]]);
+  assert.deepEqual(first.apps[1].processes.slice(0, 2).map((one) => one.name), ["listen", "reminders"]);
+  assert.equal(first.host.all.processes, 1 + 3 + 1 + 1 + 4);
+  assert.deepEqual(await post("stop", { app: "apps/board", kind: "worker", name: "reminders" }), { stopped: true });
   assert.deepEqual(await post("stop", { app: "apps/board", kind: "agent", chat: "order-7", helper: "" }), { stopped: true });
-  assert.deepEqual((await listed()).apps[1].processes.map((one) => [one.state, one.pid]), [["stopped", undefined]]);
-  assert.deepEqual(await post("stop", { app: "apps/board", kind: "worker" }), { stopped: false });
-  assert.deepEqual(await post("start", { app: "apps/board" }), { started: true });
-  assert.equal((await listed()).apps[1].processes[0].state, "running");
+  assert.deepEqual((await listed()).apps[1].processes.map((one) => [one.name, one.state, Boolean(one.pid)]), [["listen", "running", true], ["reminders", "stopped", false]]);
+  assert.deepEqual(await post("stop", { app: "apps/board", kind: "worker", name: "reminders" }), { stopped: false });
+  assert.deepEqual(await post("start", { app: "apps/board", name: "reminders" }), { started: true });
+  assert.deepEqual((await listed()).apps[1].processes.map((one) => one.state), ["running", "running"]);
   assert.equal((await demo.fetch("/processes/stop", { method: "POST", body: JSON.stringify({ app: "apps/none" }) })).status, 400);
 });

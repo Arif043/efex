@@ -13,6 +13,7 @@ from .processes import Processes
 class Named(BaseModel):
     app: str = Field(max_length=200)                # the prefix the app is mounted under, "" for the one at the root
     kind: str = Field(default="worker", max_length=16)   # "worker" or "agent"
+    name: str = Field(default="", max_length=31)    # of a worker: what its app calls it; an app with one needs none
     chat: str = Field(default="", max_length=64)    # of an agent: the chat it answers in
     helper: str = Field(default="", max_length=64)  # of an agent: the subagent it is, "" for the app's main agent
 

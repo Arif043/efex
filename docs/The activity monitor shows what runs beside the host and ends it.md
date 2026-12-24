@@ -8,7 +8,7 @@ Part of: [[The host]]
 
 A skill is called for one request and ends; three things outlive a request, and only the host knows of them:
 
-- **A worker**, the command an app names as `worker` in its contract: running, ended by itself (with its exit code) or stopped by a person.
+- **A worker**, each command an app names under `workers` in its contract, as a line of its own with its name: running, ended by itself (with its exit code) or stopped by a person.
 - **An agent's process**: of a chat in an app's page, of the workspace's agent, of a helper that works for another agent, of a run an app ordered. It answers, or it waits for the next message; one that waits ends by itself after 15 minutes, and its conversation is kept.
 - **Runs that wait**: an app's orders that have not begun, as a count.
 
@@ -33,7 +33,7 @@ Each of them is noted in the record with the name of who did it. The host itself
 
 ## Where it is asked
 
-`GET /processes` lists, `POST /processes/stop` and `POST /processes/start` act, with `{app, kind, chat, helper}` naming the line. They stand above every app, like the accounts, so no app can be named `processes`. Only an administrator is answered; an agent's token never is.
+`GET /processes` lists, `POST /processes/stop` and `POST /processes/start` act, with `{app, kind, name, chat, helper}` naming the line: a worker by the name its app gives it, an agent by its chat and the helper it is. They stand above every app, like the accounts, so no app can be named `processes`. Only an administrator is answered; an agent's token never is.
 
 In efex this is the tile "Activity Monitor" ("Systemanzeige"), for administrators: four figures above (processor, memory, processes, how long the host runs), then a table that sorts by any column and looks again every three seconds while it is open.
 

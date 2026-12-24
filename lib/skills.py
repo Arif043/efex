@@ -170,7 +170,7 @@ def brings(skill: Path) -> dict:
     """What a person decides on before a skill comes in: who it is and what it may do beside its pages."""
     app = load(skill)
     return {"name": app.name, "title": app.title, "description": app.extra.get("description", ""),
-            "commands": sorted(app.commands), "worker": list(app.worker), "webhooks": [hook.pattern for hook in app.webhooks],
+            "commands": sorted(app.commands), "workers": [" ".join(command) for command in app.workers.values()], "webhooks": [hook.pattern for hook in app.webhooks],
             "connect": list(app.connect), "secrets": sorted(app.secrets), "events": sorted(app.event_types),
             "delegates": app.delegates, "tools": list(app.tools)}
 

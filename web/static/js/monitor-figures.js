@@ -8,7 +8,7 @@ export function rowsOf(shown) {
   const { all, ...own } = shown.host;
   const host = { ...own, key: HOST, kind: HOST, state: "running", app: null };
   const of = (app) => app.processes.map((one) => ({ ...one, app: { prefix: app.prefix, name: app.name, title: app.title },
-    key: [app.prefix, one.kind, one.helper || "", one.chat || ""].join("|") }));
+    key: [app.prefix, one.kind, one.name || "", one.helper || "", one.chat || ""].join("|") }));
   return [host, ...shown.apps.flatMap(of)];
 }
 
@@ -27,8 +27,9 @@ export function actionsOf(row) {
   return row.kind === AGENT ? ["end"] : [];
 }
 
-// A row as the host is told of it (POST /processes/stop, /processes/start).
-export const named = (row) => ({ app: row.app.prefix, kind: row.kind, chat: row.chat || "", helper: row.helper || "" });
+// A row as the host is told of it (POST /processes/stop, /processes/start): a worker by the name its app gives it,
+// an agent by its chat and the helper it is.
+export const named = (row) => ({ app: row.app.prefix, kind: row.kind, name: row.name || "", chat: row.chat || "", helper: row.helper || "" });
 
 // The runs that wait for an agent of their app, as [{ name, title, waiting }]: an app does one at a time.
 export const waiting = (shown) => shown.apps.filter((app) => app.waiting).map(({ name, title, waiting: count }) => ({ name, title, waiting: count }));

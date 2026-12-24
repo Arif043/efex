@@ -11,7 +11,7 @@ from pathlib import Path
 
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
-KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "worker", "files", "connect", "lifecycle", "webhooks", "secrets", "widgets", "backup")
+KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "workers", "files", "connect", "lifecycle", "webhooks", "secrets", "widgets", "backup")
 FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}")  # one folder below the working directory
 ORIGIN = re.compile(r"(https|wss)://[a-z0-9.-]+(:\d+)?")  # another server a page may talk to: no path, no wildcard
 ENV = re.compile(r"[A-Z][A-Z0-9_]{0,60}")  # a variable of the environment a secret is given in
@@ -73,7 +73,7 @@ class App:
     on_unmounted: tuple = ()     # called when it leaves: nobody is to be called any more
     files_list: tuple = ()       # prints what lies in {folder}: folders and files, for a page that shows files
     files_open: tuple = ()       # prints {"path": …} of the file {name}
-    worker: tuple = ()           # a command the host keeps running beside itself, e.g. one that listens
+    workers: dict = field(default_factory=dict)  # name -> a command the host keeps running beside itself, e.g. one that listens
     event_types: dict = field(default_factory=dict)  # type -> {"title", "args": {name: text|id|date|number|bool}}
     check_fresh: bool = False    # the agent is told only what its answer opened, not what was open before
     extra: dict = field(default_factory=dict)  # everything else, e.g. icon and pages, for a dashboard
@@ -139,6 +139,18 @@ def _widgets(path: Path, given) -> tuple:
     return tuple(found)
 
 
+def _workers(path: Path, data: dict) -> dict:
+    """name -> command, for every command the app keeps running, one or several, each by a name of its own."""
+    if "worker" in data:
+        raise HostError(f"{path}: 'worker' is gone. Name the command under 'workers', by a name of its own: "
+                        "{\"listen\": [\"listen\"]}.")
+    several = data.get("workers") or {}
+    if not isinstance(several, dict) or not all(NAME.fullmatch(str(name)) and isinstance(args, list) and args for name, args in several.items()):
+        raise HostError(f"{path}: 'workers' maps a name in lower case to the command that keeps running, "
+                        "e.g. {\"listen\": [\"listen\"], \"sync\": [\"sync\", \"--every=60\"]}")
+    return {name: tuple(str(part) for part in args) for name, args in several.items()}
+
+
 def _backup(path: Path, given) -> tuple:
     """(save, restore), or two empty commands for an app that names none. One without the other is refused: a
     copy nobody can bring back helps nobody."""
@@ -191,7 +203,7 @@ def load(folder: Path) -> App:
                tuple(str(tool) for tool in chat.get("tools") or []), str(chat.get("subagents") or ""),
                chat.get("delegates") is True, tuple(events.get("read") or []), tuple(lifecycle.get("onMounted") or []),
                tuple(lifecycle.get("onUnmounted") or []), *(tuple(files.get(name) or []) for name in ("list", "open")),
-               tuple(str(part) for part in data.get("worker") or []),
+               _workers(path, data),
                events.get("types") or {},
                check.get("fresh") is True,
                {key: value for key, value in data.items() if key not in KNOWN},

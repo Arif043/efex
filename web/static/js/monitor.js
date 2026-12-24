@@ -134,7 +134,7 @@ export class EfexMonitor extends Page {
   // What a row is called and what it does, in words.
   worded(row) {
     if (row.kind === HOST) return [t("efex itself"), t("Serves the workspace and starts everything listed here.")];
-    if (row.kind === WORKER) return [t("Background service"), html`<code>${row.command}</code>`];
+    if (row.kind === WORKER) return [`${t("Background service")} · ${row.name}`, html`<code>${row.command}</code>`];
     const who = row.helper ? `${row.label} · ${row.helper}` : row.label;
     const does = row.run ? filled(t("Works on the run {id}"), { id: row.run }) : row.state === "answering" ? t("Answers in a chat") : t("Waits for the next message");
     return [row.model ? `${who} · ${row.model}` : who, does];
@@ -147,12 +147,12 @@ export class EfexMonitor extends Page {
     const processes = this.processes;
     if (action === "start") return this.manage(() => processes.start(named(row)), "Started.");
     if (action === "restart") {
-      const asked = filled(t("Restart the background service of {app}?"), { app });
+      const asked = filled(t("Restart the background service {name} of {app}?"), { name: row.name, app });
       if (!await sure(this, asked, { detail: t("It is ended and started anew. What it was doing at this moment is lost."), yes: t("Restart"), no: t("Cancel") })) return null;
       return this.manage(() => processes.start(named(row)), "Started.");
     }
     if (action === "stop") {
-      const asked = filled(t("Stop the background service of {app}?"), { app });
+      const asked = filled(t("Stop the background service {name} of {app}?"), { name: row.name, app });
       const detail = t("The app no longer hears what it waits for, such as new messages, until the service is started again.");
       if (!await sure(this, asked, { detail, yes: t("Stop"), no: t("Cancel"), bad: true })) return null;
       return this.manage(() => processes.stop(named(row)), "Stopped.");

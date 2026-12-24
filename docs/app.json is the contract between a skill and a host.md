@@ -21,7 +21,7 @@ The host reads `app.json` instead of importing code ([[The host reaches a skill 
 | `chat.subagents` | a folder of the skill (by convention `agents`) with subagents | [[A skill brings its subagents as Markdown files]] |
 | `events` | `read` and `types` of the events the app keeps | [[Apps keep their events and the host fetches them after a cursor]] |
 | `lifecycle` | `onMounted`, `onUnmounted`, `onTick`, `onResult` | [[The lifecycle tells an app when it comes into a host and when it leaves]] |
-| `worker` | a command started and ended with the host, e.g. `["listen"]`; must end on a plain kill | [[The lifecycle tells an app when it comes into a host and when it leaves]] |
+| `workers` | commands started and ended with the host, each by a name: `{"listen": ["listen"], "sync": ["sync", "--every=60"]}`; each must end on a plain kill | [[The lifecycle tells an app when it comes into a host and when it leaves]] |
 | `webhooks` | addresses anybody outside may call, each with the command that answers | [[Webhooks are served without a sign-in and checked by the app]] |
 | `connect` | other servers the app's pages may talk to (`https` or `wss` and a host) | [[The frontend of an app is a module that is mounted]] |
 | `files` | `list`, `open`, optional `add`: commands through which a page shows the app's files and may add one | [[Files are listed, opened and added only through the app]] |

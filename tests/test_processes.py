@@ -125,9 +125,9 @@ class ProcessesBase(unittest.TestCase):
         self.started, self.spawned, self.notes, self.pids = [], [], [], iter(range(500, 600))
         self.lines = ["say hello\n", "end\n", "say again\n", "end\n"]
         chat = AgentChat([StayingAgent()], Pool(), Path.cwd(), spawn=self.spawn)
-        self.post = SimpleNamespace(app=SimpleNamespace(worker=("listen", "--quiet"), title="Post", on_tick=("tick",), on_result=("result", "{id}")),
+        self.post = SimpleNamespace(app=SimpleNamespace(workers={"listen": ("listen", "--quiet")}, title="Post", on_tick=("tick",), on_result=("result", "{id}")),
                                     cli=FakeCli(), chat=chat, name="post", helper=None)
-        quiet = SimpleNamespace(app=SimpleNamespace(worker=(), title="Quiet", on_tick=(), on_result=()), cli=FakeCli(),
+        quiet = SimpleNamespace(app=SimpleNamespace(workers={}, title="Quiet", on_tick=(), on_result=()), cli=FakeCli(),
                                 chat=AgentChat([StayingAgent()], Pool(), Path.cwd(), spawn=self.spawn), name="quiet", helper=None)
         mounts = {"apps/post": self.post, "apps/quiet": quiet}
         workers = Workers(mounts, lambda command, **given: self.started.append(Worker(300 + len(self.started))) or self.started[-1],
@@ -155,8 +155,8 @@ class TestListed(ProcessesBase):
         shown = self.processes.listed()
         self.assertEqual([app["prefix"] for app in shown["apps"]], ["apps/post"])
         (worker,) = shown["apps"][0]["processes"]
-        self.assertEqual({key: worker[key] for key in ("kind", "state", "command", "pid", "cpu", "memory", "processes")},
-                         {"kind": "worker", "state": "running", "command": "listen --quiet", "pid": 300, "cpu": 2.0, "memory": 30 * MB, "processes": 2})
+        self.assertEqual({key: worker[key] for key in ("kind", "name", "state", "command", "pid", "cpu", "memory", "processes")},
+                         {"kind": "worker", "name": "listen", "state": "running", "command": "listen --quiet", "pid": 300, "cpu": 2.0, "memory": 30 * MB, "processes": 2})
         self.assertEqual((shown["apps"][0]["title"], shown["apps"][0]["waiting"], shown["measured"]), ("Post", 0, True))
 
     def test_the_host_is_shown_alone_and_with_everything_it_started(self):
@@ -197,11 +197,27 @@ class TestManaged(ProcessesBase):
         self.assertEqual(self.processes.stop({"app": "apps/post", "kind": "worker"}, "anna"), {"stopped": False})
         self.assertEqual(self.processes.start({"app": "apps/post"}, "anna"), {"started": True})
         self.assertEqual((len(self.started), self.listed()[0]["pid"]), (2, 301))
-        self.assertEqual(self.notes, [("post", "info", "worker", "anna stopped it."), ("post", "info", "worker", "anna started it.")])
+        self.assertEqual(self.notes, [("post", "info", "worker listen", "anna stopped it."), ("post", "info", "worker listen", "anna started it.")])
 
     def test_a_worker_that_runs_is_started_anew(self):
         self.processes.start({"app": "apps/post"}, "anna")
         self.assertEqual((self.started[0].ended, len(self.started)), (["terminate"], 2))
+
+    def test_each_worker_of_an_app_with_several_is_listed_and_managed_by_its_name(self):
+        self.post.app.workers = {"listen": ("listen",), "sync": ("sync", "--every=60")}
+        self.host.workers.restart("apps/post", self.post)
+        self.assertEqual([(one["name"], one["command"], one["state"]) for one in self.listed()],
+                         [("listen", "listen", "running"), ("sync", "sync --every=60", "running")])
+        with self.assertRaises(HostError) as refused:
+            self.processes.stop({"app": "apps/post", "kind": "worker"}, "anna")
+        self.assertEqual(str(refused.exception), "Name one of its workers: listen, sync")
+        self.assertRaises(HostError, self.processes.start, {"app": "apps/post", "name": "none"}, "anna")
+        self.assertEqual(self.processes.stop({"app": "apps/post", "kind": "worker", "name": "sync"}, "anna"), {"stopped": True})
+        self.assertEqual([(one["name"], one["state"]) for one in self.listed()], [("listen", "running"), ("sync", "stopped")])
+        before = len(self.started)
+        self.assertEqual(self.processes.start({"app": "apps/post", "name": "sync"}, "anna"), {"started": True})
+        self.assertEqual((len(self.started) - before, [one["state"] for one in self.listed()]), (1, ["running", "running"]))
+        self.assertEqual(self.notes[-2:], [("post", "info", "worker sync", "anna stopped it."), ("post", "info", "worker sync", "anna started it.")])
 
     def test_an_app_without_a_worker_and_an_app_that_is_not_there_are_refused(self):
         self.assertRaises(HostError, self.processes.start, {"app": "apps/quiet"}, "anna")

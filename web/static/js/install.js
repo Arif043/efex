@@ -27,7 +27,7 @@ export function brought(seen) {
     [seen.commands.length, "Commands its pages may run", seen.commands.join(", ")],
     [seen.webhooks.length, "Addresses anybody outside may call", seen.webhooks.join(", ")],
     [seen.connect.length, "Servers its pages talk to", seen.connect.join(", ")],
-    [seen.worker.length, "Keeps running beside the workspace", seen.worker.join(" ")],
+    [seen.workers.length, "Keeps running beside the workspace", seen.workers.join(", ")],
     [seen.secrets.length, "Keys it needs from the vault", seen.secrets.join(", ")],
     [seen.delegates, "Its agent may hand work to other apps", ""],
     [seen.tools.length, "Tools its agent may use without asking", seen.tools.join(", ")],

@@ -41,7 +41,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `chat.tools` | what the agent may use without a question beyond its command line and reading, e.g. `["WebSearch", "Bash(agent-browser *)"]` |
 | `chat.subagents` | a folder of the skill, by convention `agents`, with subagents the agent may hand work to (below) |
 | `chat.delegates` | `true` for an app whose agent hands work to other apps: its commands get `HOST_URL` and `HOST_TOKEN`, and Codex may reach the network |
-| `worker` | a command the host starts with itself and ends with itself, e.g. `["listen"]` for an app that waits for messages. It must end on a plain kill |
+| `workers` | commands the host starts with itself and ends with itself, each a process of its own under a name in lower case: `{"listen": ["listen"]}` for an app that waits for messages, `{"listen": ["listen"], "sync": ["sync", "--every=60"]}` for two. Each must end on a plain kill |
 | `connect` | other servers the app's pages may talk to, e.g. `["wss://voice.example.com"]`: scheme `https` or `wss` and a host, no path, no wildcard. Without it a page reaches this host only |
 | `lifecycle.onMounted` | a command the host calls when the app comes into it. `{url}` is the address the app calls when it has something new; the call carries nothing, it only says "look". `{hooks}` is the address its webhooks stand under, as a service outside reaches it. `{log}` is the file it appends to what it has to say. A composer may hand further values (`serve(..., told=…)`), e.g. efex `{notes}`; write them with a default, `--notes={notes=}`, so the app also comes into a host that has none. All of them are the app's to keep or to leave out: without a host it has none |
 | `webhooks` | addresses anybody outside may call, each with the command that answers: `{"telegram/{account}": ["webhook", "telegram", "{account}"]}`, see "Webhooks" |
@@ -150,7 +150,7 @@ app, also what a command wrote that somebody else started, and notes it under th
 (`logs.py`). `onUnmounted` makes the app forget the file.
 
 What a worker writes to standard error is noted as an error, lines that come together as one entry; what it
-prints otherwise as info. An exception no script caught is logged as an error without the app doing anything (`caught/sitecustomize.py`, which the host puts on the path of the processes it starts), and a
+prints otherwise as info. Each is noted under the name its app gives it (`worker listen`). An exception no script caught is logged as an error without the app doing anything (`caught/sitecustomize.py`, which the host puts on the path of the processes it starts), and a
 command of a page that fails is noted with what it printed: the page is told, and so is the record.
 
 A route of the contract with `"admin": true` is answered to administrators only, for what may hold other people's
@@ -169,9 +169,9 @@ core between two looks, memory in bytes, read from `ps` on macOS and from `/proc
 
 | Address | What it does |
 |---|---|
-| `GET /processes` | `{measured, cores, host, apps: [{prefix, name, title, waiting, processes}]}` |
-| `POST /processes/stop` | `{app, kind: "worker"}` ends a worker until it is started; `{app, kind: "agent", chat, helper}` ends an agent's process |
-| `POST /processes/start` | `{app}` starts the app's worker, anew if it runs |
+| `GET /processes` | `{measured, cores, host, apps: [{prefix, name, title, waiting, processes}]}`; a worker among `processes` carries the `name` its app gives it |
+| `POST /processes/stop` | `{app, kind: "worker", name}` ends a worker until it is started; `{app, kind: "agent", chat, helper}` ends an agent's process |
+| `POST /processes/start` | `{app, name}` starts a worker of the app, anew if it runs. An app with one worker needs no `name` |
 
 Only an administrator is answered, and never an agent's token. An agent that waited loses its process and keeps its
 conversation; one that answered stops there; a run an app ordered is reported to the app as failed. Each is noted in

@@ -27,7 +27,7 @@ From then on it appends one line of JSON for every entry:
 
 ## Without the app doing anything
 
-- What a worker writes to standard error is noted as an error, lines that come together as one entry; what it prints otherwise as info.
+- What a worker writes to standard error is noted as an error, lines that come together as one entry; what it prints otherwise as info. The source is `worker <name>`, with the name its app gives it.
 - An exception no script caught is logged as an error by `caught/sitecustomize.py`, which the host puts on the path of the processes it starts.
 
 In efex the record is the command `log` and, for administrators, the tile "Record" in the dashboard.

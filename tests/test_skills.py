@@ -57,10 +57,10 @@ class TestSkills(EfexBase):
 
     def test_look_tells_what_the_skill_brings_and_adds_nothing(self):
         (self.skill / "app.json").write_text(json.dumps({**CONTRACT, "commands": ["write"], "webhooks": {"in/{id}": ["take", "{id}"]},
-                                                         "connect": ["wss://voice.example.com"], "worker": ["listen"]}))
+                                                         "connect": ["wss://voice.example.com"], "workers": {"listen": ["listen", "--quiet"]}}))
         seen = json.loads(self.run_cli("add", str(self.zipped()), "--look")[1])
-        self.assertEqual((seen["name"], seen["commands"], seen["webhooks"], seen["connect"], seen["worker"], seen["here"]),
-                         ("notes", ["write"], ["in/{id}"], ["wss://voice.example.com"], ["listen"], False))
+        self.assertEqual((seen["name"], seen["commands"], seen["webhooks"], seen["connect"], seen["workers"], seen["here"]),
+                         ("notes", ["write"], ["in/{id}"], ["wss://voice.example.com"], ["listen --quiet"], False))
         self.assertEqual((self.apps(), self.copy.exists()), ([], False))
         self.run_cli("add", str(self.skill))
         self.assertEqual(json.loads(self.run_cli("add", str(self.skill), "--look")[1])["apps"], ["notes"])

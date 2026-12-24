@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .contract import HostError
 from .orders import chat_of
+from .workers import source
 
 PROC = Path("/proc")    # where Linux tells of its processes
 ASK_SECONDS = 5         # how long ps may take
@@ -148,16 +149,29 @@ class Processes:
             raise HostError("No such app")
         return mount
 
-    def _worker(self, prefix: str, mount, measure) -> list[dict]:
-        if not mount.app.worker:
-            return []
-        started = (self._host.workers.listed() if self._host.workers else {}).get(prefix)
-        said = {"kind": WORKER, "command": " ".join(mount.app.worker)}
+    def _workers(self, prefix: str, mount, measure) -> list[dict]:
+        """The workers the app names, in the order it names them. name: what the app calls it."""
+        running = (self._host.workers.listed() if self._host.workers else {}).get(prefix, {})
+        return [self._worker(name, command, running.get(name), measure) for name, command in mount.app.workers.items()]
+
+    def _worker(self, name: str, command: tuple, started: dict | None, measure) -> dict:
+        said = {"kind": WORKER, "name": name, "command": " ".join(command)}
         if started is None:  # ended on purpose, or it could not be started
-            return [{**said, "state": STOPPED}]
+            return {**said, "state": STOPPED}
         if started["code"] is not None:
-            return [{**said, "state": ENDED, "code": started["code"], "began": started["began"]}]
-        return [{**said, "state": RUNNING, "pid": started["pid"], "began": started["began"], **taken(measure, started["pid"])}]
+            return {**said, "state": ENDED, "code": started["code"], "began": started["began"]}
+        return {**said, "state": RUNNING, "pid": started["pid"], "began": started["began"], **taken(measure, started["pid"])}
+
+    def _named(self, mount, name: str) -> str:
+        """The worker that is meant. An app with one needs no name for it; one with several says which."""
+        workers = mount.app.workers
+        if not workers:
+            raise HostError("This app keeps nothing running")
+        if not name and len(workers) == 1:
+            return next(iter(workers))
+        if name not in workers:
+            raise HostError(f"Name one of its workers: {', '.join(workers)}")
+        return name
 
     def _agents(self, chat, measure, order: dict | None = None, helper: str = "") -> list[dict]:
         """The agents of one chat of an app. order: the run at work in it, if one is. helper: the subagent it is.
@@ -177,7 +191,7 @@ class Processes:
         for name, chat in sorted((orders.helpers(prefix) if orders else {}).items()):
             agents += self._agents(chat, measure, order if name == by else None, name)
         return {"prefix": prefix, "name": mount.name, "title": mount.app.title,
-                "processes": [*self._worker(prefix, mount, measure), *agents], "waiting": len(standing["waiting"])}
+                "processes": [*self._workers(prefix, mount, measure), *agents], "waiting": len(standing["waiting"])}
 
     def listed(self) -> dict:
         """The host and, for every app that has something running or to run, its processes. host.all: the host with
@@ -192,16 +206,17 @@ class Processes:
         self._host.note(mount.name, "info", source, text)
 
     def stop(self, asked: dict, user: str) -> dict:
-        """Ends what is named: {"app": prefix, "kind": "worker"} or {"app", "kind": "agent", "chat", "helper"}. An
-        agent that answers stops answering, and a run it worked on is reported to its app as failed; one that
+        """Ends what is named: {"app": prefix, "kind": "worker", "name"} or {"app", "kind": "agent", "chat", "helper"}.
+        A worker stays ended until it is started. An agent that answers stops answering, and a run it worked on is reported to its app as failed; one that
         waits loses its process and goes on with the next message. Who did it is noted."""
         prefix, kind, chat, helper = (str(asked.get(key) or "") for key in ("app", "kind", "chat", "helper"))
         mount = self._mount(prefix)
         if kind == WORKER:
-            running = prefix in (self._host.workers.listed() if self._host.workers else {})
+            name = self._named(mount, str(asked.get("name") or ""))
+            running = name in (self._host.workers.listed() if self._host.workers else {}).get(prefix, {})
             if running:
-                self._host.workers.end(prefix)
-                self._noted(mount, "worker", f"{user} stopped it.")
+                self._host.workers.end(prefix, name)
+                self._noted(mount, source(name), f"{user} stopped it.")
             return {"stopped": running}
         if kind != AGENT:
             raise HostError("Name a worker or an agent")
@@ -221,13 +236,14 @@ class Processes:
         return {"stopped": stopped}
 
     def start(self, asked: dict, user: str) -> dict:
-        """Starts the worker of an app, anew if it runs: {"app": prefix}."""
+        """Starts a worker of an app, anew if it runs: {"app": prefix, "name"}. An app with one worker needs no name."""
         prefix = str(asked.get("app") or "")
         mount = self._mount(prefix)
-        if not mount.app.worker or not self._host.workers:
+        name = self._named(mount, str(asked.get("name") or ""))
+        if not self._host.workers:
             raise HostError("This app keeps nothing running")
-        self._host.workers.restart(prefix, mount)
-        started = prefix in self._host.workers.listed()
+        self._host.workers.restart(prefix, mount, name)
+        started = name in self._host.workers.listed().get(prefix, {})
         if started:
-            self._noted(mount, "worker", f"{user} started it.")
+            self._noted(mount, source(name), f"{user} started it.")
         return {"started": started}

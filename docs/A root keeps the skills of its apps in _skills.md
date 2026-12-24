@@ -16,7 +16,7 @@ efex.py update ~/Downloads/shop-2.zip
   reaches it only with `update`. Apps of one skill (clones) share one copy. `.git`, `__pycache__` and the like
   are left out.
 - **Looked at before it comes in.** `add --look` prints as JSON what the skill brings beside its pages:
-  commands, webhooks, servers it talks to, a worker, secrets. In the dashboard an administrator sees this before
+  commands, webhooks, servers it talks to, its workers, secrets. In the dashboard an administrator sees this before
   "Add", in Settings, Apps; "Update" in the row of an app takes only a new version of that app's skill. It
   matters: an app runs on this computer with the rights of the workspace.
 - **Checked.** One `app.json`, at the top or in the one folder there; no path out of a ZIP, no link in one, no

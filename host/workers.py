@@ -1,6 +1,6 @@
 """The commands apps keep running beside the host: an app that waits for something from outside names
-one in its contract ("worker"). They start with the host and end with it, or with their app when it comes
-into a running host or leaves it."""
+them in its contract ("workers"), each by a name. They start with the host and end with it, or with their app
+when it comes into a running host or leaves it."""
 from __future__ import annotations
 
 import os
@@ -34,38 +34,48 @@ class Gathered:
             self._told(text)
 
 
+def source(name: str) -> str:
+    """Where a note about a worker comes from: what it is, and the name its app gives it."""
+    return f"worker {name}"
+
+
 class Workers:
     def __init__(self, mounts: dict, start=subprocess.Popen, note=lambda *told: None) -> None:
         """note: (app, level, source, text), told what a worker prints and that it ended (host.py: note)."""
-        self._mounts, self._start, self._running, self._note = mounts, start, {}, note  # prefix -> process
-        self._began: dict[str, float] = {}  # prefix -> when its worker was started, in seconds since 1970
+        self._mounts, self._start, self._note = mounts, start, note
+        self._running: dict[tuple[str, str], object] = {}  # (prefix of the app, name of the worker) -> process
+        self._began: dict[tuple[str, str], float] = {}     # the same -> when it was started, in seconds since 1970
 
-    def start(self, prefix: str, mount) -> None:
-        """A worker that cannot start, or ends by itself, stops nothing: its app says what it misses."""
-        if not mount.app.worker:
-            return
+    def start(self, prefix: str, mount, name: str | None = None) -> None:
+        """The workers of one app, or the one that is named. A worker that cannot start, or ends by itself, stops
+        nothing: its app says what it misses. One that runs already is left as it is."""
+        for one, command in mount.app.workers.items():
+            if name in (None, one) and (prefix, one) not in self._running:
+                self._started(prefix, mount, one, command)
+
+    def _started(self, prefix: str, mount, name: str, command: tuple) -> None:
         heard = {"stdin": subprocess.DEVNULL, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True,
                  "env": {**os.environ, **mount.cli.environment(), RECORDED: "1"}}
         try:
-            self._running[prefix] = self._start(mount.cli.command(list(mount.app.worker)), **heard)
+            process = self._start(mount.cli.command(list(command)), **heard)
         except OSError as error:
-            return self._note(mount.name, "error", "worker", f"It could not be started: {error}")
-        self._began[prefix] = time.time()
-        if getattr(self._running[prefix], "stdout", None):  # a process that prints: it is listened to until it ends
-            threading.Thread(target=self._heard, args=(mount.name, self._running[prefix]), daemon=True).start()
-            threading.Thread(target=self._faults, args=(mount.name, self._running[prefix].stderr), daemon=True).start()
+            return self._note(mount.name, "error", source(name), f"It could not be started: {error}")
+        self._running[(prefix, name)], self._began[(prefix, name)] = process, time.time()
+        if getattr(process, "stdout", None):  # a process that prints: it is listened to until it ends
+            threading.Thread(target=self._heard, args=(mount.name, source(name), process), daemon=True).start()
+            threading.Thread(target=self._faults, args=(mount.name, source(name), process.stderr), daemon=True).start()
 
-    def _heard(self, name: str, process) -> None:
+    def _heard(self, app: str, said_by: str, process) -> None:
         """What the worker prints is kept line by line, and that it ended: by itself is worth a look."""
         for line in process.stdout:
             if line.strip():
-                self._note(name, "info", "worker", line)
+                self._note(app, "info", said_by, line)
         code = process.wait(None)
-        self._note(name, "info" if code in (0, -15) else "error", "worker", f"It ended (exit code {code}).")
+        self._note(app, "info" if code in (0, -15) else "error", said_by, f"It ended (exit code {code}).")
 
-    def _faults(self, name: str, stream) -> None:
+    def _faults(self, app: str, said_by: str, stream) -> None:
         """What the worker writes to standard error is an error, lines that come together as one entry."""
-        faults = Gathered(lambda text: self._note(name, "error", "worker", text))
+        faults = Gathered(lambda text: self._note(app, "error", said_by, text))
         for line in stream or []:
             faults.add(line)
         faults.flush()
@@ -76,16 +86,19 @@ class Workers:
         return self
 
     def listed(self) -> dict:
-        """The workers that were started, by the prefix of their app: {"pid", "began", "code"}. code: None while it
-        runs, else what it ended with. One that was ended on purpose, or never started, is not listed."""
-        return {prefix: {"pid": getattr(process, "pid", None), "began": self._began.get(prefix, 0.0),
-                         "code": getattr(process, "poll", lambda: None)()}
-                for prefix, process in list(self._running.items())}
+        """The workers that were started, by the prefix of their app and their name: {"pid", "began", "code"}.
+        code: None while it runs, else what it ended with. One that was ended on purpose, or never started, is not
+        listed."""
+        found: dict[str, dict] = {}
+        for (prefix, name), process in list(self._running.items()):
+            found.setdefault(prefix, {})[name] = {"pid": getattr(process, "pid", None), "began": self._began.get((prefix, name), 0.0),
+                                                  "code": getattr(process, "poll", lambda: None)()}
+        return found
 
-    def restart(self, prefix: str, mount) -> None:
-        """The worker of one app anew: the one that runs is ended first."""
-        self.end(prefix)
-        self.start(prefix, mount)
+    def restart(self, prefix: str, mount, name: str | None = None) -> None:
+        """The workers of one app anew, or the one that is named: what runs is ended first."""
+        self.end(prefix, name)
+        self.start(prefix, mount, name)
 
     def _ended(self, processes: list) -> None:
         for process in processes:
@@ -96,10 +109,12 @@ class Workers:
             except subprocess.TimeoutExpired:
                 process.kill()
 
-    def end(self, prefix: str) -> None:
-        """The worker of one app, when that app leaves the host."""
-        self._began.pop(prefix, None)
-        self._ended([self._running.pop(prefix)] if prefix in self._running else [])
+    def end(self, prefix: str, name: str | None = None) -> None:
+        """The workers of one app, when that app leaves the host, or the one that is named."""
+        going = [key for key in list(self._running) if key[0] == prefix and name in (None, key[1])]
+        for key in going:
+            self._began.pop(key, None)
+        self._ended([self._running.pop(key) for key in going])
 
     def stop(self) -> None:
         self._ended(list(self._running.values()))
