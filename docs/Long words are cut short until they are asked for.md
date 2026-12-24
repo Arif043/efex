@@ -18,7 +18,8 @@ button: nothing is hidden where hiding saves no room.
 **It measures what it holds.** The lines are those of what stands in it, so words in a larger type are cut after
 as many lines as small ones. It follows words that change and a place that gets narrower.
 
-**Words.** `more` and `less` are given by the app, in its language.
+**Words.** `more` and `less` are given by the app, in its language; without them the button says "More" and
+"Less" in the language of the page.
 
 Example: the page of one automation in the workspace: the prompt, and what the agent answered in a run.
 

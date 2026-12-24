@@ -70,6 +70,8 @@ class TestEfex(unittest.TestCase):
     def test_the_workspace_pages_by_their_name_in_the_language_asked(self):
         self.assertEqual([i["title"] for i in spotlight.found(self.root, "einst", "de-DE")], ["Einstellungen"])
         self.assertEqual([i["open"] for i in spotlight.found(self.root, "settings", "en")], ["/_settings"])
+        self.assertEqual([i["title"] for i in spotlight.found(self.root, "ayar", "tr-TR")], ["Ayarlar"])
+        self.assertEqual([i["title"] for i in spotlight.found(self.root, "kasa", "fr")], ["Vault"])  # found by any name, shown in English
 
     def test_nothing_for_no_words(self):
         self.assertEqual(spotlight.found(self.root, "  "), [])

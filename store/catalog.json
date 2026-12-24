@@ -5,7 +5,8 @@
       "title": "CRM",
       "description": {
         "en": "Customer records with a journal, reminders with a due day, deals in a pipeline and documents.",
-        "de": "Kundenakten mit Verlauf, Wiedervorlagen mit Datum, Deals in einer Pipeline und Dokumenten."
+        "de": "Kundenakten mit Verlauf, Wiedervorlagen mit Datum, Deals in einer Pipeline und Dokumenten.",
+        "tr": "Görüşme geçmişi, tarihli hatırlatmalar, bir satış hattındaki fırsatlar ve belgelerle müşteri dosyaları."
       },
       "category": "Customers",
       "icon": "customers",
@@ -14,10 +15,11 @@
     },
     {
       "name": "kommunikation",
-      "title": { "en": "Communication", "de": "Kommunikation" },
+      "title": { "en": "Communication", "de": "Kommunikation", "tr": "İletişim" },
       "description": {
         "en": "Messages of customers from Telegram and WhatsApp in one inbox; an agent drafts or sends the answers.",
-        "de": "Nachrichten von Kunden aus Telegram und WhatsApp in einem Eingang; ein Agent entwirft oder sendet die Antworten."
+        "de": "Nachrichten von Kunden aus Telegram und WhatsApp in einem Eingang; ein Agent entwirft oder sendet die Antworten.",
+        "tr": "Müşterilerin Telegram ve WhatsApp mesajları tek bir gelen kutusunda; bir ajan yanıtları taslak olarak yazar veya gönderir."
       },
       "category": "Customers",
       "icon": "messages",
@@ -29,7 +31,8 @@
       "title": "Instagram",
       "description": {
         "en": "Direct messages of one Instagram account: an agent reads them in the browser and drafts or sends the answers.",
-        "de": "Direktnachrichten eines Instagram-Kontos: Ein Agent liest sie im Browser und entwirft oder sendet die Antworten."
+        "de": "Direktnachrichten eines Instagram-Kontos: Ein Agent liest sie im Browser und entwirft oder sendet die Antworten.",
+        "tr": "Bir Instagram hesabının direkt mesajları: Bir ajan onları tarayıcıda okur ve yanıtları taslak olarak yazar veya gönderir."
       },
       "category": "Customers",
       "icon": "instagram",
@@ -41,7 +44,8 @@
       "title": "Kanban",
       "description": {
         "en": "A board of cards in columns. Its agent works on the cards it is given and hands the result back for review.",
-        "de": "Ein Board mit Karten in Spalten. Sein Agent bearbeitet die Karten, die er bekommt, und gibt das Ergebnis zur Prüfung zurück."
+        "de": "Ein Board mit Karten in Spalten. Sein Agent bearbeitet die Karten, die er bekommt, und gibt das Ergebnis zur Prüfung zurück.",
+        "tr": "Sütunlarda kartlardan oluşan bir pano. Ajanı kendisine verilen kartlar üzerinde çalışır ve sonucu kontrol için geri verir."
       },
       "category": "Organisation",
       "icon": "board",
@@ -50,10 +54,11 @@
     },
     {
       "name": "documents",
-      "title": { "en": "Documents", "de": "Dokumente" },
+      "title": { "en": "Documents", "de": "Dokumente", "tr": "Belgeler" },
       "description": {
         "en": "A library of invoices, contracts and letters that its agent sorts into categories by itself.",
-        "de": "Eine Ablage für Rechnungen, Verträge und Briefe, die ihr Agent selbst in Kategorien sortiert."
+        "de": "Eine Ablage für Rechnungen, Verträge und Briefe, die ihr Agent selbst in Kategorien sortiert.",
+        "tr": "Ajanının kendi başına kategorilere ayırdığı bir fatura, sözleşme ve mektup arşivi."
       },
       "category": "Organisation",
       "icon": "folder",
@@ -65,7 +70,8 @@
       "title": "Blog",
       "description": {
         "en": "Blog posts for a website run by Vizyon CMS: written as drafts, read by a person and published on their word.",
-        "de": "Blogbeiträge für eine Website mit Vizyon CMS: als Entwurf geschrieben, von einem Menschen gelesen und auf sein Wort veröffentlicht."
+        "de": "Blogbeiträge für eine Website mit Vizyon CMS: als Entwurf geschrieben, von einem Menschen gelesen und auf sein Wort veröffentlicht.",
+        "tr": "Vizyon CMS ile çalışan bir web sitesi için blog yazıları: taslak olarak yazılır, bir kişi okur ve onun onayıyla yayımlanır."
       },
       "category": "Marketing",
       "icon": "file",
@@ -74,10 +80,11 @@
     },
     {
       "name": "suchfragen",
-      "title": { "en": "Search questions", "de": "Suchfragen" },
+      "title": { "en": "Search questions", "de": "Suchfragen", "tr": "Arama soruları" },
       "description": {
         "en": "What people ask about a keyword, read from the autocomplete of Google, YouTube, Bing and Amazon.",
-        "de": "Was Menschen zu einem Suchbegriff fragen, gelesen aus der Autovervollständigung von Google, YouTube, Bing und Amazon."
+        "de": "Was Menschen zu einem Suchbegriff fragen, gelesen aus der Autovervollständigung von Google, YouTube, Bing und Amazon.",
+        "tr": "İnsanların bir anahtar kelime hakkında sordukları; Google, YouTube, Bing ve Amazon'un otomatik tamamlamasından okunur."
       },
       "category": "Marketing",
       "icon": "list",
@@ -89,7 +96,8 @@
       "title": "Marketing",
       "description": {
         "en": "A marketing engineer for one product: finds threads in forums where it truly helps and writes an open, honest answer.",
-        "de": "Ein Marketing-Ingenieur für ein Produkt: findet Threads in Foren, in denen es wirklich hilft, und schreibt eine offene, ehrliche Antwort."
+        "de": "Ein Marketing-Ingenieur für ein Produkt: findet Threads in Foren, in denen es wirklich hilft, und schreibt eine offene, ehrliche Antwort.",
+        "tr": "Tek bir ürün için pazarlama mühendisi: Forumlarda ürünün gerçekten işe yaradığı konuları bulur ve açık, dürüst bir yanıt yazar."
       },
       "category": "Marketing",
       "colour": "#f97316",
@@ -97,10 +105,11 @@
     },
     {
       "name": "recherche",
-      "title": { "en": "Research", "de": "Recherche" },
+      "title": { "en": "Research", "de": "Recherche", "tr": "Araştırma" },
       "description": {
         "en": "Researches a topic into a checked report with sources: goal, questions, strategy and runs per topic.",
-        "de": "Recherchiert ein Thema zu einem geprüften Bericht mit Belegen: Ziel, Leitfragen, Strategie und Läufe je Thema."
+        "de": "Recherchiert ein Thema zu einem geprüften Bericht mit Belegen: Ziel, Leitfragen, Strategie und Läufe je Thema.",
+        "tr": "Bir konuyu kaynaklı, denetlenmiş bir rapora dönüştürür: her konu için hedef, sorular, strateji ve çalıştırmalar."
       },
       "category": "Research",
       "colour": "#34a853",
@@ -108,10 +117,11 @@
     },
     {
       "name": "app-trends",
-      "title": { "en": "App trends", "de": "App-Trends" },
+      "title": { "en": "App trends", "de": "App-Trends", "tr": "Uygulama trendleri" },
       "description": {
         "en": "Finds trends for app ideas in the App Store charts, reviews, Product Hunt and Show HN and scores them.",
-        "de": "Findet Trends für App-Ideen in den App-Store-Charts, Bewertungen, Product Hunt und Show HN und bewertet sie."
+        "de": "Findet Trends für App-Ideen in den App-Store-Charts, Bewertungen, Product Hunt und Show HN und bewertet sie.",
+        "tr": "App Store listelerinde, yorumlarda, Product Hunt ve Show HN'de uygulama fikirleri için trendleri bulur ve puanlar."
       },
       "category": "Research",
       "colour": "#ff375f",

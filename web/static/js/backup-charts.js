@@ -2,12 +2,12 @@
 // bytes as people read them, and the backups as columns. What they show is worked out in backup-figures.js; every
 // number of a drawing also stands in the list of the backups.
 import { OTHER, OWN, cut, measured } from "./backup-figures.js";
-import { language, t } from "./texts.js";
+import { locale, t } from "./texts.js";
 
-const number = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
-const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short" });
-const clock = new Intl.DateTimeFormat(language, { timeStyle: "short" });
-const whole = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+const clock = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
+const whole = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 const NAMED = 4;  // dates under the columns, at most
 
 // Bytes as people read them.

@@ -3,6 +3,7 @@
 // The arrow keys step it too, Home and End go to "min" and "max". "value" is a number; "name" lets a form find it.
 // Fires "change".
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
+import { t } from "./texts.js";
 import { control, told } from "./tokens.js";
 
 const minus = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>`;
@@ -25,7 +26,7 @@ export class UiStepper extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { value: 0, min: -Infinity, max: Infinity, step: 1, label: "", lessLabel: "Less", moreLabel: "More" });
+    Object.assign(this, { value: 0, min: -Infinity, max: Infinity, step: 1, label: "", lessLabel: t("Less"), moreLabel: t("More") });
   }
 
   disconnectedCallback() {

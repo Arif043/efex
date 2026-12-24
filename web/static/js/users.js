@@ -5,10 +5,10 @@ import { html, nothing } from "../kit/vendor/lit.js";
 import { Accounts } from "./accounts.js";
 import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
-import { language, t } from "./texts.js";
+import { locale, t } from "./texts.js";
 import { sure } from "../ui/ask.js";
 
-const day = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
+const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 const field = (label, name, type = "text", more = "") => html`<ui-row label=${t(label)}><ui-input class="long" label=${t(label)} name=${name} type=${type} required
   autocomplete=${more || "off"} minlength=${type === "password" && name !== "current" ? 12 : nothing}></ui-input></ui-row>`;
 const act = (text, run, kind = "") => html`<ui-button kind=${kind || nothing} @click=${run}>${t(text)}</ui-button>`;

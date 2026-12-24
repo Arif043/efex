@@ -8,6 +8,7 @@ import { Mic } from "./mic.js";
 import { Speaker } from "./speaker.js";
 import { Voice } from "./speak.js";
 import { Talk } from "./talk.js";
+import { locale } from "./texts.js";
 
 // What a call shows before its conversation is there.
 export const WAITING = { mode: "connecting", lines: [], ear: null, blocked: false };
@@ -17,5 +18,5 @@ export function conversed(provider, { api, call, hears, changed }) {
   if (LINES[provider] && canHear() && globalThis.AudioWorkletNode) {
     return new LiveTalk({ api, call, changed, opened: () => api.call(`voice/${call.id}`), line: new LINES[provider](), mic: new Mic(), speaker: new Speaker() });
   }
-  return new Talk({ api, call, changed, voice: new Voice(), ear: hears ? new Ear() : null });
+  return new Talk({ api, call, changed, voice: new Voice(undefined, locale), ear: hears ? new Ear() : null });
 }

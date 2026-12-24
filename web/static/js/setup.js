@@ -7,14 +7,14 @@ import { css, html, nothing } from "../kit/vendor/lit.js";
 import { icon } from "./icons.js";
 import { Page, say } from "./page.js";
 import { pageStyles } from "./styles-page.js";
-import { language, t } from "./texts.js";
+import { t } from "./texts.js";
 
 export const SETUP = { name: "_setup" };
 const STEPS = ["", "assistant", "talk"];
 const BUSINESS = "business";
 
 // The first message of the talk. How the agent leads it stands in its instructions, not here.
-const opening = () => (language === "de" ? "Lern meinen Betrieb kennen: Stell mir deine Fragen, eine nach der anderen." : "Get to know my business: ask me your questions, one at a time.");
+const opening = () => t("Get to know my business: ask me your questions, one at a time.");
 
 const own = css`
   :host { gap: 24px; max-width: 560px; padding-block: 12px; --ui-height: 40px; }

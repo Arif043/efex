@@ -6,6 +6,7 @@ export { ICONS, addIcons, glyph, iconStyles } from "./icons.js";
 export { initials } from "./avatar.js";
 export { seriesColour } from "./charts.js";
 export { calendar, scale } from "./figures.js";
+export { language, locale } from "./texts.js";  // what the page speaks, and how it writes dates and numbers
 import "./actions.js";
 import "./avatar.js";
 import "./badge.js";

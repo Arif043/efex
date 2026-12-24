@@ -1,11 +1,11 @@
 // Moments and spans as people say them, in the reader's language: "Today, 10:15", "3 min".
 import { daysBetween } from "./backup-figures.js";
-import { language } from "./texts.js";
+import { language, locale } from "./texts.js";
 
-const moment = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
-const clock = new Intl.DateTimeFormat(language, { timeStyle: "short" });
-const ago = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
-const unit = (name) => new Intl.NumberFormat(language, { style: "unit", unit: name, unitDisplay: "short" });
+const moment = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+const clock = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
+const ago = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+const unit = (name) => new Intl.NumberFormat(locale, { style: "unit", unit: name, unitDisplay: "short" });
 const UNITS = { second: unit("second"), minute: unit("minute"), hour: unit("hour") };
 const capital = (word) => word.charAt(0).toLocaleUpperCase(language) + word.slice(1);
 

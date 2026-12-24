@@ -15,6 +15,7 @@ import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import "./button.js";
 import { glyph, iconStyles } from "./icons.js";
 import "./input.js";
+import { t } from "./texts.js";
 import { control, told } from "./tokens.js";
 
 export class UiMessages extends LitElement {
@@ -98,7 +99,7 @@ export class UiComposer extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { value: "", placeholder: "", label: "", sendLabel: "Send" });
+    Object.assign(this, { value: "", placeholder: "", label: "", sendLabel: t("Send") });
   }
 
   typed(event) {

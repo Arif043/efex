@@ -1,4 +1,5 @@
 // The chat's calls to its server: the addresses hostkit gives every app under api/chat.
+import { language } from "./language.js";
 import { browser } from "./server.js";
 
 export class ChatApi {
@@ -29,7 +30,7 @@ export class ChatApi {
   remove(chat) { return this.call("chat/remove", { chat }); }
   answer(chat, id, allow, answers) { return this.call("chat/answer", { chat, id, allow, answers }); }
   attach(chat, file) { return this.call("chat/attach", file, { "X-Chat": chat, "X-Name": encodeURIComponent(file.name) }); }
-  transcribe(blob) { return this.call("chat/memo", blob, { "X-Language": (navigator.language || "").slice(0, 2).toLowerCase() }); }
+  transcribe(blob) { return this.call("chat/memo", blob, { "X-Language": language }); }
 
   // An attached file again, for its preview. A kind the server does not show comes back empty.
   async file(chat, name) {

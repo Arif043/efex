@@ -8,15 +8,11 @@
 // needs to do anything for it.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { linked, linkStyles, marked } from "./links.js";
+import { language, t } from "./texts.js";
 import { control, followed, tokens } from "./tokens.js";
 
 const WAIT_MS = 180;     // typing rests this long before the host is asked
 const TYPED = ["text", "search", "url", ""];
-const GERMAN = { "Search notes and apps": "Notizen und Apps durchsuchen", "Nothing found.": "Nichts gefunden.", "Search": "Suchen",
-  "Apps": "Apps", "Notes": "Notizen", "insert link": "Link einfügen", "open": "öffnen", "copy link": "Link kopieren", "close": "schließen",
-  "Link copied": "Link kopiert", "Could not copy": "Kopieren ging nicht" };
-const language = (navigator.language || "en").slice(0, 2);  // as the pages of the host: the browser's
-const t = (text) => (language === "de" && GERMAN[text]) || text;
 const NOTE = "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6";  // a sheet with lines
 
 // Whether the key opens the spotlight: ⌘K / Ctrl+K always, "/" only where nothing is being typed.

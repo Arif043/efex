@@ -24,7 +24,7 @@ for event in chat.stream("claude", "What is in this folder?", chat="c1", model="
 | `live.py` | `Running` (one process), `Conversation`, `Pool` (kept conversations, closed when idle) |
 | `router.py` | `RoundRobin` and `AUTO`: the agents in turn, and the text for a hand-over |
 | `chat.py` | `AgentChat`, the service a frontend or a script talks to |
-| `web/` | the chat for a page: `chat.js` (`<agent-chat>`), `styles.js` with the design tokens, its parts, `vendor/lit.js`; `session.js` (who is signed in) and `changes.js` (`watch`: hear from the host that an app has something new) |
+| `web/` | the chat for a page: `chat.js` (`<agent-chat>`), `styles.js` with the design tokens, its parts, `vendor/lit.js`; `language.js` (which language the page speaks, and `words()` for a part's texts in it); `session.js` (who is signed in) and `changes.js` (`watch`: hear from the host that an app has something new) |
 
 ## The chat for a page: `web/`
 
@@ -72,6 +72,11 @@ field, `chat.ask(text)` begins a new conversation with it at once, `chat.ready` 
 
 A page may hold several apps that each bring this file: the first one loaded names the element, the others
 use it. Lit can be used by a skill's own pages too: `import { LitElement, html, css } from "../kit/vendor/lit.js"`.
+
+The chat speaks German, English or Turkish, as `language.js` says: what a person chose for the browser, else the
+browser's own. Its words stand in `locales/de.js` and `locales/tr.js` and are looked up by Lit's `@lit/localize`
+(`vendor/lit-localize.js`, its runtime mode as one file, BSD-3-Clause). A skill's own pages take theirs in the same
+way: `export const t = await words("shop", (code) => import(`./locales/${code}.js`))`.
 
 ## Events
 

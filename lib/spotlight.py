@@ -10,15 +10,23 @@ from root import Root, RootError
 
 MOST_APPS = 5
 MOST_NOTES = 8
-# The workspace's own pages: place in the address, picture, title in English and German (as on their tiles).
-OWN = [("_notes/", "knowledge", "Context", "Kontext"), ("_inbox", "inbox", "Inbox", "Eingang"),
-       ("_automations", "automations", "Automation", "Automatisierung"), ("_files", "files", "Files", "Dateien"),
-       ("_store", "store", "Skill Store", "Skill Store"), ("_vault", "vault", "Vault", "Tresor"), ("_record", "record", "Record", "Protokoll"),
-       ("_users", "users", "Users", "Benutzer"), ("_settings", "settings", "Settings", "Einstellungen")]
+LANGUAGES = ("de", "en", "tr")  # those the pages speak (kit/language.js); any other is asked in English
+# The workspace's own pages: place in the address, picture, title in every language (as on their tiles).
+OWN = [("_notes/", "knowledge", {"en": "Context", "de": "Kontext", "tr": "Bağlam"}),
+       ("_inbox", "inbox", {"en": "Inbox", "de": "Eingang", "tr": "Gelen kutusu"}),
+       ("_automations", "automations", {"en": "Automation", "de": "Automatisierung", "tr": "Otomasyon"}),
+       ("_files", "files", {"en": "Files", "de": "Dateien", "tr": "Dosyalar"}),
+       ("_store", "store", {"en": "Skill Store"}),
+       ("_vault", "vault", {"en": "Vault", "de": "Tresor", "tr": "Kasa"}),
+       ("_record", "record", {"en": "Record", "de": "Protokoll", "tr": "Kayıt defteri"}),
+       ("_users", "users", {"en": "Users", "de": "Benutzer", "tr": "Kullanıcılar"}),
+       ("_settings", "settings", {"en": "Settings", "de": "Einstellungen", "tr": "Ayarlar"})]
 
 
-def _german(language: str) -> bool:
-    return language.lower().startswith("de")
+def _asked(language: str) -> str:
+    """The language of ours a page asks in: "de-DE" is "de"."""
+    code = language.lower()[:2]
+    return code if code in LANGUAGES else "en"
 
 
 def _named(words: str, *names: str) -> bool:
@@ -26,14 +34,15 @@ def _named(words: str, *names: str) -> bool:
 
 
 def _own(words: str, language: str) -> list[dict]:
-    return [{"kind": "app", "title": german if _german(language) else english, "detail": "", "picture": f"/img/icons/{picture}.png",
-             "open": f"/{place}"} for place, picture, english, german in OWN if _named(words, english, german)]
+    """A page is found by its name in any language and shown in the one asked."""
+    return [{"kind": "app", "title": spoken(titles, _asked(language)), "detail": "", "picture": f"/img/icons/{picture}.png",
+             "open": f"/{place}"} for place, picture, titles in OWN if _named(words, *titles.values())]
 
 
 def _apps(root: Root, words: str, language: str) -> list[dict]:
     found = []
     for app in described(root):
-        title = spoken(app["title"], "de" if _german(language) else "en")
+        title = spoken(app["title"], _asked(language))
         if _named(words, title, app["name"], app["purpose"]):
             found.append({"kind": "app", "title": title, "detail": app["purpose"], "open": f"/{app['name']}",
                           "picture": f"/{app['base']}{app['image']}" if app["image"] else ""})

@@ -7,6 +7,7 @@
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import "./button.js";
 import { glyph, iconStyles } from "./icons.js";
+import { t } from "./texts.js";
 import { control, told } from "./tokens.js";
 
 export class UiBanner extends LitElement {
@@ -30,7 +31,7 @@ export class UiBanner extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { text: "", kind: "bad", closeLabel: "Close" });
+    Object.assign(this, { text: "", kind: "bad", closeLabel: t("Close") });
   }
 
   render() {

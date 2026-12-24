@@ -9,12 +9,13 @@
 // A day chosen without a time takes the time it is now (on five minutes), a time chosen without a day takes today.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
 import { glyph, iconStyles } from "./icons.js";
+import { locale, t } from "./texts.js";
 import "./time.js";
 import { control, told } from "./tokens.js";
 
 const ANCHORED = CSS.supports("position-area: block-end");
-// The reader's language is the browser's, as the words of the apps and the pages of the host.
-const language = navigator.language || "en";
+// The reader's language with the region they live in, as the words of the apps and the pages of the host.
+const language = locale;
 // The word for a year, in the reader's language, for the list of years.
 const YEAR = (() => {
   try {
@@ -101,7 +102,7 @@ export class UiDate extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { value: "", label: "", todayLabel: "Today", noneLabel: "None", open: false, shown: null, focused: null });
+    Object.assign(this, { value: "", label: "", todayLabel: t("Today"), noneLabel: t("None"), open: false, shown: null, focused: null });
   }
 
   get day() {

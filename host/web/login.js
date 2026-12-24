@@ -1,26 +1,52 @@
 // The sign-in page of a host. After signing in it goes on to where the person wanted to be. While nobody has an
 // account it makes the first one instead, for whoever comes with the link from the terminal (its key stands after
 // the #); without that link it says where to find it.
-const GERMAN = { repeat: "Wiederholen", "Create your account": "Konto anlegen", "Create account": "Konto anlegen", "Nobody has an account yet": "Noch hat niemand ein Konto",
-  "This is the first account, so it is an administrator. The password has at least 12 characters.": "Es ist das erste Konto und deshalb Verwalter. Das Passwort hat mindestens 12 Zeichen.",
-  "Open the link that efex shows in the terminal. Only with it the first account can be made.": "Öffne den Link, den efex im Terminal zeigt. Nur damit lässt sich das erste Konto anlegen.",
-  "The two passwords differ.": "Die beiden Passwörter sind verschieden.",
-  "This link is not the one of this start. Open the one in the terminal.": "Dieser Link gehört nicht zu diesem Start. Öffne den aus dem Terminal.",
-  "There is an account already. Sign in with it.": "Es gibt schon ein Konto. Melde dich damit an.",
-  "A password has 12 to 256 characters": "Ein Passwort hat 12 bis 256 Zeichen.",
-  "An account name has 2 to 32 characters: letters, digits, dot, hyphen, underscore": "Ein Kontoname hat 2 bis 32 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich.",
-  title: "Anmelden", name: "Name", password: "Passwort", go: "Anmelden",
-  "Name or password is wrong.": "Name oder Passwort stimmt nicht.",
-  "Too many wrong tries. Wait five minutes.": "Zu viele falsche Versuche. Warte fünf Minuten.",
-  "Name and password are needed.": "Name und Passwort fehlen.",
-  "No connection to the server.": "Keine Verbindung zum Server." };
-const german = (navigator.language || "").startsWith("de");
-const t = (text) => (german && GERMAN[text]) || text;
+// It stands alone, before anybody is signed in, so it brings its own words: the English ones are the page's and the
+// server's, and here is how they read in German and Turkish. The language is the one chosen for this browser in the
+// settings of a workspace (kit/language.js keeps it under this key), else the browser's own.
+const WORDS = {
+  de: { repeat: "Wiederholen", "Create your account": "Konto anlegen", "Create account": "Konto anlegen", "Nobody has an account yet": "Noch hat niemand ein Konto",
+    "This is the first account, so it is an administrator. The password has at least 12 characters.": "Es ist das erste Konto und deshalb Verwalter. Das Passwort hat mindestens 12 Zeichen.",
+    "Open the link that efex shows in the terminal. Only with it the first account can be made.": "Öffne den Link, den efex im Terminal zeigt. Nur damit lässt sich das erste Konto anlegen.",
+    "The two passwords differ.": "Die beiden Passwörter sind verschieden.",
+    "This link is not the one of this start. Open the one in the terminal.": "Dieser Link gehört nicht zu diesem Start. Öffne den aus dem Terminal.",
+    "There is an account already. Sign in with it.": "Es gibt schon ein Konto. Melde dich damit an.",
+    "A password has 12 to 256 characters": "Ein Passwort hat 12 bis 256 Zeichen.",
+    "An account name has 2 to 32 characters: letters, digits, dot, hyphen, underscore": "Ein Kontoname hat 2 bis 32 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich.",
+    title: "Anmelden", name: "Name", password: "Passwort", go: "Anmelden",
+    "Name or password is wrong.": "Name oder Passwort stimmt nicht.",
+    "Too many wrong tries. Wait five minutes.": "Zu viele falsche Versuche. Warte fünf Minuten.",
+    "Name and password are needed.": "Name und Passwort fehlen.",
+    "No connection to the server.": "Keine Verbindung zum Server." },
+  tr: { repeat: "Tekrarla", "Create your account": "Hesabını oluştur", "Create account": "Hesap oluştur", "Nobody has an account yet": "Henüz kimsenin hesabı yok",
+    "This is the first account, so it is an administrator. The password has at least 12 characters.": "Bu ilk hesap, bu yüzden yöneticidir. Parola en az 12 karakterdir.",
+    "Open the link that efex shows in the terminal. Only with it the first account can be made.": "efex'in terminalde gösterdiği bağlantıyı aç. İlk hesap yalnızca onunla oluşturulabilir.",
+    "The two passwords differ.": "İki parola birbirinden farklı.",
+    "This link is not the one of this start. Open the one in the terminal.": "Bu bağlantı bu başlatmaya ait değil. Terminaldekini aç.",
+    "There is an account already. Sign in with it.": "Zaten bir hesap var. Onunla oturum aç.",
+    "A password has 12 to 256 characters": "Bir parola 12 ile 256 karakter arasındadır.",
+    "An account name has 2 to 32 characters: letters, digits, dot, hyphen, underscore": "Bir hesap adı 2 ile 32 karakter arasındadır: harfler, rakamlar, nokta, tire, alt çizgi.",
+    title: "Oturum aç", name: "Ad", password: "Parola", go: "Oturum aç",
+    "Name or password is wrong.": "Ad veya parola yanlış.",
+    "Too many wrong tries. Wait five minutes.": "Çok fazla yanlış deneme. Beş dakika bekle.",
+    "Name and password are needed.": "Ad ve parola gerekli.",
+    "No connection to the server.": "Sunucuyla bağlantı yok." },
+};
+function chosen() {
+  try {
+    return localStorage.getItem("efex.language") || "";
+  } catch {
+    return "";
+  }
+}
+const language = (chosen() || navigator.language || "en").slice(0, 2).toLowerCase();
+const said = WORDS[language];
+const t = (text) => said?.[text] || text;
 
-if (german) {
-  document.documentElement.lang = "de";
-  document.title = GERMAN.title;
-  for (const part of document.querySelectorAll("[data-text]")) part.textContent = GERMAN[part.dataset.text];
+if (said) {
+  document.documentElement.lang = language;
+  document.title = said.title;
+  for (const part of document.querySelectorAll("[data-text]")) part.textContent = said[part.dataset.text];
 }
 
 // Only a place on this host: never an address someone put into the link.

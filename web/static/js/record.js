@@ -8,10 +8,10 @@ import { css, html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
-import { language, t } from "./texts.js";
+import { locale, t } from "./texts.js";
 
 const LEVELS = [["", "All"], ["info", "Info"], ["warning", "Warnings"], ["error", "Errors"]];
-const moment = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "medium" });
+const moment = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "medium" });
 const own = css`
 :host { gap: 20px; }
 .choose { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }

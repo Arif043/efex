@@ -8,13 +8,13 @@
 import { events } from "./answers.js";
 import { DemoNotes } from "./notes.js";
 
-const GERMAN = (globalThis.navigator?.language || "en").toLowerCase().startsWith("de");
-export const NOT_HERE = GERMAN ? "In der Demo nicht möglich." : "Not possible in the demo.";
+// What it says to what a demo cannot do, in every language the pages speak (kit/language.js).
+const REFUSALS = { en: "Not possible in the demo.", de: "In der Demo nicht möglich.", tr: "Demoda mümkün değil." };
+export const NOT_HERE = REFUSALS.en;
 export const USER = "demo";
 const SETTLE_MS = 60;  // like a host, the change is told a moment after the command
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
-const refused = () => json({ error: NOT_HERE }, 403);
 const read = (body) => (typeof body === "string" ? JSON.parse(body || "{}") : {});
 
 // A body of server-sent events, like the host's answer in a chat.
@@ -34,8 +34,9 @@ function streamed(answer) {
 export class DemoServer {
   // data: what demo/build.py wrote. base: where the workspace seems to be served, e.g. "/demo/efex/".
   // modules: the demo module of each app, by its name ({ ran, got, posted }; each may be missing).
-  constructor(data, base, modules = {}) {
-    Object.assign(this, { base, modules });
+  // language: the one the page speaks, for what the server itself says.
+  constructor(data, base, modules = {}, language = "en") {
+    Object.assign(this, { base, modules, language, notHere: REFUSALS[language] || NOT_HERE });
     this.recorded = structuredClone(data);
     this.recorded.apps ||= {};
     this.notes = new DemoNotes(this.recorded.get);
@@ -48,13 +49,13 @@ export class DemoServer {
     this.signOut = async () => {};
   }
 
-  static async load(url, base) {
+  static async load(url, base, language) {
     const data = await (await fetch(url)).json();
     const modules = {};
     for (const app of data.get.apps.apps || []) {
       if (app.demo && data.apps?.[app.name]) modules[app.name] = await import(new URL(`../${app.base}${app.demo}`, import.meta.url));
     }
-    return new DemoServer(data, base, modules);
+    return new DemoServer(data, base, modules, language);
   }
 
   listen(place, changed) {
@@ -84,7 +85,7 @@ export class DemoServer {
   auth(path, method) {
     if (path === "me") return json({ name: USER, admin: true });
     if (path === "users" && method === "GET") return json({ users: [{ name: USER, admin: true, created: Date.UTC(2026, 9, 1, 9) / 1000 }] });
-    return refused();
+    return json({ error: this.notHere }, 403);
   }
 
   got(path, query) {
@@ -106,12 +107,12 @@ export class DemoServer {
     if (path === "run") return json(this.ran(asked));
     if (path === "search") return json(this.notes.found(String(asked.text || "")));
     if (path === "files/open") return this.opened(String(asked.name || ""));
-    return this.chatted(path, asked) || refused();
+    return this.chatted(path, asked) || json({ error: this.notHere }, 403);
   }
 
   // The chat, the same for the workspace and every app: a prepared answer, nothing that is kept.
   chatted(path, asked) {
-    if (path === "chat") return new Response(streamed(events(asked.message || "")), { headers: { "Content-Type": "text/event-stream" } });
+    if (path === "chat") return new Response(streamed(events(asked.message || "", this.language)), { headers: { "Content-Type": "text/event-stream" } });
     if (path === "chat/join") return new Response("");
     if (["chat/end", "chat/stop", "chat/remove", "chat/answer"].includes(path)) return json({ ended: true, stopped: true, removed: true, answered: true });
     return null;
@@ -138,7 +139,7 @@ export class DemoServer {
       const { command, positional = [], options = {}, stdin = "" } = asked;
       try {
         const output = module.ran?.(command, positional, options, stdin, recorded.get);
-        if (output === undefined) return json({ ok: false, output: "", error: NOT_HERE });
+        if (output === undefined) return json({ ok: false, output: "", error: this.notHere });
         this.told(`${this.base}apps/${name}/`);
         return json({ ok: true, output: String(output), error: "" });
       } catch (error) {
@@ -148,7 +149,7 @@ export class DemoServer {
     if (path === "files/open") return this.opened(String(asked.name || ""), recorded.texts);
     const given = module.posted?.(path, asked, recorded.get);
     if (given !== undefined) return json(given);
-    return this.chatted(path, asked) || refused();
+    return this.chatted(path, asked) || json({ error: this.notHere }, 403);
   }
 
   opened(name, texts = this.recorded.texts) {
@@ -158,14 +159,14 @@ export class DemoServer {
 
   unknown(method, path) {
     console.warn(`demo: nothing answers ${method} ${path}`);
-    return json({ error: NOT_HERE }, 404);
+    return json({ error: this.notHere }, 404);
   }
 
   // A command of the workspace's command line, as POST api/run gives it, answered as the host answers: ok, output, error.
   ran({ command, positional = [], options = {}, stdin = "" }) {
     try {
       const output = this.command(command, positional, options, stdin);
-      if (output === undefined) return { ok: false, output: "", error: NOT_HERE };
+      if (output === undefined) return { ok: false, output: "", error: this.notHere };
       if (command !== "home") this.told();  // the home screen is this person's own: nothing to tell
       return { ok: true, output, error: "" };
     } catch (error) {

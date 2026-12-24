@@ -4,10 +4,10 @@
 // what="removed" for the notes that are gone. It says "close" when it is left and "changed" after a note came back.
 import { LitElement, css, html, nothing } from "../../kit/vendor/lit.js";
 import { sure } from "../../ui/ask.js";
-import { language, t } from "./texts.js";
+import { locale, t } from "./texts.js";
 
 const SHORT = 12;  // letters of a version's name that are enough to name it
-const when = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+const when = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 const WHO = { agent: "Agent of the workspace", outside: "Changed outside the workspace" };
 // What a version did, from the words the command left with it.
 const KINDS = [[/ added: /, "Added"], [/ written: /, "Changed"], [/ is now called: /, "Renamed"], [/ lies in /, "Moved"], [/ put back to /, "Put back"],

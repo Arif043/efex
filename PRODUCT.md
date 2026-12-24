@@ -66,6 +66,7 @@ control comes from the host's design system (`host/web/ui/`).
 
 - The feel of iOS: grouped backgrounds, one tint, large titles, system type.
 - User-facing German words: "Eingang", "Einstellungen", "Erinnerung" (not "Wiedervorlage").
+- Three languages, German, English and Turkish: a person chooses one in the settings, else it is the browser's.
 
 ## Evidence on Hand
 

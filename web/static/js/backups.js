@@ -12,12 +12,12 @@ import { icon } from "./icons.js";
 import { when } from "./moments.js";
 import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
-import { language, t } from "./texts.js";
+import { locale, t } from "./texts.js";
 import { sure } from "../ui/ask.js";
 import { calendar } from "../ui/figures.js";
 
-const moment = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
-const ago = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
+const moment = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+const ago = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 const COLUMNS = 14, WEEKS = 14;  // how far back the drawings look
 const LISTED = 5;  // backups in the list till all of them are asked for
 const act = (text, run, kind = "", busy = false) => html`<ui-button kind=${kind || nothing} ?disabled=${busy} @click=${run}>${t(text)}</ui-button>`;

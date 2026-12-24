@@ -25,7 +25,8 @@ started. `$EFEX_WHISPER_MODEL` names another model file instead; that one is nev
 
 `POST chat/memo` takes the sound as the body (16-bit numbers) and answers with its text (`speech.py`). The model is
 loaded with the first request and then kept; a request without sound only loads it, which the page sends when the
-button is pressed. One request is heard at a time. The language is the browser's, or whisper finds it out.
+button is pressed. One request is heard at a time. The language is the one of the page
+([[The pages speak German, English or Turkish]]), or whisper finds it out.
 
 A call without a provider's voice goes the same way: the recording of the user's turn is brought to this sound in
 the browser and sent to `chat/memo` ([[A call rings the dashboard like a phone]]).

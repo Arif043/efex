@@ -15,7 +15,7 @@ text area, a select or editable text). ↑ ↓ choose, ↩ opens, Esc closes, an
 comes after a newer question is dropped. What is found is decided by the composer's `finder`
 (`serve(..., finder=)`); without one the host finds nothing. In efex that finder is `lib/spotlight.py`:
 
-- **Apps and pages first, at most 5.** The workspace's own pages by their English or German name (Context,
+- **Apps and pages first, at most 5.** The workspace's own pages by their English, German or Turkish name (Context,
   Inbox, Automation, Files, Vault, Record, Users, Settings), then the apps by title, name or purpose. An app's
   detail line is its purpose.
 - **Then notes, at most 8,** found by their words; the detail line is an excerpt.
@@ -25,7 +25,8 @@ comes after a newer question is dropped. What is found is decided by the compose
 an app opened alone leads there too. The dashboard takes it in the page, as a new entry of its history, so it
 stays as it is ([[Every place of the dashboard is a path with a way back]]); elsewhere the address is loaded.
 
-The labels follow the browser's language: German where it starts with `de`, English otherwise.
+The labels follow the language of the page ([[The pages speak German, English or Turkish]]), and the page asks
+the server in it. A page is found by its name in any of the three and shown in the one asked.
 
 ## See also
 

@@ -258,8 +258,8 @@ class TestContract(SkillBase):
         everything = (UI / "all.js").read_text()
         self.assertEqual([name for name in widgets if f'"./{name}"' not in everything], [])
         # ask.js is a function that asks with widgets, links.js marks links to notes inside them, figures.js works out
-        # what charts.js draws: none of them is a widget itself
-        for name in (name for name in widgets if name not in ("ask.js", "links.js", "figures.js")):
+        # what charts.js draws, texts.js holds the words the widgets say themselves: none of them is a widget itself
+        for name in (name for name in widgets if name not in ("ask.js", "links.js", "figures.js", "texts.js")):
             self.assertRegex((UI / name).read_text(), r'(?s)"ui-[a-z]+".*customElements\.define\(|customElements\.define\("ui-')
         self.assertEqual(shared_file("ui/slider.js"), (True, UI / "slider.js"))
         self.assertEqual(shared_file("ui/../asgi.py"), (True, None))  # nothing outside the folder

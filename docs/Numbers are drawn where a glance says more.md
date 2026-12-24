@@ -22,7 +22,7 @@ that see colours differently, by day and by night. The days take `--ui-day-1` to
 **Words stay.** A drawing never stands alone: every widget takes a `label` a screen reader hears, a column says
 its numbers where the pointer or the keyboard is, and the page says the same numbers in words beside it.
 
-**Language.** Dates and numbers follow the reader's language; words (`none`, `more`, `empty`, the titles of the
+**Language.** Dates and numbers follow the reader's language ([[The pages speak German, English or Turkish]]); words (`none`, `more`, `empty`, the titles of the
 series and columns) are given by the app, in its language. `format` turns a number into what people read ("1.2 MB").
 
 Example: the page Backups of the workspace: a ring of how much is saved, columns of what each backup is made of,

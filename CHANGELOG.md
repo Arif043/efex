@@ -6,6 +6,10 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **Turkish, and a language to choose.** The workspace, the chat, the context, the sign-in page and the pushes of a call now speak
+  Turkish beside German and English. Settings, Display, "Language" chooses one for this browser; without a choice it is the
+  browser's own, as before. Dates and numbers are written as where the reader lives. A skill's pages take the language from
+  `kit/language.js` and keep their words in `locales/`, looked up by Lit's `@lit/localize`.
 - **Dictation in the chat.** The microphone button writes the words into the message field while they are spoken, and
   Enter sends them. Speech recognition now comes with efex (`pywhispercpp` in `requirements.txt`) and uses a stronger
   model, `large-v3-turbo`: a host fetches it once when it starts (574 MB, into `~/.cache/whisper/`). `whisper-cli` and

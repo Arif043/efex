@@ -1,11 +1,11 @@
 // The chats the server keeps for this account: the list under "Chats", and a chat taken up again. Only where
 // the server keeps chats (chat/info says so); elsewhere a chat lives in its tab.
 import { moved } from "./attach.js";
-import { language, t } from "./texts.js";
+import { locale, t } from "./texts.js";
 import { sure } from "../ui/ask.js";
 import { resumed, settled, taken } from "./turn.js";
 
-const when = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
+const when = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" });
 
 // A kept chat as the page shows one: every answer is built again from the events it was made of.
 async function restored(chat, id) {

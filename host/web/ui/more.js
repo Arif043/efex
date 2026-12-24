@@ -4,6 +4,7 @@
 // lines is shown whole, and then there is no button: nothing is hidden for the sake of two lines. "open": all of it
 // shows. Fires "toggle". It measures what it holds, so it follows words that change and a place that gets narrower.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
+import { t } from "./texts.js";
 import { control, told } from "./tokens.js";
 
 const SPARE = 2;  // lines more than its own that are not worth a button
@@ -21,7 +22,7 @@ export class UiMore extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { lines: 6, more: "More", less: "Less", open: false, long: false, limit: 0 });
+    Object.assign(this, { lines: 6, more: t("More"), less: t("Less"), open: false, long: false, limit: 0 });
   }
 
   firstUpdated() {

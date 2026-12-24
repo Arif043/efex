@@ -1,7 +1,10 @@
 // Whether this device rings when the agent calls, also with the workspace closed: the browser subscribes to
 // pushes with the workspace's key, and the workspace keeps the subscription (push-add). The service worker
-// (sw.js) turns a push into a notification.
-const WORKER = "sw.js";
+// (sw.js) turns a push into a notification. It cannot ask what language was chosen for this browser, so its
+// address says it: another language is another worker, which takes the place of the old one.
+import { language } from "../kit/language.js";
+
+const WORKER = `sw.js?language=${language}`;
 
 // What this browser allows. An iPhone or iPad gets pushes only for a workspace added to the home screen.
 function allowed() {

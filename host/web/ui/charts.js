@@ -20,9 +20,10 @@
 // reader hears.
 import { LitElement, css, html, nothing, svg } from "../kit/vendor/lit.js";
 import { calendar, scale } from "./figures.js";
+import { locale } from "./texts.js";
 import { control, told } from "./tokens.js";
 
-const language = navigator.language || "en";  // the reader's, as the other widgets
+const language = locale;  // the reader's, as the other widgets
 const plain = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
 const month = new Intl.DateTimeFormat(language, { month: "short" });
 const long = new Intl.DateTimeFormat(language, { dateStyle: "full" });

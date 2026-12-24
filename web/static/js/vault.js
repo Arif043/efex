@@ -6,10 +6,10 @@ import { html, nothing } from "../kit/vendor/lit.js";
 import { Api } from "./api.js";
 import { Page } from "./page.js";
 import { pageStyles } from "./styles-page.js";
-import { language, t } from "./texts.js";
+import { language, locale, t } from "./texts.js";
 import { sure } from "../ui/ask.js";
 
-const day = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
+const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 // What may use an entry (vault_commands.py), as people read it.
 const USERS = { voice: "Voice in calls" };
 const KEPT = { keychain: "The key of the vault lies in the keychain of this computer, not in the workspace.",

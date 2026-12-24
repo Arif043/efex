@@ -14,12 +14,12 @@ import { when } from "./moments.js";
 import { Page, say } from "./page.js";
 import { automationStyles } from "./styles-automation.js";
 import { pageStyles } from "./styles-page.js";
-import { language, t } from "./texts.js";
+import { locale, t } from "./texts.js";
 import { sure } from "../ui/ask.js";
 import { words } from "./trigger.js";
 
 const LISTED = 5;  // events in the list till all of them are asked for
-const number = new Intl.NumberFormat(language);
+const number = new Intl.NumberFormat(locale);
 const filled = (text, values) => Object.entries(values).reduce((said, [name, value]) => said.replace(`{${name}}`, value), t(text));
 
 const own = css`
