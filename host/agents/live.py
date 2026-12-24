@@ -1,7 +1,8 @@
 """Conversations with an agent and the processes behind them. A conversation lives as long as
-it is kept here. Idle ones are closed on purpose, so that a chat regularly starts a new session
-and the agent's context stays small. A stopped or crashed process is not the end: the kept
-session id starts it again."""
+it is kept here. The process of an idle one is closed, so that a chat nobody writes in holds no
+agent; the conversation stays, and the kept session id starts a process for it again, as after a
+stopped or crashed one. How large its context grows is the agent's own care. Only a conversation
+nobody went on with for a day is forgotten."""
 from __future__ import annotations
 
 import subprocess
@@ -13,7 +14,8 @@ from typing import Iterator
 
 from .events import ASK, DONE, ERROR, AgentError, Event
 
-IDLE_SECONDS = 15 * 60
+IDLE_SECONDS = 15 * 60  # without a message this long, the process of a conversation ends
+KEPT_SECONDS = 24 * 60 * 60  # without a message this long, the conversation itself is forgotten
 LAST_SECONDS = 5  # how long an agent that answered its one turn may take to end
 
 
@@ -114,10 +116,11 @@ class Conversation:
 
 
 class Pool:
-    """The kept conversations by chat. An idle one is closed, a dead one is forgotten."""
+    """The kept conversations by chat. An idle one loses its process and goes on under its session with the
+    next message; one that sat for kept_seconds is forgotten."""
 
-    def __init__(self, idle_seconds: float = IDLE_SECONDS, clock=time.monotonic) -> None:
-        self._idle, self._clock = idle_seconds, clock
+    def __init__(self, idle_seconds: float = IDLE_SECONDS, clock=time.monotonic, kept_seconds: float = KEPT_SECONDS) -> None:
+        self._idle, self._clock, self._long = idle_seconds, clock, max(kept_seconds, idle_seconds)
         self._kept: dict[str, tuple[Conversation, float]] = {}  # chat -> conversation, time it was put back
         self._lock = threading.Lock()
 
@@ -150,10 +153,16 @@ class Pool:
         return found is not None
 
     def sweep(self) -> int:
-        limit = self._clock() - self._idle
-        with self._lock:
-            idle = [chat for chat, (_, kept) in self._kept.items() if kept < limit]
-        return sum(self.close(chat) for chat in idle)
+        """Ends the processes of the conversations that sat idle and forgets those nobody went on with for long.
+        How many processes it ended."""
+        now = self._clock()
+        with self._lock:  # under the lock: a conversation that is taken meanwhile is not closed under its turn
+            for chat in [chat for chat, (_, kept) in self._kept.items() if kept < now - self._long]:
+                self._kept.pop(chat)[0].close()
+            idle = [talk for talk, kept in self._kept.values() if kept < now - self._idle and talk.running and talk.running.alive()]
+            for talk in idle:
+                talk.close()
+        return len(idle)
 
     def close_all(self) -> None:
         with self._lock:

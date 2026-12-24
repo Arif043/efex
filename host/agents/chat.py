@@ -1,8 +1,9 @@
 """A chat with one of several agents: pass a message, get the agent's events as they arrive.
 
 The service keeps the conversation of every chat, the caller only names the chat. A new
-session begins after idle time, when the chat is ended and with every new service. A stopped
-answer, a crashed process and a change of the model continue the same session.
+session begins when the chat is ended, when nobody went on with it for a day and with every new
+service that has no memory. A stopped answer, a crashed process, a change of the model and a
+process closed after idle time continue the same session.
 
 A caller may name "auto" instead of an agent. Then each new conversation goes to the next agent
 in turn, and an agent that has used up its quota hands the conversation to another one.
@@ -91,7 +92,7 @@ class AgentChat:
         return agent, True
 
     def stream(self, name: str, message: str, chat: str = "", model: str = "") -> Iterator[Event]:
-        self._pool.sweep()  # first: a chat that sat idle is a new conversation, for the next agent
+        self._pool.sweep()  # first: a chat that sat idle goes on with a new process, as it would after any sweep
         agent, routed = self._resolve(name, chat)
         model = "" if routed else agent.checked(model)
         if not message.strip():

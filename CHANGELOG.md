@@ -6,6 +6,10 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 
 ## Unreleased
 
+- **A chat still knows you after a break.** The chat in an app's page began a new conversation when nobody wrote for 15
+  minutes: the agent no longer knew the messages above. Now the pause only ends the agent's process, and the next message
+  goes on in the same conversation, as the chat with the workspace's agent already did. A chat nobody went on with for a
+  day begins anew.
 - **The gallery of widgets shows them side by side.** "Add widgets …" opened one long column with much empty room. Now the
   widgets of an app stand in a grid, each with its whole title under it and its sizes as small drawings; a press on a widget or
   on its plus adds it. In a number widget a long value is written smaller and long words are cut instead of running over its title.

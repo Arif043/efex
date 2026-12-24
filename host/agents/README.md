@@ -21,7 +21,7 @@ for event in chat.stream("claude", "What is in this folder?", chat="c1", model="
 | `agent.py` | `Agent`, the contract every agent fulfils: a program on the PATH that writes one event per line; `Model` |
 | `claude_code.py`, `codex.py`, `pi.py` | the adapters. Pi keeps to no brief: it has no sandbox and asks nothing, so it may run any command and write wherever its user may. It therefore takes no turn when the choice is left open (`in_turn`), and is used only where it is named |
 | `events.py` | `Event` and its kinds, `AgentError` |
-| `live.py` | `Running` (one process), `Conversation`, `Pool` (kept conversations, closed when idle) |
+| `live.py` | `Running` (one process), `Conversation`, `Pool` (kept conversations; an idle one loses its process, not its session) |
 | `router.py` | `RoundRobin` and `AUTO`: the agents in turn, and the text for a hand-over |
 | `chat.py` | `AgentChat`, the service a frontend or a script talks to |
 | `web/` | the chat for a page: `chat.js` (`<agent-chat>`), `styles.js` with the design tokens, its parts, `vendor/lit.js`; `language.js` (which language the page speaks, and `words()` for a part's texts in it); `session.js` (who is signed in) and `changes.js` (`watch`: hear from the host that an app has something new) |
@@ -96,8 +96,14 @@ takes over.
 
 | Event | Next message |
 |---|---|
-| idle longer than the pool allows (15 minutes), `chat.end(chat)`, a new service | new session |
-| `chat.stop(chat)` in the middle of an answer, a crashed process, another `model` | same session |
+| `chat.end(chat)`, nobody went on with it for a day, a new service without a memory | new session |
+| idle longer than the pool allows (15 minutes), `chat.stop(chat)` in the middle of an answer, a crashed process, another `model` | same session |
+
+Idle time ends the process, not the conversation: a chat nobody writes in holds no agent, and the next message starts
+one under the kept session id. So a person who comes back after a break is still known; how large the context of a long
+conversation grows is the agent's own care. `Pool(idle_seconds, kept_seconds=…)` sets both times. A service that is
+given a memory (`chat.memory`, with `memory(chat)` and `remember(chat, agent, session)`) finds the session again after
+the day, and after a new start.
 
 ## Several agents, used alike
 

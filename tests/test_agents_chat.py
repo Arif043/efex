@@ -112,12 +112,30 @@ class TestLiveAgents(ChatBase):
         self.assertEqual(self.staying.sessions, ["", "s1"])
         self.assertNotIn("SKILL.md", self.started[1].given)
 
-    def test_idle_conversation_is_closed_for_good(self):
+    def test_idle_conversation_loses_its_process_and_goes_on_under_its_session(self):
         self.turn()
         self.now[0] = 61.0
         self.assertEqual(self.chat.sweep(), 1)
         self.assertTrue(self.started[0].killed)
+        self.assertEqual(self.chat.sweep(), 0)  # a second look ends nothing twice
+        self.assertEqual(self.turn(), ["one"])
+        self.assertEqual(self.staying.sessions, ["", "s1"])
+        self.assertNotIn("SKILL.md", self.started[1].given)
+
+    def test_a_message_after_idle_time_needs_no_sweep_before_it(self):
+        self.turn()
+        self.now[0] = 61.0
+        self.assertEqual(self.turn(), ["one"])
+        self.assertEqual((self.started[0].killed, self.staying.sessions), (True, ["", "s1"]))
+
+    def test_a_conversation_nobody_went_on_with_for_long_is_forgotten(self):
+        self.chat = AgentChat([self.staying], Pool(idle_seconds=60, clock=lambda: self.now[0], kept_seconds=600), self.store, spawn=self.spawn)
+        self.turn()
+        self.now[0] = 599.0
+        self.assertEqual(self.turn(), ["one"])  # each message counts the time anew
+        self.now[0] = 1200.0
         self.assertEqual(self.turn(), ["fresh", "one"])
+        self.assertEqual(self.staying.sessions, ["", "s1", ""])
 
     def test_stop_ends_the_answer_but_not_the_conversation(self):
         events = self.chat.stream("staying", "Hi", "c1")

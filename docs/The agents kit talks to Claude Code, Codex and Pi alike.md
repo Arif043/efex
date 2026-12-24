@@ -20,8 +20,10 @@ and `done`. Every answer begins with `agent`, the name of who gives it.
 ## Conversations
 
 `chat` names a conversation, and the service keeps it: Claude Code as a running process, Codex by its session id.
-A new session begins after idling longer than the pool allows (15 minutes), after `chat.end`, or with a new service.
-After `chat.stop` in the middle of an answer, a crashed process or another `model`, the same session goes on.
+Idling longer than the pool allows (15 minutes) ends the process, not the conversation: the next message starts one
+under the kept session id, as after `chat.stop` in the middle of an answer, a crashed process or another `model`.
+A new session begins after `chat.end`, when nobody went on with the chat for a day, or with a new service that has no
+memory of it ([[Kept chats go on without a reader]]).
 
 ## Models and permissions
 
