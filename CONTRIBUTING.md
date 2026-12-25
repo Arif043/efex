@@ -12,6 +12,7 @@ Thank you for looking at efex. It is built by one person, so the way in is kept 
 ```bash
 uv run --with-requirements requirements.txt python -m unittest discover -s tests   # Python tests
 node --test tests/js/*.mjs                                                           # JavaScript tests
+EFEX_BROWSER=chrome uv run --with-requirements requirements.txt --with playwright python -m unittest discover -s tests/browser   # the main ways, in your own Chrome
 uvx ruff check                                                                       # Linter: mistakes, not style
 ```
 

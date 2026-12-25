@@ -198,9 +198,9 @@ export class EfexBackups extends Page {
     const { plan } = this.held;
     const off = plan.every === "off";
     const away = plan.to && !plan.reached ? t("This folder is not there now. Is the disk plugged in? What is missing follows with the next backup.") : "";
-    const left = plan.to && plan.reached && plan.missing ? t("{n} not copied yet; they follow with the next backup.").replace("{n}", plan.missing) : "";
+    const left = plan.to && plan.reached && plan.missing ? t("Not copied yet: {n}. The next backup brings them along.").replace("{n}", plan.missing) : "";
     return html`<ui-group heading=${t("By itself")} foot=${t("Only backups made by themselves are removed when there are more, never one you made and never the last complete one.")}>
-      <ui-row label=${t("Make backups")}><ui-segmented label=${t("Make backups")} .options=${[["off", t("Off")], ["day", t("Every day")], ["week", t("Every Sunday")]]} .value=${plan.every}
+      <ui-row wide label=${t("Make backups")}><ui-segmented label=${t("Make backups")} .options=${[["off", t("Off")], ["day", t("Every day")], ["week", t("Every Sunday")]]} .value=${plan.every}
         @change=${(event) => this.planned({ every: event.target.value })}></ui-segmented></ui-row>
       ${off ? nothing : html`<ui-row label=${t("Time")} detail=${t("If efex does not run then, the backup is made when it starts again.")}><ui-time label=${t("Time")} .value=${plan.at} @change=${(event) => this.planned({ at: event.target.value })}></ui-time></ui-row>
         <ui-row label=${t("Keep the last")}><ui-stepper label=${t("Keep the last")} min="1" max="365" less-label=${t("Fewer")} more-label=${t("More")} .value=${plan.keep} @change=${(event) => this.later({ keep: event.target.value })}></ui-stepper></ui-row>

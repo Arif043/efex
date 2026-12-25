@@ -63,6 +63,15 @@ label.check { display: flex; align-items: center; gap: 10px; }
 .chat svg { pointer-events: none; }
 .chat img { -webkit-user-drag: none; }
 .chat > header .gap { flex: 1; }
+.chat > header > * { flex-shrink: 0; }
+/* On a phone, or in a narrow column beside an app, the way to a new chat has to stay in sight: the agent is then
+   shown by its logo alone and the name of the model is cut. */
+.chat > header { container-type: inline-size; }
+.chat > header .picker.model { flex-shrink: 1; min-width: 0; }
+.picker .name { overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 480px) {
+  .picker:not(.model) .logo + .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
 .log { flex: 1; overflow: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }
 :host([wide]) .chat > header, :host([wide]) .log, :host([wide]) .chats, :host([wide]) form { width: 100%; max-width: 780px; margin-inline: auto; }
@@ -91,7 +100,7 @@ form { padding: 8px 12px 12px; display: grid; grid-template-columns: minmax(0, 1
 ${logoStyles}
 .picker .logo { margin-right: 0; }
 .by { display: inline-flex; align-items: center; font-size: 0.8rem; color: var(--muted); }
-.chat > header .by { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat > header .by { flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu { position: fixed; z-index: 30; min-width: 230px; max-width: min(340px, calc(100vw - 16px)); background: var(--material); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; color: var(--ink); }
 .menu button { width: 100%; display: flex; gap: 8px; align-items: flex-start; text-align: left; white-space: normal; background: transparent; color: var(--ink); border-radius: 0; padding: 11px 16px; min-height: 44px; font-weight: 400; border-bottom: 0.5px solid var(--line); }
 .menu .item { display: flex; border-bottom: 0.5px solid var(--line); }

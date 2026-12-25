@@ -8,7 +8,7 @@ export const pageStyles = css`
 /* Nothing shows a bar to scroll by: what scrolls is moved by the wheel, the finger or the keys. */
 :host, * { scrollbar-width: none; }
 :host::-webkit-scrollbar, ::-webkit-scrollbar { display: none; }
-:host { display: grid; gap: 18px; align-content: start; width: 100%; max-width: var(--page-width, 680px); margin-inline: auto; }
+:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; width: 100%; max-width: var(--page-width, 680px); margin-inline: auto; }
 *, *::before { box-sizing: border-box; }
 [hidden] { display: none !important; }
 ::selection { background: var(--accent-soft); }

@@ -54,7 +54,7 @@ svg.icon { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke
 @media not (pointer: coarse) {
   .page:is(.agent, .inbox, .automations, .settings, .users, .files, .store, .vault, .backups, .record, .monitor, .setup) { --ui-size: 15px; --ui-small: 12.5px; --ui-pad: 18px; --ui-row: 54px; --ui-height: 32px; --ui-radius: 9px; }
 }
-.page:is(.inbox, .automations, .settings, .users, .files, .store, .vault, .backups, .record, .monitor, .setup) { padding: 28px 16px calc(48px + var(--dock-room)); display: grid; gap: 18px; align-content: start; background: var(--bg); }
+.page:is(.inbox, .automations, .settings, .users, .files, .store, .vault, .backups, .record, .monitor, .setup) { padding: 28px 16px calc(48px + var(--dock-room)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; background: var(--bg); }
 /* The setup stands alone: nothing leads away from it but its own buttons. */
 .at-setup > :is(.dock, .edge) { display: none; }
 .page.setup { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }

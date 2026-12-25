@@ -16,6 +16,8 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
   page of the workspace's agent stayed empty, and so did the chat in every app: a browser offers what the chat used for the id
   of a conversation only over HTTPS or on the computer itself. The chat now makes the id without it. Copying a link in
   Spotlight and the sign-in command of the setup had the same cause and work there too.
+- **Fixed: "New chat" and "Chats" stay in sight on a phone.** The head of the workspace's chat was wider than the screen, and the
+  settings and other pages stood with their right edge outside it. The agent is now shown by its logo alone where it is narrow.
 - **Backups make themselves.** The page Backups makes one every day or every Sunday, keeps the last of them and copies each
   into a second folder, best on another disk; `backup-plan` does the same from a terminal. What was missed is made up for,
   and what went wrong waits in the inbox. It is off until you switch it on.

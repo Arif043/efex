@@ -113,7 +113,7 @@ export const templates = {
   "Second copy in": "Zweite Kopie in",
   "A folder on another disk, as it is called on the computer efex runs on. Left empty: none.": "Ein Ordner auf einer anderen Platte, so wie er auf dem Rechner heißt, auf dem efex läuft. Leer: keine.",
   "This folder is not there now. Is the disk plugged in? What is missing follows with the next backup.": "Dieser Ordner ist gerade nicht da. Ist die Platte angeschlossen? Was fehlt, folgt mit dem nächsten Backup.",
-  "{n} not copied yet; they follow with the next backup.": "{n} noch nicht kopiert; sie folgen mit dem nächsten Backup.",
+  "Not copied yet: {n}. The next backup brings them along.": "Noch nicht kopiert: {n}. Das holt das nächste Backup nach.",
   "Record": "Protokoll", "All apps": "Alle Apps", "App": "App", "Level": "Stufe", "All": "Alle", "Warnings": "Warnungen", "Errors": "Fehler",
   "info": "Hinweis", "warning": "Warnung", "error": "Fehler",
   "What the apps and the workspace logged, and what the host saw of the apps: commands that broke, events it did not take, runs. What repeats is one entry. The newest 300.": "Was die Apps und efex protokolliert haben und was der Host von den Apps gesehen hat: gescheiterte Befehle, nicht angenommene Ereignisse, Läufe. Wiederholungen stehen als ein Eintrag. Die neuesten 300.",

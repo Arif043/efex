@@ -36,7 +36,7 @@ function modelPicker(chat, agent) {
   if (!agent || agent.models.length < 2) return nothing;
   const name = modelName(model(chat, agent));
   return html`<button class="picker model" aria-haspopup="menu" aria-label=${`${t("Model")}: ${name}`}
-    @click=${(event) => chat.openMenu(event.currentTarget, modelItems(chat, agent))}>${name}${icon("down")}</button>`;
+    @click=${(event) => chat.openMenu(event.currentTarget, modelItems(chat, agent))}><span class="name">${name}</span>${icon("down")}</button>`;
 }
 
 // In automatic mode the head also says who answers at the moment.
@@ -50,7 +50,7 @@ export function header(chat) {
   const label = current ? named(current) : t("No agent");
   return html`<header>
     <button class="picker" aria-haspopup="menu" aria-label=${`${t("Agent")}: ${label}`}
-      @click=${(event) => chat.openMenu(event.currentTarget, agentItems(chat))}>${current ? logo(current) : nothing}${label}${icon("down")}</button>
+      @click=${(event) => chat.openMenu(event.currentTarget, agentItems(chat))}>${current ? logo(current) : nothing}<span class="name">${label}</span>${icon("down")}</button>
     ${modelPicker(chat, current)}${answering(chat, current)}<span class="gap"></span>
     ${chat.kept ? html`<button class="quiet" aria-pressed=${String(chat.view === "chats")} @click=${() => browse(chat)}>${t("Chats")}</button>` : nothing}
     <button class="quiet" @click=${() => chat.reset()}>${t("New chat")}</button>

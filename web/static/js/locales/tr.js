@@ -113,7 +113,7 @@ export const templates = {
   "Second copy in": "İkinci kopya",
   "A folder on another disk, as it is called on the computer efex runs on. Left empty: none.": "Başka bir diskte, efex'in çalıştığı bilgisayardaki adıyla bir klasör. Boş bırakılırsa: yok.",
   "This folder is not there now. Is the disk plugged in? What is missing follows with the next backup.": "Bu klasör şu an yok. Disk takılı mı? Eksik olanlar bir sonraki yedekle gelir.",
-  "{n} not copied yet; they follow with the next backup.": "{n} yedek henüz kopyalanmadı; bir sonraki yedekle gelirler.",
+  "Not copied yet: {n}. The next backup brings them along.": "Henüz kopyalanmadı: {n}. Bir sonraki yedek bunu tamamlar.",
   "Record": "Kayıt defteri", "All apps": "Tüm uygulamalar", "App": "Uygulama", "Level": "Düzey", "All": "Tümü", "Warnings": "Uyarılar", "Errors": "Hatalar",
   "info": "Bilgi", "warning": "Uyarı", "error": "Hata",
   "What the apps and the workspace logged, and what the host saw of the apps: commands that broke, events it did not take, runs. What repeats is one entry. The newest 300.": "Uygulamaların ve efex'in kaydettikleri ile ana bilgisayarın uygulamalarda gördükleri: başarısız komutlar, kabul edilmeyen olaylar, çalıştırmalar. Tekrarlananlar tek kayıt olarak durur. En yeni 300 kayıt.",

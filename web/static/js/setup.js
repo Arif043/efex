@@ -3,7 +3,7 @@
 // app menu then offers to go on (home.js). It is the element <efex-setup> at _setup, _setup/assistant and _setup/talk.
 // At _setup/business stands what was written about the business, to be read and changed by hand (settings.js).
 import { logo, logoStyles } from "../kit/logos.js";
-import { copied } from "../kit/ui/copying.js";
+import { copied } from "../ui/copying.js";
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { icon } from "./icons.js";
 import { Page, say } from "./page.js";
