@@ -19,6 +19,7 @@ from root import Root, RootError
 FOLDER = "_backups"
 FILE = "backup.json"
 ID = re.compile(r"\d{8}-\d{6}(-\d{1,3})?")  # the moment it was begun, and a number if that second is taken
+EMPTY = "empty"  # the app has kept nothing yet and its command says so: no fault, and nothing to save
 SAVED, FAILED, NONE = "saved", "failed", "none"  # none: the app names no backup in its contract; of the workspace: it was not asked for
 
 

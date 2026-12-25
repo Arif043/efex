@@ -11,7 +11,7 @@ from pathlib import Path
 
 FILE = "app.json"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,30}")
-KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "workers", "files", "connect", "lifecycle", "webhooks", "secrets", "widgets", "backup")
+KNOWN = ("name", "title", "cli", "workdir", "static", "routes", "commands", "check", "chat", "events", "workers", "files", "connect", "lifecycle", "webhooks", "secrets", "widgets", "backup", "search")
 FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}")  # one folder below the working directory
 ORIGIN = re.compile(r"(https|wss)://[a-z0-9.-]+(:\d+)?")  # another server a page may talk to: no path, no wildcard
 ENV = re.compile(r"[A-Z][A-Z0-9_]{0,60}")  # a variable of the environment a secret is given in
@@ -88,6 +88,7 @@ class App:
     widgets: tuple = ()          # Widget: small views of the app a home screen may show (widgets.py)
     backup_save: tuple = ()      # writes a copy of everything the app keeps into the empty folder {folder}
     backup_restore: tuple = ()   # brings the app back to the copy that lies in {folder}
+    search: tuple = ()           # prints what the app holds for the words {text}, for a search over all apps (finding.py)
 
 
 def _route(entry: dict) -> Route:
@@ -163,6 +164,14 @@ def _backup(path: Path, given) -> tuple:
     return tuple(tuple(str(part) for part in args) for args in commands)
 
 
+def _search(path: Path, given) -> tuple:
+    if given is None:
+        return ()
+    if not isinstance(given, list) or not any("={text}" in str(part) for part in given):
+        raise HostError(f"{path}: 'search' is a command that takes the words inside an option, e.g. [\"search\", \"--text={{text}}\"]")
+    return tuple(str(part) for part in given)
+
+
 def _folder(path: Path, given) -> str:
     if given and not FOLDER.fullmatch(str(given)):
         raise HostError(f"{path}: 'chat.folder' is the name of one folder below the working directory, not {given!r}")
@@ -210,4 +219,4 @@ def load(folder: Path) -> App:
                _origins(path, data.get("connect")), str(chat.get("instructions") or ""), _folder(path, chat.get("folder")),
                tuple(str(part) for part in lifecycle.get("onTick") or []), tuple(str(part) for part in lifecycle.get("onResult") or []),
                _webhooks(path, data.get("webhooks")), tuple(files.get("add") or []), _secrets(path, data.get("secrets")),
-               _widgets(path, data.get("widgets")), *_backup(path, data.get("backup")))
+               _widgets(path, data.get("widgets")), *_backup(path, data.get("backup")), _search(path, data.get("search")))

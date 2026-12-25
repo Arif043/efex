@@ -42,6 +42,26 @@ class TestWays(BrowserCase):
         page.keyboard.press("Enter")
         page.get_by_text("Name or password is wrong.").wait_for()
 
+    def test_a_skill_written_by_new_skill_is_an_app_that_works(self):
+        made = self.bench.at / "reading"
+        self.bench.efex("new-skill", "Reading list", "--to", str(made))
+        self.bench.efex("add", str(made))
+        self.bench.mounted("reading-list")
+        for name, screen in SCREENS.items():
+            with self.subTest(name):
+                page = self.page(screen, path="/reading-list")
+                box = page.get_by_role("textbox", name="What is to be kept?")
+                for title in (f"The Trial {name}", f"The Castle {name}"):
+                    box.fill(title)
+                    box.press("Enter")
+                    page.get_by_role("switch", name=f"Done: {title}").wait_for()
+                page.get_by_role("switch", name=f"Done: The Castle {name}").click()
+                page.locator(f"ui-group[heading=Done] ui-row[label='The Castle {name}']").wait_for()
+                self.assertEqual(page.get_by_role("switch", name=f"Done: The Trial {name}").get_attribute("aria-checked"), "false")
+                page.get_by_role("button", name="Assistant").click()
+                page.get_by_role("textbox", name="Message").wait_for()
+                self.shot(page, f"skill-{name}")
+
     def test_an_app_opens_from_its_tile(self):
         for name, screen in SCREENS.items():
             with self.subTest(name):

@@ -64,8 +64,8 @@ Start the dashboard again, or run `service install` again if it runs as a servic
 efex brings its own pages: the assistant, the inbox, the context with notes and files, automations, the Skill Store,
 the vault, backups, the accounts, the record and an activity monitor for what the apps keep running. Business apps are **skills**: a folder with a `SKILL.md` for the agent and an
 `app.json` that says what the app shows and which commands its pages may run. Take one in with
-`efex --root ~/workspace add <folder, .zip or Git address>`; how to write one stands in
-[host/README.md](host/README.md). To keep the dashboard running in the background, use `service install`.
+`efex --root ~/workspace add <folder, .zip or Git address>`. `efex new-skill "Reading list"` writes a small one that
+runs, to be changed into your own; what each field of `app.json` means stands in [host/README.md](host/README.md). To keep the dashboard running in the background, use `service install`.
 
 Everyone who signs in to a workspace shares its data and its agents. Before you open it beyond your own
 computer, read [Where a host stands decides what must be in front of it](docs/Where%20a%20host%20stands%20decides%20what%20must%20be%20in%20front%20of%20it.md).
@@ -164,6 +164,8 @@ first. `host/deploy/` holds a unit for systemd of the system and a Caddyfile.
 | The record of what nobody else sees | `log [--last N] [--app <name>] [--level warning\|error]` |
 | The vault (no command shows a value) | `vault`, `vault-set <name>`, `vault-remove <name>` |
 | Which efex this is and whether a newer one is out | `--version`, `updates` |
+| What a workspace lacks and how to put it right | `doctor [--port 8400] [--json]` |
+| Write a skill, try one out | `new-skill "<title>" [--name …] [--description …] [--to <folder>]`, `skill-check <folder, .zip or Git address>` |
 | Backups of the apps' data and the workspace's own | `backup [app]`, `backups`, `backup-restore <id> [app]`, `backup-restore <id> --workspace`, `backup-remove <id>`, by itself and to a second disk: `backup-plan` |
 | [Finding connections and checking notes](docs/The%20context%20agent%20compares%20evidence%20before%20editing.md) | `note-similar`, `note-related`, `note-duplicates`, `note-health`, `note-sources`, `note-impact`, `note-audit`, `note-check`, `note-rule` |
 | The notes of the context | `note-search`, `note-list`, `note-show`, `note-resolve`, `note-add`, `note-write`, `note-rename`, `note-move`, `note-remove`, `note-review`, `note-history`, `note-restore`, `folder-add`, `folder-rename`, `folder-remove` |

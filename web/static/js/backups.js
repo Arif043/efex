@@ -121,7 +121,7 @@ export class EfexBackups extends Page {
   piece(made, part, most, slots) {
     const name = titled(part);
     if (part.state !== "saved") {
-      const why = part.state === "failed" ? html`<small class="bad">${t("Not saved")}: ${part.error}</small>` : html`<small>${t("Cannot be saved yet")}</small>`;
+      const why = part.state === "failed" ? html`<small class="bad">${t("Not saved")}: ${part.error}</small>` : html`<small>${t(part.state === "empty" ? "Holds nothing yet" : "Cannot be saved yet")}</small>`;
       return html`<div class="piece" role="listitem"><div><span>${name}</span>${why}</div></div>`;
     }
     const here = part.name === OWN || this.held.apps.some((app) => app.name === part.name && app.backs);
@@ -134,7 +134,7 @@ export class EfexBackups extends Page {
 
   backup(made, slots) {
     const parts = partsOf(made);
-    const saved = parts.filter((part) => part.state === "saved"), failed = parts.length - saved.length - parts.filter((part) => part.state === "none").length;
+    const saved = parts.filter((part) => part.state === "saved"), failed = parts.filter((part) => part.state === "failed").length;
     const most = Math.max(0, ...saved.map((part) => part.bytes));
     const apps = saved.filter((part) => part.name !== OWN).length;
     const detail = [apps ? `${apps} ${t(apps === 1 ? "app" : "apps")}` : "", saved.length > apps ? t("Workspace") : "", failed ? `${failed} ${t("not saved")}` : ""].filter(Boolean).join(" · ");

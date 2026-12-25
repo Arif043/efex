@@ -8,18 +8,22 @@ the root goes into every backup of the whole workspace as a part of its own (bac
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from datetime import datetime
 
 import backup_workspace
 import backups
+import shared
 from apps import contract
-from backups import FAILED, NONE, SAVED, Backups
+from backups import EMPTY, FAILED, NONE, SAVED, Backups
 from host import Cli
+from host.instructions import FILES
 from host.routes import fill
 from root import Mount, Root, RootError
 from vault_commands import kept
 
+GIVEN = (*FILES, shared.FOLDER)  # what efex and the host put into the folder of every app
 NOTE = "NOTE: "  # what a line an app prints starts with, when the user has to know it
 MAX_ERROR = 400  # of what a command said when it failed, as much as a list shows
 
@@ -44,6 +48,11 @@ def _ran(cli: Cli, command: tuple, folder) -> tuple[str, list[str]]:
     return "", [line.removeprefix(NOTE)[:MAX_ERROR] for line in done.stdout.splitlines() if line.startswith(NOTE)]
 
 
+def _unused(folder) -> bool:
+    """Whether an app has kept nothing yet: its folder holds only what efex and the host write into every one."""
+    return folder.is_dir() and not any(entry.name not in GIVEN and not entry.name.startswith(".") for entry in folder.iterdir())
+
+
 def _saved(root: Root, mount: Mount, held) -> dict:
     """One app's part of a backup: what it is, whether its copy is there, and what went wrong if not."""
     entry = {"name": mount.name, "skill": mount.skill, "title": mount.title, "state": NONE, "error": "", "bytes": 0, "notes": []}
@@ -59,6 +68,9 @@ def _saved(root: Root, mount: Mount, held) -> dict:
     error, notes = _ran(_cli(root, mount, app), app.backup_save, target) if root.workdir_of(mount).is_dir() else (f"Working directory {root.workdir_of(mount)} is missing", [])
     if not error and not any(target.iterdir()):
         error = "Its backup command wrote nothing into the folder"
+    if error and _unused(root.workdir_of(mount)):
+        shutil.rmtree(target)
+        return {**entry, "state": EMPTY}
     return {**entry, "state": FAILED if error else SAVED, "error": error, "bytes": 0 if error else backups.size(target), "notes": notes}
 
 
@@ -141,7 +153,7 @@ def restore(root: Root, name: str, only: str = "") -> dict:
 
 def _line(app: dict) -> str:
     return {SAVED: "\n          ".join([f"  saved   {app['name']}  ({_amount(app['bytes'])})", *app.get("notes", [])]), FAILED: f"  FAILED  {app['name']}: {app['error']}",
-            NONE: f"  -       {app['name']}  (names no backup)"}[app["state"]]
+            NONE: f"  -       {app['name']}  (names no backup)", EMPTY: f"  -       {app['name']}  (holds nothing yet)"}[app["state"]]
 
 
 def _lines(made: dict) -> list[str]:

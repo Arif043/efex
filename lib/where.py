@@ -12,6 +12,7 @@ from root import Root
 
 USUAL = "~/workspace"
 MAKES = ("start", "init")  # the commands that make a root where there is none
+WITHOUT = ("doctor", "new-skill", "skill-check")  # those that have something to say or do without one: nobody is asked for it
 HOME = Path(__file__).resolve().parent.parent  # the folder of efex itself
 
 
@@ -67,6 +68,9 @@ def folder_of(given: Path | None, command: str, env=os.environ, cwd: Path | None
     here = (cwd or Path.cwd()).resolve()
     if named or Root(here).exists():
         return Path(named or here).expanduser().resolve()
+    if command in WITHOUT:
+        usual = Path(USUAL).expanduser()
+        return usual.resolve() if Root(usual).exists() else here
     if not (sys.stdin.isatty() if person is None else person):
         return here
     folder = asked(command, read)

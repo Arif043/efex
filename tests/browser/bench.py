@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -139,6 +140,16 @@ class Bench:
 
     def address(self, host: str = "127.0.0.1") -> str:
         return f"http://{host}:{self.port}"
+
+    def mounted(self, app: str) -> None:
+        """Waits till the running host serves an app that was added from outside: it looks every few seconds."""
+        until = time.monotonic() + 30
+        while time.monotonic() < until:
+            try:
+                return urllib.request.urlopen(f"{self.address()}/apps/{app}/index.html", timeout=5).close()
+            except urllib.error.URLError:
+                time.sleep(0.3)
+        raise AssertionError(f"The host did not take in {app}: {self.said()}")
 
     def close(self) -> None:
         if self.host:

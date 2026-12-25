@@ -8,6 +8,10 @@ Part of: [[efex]]
 
 - [[app.json is the contract between a skill and a host]] — every field in short, with links to the details
 
+## Writing one
+
+- [[A new skill begins from one that runs]] — `new-skill` and `skill-check`
+
 ## Addresses and commands
 
 - [[Routes map addresses under api to commands]] — `run` and `file` routes, placeholders, `commands` for pages
