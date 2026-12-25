@@ -42,7 +42,7 @@ class Host:
     answers: object = None  # answers.Answers: the answers of kept chats, which go on without a reader
     public: str = ""  # the address others reach this host by, for what an app tells a service outside
     told: dict = field(default_factory=dict)  # further values the composer hands every app when it comes in, e.g. efex's {notes}
-    finder: object = None  # (words, language) -> [{kind, title, detail, open}]: what Spotlight finds on every page, given by the composer
+    finder: object = None  # (words, language, user, within) -> [{kind, title, detail, open}]: what Spotlight finds on every page, given by the composer. within: what the apps hold, which takes longer
     secrets: object = None  # (app, name) -> value of a secret an app's contract names, kept by the composer (cli.py)
 
     def settled(self) -> None:

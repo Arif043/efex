@@ -152,7 +152,8 @@ export class AgentChat extends LitElement {
 
   // A menu under the button that opened it. A click elsewhere or Escape closes it.
   // Shows the kept chat of this name, e.g. the run of an automation.
-  show(id) {
+  async show(id) {
+    await this.ready;  // a page that begins with it takes up the chat used last first
     this.view = "";
     return opened(this, id);
   }

@@ -102,6 +102,21 @@ class TestWays(BrowserCase):
         page.keyboard.press("Shift+Enter")
         page.get_by_text("Link copied").wait_for()
 
+    def test_the_search_finds_what_an_app_holds_and_a_chat(self):
+        page = self.page(DESKTOP, path="/_agent")
+        self.talk(page)
+        for words, line, there in (("Brandt", "Call Brandt back", "**/jotter/n/1"), ("Send the offer", "Heard|Hello", "**/_agent")):
+            page.goto("/")
+            page.get_by_text("Jotter").first.wait_for()
+            page.keyboard.press("Control+k")
+            page.keyboard.type(words)
+            found = page.get_by_role("option", name=re.compile(line)).first
+            found.wait_for()
+            self.shot(page, f"search-{words.split()[0].lower()}")
+            found.click()
+            page.wait_for_url(there)
+        page.get_by_text("Heard: ok.").first.wait_for()
+
     def test_what_waits_in_the_inbox_is_answered_there(self):
         self.bench.efex("automation-add", "--name", "offer", "--title", "Morning offer", "--prompt", "Say hello")
         for name, screen in SCREENS.items():

@@ -1,5 +1,6 @@
 // <ui-spotlight>: one field that finds, on every page of the host, what the host's composer says (GET /spotlight):
-// in efex the notes of the context by their words, and the apps and pages by their name. ⌘K (Ctrl+K), or "/"
+// in efex the notes of the context by their words, the apps and pages by their name, and within the apps what they
+// hold, the chats and the files. What is within has to be asked of every app and comes after the rest. ⌘K (Ctrl+K), or "/"
 // where nothing is being typed, opens it; ↑ ↓ choose, ↩ opens, Esc closes. Opened while a text field has the cursor,
 // ↩ on a note writes the link [[Title]] into that field where the cursor was (⌘↩ opens the note instead); ⇧↩ copies
 // the link. The link is then marked like every other (links.js).
@@ -14,7 +15,16 @@ import { control, followed, tokens } from "./tokens.js";
 
 const WAIT_MS = 180;     // typing rests this long before the host is asked
 const TYPED = ["text", "search", "url", ""];
-const NOTE = "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6";  // a sheet with lines
+// The kinds in the order they are shown, each with its heading and, for one without a picture, its drawing.
+const KINDS = [["app", "Apps"], ["entry", "In the apps"], ["note", "Notes", "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"],
+  ["chat", "Chats", "M4 5h16v11H9l-5 4z"], ["file", "Files", "M7 3h7l5 5v13H7zM14 3v5h5"]];
+
+// What was found, in the order it is shown. One of a kind this page does not know is an app's.
+export function ordered(items) {
+  const kinds = KINDS.map(([kind]) => kind);
+  const place = (item) => kinds.indexOf(item.kind);
+  return items.map((item, i) => [kinds.includes(item.kind) ? item : { ...item, kind: kinds[0] }, i]).sort(([a, i], [b, j]) => place(a) - place(b) || i - j).map(([item]) => item);
+}
 
 // Whether the key opens the spotlight: ⌘K / Ctrl+K always, "/" only where nothing is being typed.
 export function opens(event) {
@@ -71,7 +81,7 @@ export class UiSpotlight extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { query: "", items: [], chosen: 0, said: "", asked: 0 });
+    Object.assign(this, { query: "", items: [], chosen: 0, said: "", asked: 0, parts: null });
     this.addEventListener("click", (event) => { if (event.target === this) this.close(); });
   }
 
@@ -99,14 +109,28 @@ export class UiSpotlight extends LitElement {
     this.chosen = 0;
     clearTimeout(this.waiting);
     const words = this.query.trim();
-    if (!words) { this.items = []; return; }
     const asked = ++this.asked;  // an older answer that comes late is dropped
-    this.waiting = setTimeout(async () => {
-      const answer = await fetch(`/spotlight?${new URLSearchParams({ text: words, language })}`).catch(() => null);
-      const all = answer?.ok ? (await answer.json()).items || [] : [];
-      const found = [...all.filter((item) => item.kind !== "note"), ...all.filter((item) => item.kind === "note")];  // as they are shown
-      if (asked === this.asked) { this.items = found; this.chosen = Math.min(this.chosen, Math.max(0, found.length - 1)); }
+    if (!words) { this.items = []; return; }
+    this.waiting = setTimeout(() => {
+      this.parts = [null, null];
+      ["", "1"].forEach((within, i) => this.look({ text: words, language, ...(within && { within }) }).then((found) => {
+        if (asked !== this.asked) return;
+        this.parts[i] = found;
+        this.found(ordered(this.parts.flatMap((part) => part || [])));
+      }));
     }, WAIT_MS);
+  }
+
+  async look(query) {
+    const answer = await fetch(`/spotlight?${new URLSearchParams(query)}`).catch(() => null);
+    return answer?.ok ? (await answer.json()).items || [] : [];
+  }
+
+  // What comes later may stand before the line that was chosen: that line stays the chosen one.
+  found(items) {
+    const kept = this.chosen ? this.items[this.chosen] : null;
+    this.items = items;
+    this.chosen = Math.max(0, kept ? items.findIndex((item) => item.open === kept.open) : 0);
   }
 
   keyed(event) {
@@ -142,7 +166,8 @@ export class UiSpotlight extends LitElement {
   }
 
   row(item, index) {
-    const mark = item.kind === "note" ? html`<svg viewBox="0 0 24 24"><path d=${NOTE}></path></svg>`
+    const drawing = KINDS.find(([kind]) => kind === item.kind)?.[2];
+    const mark = drawing ? html`<svg viewBox="0 0 24 24"><path d=${drawing}></path></svg>`
       : item.picture ? html`<img src=${item.picture} alt="">` : (item.title || "?").slice(0, 1).toUpperCase();
     return html`<li role="option" aria-selected=${index === this.chosen ? "true" : "false"} @click=${(event) => this.chose(item, event)}
       @pointermove=${() => { this.chosen = index; }}><span class="mark" aria-hidden="true">${mark}</span><b>${item.title}</b><small>${marked(item.detail || "")}</small></li>`;
@@ -156,16 +181,13 @@ export class UiSpotlight extends LitElement {
 
   render() {
     if (this.hidden) return nothing;
-    const apps = this.items.filter((item) => item.kind !== "note");
-    const notes = this.items.filter((item) => item.kind === "note");
-    const ordered = this.items;
+    const groups = KINDS.map(([kind, heading]) => [heading, this.items.map((item, i) => [item, i]).filter(([item]) => item.kind === kind)]).filter(([, rows]) => rows.length);
+    const waiting = this.parts?.includes(null);
     return html`<div class="box" role="dialog" aria-label=${t("Search")}>
-      <input type="search" role="combobox" aria-expanded="true" aria-controls="found" placeholder=${t("Search notes and apps")} autocomplete="off" spellcheck="false"
+      <input type="search" role="combobox" aria-expanded="true" aria-controls="found" placeholder=${t("Search everything")} autocomplete="off" spellcheck="false"
         .value=${this.query} @input=${this.typed} @keydown=${this.keyed}>
-      <ul id="found" role="listbox">${ordered.length ? html`
-        ${apps.length ? html`<h3>${t("Apps")}</h3>${apps.map((item, i) => this.row(item, i))}` : nothing}
-        ${notes.length ? html`<h3>${t("Notes")}</h3>${notes.map((item, i) => this.row(item, apps.length + i))}` : nothing}`
-        : html`<p>${this.query.trim() ? t("Nothing found.") : t("Search notes and apps")}</p>`}</ul>${this.footer()}</div>`;
+      <ul id="found" role="listbox">${groups.length ? groups.map(([heading, rows]) => html`<h3>${t(heading)}</h3>${rows.map(([item, i]) => this.row(item, i))}`)
+        : html`<p>${!this.query.trim() ? t("Search everything") : waiting ? t("Searching …") : t("Nothing found.")}</p>`}</ul>${this.footer()}</div>`;
   }
 }
 

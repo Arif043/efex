@@ -28,7 +28,7 @@ every other.
 
 ## See also
 
-- [[Spotlight finds notes and apps on every page]] — how the note is found
+- [[Spotlight finds what the workspace holds on every page]] — how the note is found
 - [[Links to notes are marked wherever they are written]] — how the written link looks
 
 Source: README.md, "Notes in an app" (Spotlight paragraph); host/README.md, "The design system" (Spotlight); host/web/ui/spotlight.js (`field`, `chose`, `insert`, `copy`, `footer`)

@@ -222,12 +222,13 @@ def asgi_app(host: Host, accounts: Accounts, cookies: Cookies, first: str = "") 
     app.add_api_route("/login.js", lambda: _file(PAGES / "login.js"), methods=["GET"])
 
     @app.get("/spotlight")
-    async def spotlight(request: Request, text: str = "", language: str = ""):
+    async def spotlight(request: Request, text: str = "", language: str = "", within: bool = False):
         """What Spotlight finds for the words, on every page of the host alike. The composer of the host says what
         that is (Host.finder); without one, nothing."""
-        if host.who({name.lower(): value for name, value in request.headers.items()}, "GET") is None:
+        user = host.who({name.lower(): value for name, value in request.headers.items()}, "GET")
+        if user is None:
             return JSONResponse({"error": "Sign in first."}, 401)
-        found = await run_in_threadpool(host.finder, text[:200], language[:20]) if host.finder and text.strip() else []
+        found = await run_in_threadpool(host.finder, text[:200], language[:20], user, within) if host.finder and text.strip() else []
         return {"items": found}
 
     @app.get("/changes")

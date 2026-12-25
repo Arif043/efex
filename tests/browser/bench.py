@@ -61,14 +61,14 @@ elif args[0] == "add":
     file.write_text(json.dumps([*held, args[1].split("=", 1)[1]]))
 elif args[0] == "search":
     words = args[1].split("=", 1)[1].lower()
-    print(json.dumps({"items": [{"title": note, "detail": "Note", "open": "#n"} for note in held if words in note.lower()]}))
+    print(json.dumps({"items": [{"title": note, "detail": "Note", "open": "n/1"} for note in held if words in note.lower()]}))
 elif args[0] == "backup":
     (Path(args[1].split("=", 1)[1]) / "notes.json").write_text(json.dumps(held))
 elif args[0] == "restore":
     file.write_text((Path(args[1].split("=", 1)[1]) / "notes.json").read_text())
 '''
 CONTRACT = {"name": "jotter", "title": "Jotter", "description": "Keeps notes.", "cli": ["python", "jotter.py"], "workdir": {"option": "--dir"},
-            "static": "pages", "frontend": {"module": "app.js"}, "routes": [{"get": "notes", "run": ["list"]}], "commands": ["add"],
+            "static": "pages", "frontend": {"module": "app.js"}, "routes": [{"get": "notes", "run": ["list"]}], "commands": ["add"], "search": ["search", "--text={text}"],
             "backup": {"save": ["backup", "--to={folder}"], "restore": ["restore", "--from={folder}"]}}
 PAGE = '''export function mount(root, { base }) {
   root.innerHTML = "<h1>Jotter</h1><ul></ul>";

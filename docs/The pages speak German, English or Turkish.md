@@ -57,7 +57,7 @@ when a `{place}` to fill in is lost in one.
 
 - [[Every app builds from the widgets of the design system]] — the widgets that say "Close" and "Today" themselves
 - [[A day is chosen from a month]] — dates as the reader's language and region write them
-- [[Spotlight finds notes and apps on every page]] — the one place where the server is asked in a language
+- [[Spotlight finds what the workspace holds on every page]] — the one place where the server is asked in a language
 - [[app.json is the contract between a skill and a host]] — a title as a text, or one per language
 
 Source: host/agents/web/language.js; web/static/js/display.js; host/web/login.js; web/static/sw.js; lib/spotlight.py; tests/js/language.test.mjs

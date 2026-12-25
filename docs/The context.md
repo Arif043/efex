@@ -23,7 +23,7 @@ Part of: [[efex]]
 
 - [[An app resolves the links to notes in its own texts]] — how an app hands named notes to its agent
 - [[Links to notes are marked wherever they are written]] — one look for a link to a note in every field and text
-- [[Spotlight finds notes and apps on every page]] — the search behind ⌘K
+- [[Spotlight finds what the workspace holds on every page]] — the search behind ⌘K
 - [[Spotlight writes a link into the field that has the cursor]] — linking a note while typing anywhere
 
 ## Its own app

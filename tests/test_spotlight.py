@@ -14,6 +14,9 @@ from pathlib import Path
 from host import Host, Transcriber
 
 import spotlight
+from chats import Chats
+from desk import Desk
+from record import Record
 from root import Root
 
 try:
@@ -30,7 +33,7 @@ class TestOverHttp(unittest.TestCase):
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.accounts = testing.test_accounts(folder)
         self.asked = []
-        finder = lambda words, language: self.asked.append((words, language)) or [{"kind": "note", "title": "Preise", "detail": "", "open": "/n"}]  # noqa: E731
+        finder = lambda *asked: self.asked.append(asked) or [{"kind": "note", "title": "Preise", "detail": "", "open": "/n"}]  # noqa: E731
         host = Host(testing.KEY, {}, Transcriber(None), access=testing.test_access(self.accounts), finder=finder)
         self.anna = testing.served(self, host, self.accounts)
         self.nobody = testing.Caller(self.anna.port)
@@ -40,7 +43,8 @@ class TestOverHttp(unittest.TestCase):
         self.anna.sign_in()
         status, body = self.anna.call("/spotlight?text=preis&language=de")[:2]
         self.assertEqual((status, json.loads(body)["items"][0]["title"]), (200, "Preise"))
-        self.assertEqual(self.asked, [("preis", "de")])
+        self.anna.call("/spotlight?text=preis&within=1")
+        self.assertEqual(self.asked, [("preis", "de", "anna", False), ("preis", "", "anna", True)])
 
     def test_no_words_ask_nothing(self):
         self.anna.sign_in()
@@ -73,6 +77,39 @@ class TestEfex(unittest.TestCase):
         self.assertEqual([i["title"] for i in spotlight.found(self.root, "ayar", "tr-TR")], ["Ayarlar"])
         self.assertEqual([i["title"] for i in spotlight.found(self.root, "kasa", "fr")], ["Vault"])  # found by any name, shown in English
         self.assertEqual([(i["title"], i["open"], i["picture"]) for i in spotlight.found(self.root, "backup", "de")], [("Backups", "/_backups", "/img/icons/backups.png")])
+
+    def within(self, words, user="anna"):
+        desk = Desk(self.folder)
+        return spotlight.Finder(self.root, desk)(words, "de", user, True), desk
+
+    def app(self, answer):
+        """An app whose search prints this."""
+        skill = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (skill / "say.py").write_text(f"import sys\nif 'search' in sys.argv: print({answer!r})\nif {answer!r} == 'broken': sys.exit('Error: no store')\n")
+        (skill / "app.json").write_text(json.dumps({"name": "crm", "title": {"en": "Customers", "de": "Kunden"}, "cli": ["python", "say.py"], "static": ".",
+                                                    "workdir": {"option": "--root"}, "image": "icon.png", "search": ["search", "--text={text}"]}))
+        self.efex("add", str(skill))
+
+    def test_what_an_app_holds_opens_in_that_app(self):
+        self.app(json.dumps({"items": [{"title": "Brandt Ltd", "detail": "since 2024", "open": "c/1"}, {"title": "Brandt & Co", "open": "https://evil.example"}]}))
+        self.assertEqual(self.within("brandt")[0], [
+            {"kind": "entry", "title": "Brandt Ltd", "detail": "Kunden · since 2024", "open": "/crm/c/1", "picture": "/apps/crm/icon.png"},
+            {"kind": "entry", "title": "Brandt & Co", "detail": "Kunden", "open": "/crm", "picture": "/apps/crm/icon.png"}])
+        self.assertEqual(self.within("b")[0], [])
+
+    def test_an_app_that_cannot_be_searched_is_noted_once_and_hides_nothing(self):
+        self.app("broken")
+        (self.folder / "context" / "files" / "Brandt.pdf").write_text("x")
+        desk = Desk(self.folder)
+        find = spotlight.Finder(self.root, desk)
+        for _ in range(2):
+            self.assertEqual([item["title"] for item in find("brandt", "de", "anna", True)], ["Brandt.pdf"])
+        self.assertEqual([entry["text"] for entry in Record(desk).recent()], ["Spotlight could not search this app: no store"])
+
+    def test_chats_are_found_only_by_whoever_had_them(self):
+        Chats(Desk(self.folder)).begin("c-1", "anna", "claude", "The offer for Brandt", [])
+        self.assertEqual([(item["kind"], item["title"], item["open"]) for item in self.within("brandt")[0]], [("chat", "The offer for Brandt", "/_agent/c-1")])
+        self.assertEqual(self.within("brandt", user="ben")[0], [])
 
     def test_nothing_for_no_words(self):
         self.assertEqual(spotlight.found(self.root, "  "), [])

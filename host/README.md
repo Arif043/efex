@@ -51,6 +51,7 @@ per request. So two skills cannot disturb each other, and a skill may be written
 | `files` | `list`, `open`, optional `add`: commands through which a page shows the app's files and may add one (below) |
 | `backup` | `save` and `restore`: commands that write a copy of everything the app keeps into the folder given as `{folder}`, and bring the app back to the copy in it: `{"save": ["backup", "--to={folder}"], "restore": ["restore", "--from={folder}"]}`. Both are needed. The host only reads them (`app.backup_save`, `app.backup_restore`); a composer decides when to run them and where the copies lie |
 | `secrets` | values the composer keeps for the app, e.g. a key: `{"key": {"env": "VIZYON_BLOG_KEY", "title": {"en": "API key", "de": "API-Schlüssel"}}}`. With `serve(..., secrets=…)`, `(app, name) -> value`, every call, worker and agent of the app gets each in its variable, asked anew at every call (an agent: when it starts); empty while the composer lacks it, so the app knows the value is not its own to keep. Never an argument. Without a composer that keeps them the variable is not set and the app keeps its secret itself |
+| `search` | a command that finds what the app holds: `["search", "--text={text}"]`. It prints `{"items": [{"title", "detail", "open"}]}`, the best first, `open` as in a widget. The host only reads it (`app.search`, `finding.found(app, cli, words)`); a composer decides where it is asked, efex in Spotlight |
 | `description` | one sentence on what the app is for, read by a composing host and its agent |
 
 `image` names a picture below `static` for the app's tile, square and without rounded corners; `icon` names a
@@ -502,7 +503,7 @@ What holds in every case:
 | Address | Who | What |
 |---|---|---|
 | `GET /auth/me` | signed in | `{name, admin}` |
-| `GET /spotlight?text=&language=` | signed in | `{items: [{kind, title, detail, open, picture}]}`: what the composer's `finder` finds (`serve(..., finder=)`); without one, nothing |
+| `GET /spotlight?text=&language=&within=` | signed in | `{items: [{kind, title, detail, open, picture}]}`: what the composer's `finder` finds (`serve(..., finder=)`); without one, nothing. `within=1`: what every app has to be asked for, which a page fetches beside the first |
 | `POST /auth/password` | signed in | `{current, password}`: your own password; every other session of yours ends |
 | `GET /auth/users` | administrator | the accounts: `{users: [{name, admin, created}]}` |
 | `POST /auth/users` | administrator | `{name, password, admin}`: a new account |

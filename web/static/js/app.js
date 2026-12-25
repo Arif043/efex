@@ -121,6 +121,15 @@ export class EfexApp extends LitElement {
     this.origin = null;
   }
 
+  // An address can name a chat, "_agent/<id>": it is opened, and the address is the agent's again, since the chat
+  // may be changed in the page.
+  taken() {
+    const [place, chat] = this.path.split("/");
+    if (place !== AGENT || !chat) return;
+    this.renderRoot.querySelector("agent-chat").show(decodeURIComponent(chat));
+    this.host.go(AGENT, { replace: true });
+  }
+
   // The address changed. A place opened from its tile grows from there; every other switch slides.
   async arrived(stage, before) {
     const page = this.origin && this.renderRoot.querySelector(".page:not([hidden]):not(.home):not(.agent)");
@@ -163,6 +172,7 @@ export class EfexApp extends LitElement {
   updated(changed) {
     mark(this.renderRoot);
     const stage = this.renderRoot.querySelector(".stage");
+    if (changed.has("path")) this.taken();
     if (changed.has("path")) this.arrived(stage, changed.get("path"));
     else if (this.app && stage && changed.has("data")) this.slots.show(stage, this.app);  // the first look: now the apps are known
   }

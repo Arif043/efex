@@ -55,6 +55,6 @@ the place an entry came from, Back follows the way a person took and a switch be
 
 - [[The dashboard has two views and a dock]] — what the places are
 - [[The frontend of an app is a module that is mounted]] — `path`, `link`, `go`, `back` an app is handed
-- [[Spotlight finds notes and apps on every page]] — items that open a place
+- [[Spotlight finds what the workspace holds on every page]] — items that open a place
 
 Source: web/static/js/router.js, standalone.js, apps.js, dock.js; host/asgi.py (`_routed`), host/static.py (`entry_page`); host/web/ui/tokens.js (`followed`); lib/root.py (`RESERVED`); tests/js/router.test.mjs

@@ -22,6 +22,8 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
 - **Backups make themselves.** The page Backups makes one every day or every Sunday, keeps the last of them and copies each
   into a second folder, best on another disk; `backup-plan` does the same from a terminal. What was missed is made up for,
   and what went wrong waits in the inbox. It is off until you switch it on.
+- **⌘K finds what your apps hold.** Beside pages, apps and notes, Spotlight now finds customers, cards or posts of every app
+  that names a `search` in its `app.json`, your chats by what was said in them, and the files of the context.
 - **`efex doctor` says what is wrong and how to put it right.** It looks at Python, the agents and their sign-in, the accounts,
   the apps, the vault, the dashboard, the disk and the last backup, and changes nothing.
 - **`efex new-skill "Reading list"` writes a skill that runs.** With page, chat, commands, events, widget, search, backup and

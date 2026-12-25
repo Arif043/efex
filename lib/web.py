@@ -68,7 +68,7 @@ def serve_root(root: Root, args) -> None:
     _keyed(root)
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
           subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk), told=told(root),
-          finder=lambda words, language: spotlight.found(root, words, language), secrets=vault_commands.kept(root),
+          finder=spotlight.Finder(root, desk), secrets=vault_commands.kept(root),
           first="/_setup" if onboarding.is_open(root) else "/")
 
 
