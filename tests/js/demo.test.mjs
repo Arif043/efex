@@ -191,3 +191,11 @@ test("what runs in the background is made up from the apps, and a service that i
   assert.deepEqual((await listed()).apps[1].processes.map((one) => one.state), ["running", "running"]);
   assert.equal((await demo.fetch("/processes/stop", { method: "POST", body: JSON.stringify({ app: "apps/none" }) })).status, 400);
 });
+
+test("the search finds pages and notes, and its last line is for the agent", async () => {
+  const demo = new DemoServer({ ...data(), own: [{ place: "_inbox", picture: "inbox", title: { en: "Inbox", de: "Eingang" } }] }, BASE, {}, "de");
+  const found = async (query) => (await (await demo.fetch(`/spotlight?${query}`)).json()).items.map((item) => [item.kind, item.title, item.open]);
+  assert.deepEqual(await found("text=inbox"), [["app", "Eingang", "#/_inbox"], ["ask", "", "#/_agent"]]);
+  assert.deepEqual(await found("text=frisch"), [["note", "Kuchen", "#/_notes/n/b2"], ["ask", "", "#/_agent"]]);
+  assert.deepEqual(await found("text=frisch&within=1"), []);
+});

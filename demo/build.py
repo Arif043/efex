@@ -26,6 +26,7 @@ sys.path.insert(0, str(HOME / "demo"))
 sys.path.insert(0, str(HOME))  # host
 
 import seed  # noqa: E402
+import spotlight  # noqa: E402
 from host.agents.claude_code import ClaudeCode  # noqa: E402
 from host.agents.codex import Codex  # noqa: E402
 from host.cli import Cli  # noqa: E402
@@ -87,7 +88,8 @@ def recorded(root: Path) -> dict:
             get[f"notes/{note['id']}/versions/{entry['version'][:12]}"] = view(root, "version", note["id"], f"--text={entry['version']}")
     files = folders(lambda folder: view(root, "files", f"--folder={folder}"))
     texts = texts_of(files, lambda name: root / "context" / "files" / name)
-    return {"title": seed.TITLE, "get": get, "files": files, "texts": texts, "agents": agents(), "apps": {}}
+    return {"title": seed.TITLE, "get": get, "files": files, "texts": texts, "agents": agents(), "apps": {},
+            "own": [{"place": place, "picture": picture, "title": title} for place, picture, title in spotlight.OWN]}
 
 
 def agents() -> list[dict]:

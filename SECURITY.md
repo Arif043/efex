@@ -21,7 +21,8 @@ answer within a week; once a fix is out, you are named in the advisory if you li
 
 What is not a flaw of efex: a host opened to the internet without a reverse proxy or VPN in front (see
 [Where a host stands decides what must be in front of it](docs/Where%20a%20host%20stands%20decides%20what%20must%20be%20in%20front%20of%20it.md)),
-an agent doing what a person with an account told it to, a skill someone took in on purpose, whose code runs with your rights, and what Pi does: it knows no limits, so it
+an agent doing what a person with an account told it to, a skill someone took in on purpose, whose code runs with your rights, what Codex does inside the
+workspace's own folder, where its sandbox lets it write, and what Pi does: it knows no limits, so it
 only works where you choose it.
 
 ## Supported versions

@@ -77,6 +77,7 @@ export class DemoServer {
     const address = new URL(url, globalThis.location?.href || "http://demo.test/");
     const method = (init.method || "GET").toUpperCase();
     if (address.pathname.startsWith("/auth/")) return this.auth(address.pathname.slice(6), method);
+    if (address.pathname === "/spotlight") return json({ items: this.found(address.searchParams) });
     if (address.pathname === "/processes" && method === "GET") return json(this.processes.listed());
     if (address.pathname === "/processes/stop") return json(this.processes.stop(read(init.body)));
     if (address.pathname === "/processes/start") return json(this.processes.start(read(init.body)));
@@ -86,6 +87,20 @@ export class DemoServer {
     if (!address.pathname.startsWith(below)) return this.unknown(method, address.pathname);
     const path = decodeURIComponent(address.pathname.slice(below.length));
     return method === "GET" ? this.got(path, address.searchParams) : this.posted(path, init.body);
+  }
+
+  // What Spotlight finds here: pages and apps by their name, notes by their words, then the line for the agent.
+  found(query) {
+    const words = String(query.get("text") || "").trim().toLowerCase();
+    if (!words || query.get("within")) return [];
+    const named = (...names) => names.some((name) => String(name || "").toLowerCase().includes(words));
+    const spoken = (title) => (typeof title === "object" ? title[this.language] || title.en : title);
+    const own = (this.recorded.own || []).filter((page) => named(...Object.values(page.title)))
+      .map((page) => ({ kind: "app", title: spoken(page.title), detail: "", picture: `${this.base}img/icons/${page.picture}.png`, open: `#/${page.place}` }));
+    const apps = (this.recorded.get.apps?.apps || []).filter((app) => named(spoken(app.title), app.name, app.purpose))
+      .map((app) => ({ kind: "app", title: spoken(app.title), detail: app.purpose || "", picture: app.image ? `${this.base}${app.base}${app.image}` : "", open: `#/${app.name}` }));
+    const notes = this.notes.found(words).notes.slice(0, 8).map((note) => ({ kind: "note", title: note.title, detail: note.excerpt, open: `#/_notes/n/${note.id}` }));
+    return [...[...own, ...apps].slice(0, 5), ...notes, { kind: "ask", title: "", detail: "", open: "#/_agent" }];
   }
 
   auth(path, method) {

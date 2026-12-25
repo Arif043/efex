@@ -32,6 +32,10 @@ it was typed. Without one nothing is done and the agent is told so. A person at 
 
 ## What this does not do
 
+Claude Code may run only the command line of efex without a question, so it cannot get around the question in the inbox.
+Codex runs any command within its sandbox: one that was talked into it could start efex without the mark that says an agent
+does, or write into the workspace's folder itself. For Codex the question is a rail, not a wall; the closed folders hold.
+
 A skill is a program: its code runs with the rights of the user who started the host, and could read everything that
 user can. Whoever takes a skill in trusts it, so the dashboard shows beforehand what it is and what it may do.
 

@@ -94,7 +94,7 @@ export class UiSpotlight extends LitElement {
 
   constructor() {
     super();
-    Object.assign(this, { query: "", items: [], chosen: 0, said: "", asked: 0, parts: null });
+    Object.assign(this, { query: "", items: [], chosen: 0, said: "", asked: 0, parts: null, server: (url) => fetch(url) });
     this.addEventListener("click", (event) => { if (event.target === this) this.close(); });
   }
 
@@ -136,7 +136,7 @@ export class UiSpotlight extends LitElement {
   }
 
   async look(query) {
-    const answer = await fetch(`/spotlight?${new URLSearchParams(query)}`).catch(() => null);
+    const answer = await this.server(`/spotlight?${new URLSearchParams(query)}`).catch(() => null);
     return answer?.ok ? (await answer.json()).items || [] : [];
   }
 
@@ -220,9 +220,11 @@ export class UiSpotlight extends LitElement {
 if (!customElements.get("ui-spotlight")) customElements.define("ui-spotlight", UiSpotlight);
 
 // Puts the spotlight into the page, once, with the keys that open it from everywhere on it.
-export function install() {
+// server: what asks the host, for a page that has another one than the browser's, like a demo.
+export function install(server) {
   if (document.querySelector("ui-spotlight")) return;
   const spot = document.body.appendChild(document.createElement("ui-spotlight"));
+  if (server) spot.server = server;
   window.addEventListener("keydown", (event) => {
     if (!opens(event)) return;
     event.preventDefault();
