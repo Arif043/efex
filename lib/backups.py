@@ -44,9 +44,10 @@ class Backups:
         held.mkdir(parents=True)
         return name, held
 
-    def kept(self, name: str, held: Path, made: str, apps: list[dict], workspace: dict) -> dict:
-        """Writes what the backup holds and puts it in place. workspace: what efex itself keeps, as an app's part."""
-        (held / FILE).write_text(json.dumps({"id": name, "made": made, "workspace": workspace, "apps": apps}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    def kept(self, name: str, held: Path, made: str, apps: list[dict], workspace: dict, auto: bool = False) -> dict:
+        """Writes what the backup holds and puts it in place. workspace: what efex itself keeps, as an app's part.
+        auto: nobody asked for it, it was made by the clock (backup_plan.py)."""
+        (held / FILE).write_text(json.dumps({"id": name, "made": made, "auto": auto, "workspace": workspace, "apps": apps}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         os.replace(held, self._at / name)
         return self.one(name)
 
@@ -65,7 +66,7 @@ class Backups:
             said = json.loads((at / FILE).read_text(encoding="utf-8"))
         except ValueError as error:
             raise RootError(f"{at / FILE} is not readable JSON ({error})") from None
-        return {"id": name, "made": str(said.get("made", "")), "apps": list(said.get("apps", [])), "bytes": size(at),
+        return {"id": name, "made": str(said.get("made", "")), "apps": list(said.get("apps", [])), "bytes": size(at), "auto": said.get("auto") is True,
                 "workspace": dict(said.get("workspace") or {"state": NONE, "error": "", "bytes": 0})}
 
     def all(self) -> list[dict]:

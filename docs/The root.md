@@ -26,4 +26,5 @@ Part of: [[efex]]
 ## Getting started
 
 - [[A new workspace is set up in the browser]] — `efex start` and what it asks
+- [[Backups are made by themselves and copied to a second place]] — `backup-plan`, what stays, what to do after a loss
 - [[Setting up a workspace takes five steps]] — `init`, `add`, the business, accounts, the service

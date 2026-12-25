@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from host import Event, Subscriber
 
 from apps import spoken
+from backup_plan import Keeper
 from automations import AUTO, began, from_stored
 from desk import Desk, Inbox, Runs
 from record import Record
@@ -36,6 +37,7 @@ class Receiver(Subscriber):
         self._root, self._desk, self._host = root, desk, host
         self._inbox, self._runs, self._record, self._clock = Inbox(desk), Runs(desk), Record(desk), Clock(desk)
         self._runner = Runner(host, self._runs, self._record, self._inbox)
+        self._backups = Keeper(root, desk, self._told)
         self._runs.abandon()
 
     def _automations(self) -> list:
@@ -106,6 +108,7 @@ class Receiver(Subscriber):
         """While the agent is free: carries out one thing the user approved, else lets one event that waited
         have its turn. One at a time, so the agent finishes a task before it gets the next. Before that, with the
         agent free or not: what is due by the clock is taken up."""
+        self._backups.look()
         for automation, moment, missed in self._clock.due(self._automations()):
             self._planned(automation, moment, missed)
         if self._runs.running():

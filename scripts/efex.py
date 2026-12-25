@@ -16,6 +16,7 @@ sys.path.insert(0, str(HOME))  # host
 
 import automation_commands  # noqa: E402
 import backup_commands  # noqa: E402
+import backup_plan  # noqa: E402
 import call_commands  # noqa: E402
 import clones  # noqa: E402
 import commands  # noqa: E402
@@ -72,6 +73,7 @@ GUIDE = {
     **vault_commands.GUIDE,
     **store_commands.GUIDE,
     **backup_commands.GUIDE,
+    **backup_plan.GUIDE,
     **record_commands.GUIDE,
     **releases.GUIDE,
     **note_options.GUIDE,
@@ -179,7 +181,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"start": _start_options, "init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **onboarding.OPTIONS, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **home_commands.OPTIONS, **vault_commands.OPTIONS, **store_commands.OPTIONS, **backup_commands.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
+OPTIONS = {"start": _start_options, "init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **onboarding.OPTIONS, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **home_commands.OPTIONS, **vault_commands.OPTIONS, **store_commands.OPTIONS, **backup_commands.OPTIONS, **backup_plan.OPTIONS, **record_commands.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:

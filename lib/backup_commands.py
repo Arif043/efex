@@ -71,7 +71,7 @@ def _workspace(root: Root, held) -> dict:
     return {"state": SAVED, "error": "", "bytes": backups.size(held / backup_workspace.FOLDER)}
 
 
-def make(root: Root, only: str = "", now: datetime | None = None) -> dict:
+def make(root: Root, only: str = "", now: datetime | None = None, auto: bool = False) -> dict:
     """A backup of every app and of what efex itself keeps, or of the one app named. One in which nothing was
     saved is not kept."""
     mounts = [root.mount(only)] if only else root.mounts()
@@ -88,7 +88,7 @@ def make(root: Root, only: str = "", now: datetime | None = None) -> dict:
         failed = [f"{app['name']}: {app['error']}" for app in apps if app["state"] == FAILED]
         raise RootError("Nothing was saved. " + ("; ".join(failed) if failed else
                         "No app here names a backup in its app.json (\"backup\": {\"save\": …, \"restore\": …})."))
-    return store(root).kept(name, held, now.isoformat(timespec="seconds"), apps, workspace)
+    return store(root).kept(name, held, now.isoformat(timespec="seconds"), apps, workspace, auto)
 
 
 def restore_workspace(root: Root, name: str) -> list[str]:

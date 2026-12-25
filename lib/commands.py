@@ -13,6 +13,7 @@ from pathlib import Path
 
 import agents_file
 import backup_commands
+import backup_plan
 import backups
 import file_commands
 import helpers
@@ -272,7 +273,7 @@ VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folde
          "log": lambda root, args: record_commands.view(root),
          "vault": lambda root, args: vault_commands.view(root),
          "store": lambda root, args: store.view(root),
-         "backups": lambda root, args: backup_commands.view(root),
+         "backups": lambda root, args: {**backup_commands.view(root), "plan": backup_plan.view(root)},
          "about": lambda root, args: releases.about(),
          "updates": lambda root, args: releases.found(),
          "voice": lambda root, args: voice_commands.session(root, int(args.id or 0)), **note_commands.VIEWS, **file_commands.VIEWS, **note_commands.past_views()}

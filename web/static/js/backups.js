@@ -44,6 +44,9 @@ const own = css`
   .told .bad { color: var(--bad); }
   @media (min-width: 760px) { .two { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); } }
   @media (max-width: 480px) { .state > ui-button { flex: 1 1 100%; } ui-card.state { --ui-pad: 16px; } }
+  .place { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .place ui-input { flex: 1 1 220px; }
+  small.bad { color: var(--bad); }
   .ends.all { justify-content: center; }
   .piece { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 12px var(--ui-pad); min-height: 52px; box-sizing: border-box; }
   .piece + .piece { box-shadow: inset 0 0.5px 0 var(--line); }
@@ -182,6 +185,40 @@ export class EfexBackups extends Page {
           label=${t("Backups on {n} days in the last {weeks} weeks").replace("{n}", made).replace("{weeks}", WEEKS)}></ui-days></ui-card></div>`;
   }
 
+  // When backups are made by themselves, how many stay and where the second copy lies. A change is kept at once.
+  async planned(change) {
+    const { every, at, keep, to } = { ...this.held.plan, ...change };
+    this.problem = "";
+    await this.api.call("backups/plan", { every, at, keep, to }).catch((error) => { this.problem = error.message; });
+    await this.look();
+    if (this.problem) this.renderRoot.querySelector("h1")?.scrollIntoView({ block: "nearest" });
+  }
+
+  get plan() {
+    const { plan } = this.held;
+    const off = plan.every === "off";
+    const away = plan.to && !plan.reached ? t("This folder is not there now. Is the disk plugged in? What is missing follows with the next backup.") : "";
+    const left = plan.to && plan.reached && plan.missing ? t("{n} not copied yet; they follow with the next backup.").replace("{n}", plan.missing) : "";
+    return html`<ui-group heading=${t("By itself")} foot=${t("Only backups made by themselves are removed when there are more, never one you made and never the last complete one.")}>
+      <ui-row label=${t("Make backups")}><ui-segmented label=${t("Make backups")} .options=${[["off", t("Off")], ["day", t("Every day")], ["week", t("Every Sunday")]]} .value=${plan.every}
+        @change=${(event) => this.planned({ every: event.target.value })}></ui-segmented></ui-row>
+      ${off ? nothing : html`<ui-row label=${t("Time")} detail=${t("If efex does not run then, the backup is made when it starts again.")}><ui-time label=${t("Time")} .value=${plan.at} @change=${(event) => this.planned({ at: event.target.value })}></ui-time></ui-row>
+        <ui-row label=${t("Keep the last")}><ui-stepper label=${t("Keep the last")} min="1" max="365" less-label=${t("Fewer")} more-label=${t("More")} .value=${plan.keep} @change=${(event) => this.later({ keep: event.target.value })}></ui-stepper></ui-row>
+        <ui-row wide label=${t("Second copy in")} detail=${t("A folder on another disk, as it is called on the computer efex runs on. Left empty: none.")}><form class="place" @submit=${(event) => { event.preventDefault(); this.place(); }}>
+          <ui-input name="to" label=${t("Second copy in")} placeholder="/Volumes/Backup" .value=${plan.to} @enter=${() => this.place()}></ui-input>${act("Save", () => this.place(), "", this.busy)}</form>
+          ${away ? html`<small class="bad">${away}</small>` : left ? html`<small>${left}</small>` : nothing}</ui-row>`}</ui-group>`;
+  }
+
+  place() {
+    return this.planned({ to: this.renderRoot.querySelector("ui-input[name=to]").value.trim() });
+  }
+
+  // The stepper says every step: only where it comes to rest is kept.
+  later(change) {
+    clearTimeout(this.waiting);
+    this.waiting = setTimeout(() => this.planned(change), 600);
+  }
+
   render() {
     if (!this.held) return html`<h1>${t("Backups")}</h1>${this.note}`;
     const { backups, apps, folder } = this.held;
@@ -189,10 +226,10 @@ export class EfexBackups extends Page {
     const slots = new Map(parts.map((part) => [part.name, part.slot]));
     const sum = backups.reduce((all, made) => all + made.bytes, 0);
     return html`<h1>${t("Backups")}</h1>${this.note}${this.notice ? html`<ui-note role="status">${t(this.notice)}</ui-note>` : nothing}${this.answers}${this.state}
-      ${backups.length ? html`${this.drawings(parts)}
+      ${this.plan}${backups.length ? html`${this.drawings(parts)}
         <ui-group heading=${`${t("All backups")} · ${backups.length} · ${amount(sum)}`}>${(this.every ? backups : backups.slice(0, LISTED)).map((made) => this.backup(made, slots))}
           ${backups.length > LISTED && !this.every ? html`<div class="ends all">${act("Show all", () => { this.every = true; }, "quiet")}</div>` : nothing}</ui-group>` : nothing}
-      <p class="foot">${t("The copies lie in the workspace itself. Copy the folder elsewhere to be safe if this computer is lost.")} <code>${folder}</code></p>`;
+      <p class="foot">${t(this.held.plan.to ? "The copies lie in the workspace itself, and a second one of each in:" : "The copies lie in the workspace itself. Choose a second place to be safe if this computer is lost.")} <code>${this.held.plan.folder || folder}</code></p>`;
   }
 }
 

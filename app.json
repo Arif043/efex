@@ -137,6 +137,18 @@
       ]
     },
     {
+      "post": "backups/plan",
+      "admin": true,
+      "run": [
+        "backup-plan",
+        "--every={every}",
+        "--at={at}",
+        "--keep={keep}",
+        "--to={to=}",
+        "--json"
+      ]
+    },
+    {
       "post": "backups/restore",
       "admin": true,
       "run": [

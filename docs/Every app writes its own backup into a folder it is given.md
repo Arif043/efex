@@ -50,6 +50,7 @@ and a host reaches it only through its command line ([[The host reaches a skill 
 | `backup-restore <id> [app]` | brings the app back, or every app saved in it that is still here |
 | `backup-restore <id> --workspace` | brings back what efex itself keeps; the apps and the accounts stay |
 | `backup-remove <id>` | removes a backup |
+| `backup-plan` | when backups are made by themselves, how many stay, and the second place |
 
 In the dashboard the page Backups does the same, for an administrator only; bringing an app back asks first.
 
@@ -73,8 +74,8 @@ no backup: on another computer the sealed entries cannot be opened.
 
 ## Where the copies lie
 
-In the workspace itself, so they protect against a mistake, not against the loss of the computer: for that,
-copy `_backups` elsewhere.
+In the workspace itself, so they protect against a mistake, not against the loss of the computer: for that, name a
+second place, and let backups be made by themselves ([[Backups are made by themselves and copied to a second place]]).
 
 ## See also
 
