@@ -62,7 +62,7 @@ class TestService(EfexBase):
         kept = service.Systemd(ran, self.home)
         kept.install(self.found)
         text = kept.file(self.found).read_text()
-        self.assertIn(f'ExecStart="/opt/uv" "run"', text)
+        self.assertIn('ExecStart="/opt/uv" "run"', text)
         self.assertIn(f"WorkingDirectory={self.root}", text)
         self.assertEqual(ran.run[-1], ["systemctl", "--user", "enable", "--now", f"{self.found.name}.service"])
         kept.remove(self.found)

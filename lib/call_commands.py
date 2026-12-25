@@ -1,7 +1,6 @@
 """Commands for the calls of the workspace's agent: ring the user, answer a call, say when calls may ring."""
 from __future__ import annotations
 
-import json
 import os
 import urllib.request
 from datetime import datetime

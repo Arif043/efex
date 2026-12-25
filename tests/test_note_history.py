@@ -52,7 +52,7 @@ class TestNoteHistory(NotesBase):
         self.assertEqual(len(self.versions(self.view("notes")["notes"][1]["id"])), 1)  # and is not mixed into that command's version
 
     def test_the_past_of_a_note_follows_it_when_it_is_renamed_and_moved(self):
-        number = self.note("Mahnwesen", "Nach 14 Tagen wird gemahnt, die erste Mahnung geht automatisch raus.")
+        self.note("Mahnwesen", "Nach 14 Tagen wird gemahnt, die erste Mahnung geht automatisch raus.")
         self.run_cli("note-rename", "Mahnwesen", "--title", "Mahnungen")
         self.run_cli("note-move", "Mahnungen", "--to", "Finanzen")
         found = self.versions(self.view("notes")["notes"][0]["id"])

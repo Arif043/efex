@@ -67,7 +67,7 @@ class TestChats(DeskBase):
         kept.begin("c1", "anna", "auto", "Hello", [])
         kept.answered("c1", [{"kind": "text", "text": "Hi.", "id": "", "detail": ""}])
         for said in ("", "I would call this conversation a first greeting between a person and the agent of the workspace."):
-            self.assertFalse(named(kept, "c1", lambda words: said))
+            self.assertFalse(named(kept, "c1", lambda words, said=said: said))
         self.assertEqual(kept.listed("anna")[0]["title"], "Hello")
 
     def test_a_store_of_before_learns_the_apps_and_the_state_from_what_was_said(self):

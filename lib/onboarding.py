@@ -5,7 +5,6 @@ dashboard shows the first (web/static/js/setup.js); for the second the agent of 
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 
 import agents_file

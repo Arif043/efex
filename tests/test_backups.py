@@ -2,7 +2,6 @@
 brought back from one."""
 import json
 from datetime import datetime
-from pathlib import Path
 
 from test_efex import CONTRACT, EfexBase
 from test_host import load_from

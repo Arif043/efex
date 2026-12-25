@@ -4,7 +4,6 @@ import json
 import re
 import tempfile
 import unittest
-from pathlib import Path
 
 from test_efex import HOME, EfexBase
 

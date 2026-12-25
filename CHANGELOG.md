@@ -16,6 +16,8 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
   page of the workspace's agent stayed empty, and so did the chat in every app: a browser offers what the chat used for the id
   of a conversation only over HTTPS or on the computer itself. The chat now makes the id without it. Copying a link in
   Spotlight and the sign-in command of the setup had the same cause and work there too.
+- **An installation is the same tomorrow.** `requirements.txt` names the exact version of everything efex needs, so an update
+  of somebody else's package reaches you only with a new efex.
 - **An app can keep several background services running.** An `app.json` names them under `workers`, each by a
   name: `{"listen": ["listen"], "sync": ["sync", "--every=60"]}`. Each is a process of its own, noted in the record
   under its name (`worker sync`), and a line of its own in the Activity Monitor, stopped and started apart from the

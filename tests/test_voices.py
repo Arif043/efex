@@ -1,5 +1,6 @@
 """The agent's voice in a call: which provider a root has, that its key is an entry of the vault, and what a
 session hands to the browser."""
+import unittest
 from unittest import mock
 
 from test_vault import SEALS, VaultBase

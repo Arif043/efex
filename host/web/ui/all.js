@@ -1,5 +1,6 @@
 // Every widget of the design system, for an app that wants them all: import "<base>ui/all.js".
 export { sure } from "./ask.js";
+export { copied } from "./copying.js";
 export { control, tokens } from "./tokens.js";
 export { LINK, follow, linkLayer, linked, linkStyles, looseLayer, marked, refresh } from "./links.js";
 export { ICONS, addIcons, glyph, iconStyles } from "./icons.js";

@@ -27,7 +27,7 @@ import skills
 import store
 import vault_commands
 import voice_commands
-from apps import contract, described, open_points
+from apps import described, open_points
 from host import load
 from host.widgets import listed
 from host.instructions import placed

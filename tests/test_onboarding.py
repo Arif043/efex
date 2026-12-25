@@ -13,7 +13,6 @@ import onboarding  # noqa: E402
 import where  # noqa: E402
 from host import Accounts, Host, Transcriber  # noqa: E402
 from host.agents import ClaudeCode, Codex, RoundRobin  # noqa: E402
-from root import Root  # noqa: E402
 
 try:
     from host import testing

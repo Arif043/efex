@@ -9,7 +9,7 @@ from pathlib import Path
 
 from host.agents.fakes import FakeAgent, FakeProcess
 
-from host.agents import AGENT, AUTO, DONE, ERROR, FRESH, LIMIT, TEXT, AgentChat, AgentError, Event, Pool, RoundRobin
+from host.agents import AGENT, AUTO, DONE, ERROR, FRESH, LIMIT, TEXT, AgentChat, AgentError, Pool, RoundRobin
 
 
 class Named(FakeAgent):

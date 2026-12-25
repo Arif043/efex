@@ -38,7 +38,10 @@ create table if not exists homes (user text not null, kind text not null, arrang
     primary key (user, kind));
 create table if not exists devices (endpoint text primary key, p256dh text not null, auth text not null, label text not null, added text not null);
 """
-now = lambda: datetime.now().isoformat(timespec="seconds")
+
+
+def now() -> str:
+    return datetime.now().isoformat(timespec="seconds")
 
 
 class Desk:

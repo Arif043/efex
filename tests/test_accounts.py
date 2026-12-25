@@ -120,7 +120,7 @@ class TestAccess(AccountsBase):
         self.assertIsNone(self.access.who({"host": "127.0.0.1:8400", "x-host-token": "wrong"}, "POST"))
         self.assertIsNone(SessionAccess(self.accounts, self.cookie, ("127.0.0.1",), "").who({"host": "127.0.0.1"}, "GET"))
 
-    def test_the_hosts_own_agents_come_with_the_key(self):
+    def test_the_key_of_the_host_is_no_guess(self):
         access = SessionAccess(self.accounts, self.cookie, ("127.0.0.1",), "k")
         self.assertEqual(access.who({"host": "127.0.0.1:1", "x-host-token": "k"}, "POST"), "agent")
         self.assertIsNone(access.who({"host": "127.0.0.1:1", "x-host-token": "guess"}, "GET"))

@@ -36,7 +36,7 @@ class Answer:
         at = 0
         while True:
             with self._more:
-                self._more.wait_for(lambda: len(self._events) > at or self._ended)
+                self._more.wait_for(lambda at=at: len(self._events) > at or self._ended)
                 fresh, ended = self._events[at:], self._ended
             yield from fresh
             at += len(fresh)

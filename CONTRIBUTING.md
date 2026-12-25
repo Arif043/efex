@@ -12,10 +12,12 @@ Thank you for looking at efex. It is built by one person, so the way in is kept 
 ```bash
 uv run --with-requirements requirements.txt python -m unittest discover -s tests   # Python tests
 node --test tests/js/*.mjs                                                           # JavaScript tests
+uvx ruff check                                                                       # Linter: mistakes, not style
 ```
 
-Both must pass. The command line (`scripts/efex.py`, `lib/`) uses only the Python standard library; the host
-and the vault need what `requirements.txt` lists. The dashboard is ES modules with Lit and has no build step.
+All must pass. The command line (`scripts/efex.py`, `lib/`) uses only the Python standard library; the host
+and the vault need what `requirements.txt` lists: it pins every
+version and is made from `requirements.in`, by the command at its top. The dashboard is ES modules with Lit and has no build step.
 
 - One change per pull request, with a test for what it fixes or adds.
 - The documentation is a Zettelkasten in [docs/](docs/): one idea per note. Change the note a change touches,
