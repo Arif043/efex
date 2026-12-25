@@ -90,6 +90,12 @@ class TestEfex(unittest.TestCase):
                                                     "workdir": {"option": "--root"}, "image": "icon.png", "search": ["search", "--text={text}"]}))
         self.efex("add", str(skill))
 
+    def test_the_last_line_hands_the_words_to_the_agent(self):
+        find = spotlight.Finder(self.root, Desk(self.root.folder))
+        self.assertEqual(find("nothing is called so", "de", "anna", False), [spotlight.ASK])
+        self.assertEqual(find("settings", "en", "anna", False)[-1], spotlight.ASK)
+        self.assertEqual(find("  ", "en", "anna", False), [])
+
     def test_what_an_app_holds_opens_in_that_app(self):
         self.app(json.dumps({"items": [{"title": "Brandt Ltd", "detail": "since 2024", "open": "c/1"}, {"title": "Brandt & Co", "open": "https://evil.example"}]}))
         self.assertEqual(self.within("brandt")[0], [

@@ -7,7 +7,7 @@ export const templates = {
   "A picture of your own stays in this browser. All of this applies to this browser only.": "Ein eigenes Bild bleibt in diesem Browser. Alles hier gilt nur für diesen Browser.",
   "Display": "Darstellung", "Language": "Sprache", "As the browser": "Wie im Browser", "Dock": "Dock", "Hidden inside an app": "In Apps ausblenden", "Always in sight": "Immer sichtbar", "Always hidden": "Immer ausblenden",
   "Context": "Kontext", "Apps": "Apps", "Agent": "Agent", "Views": "Ansichten", "Inbox": "Eingang", "Settings": "Einstellungen", "open": "offen",
-  "No app yet. An administrator adds one under Settings, Apps.": "Noch keine App. Ein Verwalter fügt sie unter Einstellungen › Apps hinzu.",
+  "No app yet. An administrator adds one.": "Noch keine App. Ein Verwalter fügt eine hinzu.", "No app yet": "Noch keine App", "Take one from the Skill Store, or add your own under Settings, Apps: a ZIP or a Git repository.": "Nimm eine aus dem Skill Store, oder füge eine eigene unter Einstellungen › Apps hinzu: ein ZIP oder ein Git-Repository.", "Open the Skill Store": "Skill Store öffnen",
   "Add app …": "App hinzufügen …", "An administrator adds and updates apps.": "Ein Verwalter fügt Apps hinzu und aktualisiert sie.",
   "From a ZIP file or a Git repository. Clones of one skill share it: an update reaches all of them.": "Aus einer ZIP-Datei oder einem Git-Repository. Klone eines Skills teilen ihn: Ein Update erreicht alle.",
   "This is “{found}”, not a new version of “{app}”.": "Das ist „{found}“, keine neue Version von „{app}“.",
@@ -230,4 +230,5 @@ export const templates = {
   "Open the record": "Protokoll öffnen",
   "This skill is not public, or its address is wrong. Whoever publishes it has to open it first, or the computer efex runs on has to be signed in to Git there.": "Dieser Skill ist nicht öffentlich, oder die Adresse stimmt nicht. Wer ihn anbietet, muss ihn erst freigeben, oder der Rechner, auf dem efex läuft, muss dort bei Git angemeldet sein.",
   "The server this skill lies on could not be reached. Is the computer efex runs on connected to the internet?": "Der Server, auf dem dieser Skill liegt, ist nicht erreichbar. Ist der Rechner, auf dem efex läuft, mit dem Internet verbunden?",
+  "Search": "Suchen",
 };

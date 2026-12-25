@@ -26,6 +26,9 @@ class TestFirstStart(BrowserCase):
         page.wait_for_url(lambda url: "/login" not in url)
         self.shot(page, "first")
         page.get_by_text("Inbox").filter(visible=True).first.wait_for()
+        page.goto(bench.address() + "/")
+        page.get_by_role("button", name="Open the Skill Store").click()  # what there is to do first in a workspace without apps
+        page.wait_for_url("**/_store")
 
 
 class TestWays(BrowserCase):
@@ -116,6 +119,25 @@ class TestWays(BrowserCase):
             found.click()
             page.wait_for_url(there)
         page.get_by_text("Heard: ok.").first.wait_for()
+
+    def test_a_task_goes_to_the_assistant_from_the_search_on_a_phone_and_from_an_app(self):
+        page = self.page(PHONE, path="/")
+        page.get_by_role("button", name="Search", exact=True).tap()
+        page.keyboard.type("Plan the week")  # the field has the cursor without another tap
+        line = page.get_by_role("option", name=re.compile("Ask the assistant"))
+        line.wait_for()
+        self.shot(page, "ask-phone")
+        line.tap()
+        page.wait_for_url("**/_agent")
+        page.get_by_text("Plan the week").first.wait_for()
+        desk = self.page(DESKTOP, path="/jotter")
+        desk.locator("ui-spotlight").wait_for(state="attached")
+        desk.keyboard.press("Control+k")
+        desk.keyboard.type("Sort the files")
+        desk.get_by_role("option", name=re.compile("Ask the assistant")).click()
+        desk.wait_for_url("**/_agent")
+        desk.get_by_text("Sort the files").first.wait_for()
+        self.assertIsNone(desk.evaluate("sessionStorage.getItem('ui-spotlight.ask')"))  # handed over once: not again when the page is loaded anew
 
     def test_what_waits_in_the_inbox_is_answered_there(self):
         self.bench.efex("automation-add", "--name", "offer", "--title", "Morning offer", "--prompt", "Say hello")

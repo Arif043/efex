@@ -5,7 +5,7 @@ import { css } from "../kit/vendor/lit.js";
 export const homeStyles = css`
 /* The menu fills the screen to its edges, so its pages slide across all of it and nothing that moves in it is cut
    short of the screen's edge. The room around the tiles of a page is its padding: home.js measures what is left. */
-:host { display: block; position: absolute; inset: 0; max-width: none; margin: 0; --top: 44px; --side: 18px; --bottom: calc(var(--dock-room) + 44px); }
+:host { display: block; position: absolute; inset: 0; max-width: none; margin: 0; --top: 44px; --side: 18px; --bottom: calc(var(--dock-room) + 52px); }
 .menu { position: absolute; inset: 0; }
 .said { position: absolute; left: var(--side); right: var(--side); bottom: var(--bottom); display: grid; gap: 10px; justify-items: center; }
 .said > * { width: min(560px, 100%); }
@@ -37,7 +37,16 @@ export const homeStyles = css`
   .edge[data-toward="-1"].near svg.icon { animation-direction: alternate-reverse; }
   @keyframes nudge { from { translate: -2px 0; } to { translate: 2px 0; } }
 }
-.dots { position: absolute; left: 0; right: 0; bottom: calc(var(--dock-room) + 12px); display: flex; justify-content: center; gap: 2px; }
+/* Under the pages: the search, for whoever has no keys to open it with, and a dot for each page. */
+.foot { position: absolute; left: 0; right: 0; bottom: calc(var(--dock-room) + 8px); display: flex; justify-content: center; align-items: center; gap: 10px; pointer-events: none; }
+.foot > * { pointer-events: auto; }
+.search { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 13px 0 10px; border: 0; border-radius: 15px; cursor: pointer;
+  font: inherit; font-size: 0.8125rem; font-weight: 500; color: var(--ink); background: var(--material); text-shadow: none;
+  backdrop-filter: blur(16px) saturate(1.8); -webkit-backdrop-filter: blur(16px) saturate(1.8); box-shadow: inset 0 0 0 0.5px var(--glass-edge), 0 2px 10px rgb(0 0 0 / 0.12); }
+.search::before { content: ""; position: absolute; inset: -7px; }  /* a finger needs more room than the eye */
+.search svg { width: 15px; height: 15px; }
+.search:focus-visible { outline: 3px solid var(--accent-soft); }
+.dots { display: flex; gap: 2px; }
 .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .dots button::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.35; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
 .dots button.here::after { opacity: 1; }

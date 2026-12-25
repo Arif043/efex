@@ -21,7 +21,8 @@ The first release. What it holds:
   what ran in the last 24 hours and what broke.
 - **What the agents used up.** Activity Monitor shows every service and agent at work, and tokens by day, automation, app and
   agent; `efex usage` shows the same. Automations can get a limit a day, after which they ask first.
-- **⌘K finds everything.** Pages, apps, notes, files, your chats, and the entries of every app that names a `search`.
+- **⌘K finds everything.** Pages, apps, notes, files, your chats, and the entries of every app that names a `search`. On a
+  phone the button "Search" under the tiles opens it. The last line gives what you typed to the assistant as a task.
 - **A Skill Store.** The apps efex offers; an administrator sees what one brings and takes it in with a press.
 - **Backups that make themselves.** Every day or every Sunday, the last of them kept, each copied into a second folder, best
   on another disk. Apps and the workspace come back from any of them. The plan is off until you switch it on.

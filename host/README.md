@@ -303,7 +303,8 @@ it as it is typed, and text an app only shows takes `marked(text)` from `ui/link
 styles). The look is the design system's, `--ui-link` and `--ui-link-ground` in `tokens.js`, derived from the
 accent; an app sets neither. The chat marks them too: in its field and in what is written in it.
 
-**Spotlight** is on every page of the host that is signed in, without an app doing anything: `kit/session.js` puts
+**Spotlight** (`search()` opens it from a button; an item of the kind `ask` hands the words to the composer's agent, which
+takes them with `taken()` at `ui-ask`) is on every page of the host that is signed in, without an app doing anything: `kit/session.js` puts
 `<ui-spotlight>` (`ui/spotlight.js`) into the page. ⌘K, Ctrl+K, or `/` where nothing is being typed, opens it; it
 asks `GET /spotlight` and opens an item at its address: a page that routes itself takes it without loading (it cancels `ui-open`, see `followed` in `ui/tokens.js`), on the same page only a part after `#` changes, else the address is loaded.
 Opened while a text field has the cursor, ↩ on a note writes `[[Title]]` there (⌘↩ opens it, ⇧↩ copies the link).

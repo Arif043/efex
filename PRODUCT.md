@@ -53,7 +53,8 @@ control comes from the host's design system (`host/web/ui/`).
   files keep no versions. The
   app keeps its own accent (violet) and sets a note in a serif.
 - The tile Files shows the files the apps keep; the files of the context are shown in the context app.
-- Spotlight on every page that is signed in (⌘K, Ctrl+K, or "/"): notes by their words, apps and pages by their
+- Spotlight on every page that is signed in (⌘K, Ctrl+K, "/", or "Search" under the tiles), with "Ask the assistant"
+  as its last line: notes by their words, apps and pages by their
   name; with a text field focused it writes the link `[[Title]]` into it. Links to notes are marked wherever they
   are written.
 - Automations: started by events of apps, by the clock or by hand; a prompt; a mode (confirm or auto); optional

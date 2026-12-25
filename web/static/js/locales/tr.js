@@ -7,7 +7,7 @@ export const templates = {
   "A picture of your own stays in this browser. All of this applies to this browser only.": "Kendi resmin bu tarayıcıda kalır. Buradaki her şey yalnızca bu tarayıcı için geçerlidir.",
   "Display": "Ekran", "Language": "Dil", "As the browser": "Tarayıcıdaki gibi", "Dock": "Dock", "Hidden inside an app": "Uygulamalarda gizle", "Always in sight": "Her zaman görünür", "Always hidden": "Her zaman gizli",
   "Context": "Bağlam", "Apps": "Uygulamalar", "Agent": "Ajan", "Views": "Görünümler", "Inbox": "Gelen kutusu", "Settings": "Ayarlar", "open": "açık",
-  "No app yet. An administrator adds one under Settings, Apps.": "Henüz uygulama yok. Bir yönetici Ayarlar › Uygulamalar altından ekler.",
+  "No app yet. An administrator adds one.": "Henüz uygulama yok. Bir yönetici ekler.", "No app yet": "Henüz uygulama yok", "Take one from the Skill Store, or add your own under Settings, Apps: a ZIP or a Git repository.": "Skill Store'dan birini al ya da Ayarlar › Uygulamalar altından kendi uygulamanı ekle: bir ZIP ya da Git deposu.", "Open the Skill Store": "Skill Store'u aç",
   "Add app …": "Uygulama ekle …", "An administrator adds and updates apps.": "Uygulamaları bir yönetici ekler ve günceller.",
   "From a ZIP file or a Git repository. Clones of one skill share it: an update reaches all of them.": "Bir ZIP dosyasından veya Git deposundan. Bir becerinin klonları onu paylaşır: Bir güncelleme hepsine ulaşır.",
   "This is “{found}”, not a new version of “{app}”.": "Bu “{found}”; “{app}” uygulamasının yeni bir sürümü değil.",
@@ -230,4 +230,5 @@ export const templates = {
   "Open the record": "Kaydı aç",
   "This skill is not public, or its address is wrong. Whoever publishes it has to open it first, or the computer efex runs on has to be signed in to Git there.": "Bu skill herkese açık değil ya da adresi yanlış. Yayımlayanın önce açması gerekir ya da efex'in çalıştığı bilgisayarın orada Git'e giriş yapmış olması gerekir.",
   "The server this skill lies on could not be reached. Is the computer efex runs on connected to the internet?": "Bu skill'in bulunduğu sunucuya ulaşılamadı. efex'in çalıştığı bilgisayar internete bağlı mı?",
+  "Search": "Ara",
 };

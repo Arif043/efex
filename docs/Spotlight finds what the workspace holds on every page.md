@@ -1,6 +1,6 @@
 # Spotlight finds what the workspace holds on every page
 
-> On every signed-in page of the host one field finds apps and pages by their name, notes by their words, and what the apps hold, the chats and the files.
+> On every signed-in page of the host one field finds apps and pages by their name, notes by their words, and what the apps hold, the chats and the files; its last line hands the words to the assistant.
 
 Part of: [[The context]]
 
@@ -9,6 +9,7 @@ anything for it: `kit/session.js` puts `<ui-spotlight>` (`host/web/ui/spotlight.
 
 **Keys.** ⌘K or Ctrl+K opens it everywhere; `/` opens it only where nothing is being typed (not in an input, a
 text area, a select or editable text). ↑ ↓ choose, ↩ opens, Esc closes, and a click outside the box closes too.
+A phone has no such keys: there the button "Search" under the tiles opens it (`search()`).
 
 **Asking the host.** After typing rests for 180 ms the element asks
 `GET /spotlight?text=&language=&within=`. The answer is `{items: [{kind, title, detail, open, picture}]}`; an answer that
@@ -25,6 +26,9 @@ comes after a newer question is dropped. What is found is decided by the compose
 - **Chats, at most 4,** by their name and by what was said, and only those of the account that asks. `/_agent/<chat>`
   opens one.
 - **Files of the context, at most 4,** by their name and folder.
+- **"Ask the assistant" stands last** and begins a chat with the words as a task. They wait in the browser's
+  `sessionStorage` till the page with the chat takes them, never in the address: a link on a foreign page could else make the
+  agent do something. While other lines are still looked for, ↩ does not choose it by accident.
 - Empty words find nothing, and a root that cannot be read finds nothing rather than failing the page.
 
 **Asked twice at once.** Names and notes are there in an instant; every app has to be asked by a process of its own.

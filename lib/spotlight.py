@@ -26,6 +26,7 @@ MOST_WITHIN = 12   # of all apps together
 MOST_CHATS = MOST_FILES = 4
 LEAST_LETTERS = 2  # within the apps: one letter is in everything
 SECONDS = 4        # an app that needs longer to search is left out: whoever types does not wait for it
+ASK = {"kind": "ask", "title": "", "detail": "", "open": "/_agent"}  # the last line: the words as a task for the workspace's agent, in the page's language
 LANGUAGES = ("de", "en", "tr")  # those the pages speak (kit/language.js); any other is asked in English
 # The workspace's own pages: place in the address, picture, title in every language (as on their tiles).
 OWN = [("_notes/", "knowledge", {"en": "Context", "de": "Kontext", "tr": "Bağlam"}),
@@ -107,7 +108,7 @@ class Finder:
 
     def __call__(self, words: str, language: str, user: str, within: bool) -> list[dict]:
         if not within:
-            return found(self._root, words, language)
+            return [*found(self._root, words, language), *([ASK] if words.strip() else [])]
         words = words.strip()
         if len(words) < LEAST_LETTERS:
             return []

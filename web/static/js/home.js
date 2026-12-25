@@ -13,6 +13,7 @@ import { Drag } from "./drag.js";
 import { folderOpened, folderTile } from "./folders.js";
 import { arrive, fold, gather, glide, places, unfold, vanish } from "./home-motion.js";
 import { appIcon, icon, picture } from "./icons.js";
+import { Accounts } from "./accounts.js";
 import { Api } from "./api.js";
 import { arranged, idOf, isFolder, isWidget, joined, keep, keepSpots, kept, keptSpots, kindOf, moved, renamed, resized, withWidget, withoutWidget } from "./layout.js";
 import { cellsOf, grid, laid, put, roomOn, spotsOf } from "./pages.js";
@@ -21,6 +22,7 @@ import { Page, say } from "./page.js";
 import { homeStyles } from "./styles-home.js";
 import { iconStyles, pageStyles } from "./styles-page.js";
 import { t } from "./texts.js";
+import { search } from "../ui/spotlight.js";
 import "./tile-menu.js";
 import "./widget-menu.js";
 
@@ -50,7 +52,7 @@ export class EfexHome extends Page {
   // data: the root and its apps. open: name -> how many points an app's check reports, the number on its tile. waiting: how much waits in the inbox.
   // layout: how the tiles are arranged, as this browser keeps it. opened: the folder that is open, or "".
   static properties = { ...Page.properties, data: { attribute: false }, open: { attribute: false }, waiting: { type: Number },
-    layout: { state: true }, opened: { state: true }, fit: { state: true }, at: { state: true } };
+    layout: { state: true }, opened: { state: true }, fit: { state: true }, at: { state: true }, admin: { state: true } };
   static styles = [pageStyles, iconStyles, homeStyles];
 
   constructor() {
@@ -141,6 +143,7 @@ export class EfexHome extends Page {
   // opens the menu of widgets. Not on a tile or a widget, and not in what lies over the menu.
   connectedCallback() {
     super.connectedCallback();
+    new Accounts(this.host.server).myself().then((me) => { this.admin = Boolean(me.admin); }, () => {});  // who may take a first app in
     const free = (event) => !event.composedPath().some((element) => element.dataset?.id
       || element.matches?.(".opened, ui-sheet, .menu-back, efex-app-actions, efex-widget-menu, input, textarea"));
     const stop = () => clearTimeout(this.waited);
@@ -455,7 +458,8 @@ export class EfexHome extends Page {
     }
     if (data.initialized && data.apps.length) return nothing;
     return data.initialized
-      ? html`<p class="hint">${t("No app yet. An administrator adds one under Settings, Apps.")}</p>`
+      ? html`<div class="hint">${this.admin ? html`<strong>${t("No app yet")}</strong><span>${t("Take one from the Skill Store, or add your own under Settings, Apps: a ZIP or a Git repository.")}</span>
+          <ui-button kind="filled" @click=${() => this.host.go(STORE.name)}>${t("Open the Skill Store")}</ui-button>` : t("No app yet. An administrator adds one.")}</div>`
       : html`<p class="hint">${t("This folder is no workspace yet.")}<code>${data.root}</code>
           <ui-button kind="filled" @click=${() => this.act("init")}>${t("Create workspace")}</ui-button></p>`;
   }
@@ -484,7 +488,7 @@ export class EfexHome extends Page {
           ${at > 0 ? html`<i class="edge" data-toward="-1" aria-hidden="true">${icon("back")}</i>` : nothing}
           <i class="edge" data-toward="1" aria-hidden="true">${icon("chevron")}</i>
         </div>
-        ${dots}
+        <div class="foot"><button class="search" aria-keyshortcuts="Meta+K Control+K" @click=${search}>${icon("search")}${t("Search")}</button>${dots}</div>
         ${opened ? folderOpened(this, opened, tiles) : nothing}
       </div>${this.empty === nothing && !this.note ? nothing : html`<div class="said">${this.empty}${this.note}</div>`}
       <efex-app-actions .run=${this.run}></efex-app-actions>

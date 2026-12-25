@@ -32,6 +32,7 @@ import { grown, slide, under } from "./slide.js";
 import { dockStyles } from "./styles-dock.js";
 import { iconStyles } from "./styles-page.js";
 import { tokens } from "../ui/all.js";
+import { taken } from "../ui/spotlight.js";
 import { wallPicture, wallStyles } from "./styles-wall.js";
 import { styles } from "./styles.js";
 import "./users.js";
@@ -67,6 +68,8 @@ export class EfexApp extends LitElement {
     this.addEventListener("contextmenu", ownMenu);  // also for what an app shows inside: the event comes up through it
     this.path = this.host.path();
     this.host.onPath(() => { this.path = this.host.path(); });
+    this.onAsk = (event) => { event.preventDefault(); this.tasked(); };
+    window.addEventListener("ui-ask", this.onAsk);
     this.load().catch((error) => { this.problem = error.message; });
     this.unwatch = this.host.server.watch(null, () => this.glance());  // the host says when an app or the inbox has something new
   }
@@ -74,6 +77,7 @@ export class EfexApp extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.unwatch?.();
+    window.removeEventListener("ui-ask", this.onAsk);
   }
 
   async load() {
@@ -131,9 +135,18 @@ export class EfexApp extends LitElement {
   // may be changed in the page.
   taken() {
     const [place, chat] = this.path.split("/");
-    if (place !== AGENT || !chat) return;
+    if (place === AGENT && !chat) return this.tasked();
+    if (place !== AGENT) return;
     this.renderRoot.querySelector("agent-chat").show(decodeURIComponent(chat));
     this.host.go(AGENT, { replace: true });
+  }
+
+  // The words Spotlight has for the agent begin a chat with them.
+  tasked() {
+    const words = taken();
+    if (!words) return;
+    this.host.go(AGENT);
+    this.renderRoot.querySelector("agent-chat").ask(words);
   }
 
   // The address changed. A place opened from its tile grows from there; every other switch slides.
