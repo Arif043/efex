@@ -12,6 +12,10 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
   under `worker <name>`, and `add --look --json` lists `workers`, each command as one text, where it had `worker`.
 - **Breaking: no app can be named `processes`.** The address `/processes` now belongs to the host. A workspace with an
   app of that name gives it another one in `efex.json` (`"name"`).
+- **Fixed: the chat shows on a phone in your own network.** Opened by the computer's address (`http://192.168.…:8400`), the
+  page of the workspace's agent stayed empty, and so did the chat in every app: a browser offers what the chat used for the id
+  of a conversation only over HTTPS or on the computer itself. The chat now makes the id without it. Copying a link in
+  Spotlight and the sign-in command of the setup had the same cause and work there too.
 - **An app can keep several background services running.** An `app.json` names them under `workers`, each by a
   name: `{"listen": ["listen"], "sync": ["sync", "--every=60"]}`. Each is a process of its own, noted in the record
   under its name (`worker sync`), and a line of its own in the Activity Monitor, stopped and started apart from the

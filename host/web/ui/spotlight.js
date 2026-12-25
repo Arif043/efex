@@ -7,6 +7,7 @@
 // install() puts it into the page once; kit/session.js does that for every page that is signed in, so no app
 // needs to do anything for it.
 import { LitElement, css, html, nothing } from "../kit/vendor/lit.js";
+import { copied } from "./copying.js";
 import { linked, linkStyles, marked } from "./links.js";
 import { language, t } from "./texts.js";
 import { control, followed, tokens } from "./tokens.js";
@@ -133,7 +134,7 @@ export class UiSpotlight extends LitElement {
   }
 
   async copy(title) {
-    await navigator.clipboard.writeText(linked(title)).then(() => { this.said = t("Link copied"); }, () => { this.said = t("Could not copy"); });
+    this.said = await copied(linked(title)) ? t("Link copied") : t("Could not copy");
   }
 
   updated(changed) {

@@ -3,6 +3,7 @@
 // app menu then offers to go on (home.js). It is the element <efex-setup> at _setup, _setup/assistant and _setup/talk.
 // At _setup/business stands what was written about the business, to be read and changed by hand (settings.js).
 import { logo, logoStyles } from "../kit/logos.js";
+import { copied } from "../kit/ui/copying.js";
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { icon } from "./icons.js";
 import { Page, say } from "./page.js";
@@ -142,16 +143,15 @@ export class EfexSetup extends Page {
     return { kind: one.signed_in ? "ready" : "unsure", word: one.signed_in ? t("Ready") : t("Installed"), detail: one.in_turn ? detail : `${detail} ${t("Works only when you choose it yourself.")}` };
   }
 
-  // The browser lets a page copy only on this computer or over HTTPS: elsewhere there is no button for it.
   async copy(text) {
-    if (await navigator.clipboard.writeText(text).then(() => true, () => false)) this.copied = text;
+    if (await copied(text)) this.copied = text;
   }
 
   todo(one, kind) {
     if (kind === "missing") return html`<div class="todo"><ui-button @click=${() => window.open(one.get, "_blank", "noopener")}>${t("How to install")}</ui-button></div>`;
     if (kind === "signed-out") {
       return html`<div class="todo"><small>${t("Type this in a terminal of the computer efex runs on:")}</small><code>${one.sign_in}</code>
-        ${navigator.clipboard ? html`<ui-button @click=${() => this.copy(one.sign_in)}>${this.copied === one.sign_in ? t("Copied") : t("Copy")}</ui-button>` : nothing}</div>`;
+        <ui-button @click=${() => this.copy(one.sign_in)}>${this.copied === one.sign_in ? t("Copied") : t("Copy")}</ui-button></div>`;
     }
     return nothing;
   }

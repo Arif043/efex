@@ -22,6 +22,7 @@ import { watch } from "./changes.js";
 import { composer } from "./compose.js";
 import { choices, header, menu } from "./head.js";
 import { browse, listed, opened, overview, recent, refreshed } from "./history.js";
+import { newId } from "./ids.js";
 import { bubble, closeQuestions } from "./parts.js";
 import { styles } from "./styles.js";
 import { language, t } from "./texts.js";
@@ -30,7 +31,7 @@ import { linkStyles, refresh } from "../ui/links.js";
 import { answer, send } from "./turn.js";
 import { stop } from "./voice.js";
 
-const fresh = (agent = "") => ({ id: crypto.randomUUID(), agent, messages: [] });
+const fresh = (agent = "") => ({ id: newId(), agent, messages: [] });
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const STATE = { state: true };
 const GIVEN = { attribute: false };
