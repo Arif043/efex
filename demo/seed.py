@@ -8,13 +8,16 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOME / "lib"))
 
 from desk import Desk, Inbox, Runs  # noqa: E402
+from host.agents import Used  # noqa: E402
 from record import Record  # noqa: E402
+from usage import Usage  # noqa: E402
 
 TITLE = "Café Lindenblatt"
 
@@ -145,6 +148,12 @@ def seeded(root: Path) -> Path:
     runs = Runs(desk)
     done = runs.start("wochenplan", "", "Schreib den Wochenplan aus Schichten, Bestellungen und Terminen.")
     runs.finish(done, "done", "Der Wochenplan steht: 14 Schichten, Lieferung der Rösterei am Dienstag, Gruppe von 12 am Samstag um 15 Uhr.")
+    usage = Usage(desk)
+    for back, (read, written) in enumerate(((410_000, 6_200), (930_000, 14_100), (620_000, 9_800), (1_240_000, 17_500), (380_000, 5_100), (870_000, 12_300))):
+        for app, agent, part in (("efex", "claude", 1), ("efex", "codex", 0.4)):
+            usage.add(app, "c", f"run-{done}" if back % 2 == 0 else "c", agent, "", "", True,
+                      Used(int(read * part), int(read * part * 0.8), int(written * part), read * part / 2_000_000 if agent == "claude" else None))
+        desk.run("update usage set time = ? where id > ?", (datetime.now() - timedelta(days=back)).isoformat(timespec="seconds"), back * 2)
     inbox = Inbox(desk)
     inbox.add("approval", "bestellung-roesterei", "Bestellung Rösterei: 08:00",
               "12 kg Hausmischung und 3 kg Espresso bei der Rösterei Bergfeld bestellen, Lieferung Dienstag.",

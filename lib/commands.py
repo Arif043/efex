@@ -26,6 +26,7 @@ import renamed
 import shared
 import skills
 import store
+import usage
 import vault_commands
 import voice_commands
 from apps import described, open_points
@@ -271,6 +272,7 @@ VIEWS = {"apps": lambda root, args: {"initialized": True, "root": str(root.folde
          "check": lambda root, args: {"apps": open_points(root), "knowledge": note_commands.open_point(root)["open"].splitlines()},
          "inbox": lambda root, args: inbox_commands.view_inbox(root),
          "log": lambda root, args: record_commands.view(root),
+         "usage": lambda root, args: usage.view(root),
          "vault": lambda root, args: vault_commands.view(root),
          "store": lambda root, args: store.view(root),
          "backups": lambda root, args: {**backup_commands.view(root), "plan": backup_plan.view(root)},

@@ -16,13 +16,13 @@ import push_commands
 import spotlight
 import vault_commands
 from chats import Chats
+from closed import ACCOUNTS, closed
 from desk import Desk, Inbox, StoredCursors
 from receiver import Receiver
 from root import MARKERS, Root, RootError
 from watch import Watch, seen
 
 HOME = Path(__file__).resolve().parent.parent  # the folder of efex: its own pages and contract
-ACCOUNTS = "accounts.sqlite"  # in the root's folder: hashes of passwords and of session keys, nothing readable
 
 
 def _named(root: Root, own: dict) -> dict:
@@ -68,7 +68,7 @@ def serve_root(root: Root, args) -> None:
     _keyed(root)
     serve(lambda: _named(root, apps), listen, title, open_browser=args.open,
           subscriber=lambda host: _received(root, desk, host), cursors=StoredCursors(desk), keeper=Chats(desk), told=told(root),
-          finder=spotlight.Finder(root, desk), secrets=vault_commands.kept(root),
+          finder=spotlight.Finder(root, desk), secrets=vault_commands.kept(root), closed=closed(root),
           first="/_setup" if onboarding.is_open(root) else "/")
 
 

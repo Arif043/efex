@@ -8,10 +8,12 @@ from pathlib import Path
 
 from . import codex_roles
 from .agent import DEFAULT, Agent, Brief, Model, failure, json_line
-from .events import DONE, SESSION, TEXT, TOOL, Event
+from .events import DONE, SESSION, TEXT, TOOL, USED, Event
+from .usage import of_codex
 
 CATALOG_SECONDS = 10
 
+PROFILE = "host"  # what the permission profile of a start is called
 QUICK = "-luna"  # how the name of a model of its quick line ends, e.g. gpt-6-luna
 
 class Codex(Agent):
@@ -24,7 +26,7 @@ class Codex(Agent):
         """Its sandbox says what it may do: it writes below the folder it starts in and where the brief allows,
         and hands work to the helpers whose role lies beside their definition."""
         return cls(network=brief.network, subagents=codex_roles.roles(brief.helpers_in, brief.helpers),
-                   root_markers=brief.markers, writable=brief.writable)
+                   root_markers=brief.markers, writable=brief.writable, closed=brief.closed)
 
     @classmethod
     def forms(cls, folder: Path, helpers: dict) -> dict:
@@ -36,7 +38,7 @@ class Codex(Agent):
 
     def __init__(self, binary: str = "codex", sandbox: str = "workspace-write",
                  models: tuple[Model, ...] | None = None, network: bool = False, subagents: dict | None = None,
-                 root_markers: tuple[str, ...] = (), writable: tuple[str, ...] = ()) -> None:
+                 root_markers: tuple[str, ...] = (), writable: tuple[str, ...] = (), closed=tuple) -> None:
         """sandbox: read-only, workspace-write (writes only below the working directory) or
         danger-full-access. models: a fixed list instead of the catalog Codex reports itself.
         network: its commands may reach the network although they write only below the working directory.
@@ -45,15 +47,28 @@ class Codex(Agent):
         root_markers: names of files that mark the folder its instructions begin in: it reads every AGENTS.md
         from there down to the working directory. Without one, that folder is the next one above with a .git,
         else the working directory alone.
-        writable: folders it may write to besides the working directory."""
+        writable: folders it may write to besides the working directory.
+        closed: gives the folders and files none of its commands may read."""
         super().__init__(binary)
         self._sandbox, self._models, self._network, self._subagents = sandbox, models, network, subagents or {}
-        self._markers, self._writable = tuple(root_markers), tuple(str(folder) for folder in writable)
+        self._markers, self._writable, self._closed = tuple(root_markers), tuple(str(folder) for folder in writable), closed
 
     def _reach(self) -> list[str]:
         """Where its instructions begin and where else it may write, as settings of this one start."""
         settings = ["-c", f"project_root_markers={json.dumps(list(self._markers))}"] if self._markers else []
         return settings + (["-c", f"sandbox_workspace_write.writable_roots={json.dumps(list(self._writable))}"] if self._writable else [])
+
+    def _shut(self) -> list[str]:
+        """What it may not read, as a permission profile of this one start. The profile takes the place of the sandbox
+        settings, so it says again where it may write and that it reaches the network. A Codex that knows no profiles
+        yet keeps to the sandbox settings, which close nothing to reading."""
+        closed = [str(path) for path in self._closed()]
+        if not closed:
+            return []
+        files = {**{path: "write" for path in self._writable}, **{path: "deny" for path in closed}}
+        table = ", ".join(f"{json.dumps(path)} = {json.dumps(mode)}" for path, mode in files.items())
+        profile = {"extends": '":workspace"', "filesystem": f"{{{table}}}", "network.enabled": json.dumps(self._network)}
+        return ["-c", f'default_permissions="{PROFILE}"', *(part for key, value in profile.items() for part in ("-c", f"permissions.{PROFILE}.{key}={value}"))]
 
     def _roles(self) -> list[str]:
         """The subagents as settings of this one start: nothing is written into the user's own configuration."""
@@ -98,7 +113,7 @@ class Codex(Agent):
         head = [self._binary, "exec", "resume"] if session else [self._binary, "exec"]
         flags = ["--json", "--skip-git-repo-check", "-c", f'sandbox_mode="{self._sandbox}"']
         flags += ["-c", "sandbox_workspace_write.network_access=true"] if self._network else []
-        flags += self._roles() + self._reach()
+        flags += self._roles() + self._reach() + (self._shut() if self._sandbox == "workspace-write" else [])
         if self.checked(model):
             flags += ["-m", model]
         return [*head, *flags, session, "-"] if session else [*head, *flags, "-"]
@@ -114,7 +129,8 @@ class Codex(Agent):
         if kind in ("item.started", "item.completed"):
             return self._item(kind, data.get("item") or {})
         if kind == "turn.completed":
-            return [Event(DONE)]
+            used = of_codex(data)
+            return [*([Event(USED, used=used)] if used else []), Event(DONE)]
         if kind in ("error", "turn.failed"):
             return [failure(str((data.get("error") or {}).get("message") or data.get("message", "")))]
         return []

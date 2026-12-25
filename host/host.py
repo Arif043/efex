@@ -38,12 +38,14 @@ class Host:
     orders: object = None  # orders.Orders: the runs apps order for their own agents
     hooks: object = None  # hooks.Hooks: answers the webhooks of the apps
     relay: object = None  # relay.Relay: shows what an agent does where the one it works for is watched
+    spending: object = None  # spending.Spending: tells the subscriber what every answer took
     keeper: object = None  # keeping.Keeper: keeps the chats of the apps it names
     answers: object = None  # answers.Answers: the answers of kept chats, which go on without a reader
     public: str = ""  # the address others reach this host by, for what an app tells a service outside
     told: dict = field(default_factory=dict)  # further values the composer hands every app when it comes in, e.g. efex's {notes}
     finder: object = None  # (words, language, user, within) -> [{kind, title, detail, open}]: what Spotlight finds on every page, given by the composer. within: what the apps hold, which takes longer
     secrets: object = None  # (app, name) -> value of a secret an app's contract names, kept by the composer (cli.py)
+    closed: object = None  # (app) -> the folders and files the agents of that app may not read, given by the composer
 
     def settled(self) -> None:
         """The apps are again the ones the host's starter names. Asked after whatever may have changed them."""

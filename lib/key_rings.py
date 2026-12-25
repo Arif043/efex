@@ -56,7 +56,7 @@ class KeyFile:
     name = "file"
 
     def __init__(self, folder: Path) -> None:
-        self._folder = folder
+        self._folder = self.folder = folder
 
     def _path(self, vault: str) -> Path:
         return self._folder / f"{vault}.key"

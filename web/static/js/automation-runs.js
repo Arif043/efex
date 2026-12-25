@@ -5,6 +5,7 @@
 // the chat) to whoever holds it.
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { markdown } from "../kit/markdown.js";
+import { tokens } from "./amounts.js";
 import { cause } from "./automation-detail.js";
 import { OPEN, seconds } from "./automation-figures.js";
 import { dated, lasted, when } from "./moments.js";
@@ -47,7 +48,7 @@ export class EfexRuns extends Page {
   // What became of a run: when it was, how long it took, what the agent answered.
   inside(run) {
     const took = seconds(run);
-    const facts = [dated(run.started), took ? `${t("Took")} ${lasted(took)}` : "", this.named ? "" : cause(run, this.desk)].filter(Boolean).join(" · ");
+    const facts = [dated(run.started), took ? `${t("Took")} ${lasted(took)}` : "", run.tokens ? t("{n} tokens").replace("{n}", tokens(run.tokens)) : "", this.named ? "" : cause(run, this.desk)].filter(Boolean).join(" · ");
     const said = run.answer ? html`<ui-more lines="8" more=${t("Show more")} less=${t("Show less")}><div class="ran">${markdown(run.answer)}</div></ui-more>`
       : html`<p class="ran">${t(run.state === "running" ? "The agent is still at work." : "No answer.")}</p>`;
     return html`<div class="run"><small>${facts}</small>${said}
@@ -56,9 +57,10 @@ export class EfexRuns extends Page {
 
   ran(run) {
     const { desk } = this;
-    const title = desk.automations.find((entry) => entry.name === run.automation)?.title || run.automation;
+    const [app, agent] = run.automation.split(":");  // an app's own run is named "<app>:<agent>"
+    const title = agent ? desk.apps[app] || app : desk.automations.find((entry) => entry.name === run.automation)?.title || run.automation;
     const took = seconds(run);
-    const detail = this.named ? `${cause(run, desk)} · ${when(run.started)}` : cause(run, desk);
+    const detail = agent ? `${t("Own agent of the app")} · ${when(run.started)}` : this.named ? `${cause(run, desk)} · ${when(run.started)}` : cause(run, desk);
     const tag = run.state in TAGS ? html`<ui-tag kind=${TAGS[run.state] || nothing}>${run.state === "running" ? html`<ui-activity></ui-activity>` : nothing}${t(run.state)}</ui-tag>` : nothing;
     return html`<ui-fold detail=${detail} meta=${took ? lasted(took) : nothing} .open=${run.id === this.open} @toggle=${(event) => { this.open = event.currentTarget.open ? run.id : 0; }}>
       <span slot="what" class="name"><span>${this.named ? title : when(run.started)}</span>${tag}</span>${run.id === this.open ? this.inside(run) : nothing}</ui-fold>`;

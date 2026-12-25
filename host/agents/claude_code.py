@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 from .agent import DEFAULT, Agent, Brief, Model, failure, json_line
-from .events import ASK, DONE, LIMIT, SESSION, TEXT, TOOL, Event
+from .events import ASK, DONE, LIMIT, SESSION, TEXT, TOOL, USED, Event
+from .usage import of_claude
 
 # Aliases follow the newest model of each line, so the list does not age with every release.
 MODELS = (Model(DEFAULT, "Default"), Model("fable", "Fable"), Model("opus", "Opus"),
@@ -28,7 +29,7 @@ class ClaudeCode(Agent):
         the helpers. Everything else it asks for."""
         runs = (f"Bash({brief.call} *)",) if brief.call else ()
         allowed = dict.fromkeys((*runs, "Read", "Glob", "Grep", *brief.tools, *(f"Agent({name})" for name in brief.helpers)))  # each once
-        return cls(tuple(allowed), subagents=brief.helpers)
+        return cls(tuple(allowed), subagents=brief.helpers, closed=brief.closed)
 
     @classmethod
     def lend(cls, folder: Path, helpers: dict, home: Path) -> list:
@@ -45,12 +46,14 @@ class ClaudeCode(Agent):
         return put
 
     def __init__(self, allowed_tools: tuple[str, ...] = (), binary: str = "claude",
-                 models: tuple[Model, ...] = MODELS, subagents: dict | None = None) -> None:
+                 models: tuple[Model, ...] = MODELS, subagents: dict | None = None, closed=tuple) -> None:
         """allowed_tools: what runs without a question, e.g. "Read" or "Bash(python3 tool.py *)".
         Everything else is asked on stdout and answered on stdin.
-        subagents: who this agent may hand work to, name -> {"description", "prompt", "tools": [...], …}."""
+        subagents: who this agent may hand work to, name -> {"description", "prompt", "tools": [...], …}.
+        closed: gives the folders and files it may not read, whatever else is allowed. Its file tools keep to that;
+        a command that would read them is asked for like any other."""
         super().__init__(binary)
-        self._allowed, self._models, self._subagents = tuple(allowed_tools), models, subagents or {}
+        self._allowed, self._models, self._subagents, self._closed = tuple(allowed_tools), models, subagents or {}, closed
 
     def signed_in(self) -> bool | None:
         done = self.asked("auth", "status")
@@ -76,7 +79,9 @@ class ClaudeCode(Agent):
             argv += ["--resume", session]
         if self._subagents:
             argv += ["--agents", json.dumps(self._subagents)]
-        return [*argv, "--allowedTools", *self._allowed] if self._allowed else argv
+        argv += ["--allowedTools", *self._allowed] if self._allowed else []
+        shut = [rule for path in self._closed() for rule in (f"Read(/{path})", f"Read(/{path}/**)")]  # one more slash: from the root of the disk
+        return [*argv, "--disallowedTools", *shut] if shut else argv
 
     def encode(self, message: str) -> str:
         return json.dumps({"type": "user", "message": {"role": "user", "content": message}}) + "\n"
@@ -95,7 +100,8 @@ class ClaudeCode(Agent):
         if kind == "rate_limit_event" and (data.get("rate_limit_info") or {}).get("status") == "rejected":
             return [Event(LIMIT, "Claude Code has reached its usage limit")]
         if kind == "result":
-            return [*self._failed(data), Event(DONE)]
+            used = of_claude(data)
+            return [*([Event(USED, used=used)] if used else []), *self._failed(data), Event(DONE)]
         return []
 
     @staticmethod

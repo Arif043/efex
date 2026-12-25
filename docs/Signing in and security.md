@@ -10,6 +10,10 @@ Part of: [[efex]]
 - [[The first account is an administrator and the last one stays]] — who keeps the accounts
 - [[A session lives in a cookie no script can read]] — what a sign-in leaves in the browser and what a call must carry
 
+## What agents may do
+
+- [[An agent is kept from what a stranger's text could talk it into]] — closed folders, and commands that need a person
+
 ## Where a host runs
 
 - [[Where a host stands decides what must be in front of it]] — this computer, a server, a VPN or a tunnel

@@ -6,6 +6,16 @@ const COUNTED = ["done", ...OPEN];  // a run that began and ended; one that was 
 // The runs automations started. What an app had its own agent do is named "<app>:<agent>" and stands with the app.
 export const ownRuns = (runs) => runs.filter((run) => !run.automation.includes(":"));
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// What ran in the last 24 hours, also what the apps had their own agents do: done and open are those that ended so,
+// runs all of them that began, the newest first.
+export function lately(runs, now = new Date()) {
+  const fresh = runs.filter((run) => run.state !== "skipped" && now - new Date(run.started) < DAY_MS);
+  return { runs: fresh, done: fresh.filter((run) => run.state === "done").length, open: fresh.filter((run) => OPEN.includes(run.state)).length,
+    tokens: fresh.reduce((all, run) => all + (run.tokens || 0), 0) };
+}
+
 // How these runs stand. last: the newest that ended, done of all: how many of the ended ones did their task, open:
 // those that did not, running: one that is at work now. kind: "none" (none ended yet), "good" (the last one did its
 // task), else how the last one ended: "held", "failed" or "stopped".

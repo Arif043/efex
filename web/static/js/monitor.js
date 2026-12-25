@@ -4,7 +4,8 @@
 // and of the memory, and can be ended; a worker is started again. At the top stands what all of it takes together.
 // The processes lie with the host, not with the workspace: the page asks the host itself (processes.js), every few
 // seconds while it is in sight, since what a process takes changes without anything telling of it. Only an
-// administrator sees and does this. It is the element <efex-monitor>.
+// administrator sees and does this. A second view shows what the agents used up (usage.js). It is the element
+// <efex-monitor>.
 import { css, html, nothing } from "../kit/vendor/lit.js";
 import { amount } from "./backup-charts.js";
 import { appIcon, picture } from "./icons.js";
@@ -14,6 +15,7 @@ import { Page } from "./page.js";
 import { Processes } from "./processes.js";
 import { iconStyles, pageStyles } from "./styles-page.js";
 import { locale, t } from "./texts.js";
+import "./usage.js";
 import { sure } from "../ui/ask.js";
 
 const EVERY_MS = 3000;  // how often the page looks while it is in sight
@@ -32,6 +34,7 @@ const ACTS = { restart: ["Restart", ""], stop: ["Stop", "bad"], start: ["Start a
 
 const own = css`
   :host { max-width: 1080px; }
+  :host > ui-segmented { justify-self: start; }
   ui-card.sum { --ui-pad: 22px; }
   .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 18px 28px; }
   .figure { display: grid; gap: 4px; align-content: start; min-width: 0; }
@@ -61,17 +64,17 @@ const own = css`
   .waits { margin: 0; padding: 0 16px; color: var(--muted); font-size: 0.82rem; }`;
 
 export class EfexMonitor extends Page {
-  // active: the page is shown. apps: the apps of the workspace, for their names and pictures. workspace: what the
+  // active: the page is shown. view: "processes" or "usage". apps: the apps of the workspace, for their names and pictures. workspace: what the
   // workspace is called. held: what the host said runs. lost: why it could not be asked. notice: what was done last.
   // busy: something is being stopped or started. slim: the window is narrow, so the table shows the process and its
   // figures only. tight: it has no room for every column, so the app and the process number stand under the name.
-  static properties = { ...Page.properties, active: { type: Boolean }, apps: { attribute: false }, workspace: {}, held: { state: true },
+  static properties = { ...Page.properties, active: { type: Boolean }, apps: { attribute: false }, automations: { attribute: false }, workspace: {}, view: { state: true }, held: { state: true },
     lost: { state: true }, notice: { state: true }, busy: { state: true }, slim: { state: true }, tight: { state: true } };
   static styles = [pageStyles, iconStyles, own];
 
   constructor() {
     super();
-    Object.assign(this, { apps: [], workspace: "", held: null, lost: "", notice: "", busy: false, slim: narrow.matches, tight: middling.matches, timer: 0, asked: 0 });
+    Object.assign(this, { apps: [], automations: [], view: "processes", workspace: "", held: null, lost: "", notice: "", busy: false, slim: narrow.matches, tight: middling.matches, timer: 0, asked: 0 });
     this.sized = () => Object.assign(this, { slim: narrow.matches, tight: middling.matches });
   }
 
@@ -87,8 +90,8 @@ export class EfexMonitor extends Page {
   }
 
   updated(changed) {
-    if (!changed.has("active")) return;
-    if (this.active) this.watch();
+    if (!changed.has("active") && !changed.has("view")) return;
+    if (this.active && this.view === "processes") this.watch();
     else this.rest();
   }
 
@@ -210,13 +213,19 @@ export class EfexMonitor extends Page {
     </div></ui-card>`;
   }
 
+  get head() {
+    return html`<h1>${t("Activity Monitor")}</h1><ui-segmented label=${t("Show")} .options=${[["processes", t("Processes")], ["usage", t("Usage")]]} .value=${this.view}
+      @change=${(event) => { this.view = event.target.value; }}></ui-segmented>`;
+  }
+
   render() {
+    if (this.view === "usage") return html`${this.head}<efex-usage .host=${this.host} .apps=${this.apps} .automations=${this.automations} ?active=${this.active}></efex-usage>`;
     const lost = this.lost ? html`<ui-note kind="bad">${this.lost}</ui-note>` : nothing;
-    if (!this.held) return html`<h1>${t("Activity Monitor")}</h1>${lost}`;
+    if (!this.held) return html`${this.head}${lost}`;
     const now = Date.now() / 1000;
     const rows = rowsOf(this.held);
     const waits = waiting(this.held).map((app) => `${this.appOf({ kind: AGENT, app: { prefix: `apps/${app.name}`, name: app.name, title: app.title } }).title} ${app.waiting}`);
-    return html`<h1>${t("Activity Monitor")}</h1>${lost}${this.note}${this.notice ? html`<ui-note role="status">${t(this.notice)}</ui-note>` : nothing}
+    return html`${this.head}${lost}${this.note}${this.notice ? html`<ui-note role="status">${t(this.notice)}</ui-note>` : nothing}
       ${this.held.measured ? nothing : html`<ui-note>${t("This computer does not say what its processes take. They are listed without figures.")}</ui-note>`}
       ${this.sum(now)}
       <ui-table sortable label=${t("Processes")} .columns=${this.columns} .rows=${rows.map((row) => this.cells(row, now))}></ui-table>

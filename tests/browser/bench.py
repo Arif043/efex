@@ -35,6 +35,7 @@ if "auth" in sys.argv:
 def say(**what): print(json.dumps(what), flush=True)
 def text(words): say(type="stream_event", event={{"type": "content_block_delta", "delta": {{"type": "text_delta", "text": words}}}})
 say(type="system", subtype="init", session_id="s-1")
+answers = 0
 for line in sys.stdin:
     told = json.loads(line)
     if told.get("type") == "control_response":
@@ -46,7 +47,9 @@ for line in sys.stdin:
             say(type="control_request", request_id="r-1", request={{"subtype": "can_use_tool", "tool_name": "Bash", "input": {{"command": "send-offer"}}}})
             continue
         text("Heard: ok.\\nDone: answered")
-    say(type="result", is_error=False, result="", duration_ms=1200, total_cost_usd=0.01,
+    answers += 1  # the numbers by model are those of the session so far
+    say(type="result", is_error=False, result="", duration_ms=1200, total_cost_usd=0.01 * answers,
+        modelUsage={{"claude": {{"inputTokens": 100 * answers, "outputTokens": 20 * answers, "cacheReadInputTokens": 900 * answers, "cacheCreationInputTokens": 0}}}},
         usage={{"input_tokens": 100, "output_tokens": 20, "cache_read_input_tokens": 900, "cache_creation_input_tokens": 0}})
 '''
 

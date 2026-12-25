@@ -24,6 +24,7 @@ from host import mounted
 
 import vault_commands
 from apps import contract
+from closed import closed
 from desk import Desk, Inbox
 from root import MARKERS, Root, RootError
 
@@ -67,7 +68,7 @@ def _here(inbox: Inbox, root: Root, name: str, task: str, agent: str) -> Iterato
     mount = root.mount(name)
     with tempfile.TemporaryDirectory(prefix="efex-ask-") as files:
         app = mounted(root.skill_of(mount), root.workdir_of(mount), Path(files), name=mount.name, markers=MARKERS,
-                      secrets=vault_commands.kept(root))
+                      secrets=vault_commands.kept(root), closed=closed(root))
         try:
             for event in app.chat.stream(agent, task):
                 allowed = event.kind == "ask" and permitted(inbox, name, event.text)

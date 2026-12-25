@@ -25,6 +25,7 @@ from runner import ROOT_APP, Runner
 from schedule import GRACE
 from schedule import ON as SCHEDULE
 from schedule import Clock
+from usage import Usage, limit_of, reached
 
 MAX_RUNS_AN_HOUR = 20
 # What became of an event, kept with it: it started what matched; it came while the agent worked and started
@@ -37,6 +38,7 @@ class Receiver(Subscriber):
         self._root, self._desk, self._host = root, desk, host
         self._inbox, self._runs, self._record, self._clock = Inbox(desk), Runs(desk), Record(desk), Clock(desk)
         self._runner = Runner(host, self._runs, self._record, self._inbox)
+        self._usage = Usage(desk)
         self._backups = Keeper(root, desk, self._told)
         self._runs.abandon()
 
@@ -71,13 +73,20 @@ class Receiver(Subscriber):
     def _triggered(self, automation, event: Event) -> None:
         on, source = f"{event.app}:{event.type}", f"{event.app}:{event.type} #{event.id}"
         task = automation.task({**began(datetime.now()), **event.args})
-        if automation.mode == "auto":
+        if automation.mode == "auto" and not reached(self._root, self._desk):
             return self._start(automation.name, source, task)
         app = self._host.mounts[f"apps/{event.app}"].app
         title = spoken((app.event_types.get(event.type) or {}).get("title", event.type))
         self._inbox.add("approval", automation.name, f"{app.title}: {title}", task,
-                        {"event": source, "on": on, "prompt": task, "name": automation.called})
+                        {"event": source, "on": on, "prompt": task, "name": automation.called, **self._why(automation)})
         self._told()
+
+    def _why(self, automation) -> dict:
+        """Why an automation that runs by itself asks this time: the automations used up what they may take a day."""
+        if automation.mode != "auto":
+            return {}
+        self._record.add("efex", "warning", "automation", f"'{automation.called}' asks before it runs: the automations took the {limit_of(self._root):,} tokens they may take a day.")
+        return {"limit": True}
 
     def _planned(self, automation, moment: datetime, missed: int) -> None:
         """The time of a scheduled automation has come. It goes the way of an approval: one that asks waits for
@@ -87,9 +96,10 @@ class Receiver(Subscriber):
         source, task = f"{SCHEDULE} {moment:%Y-%m-%d %H:%M}{' late' if late else ''}", automation.task(began(moment))
         if missed:
             self._runs.skipped(automation.name, source, task, f"{missed} earlier start(s) were missed while efex was not running. Only the last one is made up for.")
+        full = reached(self._root, self._desk)
         item = self._inbox.add("approval", automation.name, f"{automation.called}: {moment:%H:%M}", task,
-                               {"event": source, "on": SCHEDULE, "prompt": task, "name": automation.called})
-        if automation.mode == "auto":
+                               {"event": source, "on": SCHEDULE, "prompt": task, "name": automation.called, **(self._why(automation) if full else {})})
+        if automation.mode == "auto" and not full:
             self._inbox.answer(item, Inbox.YES)
         self._told()
 
@@ -97,6 +107,10 @@ class Receiver(Subscriber):
         """An app had one of its own agents do something: it is kept with the runs, and the pages are told."""
         self._runs.noted(app, order["agent"], order["id"], order["prompt"], state, answer)
         self._told()
+
+    def used(self, **answer) -> None:
+        """An agent answered: what it took is kept (usage.py)."""
+        self._usage.add(**answer)
 
     def noted(self, app: str, level: str, source: str, text: str) -> None:
         """The host saw something of an app: it goes into the record. The pages are told of what needs a look."""

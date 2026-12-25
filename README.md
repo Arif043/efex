@@ -85,7 +85,7 @@ The documentation is a Zettelkasten in [docs/](docs/): one idea per note, linked
 | `efex.json` | the apps: which skill, working in which folder, and for an app beside another of the same skill what it is called and what it is for. Written only by efex |
 | `AGENTS.md` | for every agent that works in the root, the apps' agents too: the context (a marked block efex writes) and the business (written with the user by the workspace's agent). `CLAUDE.md` is a link to it |
 | `_agent/` | the folder the workspace's agent starts in. Its `AGENTS.md` is read by that agent alone: its role (written by the host from `app.json`), the apps and the rules of working here (two marked blocks efex writes) |
-| `efex.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by efex |
+| `efex.sqlite` | the inbox, the runs of automations, what the agents used up, the agent's calls, the events that arrived, the sealed entries of the vault. Written only by efex |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable |
 | `context/notes/` | the notes of the context: one Markdown file per note, in folders, every change kept as a Git version. Written through efex and by people |
 | `context/files/` | the files of the context as they came: PDFs, pictures, tables, in folders. Kept without versions. Written through efex and by people |

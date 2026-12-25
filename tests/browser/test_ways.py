@@ -126,6 +126,24 @@ class TestWays(BrowserCase):
                 self.shot(page, f"inbox-{name}")
                 page.get_by_role("button", name="Run it").first.click()
                 page.get_by_text("Nothing waits.").first.wait_for()
+                page.get_by_text("Last 24 hours").wait_for()  # and what ran stands under it
+                page.get_by_text("Morning offer").first.click()
+                page.get_by_text("1K tokens").first.wait_for()
+                self.shot(page, f"inbox-day-{name}")
+
+    def test_what_the_agents_used_up_is_shown_and_automations_get_a_limit(self):
+        page = self.page(DESKTOP, path="/_agent")
+        self.talk(page)
+        for name, screen in SCREENS.items():
+            with self.subTest(name):
+                self.bench.efex("usage", "--limit", "0")
+                page = self.page(screen, path="/_monitor")
+                page.get_by_text("Usage", exact=True).click()
+                page.get_by_text("Agent of the workspace", exact=True).filter(visible=True).first.wait_for()
+                page.get_by_role("combobox", name="Tokens a day").select_option("5000000")
+                self.shot(page, f"usage-{name}")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), screen["viewport"]["width"])
+                self.assertIn("at 5,000,000 tokens a day", self.bench.efex("usage"))
 
     def wait_for_approval(self):
         from desk import Desk, Inbox

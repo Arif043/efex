@@ -55,6 +55,10 @@ class Keeper:
         """What was said in a chat of this account. Raises HostError for any other chat."""
         raise HostError("No such chat")
 
+    def open_to(self, chat: str, user: str) -> bool:
+        """Whether this account may do something in the chat: it is its own, everybody's, or there is none yet."""
+        return True
+
     def remove(self, chat: str, user: str) -> bool:
         return False
 

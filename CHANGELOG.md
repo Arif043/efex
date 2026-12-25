@@ -12,6 +12,14 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
   under `worker <name>`, and `add --look --json` lists `workers`, each command as one text, where it had `worker`.
 - **Breaking: no app can be named `processes`.** The address `/processes` now belongs to the host. A workspace with an
   app of that name gives it another one in `efex.json` (`"name"`).
+- **Security: the agent of an app no longer reads the other apps' folders.** Claude Code and Codex could read every file you
+  can, so a mail or web page an agent read might have talked it into opening another app's data. The other apps, efex's own
+  store, the accounts, the backups and the key of the vault are now closed to it. Pi cannot be held back like this.
+- **Security: some commands need your yes when an agent runs them.** Taking in or updating a skill, changing accounts, keys,
+  backups or limits, and starting a dashboard now wait in the inbox. At a terminal nothing changes.
+- **Security: no account can be called `agent`.** The host calls its own agents so, and an administrator of that name would
+  have lent them its rights. Such an account loses its administrator's rights; give them to another one.
+- **Security: another account can no longer stop or answer in your chat,** even if it knows the chat's name.
 - **Fixed: the chat shows on a phone in your own network.** Opened by the computer's address (`http://192.168.…:8400`), the
   page of the workspace's agent stayed empty, and so did the chat in every app: a browser offers what the chat used for the id
   of a conversation only over HTTPS or on the computer itself. The chat now makes the id without it. Copying a link in
@@ -24,6 +32,12 @@ until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to,
   and what went wrong waits in the inbox. It is off until you switch it on.
 - **⌘K finds what your apps hold.** Beside pages, apps and notes, Spotlight now finds customers, cards or posts of every app
   that names a `search` in its `app.json`, your chats by what was said in them, and the files of the context.
+- **See what your agents used up.** Activity Monitor has a second view, "Usage": tokens by day, by automation, by app and by
+  agent, with what Claude Code reckons they would cost. A run says its own tokens. `efex usage` shows the same.
+- **Automations get a limit a day.** Set how many tokens they may use; then those that run by themselves ask in the inbox
+  first. It is off until you set it.
+- **The inbox shows the last day.** Under what waits stands what ran in the last 24 hours, what did not get done and which
+  apps something broke in.
 - **`efex doctor` says what is wrong and how to put it right.** It looks at Python, the agents and their sign-in, the accounts,
   the apps, the vault, the dashboard, the disk and the last backup, and changes nothing.
 - **`efex new-skill "Reading list"` writes a skill that runs.** With page, chat, commands, events, widget, search, backup and

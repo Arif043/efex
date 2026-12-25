@@ -1,7 +1,7 @@
 """What a root keeps while it runs: <root>/efex.sqlite.
 
 The inbox (what waits for the user), the runs of automations, the calls of the agent (calls.py), the events
-that arrived, how far each app was read, the record (record.py), the chats with the workspace's agent (chats.py), the sealed entries of the vault (vault.py), the devices that get pushes (pushes.py) and each person's home screen (home_commands.py). Several processes use it at once: the server, and command lines that ask or answer."""
+that arrived, how far each app was read, the record (record.py), what the agents used up (usage.py), the chats with the workspace's agent (chats.py), the sealed entries of the vault (vault.py), the devices that get pushes (pushes.py) and each person's home screen (home_commands.py). Several processes use it at once: the server, and command lines that ask or answer."""
 from __future__ import annotations
 
 import json
@@ -31,6 +31,13 @@ create table if not exists chats (id text primary key, user text not null, title
     agent text not null default '', session text not null default '', created text not null, changed text not null,
     apps text not null default '[]', state text not null default '', named integer not null default 0);
 create table if not exists chat_turns (id integer primary key autoincrement, chat text not null, role text not null, body text not null);
+create table if not exists usage (id integer primary key autoincrement, time text not null, app text not null, chat text not null,
+    owner text not null, agent text not null, model text not null, read integer not null, cached integer not null,
+    written integer not null, usd real);
+create index if not exists usage_owner on usage (owner);
+create index if not exists usage_time on usage (time);
+create table if not exists usage_sessions (agent text not null, session text not null, read integer not null, cached integer not null,
+    written integer not null, usd real, primary key (agent, session));
 create table if not exists schedules (name text primary key, last text not null);
 create table if not exists vault (name text primary key, sealed text not null, changed text not null);
 create table if not exists vault_ring (id text not null);

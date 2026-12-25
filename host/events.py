@@ -37,6 +37,9 @@ class Subscriber:
     def ran(self, app: str, order: dict, state: str, answer: str) -> None:
         """A run an app ordered for one of its own agents ended (orders.py)."""
 
+    def used(self, **answer) -> None:
+        """An agent of an app answered, and this is what it took (spending.py)."""
+
     def noted(self, app: str, level: str, source: str, text: str) -> None:
         """Something the host saw of an app that nobody would see otherwise (host.py: note)."""
 
@@ -108,6 +111,9 @@ class Pump:
 
     def ran(self, *told) -> None:
         self._subscriber.ran(*told)
+
+    def used(self, **answer) -> None:
+        self._subscriber.used(**answer)
 
     def noted(self, *told) -> None:
         self._subscriber.noted(*told)

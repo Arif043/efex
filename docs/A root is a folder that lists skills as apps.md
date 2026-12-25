@@ -17,7 +17,7 @@ What lies in a root:
 | `context/notes/` | the notes of the context: one Markdown file per note, in folders | through efex and by people |
 | `context/notes/.git` | one version for every change of a note; made the first time a note changes, if Git is on the computer | efex only |
 | `context/files/` | the files of the context as they came, in folders, without versions | through efex and by people |
-| `efex.sqlite` | the inbox, the runs of automations, the agent's calls, the events that arrived, the sealed entries of the vault | efex only |
+| `efex.sqlite` | the inbox, the runs of automations, what the agents used up, the agent's calls, the events that arrived, the sealed entries of the vault | efex only |
 | `accounts.sqlite` | who may sign in to the dashboard: hashes, nothing readable | `users` and the app Users |
 | `_skills/<name>/` | the skills of the apps, one copy each; nothing outside is served | `add` and `update` only |
 | `_backups/<id>/` | the backups: one folder per app that was saved, `_workspace` for what efex itself keeps, and `backup.json` | `backup`, each app through its own command |

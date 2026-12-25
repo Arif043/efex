@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from .accounts import Accounts
+from .access import AGENT
 from .host import Host
 from .processes import Processes
 
@@ -31,7 +32,7 @@ class Running:
         name = self.host.who(headers, request.method)
         if name is None:
             raise HTTPException(401, "Sign in first.")
-        if not self.accounts.is_admin(name):
+        if name == AGENT or not self.accounts.is_admin(name):
             raise HTTPException(403, "Only an administrator sees what runs.")
         return name
 

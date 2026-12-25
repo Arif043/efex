@@ -7,6 +7,7 @@ from datetime import datetime
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
+from unittest import mock
 
 HOME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOME / "scripts"))
@@ -138,9 +139,8 @@ class TestInbox(DeskBase):
         self.assertEqual(self.inbox.get(number)["state"], "expired")
 
     def test_a_delegated_question_waits_in_the_inbox(self):
-        import delegate
-        delegate.PERMISSION_SECONDS = 0.05
-        self.assertFalse(permitted(self.inbox, "crm", "rm x"))
+        with mock.patch("delegate.PERMISSION_SECONDS", 0.05):
+            self.assertFalse(permitted(self.inbox, "crm", "rm x"))
         self.assertEqual(self.inbox.get(1)["kind"], "permission")
 
     def test_cursors_survive_a_new_start(self):

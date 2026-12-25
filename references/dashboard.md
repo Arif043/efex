@@ -2,6 +2,8 @@
 
 For the agent of the workspace. Read when `AGENTS.md` of the folder you start in sends you here; that file holds the
 rules that always apply and the exact command line. Every command explains itself: `<command> --help`.
+Commands that let code or people in, touch the vault, or take something away for good wait about 90 seconds in the
+inbox for the user's yes. Say so before you run one, and do not try another way when the answer is no.
 
 ## What the user asks
 

@@ -69,7 +69,7 @@ def _home(app: App, workdir: Path, told: dict) -> Path:
     return home
 
 
-def helper_chat(app: App, workdir: Path, pool: Pool, name: str, markers: tuple = ()) -> AgentChat:
+def helper_chat(app: App, workdir: Path, pool: Pool, name: str, markers: tuple = (), closed=tuple) -> AgentChat:
     """One subagent of the app as an agent of its own, for work the app orders for it directly (orders.py). It may
     read and use what the contract and its own head name, and never calls the app's command line: what it reports
     is put where it belongs by the app."""
@@ -78,11 +78,12 @@ def helper_chat(app: App, workdir: Path, pool: Pool, name: str, markers: tuple =
         raise HostError(f"The app {app.name} has no subagent '{name}'")
     tools = dict.fromkeys((*app.tools, *(tool for tool in definition.get("tools", []) if tool != "Bash")))
     told = definition["prompt"].rstrip() + "\n\n"  # its role, as the skill defines it, stands before the task
-    brief = Brief(tools=tuple(tools), network=True, markers=tuple(markers))
+    brief = Brief(tools=tuple(tools), network=True, markers=tuple(markers), closed=closed)
     return AgentChat([kind.briefed(brief) for kind in KINDS], pool, workdir, preamble=lambda: told)
 
 
-def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None, markers: tuple = ()) -> AgentChat:
+def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | None = None, markers: tuple = (),
+               closed=tuple) -> AgentChat:
     """The app's agent may call the app's command line and read without a question, and use what the contract
     adds: further tools, and subagents it may hand work to. It writes only inside the working directory. What that
     means for each kind of agent, the kind says itself (agents/). No agent's own stop hook is relied on: the
@@ -91,7 +92,8 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
     the other apps through the host. Every app's commands reach the network, as a Claude agent's always do: an
     app's command line asks its website or searches free pictures (a Codex sandbox would cut it off otherwise).
     markers: names of files that mark the folder the apps are composed in: what stands in the instruction files
-    from there down reaches the agent."""
+    from there down reaches the agent.
+    closed: gives the folders and files the agent may not read, e.g. those of the other apps."""
     call, helpers = cli.quoted(), subagents(app.folder, app.subagents)
     fixed = {**({app.env: str(workdir)} if app.env else {}), **(address or {} if app.delegates else {}), **_patience(app, helpers)}
     env = lambda: {**cli.environment(), **fixed}  # noqa: E731  the secrets as they are when an agent starts
@@ -104,6 +106,6 @@ def agent_chat(app: App, cli: Cli, workdir: Path, pool: Pool, address: dict | No
     gate, told = Gate(app, cli), {"skill": app.folder, "workdir": workdir, "call": call}
     home = _home(app, workdir, told)
     brief = Brief(call, app.tools, helpers, app.folder / app.subagents if app.subagents else None, True,
-                  tuple(markers), () if home == workdir else (workdir,))
+                  tuple(markers), () if home == workdir else (workdir,), closed)
     return AgentChat([kind.briefed(brief) for kind in KINDS], pool, home, tidy=tidy,
                      env=env, gate=gate, before=gate.look)

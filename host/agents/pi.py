@@ -12,7 +12,8 @@ from __future__ import annotations
 import subprocess
 
 from .agent import DEFAULT, Agent, Brief, Model, failure, json_line
-from .events import DONE, SESSION, TEXT, TOOL, Event
+from .events import DONE, SESSION, TEXT, TOOL, USED, Event
+from .usage import of_pi
 
 CATALOG_SECONDS = 10
 SAID = 160  # letters of what a tool was called with, as a chat shows it
@@ -68,7 +69,9 @@ class Pi(Agent):
         if kind == "tool_execution_start":
             return [Event(TOOL, self._called(str(data.get("toolName", "")), data.get("args") or {}))]
         if kind == "turn_end":
-            return self._ended(data.get("message") or {})
+            message = data.get("message") or {}
+            used = of_pi(message)
+            return [*([Event(USED, used=used)] if used else []), *self._ended(message)]
         return [Event(DONE)] if kind == "agent_settled" else []
 
     @staticmethod

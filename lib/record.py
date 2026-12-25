@@ -43,6 +43,11 @@ class Record:
             self._desk.run("insert into log (time, first, app, level, source, text) values (?, ?, ?, ?, ?, ?)", now(), now(), *told)
         self._desk.run("delete from log where id <= (select max(id) from log) - ?", KEEP)
 
+    def faults(self, hours: int = 24) -> list[dict]:
+        """The apps something broke in within the last hours, with how many different faults: {"app", "count"}."""
+        since = (datetime.now() - timedelta(hours=hours)).isoformat(timespec="seconds")
+        return self._desk.rows("select app, count(*) as count from log where level = 'error' and time >= ? group by app order by count desc", since)
+
     def recent(self, limit: int = 300, app: str = "", level: str = "") -> list[dict]:
         """Newest first. app: of this app only. level: this level and what weighs more."""
         heavier = LEVELS[LEVELS.index(level):] if level in LEVELS else LEVELS

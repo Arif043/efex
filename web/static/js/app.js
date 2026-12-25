@@ -89,6 +89,12 @@ export class EfexApp extends LitElement {
   // What waits, what ran and what every app's check reports. Asked when the host says something changed;
   // only what changed is drawn. It is done once the inbox is there: every app's check runs a command of its
   // own and may take seconds, so its numbers follow without holding up whoever waits, e.g. a sheet that closes.
+  // Opens a kept chat of the workspace's agent, e.g. the one a run was kept as.
+  opened(chat) {
+    this.renderRoot.querySelector("agent-chat").show(chat);
+    this.host.go(AGENT);
+  }
+
   async glance() {
     if (!this.data?.initialized) return;
     const asked = this.glanced = (this.glanced || 0) + 1;  // only the latest answer of the checks counts
@@ -195,8 +201,8 @@ export class EfexApp extends LitElement {
           .pictured=${(name) => data?.apps.find((app) => app.name === name)?.picture} @done=${() => (data?.setup ? this.load().catch(() => {}) : this.glance())}
           .welcome=${{ title: t("What should happen?"), text: t("The agent of this workspace knows every app and hands the work to them.") }}
           .placeholder=${t("Message, e.g. a task for one of the apps")}></agent-chat></section>
-      <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<efex-inbox .run=${run} .desk=${desk}></efex-inbox>` : nothing}</section>
-      <section class="page automations" ?hidden=${at !== "automations"}>${desk ? html`<efex-automations .host=${host} .run=${run} .desk=${desk} .apps=${data?.apps || []} @chat=${(event) => { this.renderRoot.querySelector("agent-chat").show(event.detail); host.go(AGENT); }}></efex-automations>` : nothing}</section>
+      <section class="page inbox" ?hidden=${at !== "inbox"}>${desk ? html`<efex-inbox .run=${run} .desk=${desk} @chat=${(event) => this.opened(event.detail)} @record=${() => host.go(RECORD.name)}></efex-inbox>` : nothing}</section>
+      <section class="page automations" ?hidden=${at !== "automations"}>${desk ? html`<efex-automations .host=${host} .run=${run} .desk=${desk} .apps=${data?.apps || []} @chat=${(event) => this.opened(event.detail)}></efex-automations>` : nothing}</section>
       <section class="page settings" ?hidden=${at !== "settings"}>${desk ? html`<efex-settings .host=${host} .run=${run} .data=${data} .desk=${desk} .worn=${this.worn} .look=${this.look}
         .dockMode=${this.dockMode} @installed=${() => this.load().catch(() => {})} @dock=${(event) => { this.dockMode = keptDock(event.detail); }}></efex-settings>` : nothing}</section>
       <section class="page users" ?hidden=${at !== "users"}><efex-users .host=${host} ?active=${at === "users"}></efex-users></section>
@@ -204,7 +210,7 @@ export class EfexApp extends LitElement {
       <section class="page vault" ?hidden=${at !== "vault"}><efex-vault .host=${host} .run=${run} ?active=${at === "vault"}></efex-vault></section>
       <section class="page backups" ?hidden=${at !== "backups"}><efex-backups .host=${host} ?active=${at === "backups"}></efex-backups></section>
       <section class="page record" ?hidden=${at !== "record"}><efex-record .host=${host} .changed=${desk} ?active=${at === "record"}></efex-record></section>
-      <section class="page monitor" ?hidden=${at !== "monitor"}><efex-monitor .host=${host} .apps=${data?.apps || []} .workspace=${data?.title || ""} ?active=${at === "monitor"}></efex-monitor></section>
+      <section class="page monitor" ?hidden=${at !== "monitor"}><efex-monitor .host=${host} .apps=${data?.apps || []} .automations=${desk?.automations || []} .workspace=${data?.title || ""} ?active=${at === "monitor"}></efex-monitor></section>
       <section class="page files" ?hidden=${at !== "files"}>${data ? html`<efex-files .host=${host} .apps=${data.apps} .path=${this.path}></efex-files>` : nothing}</section>
       <section class="page setup" ?hidden=${at !== "setup"}>${data ? html`<efex-setup .host=${host} .run=${run} .data=${data} .path=${at === "setup" ? this.path : SETUP.name} ?active=${at === "setup"}
         @asked=${(event) => { host.go(AGENT, { replace: true }); this.renderRoot.querySelector("agent-chat").ask(event.detail); }}></efex-setup>` : nothing}</section>

@@ -32,9 +32,16 @@ class Request:
     read_json: Callable[[], dict] = field(default=dict)
     admin: bool = False         # an administrator asks
     user: str = ""              # the account that asks
+    _data: dict | None = field(default=None, repr=False)
 
     def json(self) -> dict:
-        """The body as a JSON object. Small by rule: files come as a stream, never as JSON."""
+        """The body as a JSON object, read once however often it is asked for. Small by rule: files come as a
+        stream, never as JSON."""
+        if self._data is None:
+            self._data = self._read()
+        return self._data
+
+    def _read(self) -> dict:
         if self.length > MAX_BODY:
             raise HostError("Request too large")
         data = self.read_json()

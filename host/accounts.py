@@ -19,6 +19,7 @@ from .contract import HostError
 
 SESSION_SECONDS = 30 * 24 * 3600
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{1,31}")
+TAKEN = ("agent",)  # access.py: AGENT. An account of that name would lend its rights to every agent
 TABLES = """create table if not exists accounts (name text primary key, password text not null, created real not null,
     admin integer not null default 0);
 create table if not exists sessions (key text primary key, name text not null, expires real not null);"""
@@ -76,6 +77,8 @@ class Accounts:
         """A new account, or a new password for an existing one. Whoever was signed in with it is signed out.
         The first account is an administrator; an existing one keeps what it is."""
         name, kept = account_name(name), passwords.stored(password)
+        if name in TAKEN and name not in self.names():
+            raise HostError(f"'{name}' is what the host calls its own agents. Choose another name")
         first = not self.names()
         self._run(lambda db: db.execute(
             "insert into accounts (name, password, created, admin) values (?, ?, ?, ?) "

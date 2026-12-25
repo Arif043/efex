@@ -7,8 +7,10 @@ import call_commands
 from apps import described, event_types
 from automations import from_stored
 from desk import Desk, Inbox, Runs
+from record import Record
 from root import Root, RootError
 from runner import chat_of
+from usage import Usage
 
 
 def inbox(root: Root, args) -> None:
@@ -39,9 +41,11 @@ def view_inbox(root: Root) -> dict:
     desk = Desk(root.folder)
     kept = {row["id"] for row in desk.rows("select id from chats where id like 'run-%'")}  # the runs that can be opened as a chat
     runs = [{**run, "chat": chat_of(run["id"]) if chat_of(run["id"]) in kept else ""} for run in Runs(desk).recent(80)]
+    took = Usage(desk).of_runs([run["id"] for run in runs])
+    runs = [{**run, **took.get(run["id"], {})} for run in runs]
     return {"items": Inbox(desk).open(), "automations": [from_stored(entry).stored() for entry in root.automations()], "runs": runs,
             "types": event_types(root), "apps": {app["name"]: app["title"] for app in described(root)},
-            "events": desk.rows("select app, id, type, time, args, quiet from events order by rowid desc limit 60"), **call_commands.view(root)}
+            "faults": Record(desk).faults(), "events": desk.rows("select app, id, type, time, args, quiet from events order by rowid desc limit 60"), **call_commands.view(root)}
 
 
 def print_view(root: Root) -> None:

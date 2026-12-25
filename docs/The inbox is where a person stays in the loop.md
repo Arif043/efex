@@ -16,6 +16,15 @@ one place where what needs a person waits. It is kept in `efex.sqlite` of the ro
   automation's history.
 - **What a call said** when it was declined, missed or fell in the quiet hours.
 
+- **An automation that runs by itself**, once the automations reached their limit of a day
+  ([[What the agents used up is counted, and automations get a limit a day]]).
+
+## The last day
+
+Under what waits, the page shows the last 24 hours: every run that began, also those of the apps' own agents, how many
+did their task and what they used, then the apps something broke in, with the way to the record. So one look in the
+morning says what happened in the night. If nothing ran and nothing broke, nothing stands there.
+
 ## Answering
 
     efex.py inbox
@@ -30,4 +39,4 @@ one place where what needs a person waits. It is kept in `efex.sqlite` of the ro
 - [[ask hands a task to the agent of one app]] — where questions of an app's agent come from
 - [[A call rings the dashboard like a phone]] — for what cannot wait for the inbox
 
-Source: references/automations.md, last paragraph; references/calls.md; README.md, "In the root" and "Commands"; `efex.py inbox --help`, `efex.py answer --help`; lib/delegate.py (`PERMISSION_SECONDS`)
+Source: references/automations.md, last paragraph; references/calls.md; README.md, "In the root" and "Commands"; `efex.py inbox --help`, `efex.py answer --help`; lib/delegate.py (`PERMISSION_SECONDS`); web/static/js/inbox.js, automation-figures.js (`lately`); lib/record.py (`faults`)

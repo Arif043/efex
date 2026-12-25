@@ -27,8 +27,10 @@ import home_commands  # noqa: E402
 import inbox_commands  # noqa: E402
 import note_options  # noqa: E402
 import onboarding  # noqa: E402
+import person  # noqa: E402
 import push_commands  # noqa: E402
 import record_commands  # noqa: E402
+import usage  # noqa: E402
 import releases  # noqa: E402
 import service  # noqa: E402
 import skill_making  # noqa: E402
@@ -77,6 +79,7 @@ GUIDE = {
     **backup_commands.GUIDE,
     **backup_plan.GUIDE,
     **record_commands.GUIDE,
+    **usage.GUIDE,
     **releases.GUIDE,
     **doctor.GUIDE,
     **skill_making.GUIDE,
@@ -185,7 +188,7 @@ def _users_options(p: argparse.ArgumentParser) -> None:
     add_user_options(p)
 
 
-OPTIONS = {"start": _start_options, "init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **onboarding.OPTIONS, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **home_commands.OPTIONS, **vault_commands.OPTIONS, **store_commands.OPTIONS, **backup_commands.OPTIONS, **backup_plan.OPTIONS, **record_commands.OPTIONS, **doctor.OPTIONS, **skill_making.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
+OPTIONS = {"start": _start_options, "init": _init_options, "add": _add_options, "update": _update_options, "clone": _clone_options, "describe": _describe_options, "rename": _rename_options, "remove": _remove_options, "ask": _ask_options, "view": _view_options, "check": _check_options, "answer": _answer_options, "runs": _runs_options, "web": _web_options, "service": _service_options, "users": _users_options, **onboarding.OPTIONS, **automation_commands.OPTIONS, **call_commands.OPTIONS, **voice_commands.OPTIONS, **push_commands.OPTIONS, **home_commands.OPTIONS, **vault_commands.OPTIONS, **store_commands.OPTIONS, **backup_commands.OPTIONS, **backup_plan.OPTIONS, **record_commands.OPTIONS, **usage.OPTIONS, **doctor.OPTIONS, **skill_making.OPTIONS, **note_options.OPTIONS, **file_commands.OPTIONS}
 
 
 def _options(name: str, p: argparse.ArgumentParser) -> None:
@@ -225,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         folder = where.folder_of(args.root, args.command)
         commands.upgraded(Root(folder))
+        person.asked(Root(folder), args, sys.argv[1:] if argv is None else argv)
         args.fn(Root(folder), args)
     except (EOFError, KeyboardInterrupt):  # at a question; a host that serves ends by itself
         print("\nNothing was done.", file=sys.stderr)

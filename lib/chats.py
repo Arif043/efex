@@ -68,6 +68,13 @@ class Chats(Keeper):
             raise HostError("This chat belongs to another account.")
         return found
 
+    def open_to(self, chat: str, user: str) -> bool:
+        try:
+            self._owned(chat, user)
+        except HostError:
+            return False
+        return True
+
     def begin(self, chat: str, user: str, asked: str, message: str, files: list) -> None:
         if not self._owned(chat, user):
             self._desk.run("insert into chats (id, user, title, asked, created, changed) values (?, ?, ?, ?, ?, ?)", chat, user, _cut(message) or "Chat", asked, now(), now())

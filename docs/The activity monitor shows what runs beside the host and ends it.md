@@ -35,7 +35,7 @@ Each of them is noted in the record with the name of who did it. The host itself
 
 `GET /processes` lists, `POST /processes/stop` and `POST /processes/start` act, with `{app, kind, name, chat, helper}` naming the line: a worker by the name its app gives it, an agent by its chat and the helper it is. They stand above every app, like the accounts, so no app can be named `processes`. Only an administrator is answered; an agent's token never is.
 
-In efex this is the tile "Activity Monitor" ("Systemanzeige"), for administrators: four figures above (processor, memory, processes, how long the host runs), then a table that sorts by any column and looks again every three seconds while it is open.
+In efex this is the tile "Activity Monitor" ("Systemanzeige"), for administrators: four figures above (processor, memory, processes, how long the host runs), then a table that sorts by any column and looks again every three seconds while it is open. A second view, "Usage", shows the tokens the agents used ([[What the agents used up is counted, and automations get a limit a day]]).
 
 ## See also
 

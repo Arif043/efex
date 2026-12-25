@@ -91,7 +91,8 @@ class Orders:
         if not agent:
             return mount.chat
         if (prefix, agent) not in self._helpers:
-            self._helpers[(prefix, agent)] = mount.helper(agent)
+            self._helpers[(prefix, agent)] = helper = mount.helper(agent)
+            helper.used = getattr(mount.chat, "used", None) or (lambda chat, **answer: None)  # counts for its app
         return self._helpers[(prefix, agent)]
 
     def _worked(self, prefix: str, mount, order: dict) -> tuple[str, str]:

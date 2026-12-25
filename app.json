@@ -137,6 +137,23 @@
       ]
     },
     {
+      "get": "usage",
+      "admin": true,
+      "run": [
+        "view",
+        "usage"
+      ]
+    },
+    {
+      "post": "usage/limit",
+      "admin": true,
+      "run": [
+        "usage",
+        "--limit={limit}",
+        "--json"
+      ]
+    },
+    {
       "post": "backups/plan",
       "admin": true,
       "run": [

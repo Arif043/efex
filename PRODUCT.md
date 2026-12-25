@@ -58,6 +58,8 @@ control comes from the host's design system (`host/web/ui/`).
   are written.
 - Automations: started by events of apps, by the clock or by hand; a prompt; a mode (confirm or auto); optional
   days and times. A call rings the dashboard like a phone, also on a closed phone through Web Push.
+- What the agents use is counted by app and automation; above a limit a day, automations that run by themselves ask
+  first. The inbox shows the last 24 hours under what waits.
 - HTML, CSS and ES modules with Lit (one file in the kit), no build and no npm. The command line uses Python's
   standard library only; the host serves with FastAPI and uvicorn.
 - Responsive, mobile first.

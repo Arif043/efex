@@ -18,6 +18,7 @@ import subprocess
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 from .events import ERROR, LIMIT, AgentError, Event
 
@@ -48,6 +49,7 @@ class Brief:
     network: bool = False   # its commands may reach the network
     markers: tuple = ()     # names of files that mark the folder its instructions begin in
     writable: tuple = ()    # folders it may write to besides the one it starts in
+    closed: Callable[[], tuple] = tuple  # folders and files it may not even read, asked at every start: they change while a host runs
 
 
 class Agent(ABC):

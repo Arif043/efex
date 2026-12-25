@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import files, shelf, widgets
+from .access import AGENT
 from .contract import HostError
 from .core import NOT_FOUND, Events, Json, Request
 from .keeping import named, recorded
@@ -40,6 +41,15 @@ def _keeper(host, mount):
     return keeper if keeper and keeper.keeps(mount.name) else None
 
 
+def _owned(host, mount, request: Request, chat: str) -> str:
+    """The name of a chat this account may stop, answer for or take files from: a kept one only if it is its own, or
+    one of the workspace that is open to everybody. One that is not kept belongs to whoever knows its name."""
+    keeper = _keeper(host, mount)
+    if keeper and chat and request.user != AGENT and not keeper.open_to(chat, request.user):
+        raise HostError("This chat belongs to another account.")
+    return chat
+
+
 def _shown(host, mount, events, chat: str, to: str):
     """The events of an answer, with what belongs to it: an agent that works for another chat is shown there,
     and a chat whose agent hands work on shows what those agents do."""
@@ -61,6 +71,8 @@ def _chat(host, mount, request: Request) -> Events:
     if keeper:  # refused before the agent hears anything, if the chat is somebody else's
         keeper.begin(chat, request.user, agent, message, named)
     told = mount.attachments.mention(chat, named) + message if message.strip() else message
+    if getattr(host, "spending", None):  # an agent that works for another chat counts for that one
+        host.spending.handed(mount.name, chat, str(body.get("for", "")))
     events = _shown(host, mount, mount.chat.stream(agent, told, chat, model), chat, str(body.get("for", "")))
     # the agent may have changed something: look for events once its answer is out
     if not keeper:
@@ -139,21 +151,31 @@ def _answer(host, mount, request: Request) -> Json:
     body = request.json()
     said = body.get("answers") if isinstance(body.get("answers"), dict) else {}
     answers = {str(question): str(answer) for question, answer in said.items()}  # to questions the agent put
-    return Json({"answered": mount.chat.answer(str(body.get("chat", "")), str(body.get("id", "")), body.get("allow") is True, answers)})
+    return Json({"answered": mount.chat.answer(_owned(host, mount, request, str(body.get("chat", ""))), str(body.get("id", "")), body.get("allow") is True, answers)})
 
 
 def _end(host, mount, request: Request) -> Json:
-    chat = str(request.json().get("chat", ""))
+    chat = _owned(host, mount, request, str(request.json().get("chat", "")))
     mount.attachments.clear(chat)
     return Json({"ended": mount.chat.end(chat)})
 
 
 def _stop(host, mount, request: Request) -> Json:
-    return Json({"stopped": mount.chat.stop(str(request.json().get("chat", "")))})
+    return Json({"stopped": mount.chat.stop(_owned(host, mount, request, str(request.json().get("chat", ""))))})
+
+
+def _attach(host, mount, request: Request) -> Json:
+    _owned(host, mount, request, request.headers.get("x-chat") or "")
+    return files.attach(host, mount, request)
+
+
+def _attached(host, mount, request: Request):
+    _owned(host, mount, request, str(request.json().get("chat", "")))
+    return files.attached(host, mount, request)
 
 
 FIXED = {"run": _run, "changed": _changed, "chat": _chat, "chat/answer": _answer, "chat/end": _end, "chat/stop": _stop, "chat/remove": _removed, "chat/join": _joined,
-         "chat/attach": files.attach, "chat/memo": files.memo, "chat/file": files.attached,
+         "chat/attach": _attach, "chat/memo": files.memo, "chat/file": _attached,
          "files/open": shelf.opened, "files/add": shelf.added}
 
 

@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Callable, Iterator
 
 from .agent import Agent
-from .events import AGENT, DONE, ERROR, FRESH, GATE, LIMIT, SESSION, TEXT, AgentError, Event
+from .events import AGENT, DONE, ERROR, FRESH, GATE, LIMIT, SESSION, TEXT, USED, AgentError, Event
 from .live import Conversation, Pool, Running
 from .router import AUTO, RoundRobin, handover
 
@@ -42,6 +42,7 @@ class AgentChat:
         self._router = router or RoundRobin()
         self._active: dict[str, Conversation] = {}
         self.memory = None  # with memory(chat) -> (agent name, session) and remember(chat, agent name, session): outlives the pool
+        self.used = lambda chat, **answer: None  # told what every answer took: agent, model, session, fresh, used (usage.py)
 
     def agents(self) -> list[dict]:
         return [agent.describe() for agent in self._agents.values()]
@@ -110,7 +111,7 @@ class AgentChat:
 
     def _answer(self, chat: str, talk: Conversation, message: str, named: bool = True) -> Iterator[Event]:
         """One answer. If a routed agent has used up its quota, another one takes the conversation over."""
-        for event in self._turn(talk, message, named=named):
+        for event in self._turn(talk, message, named=named, chat=chat):
             if event.kind != LIMIT:
                 yield event
                 continue
@@ -127,11 +128,11 @@ class AgentChat:
         talk = Conversation(agent, routed=True, said=old.said[:-1])  # the last message is sent again
         talk.running = self._start(talk, chat)
         self._active[chat] = talk
-        for event in self._turn(talk, message, handover(talk.said)):
+        for event in self._turn(talk, message, handover(talk.said), chat=chat):
             yield Event(ERROR, event.text) if event.kind == LIMIT else event  # one hand-over an answer, no chain
         return talk
 
-    def _turn(self, talk: Conversation, message: str, taken_over: str = "", named: bool = True) -> Iterator[Event]:
+    def _turn(self, talk: Conversation, message: str, taken_over: str = "", named: bool = True, chat: str = "") -> Iterator[Event]:
         """named: the answer begins by saying which agent gives it. The round after a check does not: it
         belongs to the answer before it."""
         first = talk.turns == 0
@@ -146,9 +147,19 @@ class AgentChat:
             if event.kind == SESSION:
                 talk.session = event.text
                 continue
+            if event.kind == USED:
+                self._took(chat, talk, event.used, first)
+                continue
             answer += [event.text] if event.kind == TEXT else []
             yield self._tidy(event)
         talk.said.append(("Assistant", "".join(answer)))
+
+    def _took(self, chat: str, talk: Conversation, used, fresh: bool) -> None:
+        """Says what an answer took. fresh: the session began with it. A listener that breaks takes no answer with it."""
+        try:
+            self.used(chat, agent=talk.agent.name, model=talk.model, session=talk.session, fresh=fresh, used=used)
+        except Exception:  # noqa: BLE001
+            pass
 
     def _gated(self, chat: str, talk: Conversation) -> Iterator[Event]:
         """One round, like a stop hook: open work goes back to the agent once. What is still open
@@ -196,6 +207,9 @@ class AgentChat:
             talk.running = self._start(talk, command=agent.speaking(agent.quick))
             late.start()
             for event in talk.running.turn(message):
+                if event.kind == USED:
+                    self._took("", talk, event.used, True)
+                    continue
                 whole = event.kind == DONE and not talk.running.stopped
                 if event.kind not in (SESSION, TEXT):
                     break

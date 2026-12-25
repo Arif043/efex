@@ -227,6 +227,15 @@ A host has one subscriber or none: `serve(apps, …, subscriber=lambda host: MyS
 every few seconds and after each delivery. `cursors` (`get(app)`, `set(app, n)`) remembers how far each app was
 read; the default forgets it when the host stops.
 
+## What an agent may not read
+
+An agent reads what the user may. `serve(..., closed=…)`, `(app) -> [paths]`, names the folders and files the agents of
+an app may not read whatever they are told, e.g. those of the other apps. It is asked at every start of an agent. Claude
+Code gets deny rules, Codex a permission profile; Pi cannot be held. Without it nothing is closed.
+
+What an answer took reaches the subscriber as `Subscriber.used(app, chat, owner, agent, model, session, fresh, used)`;
+`owner` is the chat the work was for, `used` an `agents.Used`.
+
 ## The design system: one look for the workspace and every app
 
 `web/ui/` holds the widgets every app and the workspace build from. A host serves them below `ui/` of every
@@ -547,6 +556,7 @@ stream of events), `api.py` answers in those, and `asgi.py` only translates.
 | `chat.py` | the agent of an app and the check after its answers |
 | `shelf.py` | the files an app keeps: listed, opened and added through its commands |
 | `widgets.py` | an app's widgets: what one shows now, as far as its template knows |
+| `spending.py` | what every answer of an agent took, told to the subscriber with the chat it was for |
 | `events.py` | `Event`, `Subscriber`, `Cursors`, `Pump`: fetching, checking and delivering events |
 | `changes.py` | `Changes`: tells open pages where something changed |
 | `attachments.py`, `speech.py` | files of a chat, speech to text |

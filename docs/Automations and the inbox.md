@@ -11,6 +11,7 @@ Part of: [[efex]]
 - [[A run in confirm mode waits in the inbox for a yes]] — the default mode, and when `auto` is right
 - [[A run does its task and arranges nothing]] — why a prompt is written as what to do now
 - [[A run ends in Done or Not done]] — how a run reports, and which runs reach the inbox
+- [[What the agents used up is counted, and automations get a limit a day]] — what runs cost, and when one that runs by itself asks
 - [[The page of the automations stays short however much ran]] — how the dashboard shows many runs and a long prompt
 
 ## The inbox
