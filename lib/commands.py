@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import shlex
 import shutil
 import sys
@@ -42,11 +43,14 @@ SCRIPT = HOME / "scripts" / "efex.py"
 HOST = "host"  # the setting in efex.json the running host keeps its Python in
 
 
-def hosted(root: Root) -> None:
+def hosted(root: Root, port: int = 0) -> None:
     """The host keeps the Python it runs with in the root before it writes the text for agents: its agents may
-    run only that command line without a question (host/cli.py, host/agents)."""
-    if sys.executable and root.setting(HOST).get("python") != sys.executable:
-        root.keep(HOST, {**root.setting(HOST), "python": sys.executable})
+    run only that command line without a question (host/cli.py, host/agents). With a port also where it serves and
+    as which process, so that a look at the workspace knows its own dashboard from that of another."""
+    held = root.setting(HOST)
+    now = {**held, **({"python": sys.executable} if sys.executable else {}), **({"port": port, "process": os.getpid()} if port else {})}
+    if now != held:
+        root.keep(HOST, now)
 
 
 def python(root: Root) -> str:

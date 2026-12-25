@@ -4,6 +4,7 @@ from unittest import mock
 
 from test_efex import EfexBase
 
+import commands  # noqa: E402
 import doctor  # noqa: E402
 from findings import BAD, GOOD, OPEN  # noqa: E402
 from host import Accounts  # noqa: E402
@@ -50,9 +51,21 @@ class TestDoctor(EfexBase):
 
     def test_nobody_efex_or_a_stranger_answers_at_the_port(self):
         self.run_cli("init")
+        commands.hosted(Root(self.root), 1)
         for answer, state in ((None, OPEN), (True, GOOD), (False, BAD)):
             with self.subTest(answer=answer), mock.patch.object(doctor, "_answers", return_value=answer):
                 self.assertEqual(self.looked("Dashboard").state, state)
+
+    def test_the_dashboard_of_another_workspace_is_not_taken_for_this_one(self):
+        self.run_cli("init")
+        root = Root(self.root)
+        with mock.patch.object(doctor, "_answers", return_value=True):
+            self.assertIn("Another workspace", self.looked("Dashboard").said)  # this one was never served
+            commands.hosted(root, 1)
+            self.assertEqual(self.looked("Dashboard").state, GOOD)
+            self.assertIn("--port 3", self.looked("Dashboard", 2).fix)
+            with mock.patch("os.kill", side_effect=ProcessLookupError):  # its host ended, and another took the port
+                self.assertIn("Another workspace", self.looked("Dashboard").said)
 
     def test_little_room_on_the_disk_is_said(self):
         self.run_cli("init")

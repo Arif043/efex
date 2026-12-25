@@ -19,6 +19,7 @@ import vault_commands
 import version
 from apps import contract, spoken
 from backups import SAVED
+from commands import HOST
 from findings import BAD, GOOD, OPEN, Finding, ended, shown
 from host import Accounts
 from root import Root, RootError
@@ -118,6 +119,20 @@ def _answers(port: int) -> bool | None:
         asked.close()
 
 
+def _own(root: Root, port: int) -> bool:
+    """Whether who answers there serves this workspace: its host noted port and process when it began."""
+    kept = root.setting(HOST)
+    if kept.get("port") != port or not kept.get("process"):
+        return False
+    try:
+        os.kill(kept["process"], 0)  # sends nothing: it only asks whether the process is there
+    except PermissionError:  # somebody else's process has the number now, or the host runs as another user
+        pass
+    except OSError:
+        return False
+    return True
+
+
 def _dashboard(root: Root, port: int) -> Finding:
     try:
         kept = service.keeper()
@@ -126,6 +141,8 @@ def _dashboard(root: Root, port: int) -> Finding:
     except RootError:
         installed = runs = False
     answer = _answers(port)
+    if answer and not _own(root, port):
+        return Finding("Dashboard", OPEN, f"Another workspace answers at port {port}", f"Run: efex start --port {port + 1}")
     if answer:
         return Finding("Dashboard", GOOD, f"http://127.0.0.1:{port} answers{', and starts with this computer' if installed else ''}")
     if answer is False:
@@ -172,7 +189,8 @@ def looked(root: Root, port: int = 8400, looks=LOOKS) -> list[Finding]:
 
 
 def doctor(root: Root, args) -> None:
-    found = looked(root, args.port)
+    kept = root.setting(HOST) if root.exists() else {}
+    found = looked(root, args.port or kept.get("port") or 8400)
     if args.json:
         print(json.dumps({"version": version.named(), "findings": [asdict(one) for one in found]}, ensure_ascii=False, indent=2))
     else:
@@ -182,7 +200,7 @@ def doctor(root: Root, args) -> None:
 
 
 def _options(p) -> None:
-    p.add_argument("--port", type=int, default=8400, help="where the dashboard answers, default 8400")
+    p.add_argument("--port", type=int, default=None, help="where the dashboard answers. Without it: where this workspace was served last, else 8400")
     p.add_argument("--json", action="store_true", help="say it as JSON, for a program")
 
 
