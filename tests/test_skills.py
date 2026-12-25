@@ -6,6 +6,7 @@ import subprocess
 import sys
 import unittest
 import zipfile
+from unittest import mock
 
 from test_efex import CONTRACT, HOME, EfexBase
 
@@ -90,6 +91,21 @@ class TestSkills(EfexBase):
         self.assertEqual((self.copy.exists(), (self.root / "a").is_dir()), (False, True))
 
     @unittest.skipUnless(shutil.which("git"), "Git is not on this computer")
+    def test_a_repository_that_gives_nothing_is_explained(self):
+        import skills
+        said = {"fatal: could not read Username for 'https://github.com': terminal prompts disabled": skills.CLOSED,
+                "remote: Repository not found.\nfatal: repository 'https://github.com/a/b.git/' not found": skills.CLOSED,
+                "fatal: unable to access 'https://x/': Could not resolve host: x": skills.OFFLINE,
+                "fatal: early EOF": "https://x/b.git could not be cloned: fatal: early EOF"}
+        for words, told in said.items():
+            done = subprocess.CompletedProcess([], 128, "", words)
+            with self.subTest(words), mock.patch("skills.subprocess.run", return_value=done), self.assertRaises(skills.RootError) as refused:
+                skills._cloned("https://x/b.git", self.root)
+            self.assertEqual(str(refused.exception), told)
+        for language in ("de", "tr"):  # the page says it in the language of the reader
+            known = (HOME / "web" / "static" / "js" / "locales" / f"{language}.js").read_text(encoding="utf-8")
+            self.assertTrue(skills.CLOSED in known and skills.OFFLINE in known)
+
     def test_a_git_repository_is_cloned_without_its_history(self):
         def git(*args):
             subprocess.run(["git", "-C", str(self.skill), *args], check=True, capture_output=True)

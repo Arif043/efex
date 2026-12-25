@@ -228,4 +228,6 @@ export const templates = {
   "Something broke": "Bir şey bozuldu",
   "Faults of the last 24 hours, as the record keeps them.": "Kayıtta duran, son 24 saatin hataları.",
   "Open the record": "Kaydı aç",
+  "This skill is not public, or its address is wrong. Whoever publishes it has to open it first, or the computer efex runs on has to be signed in to Git there.": "Bu skill herkese açık değil ya da adresi yanlış. Yayımlayanın önce açması gerekir ya da efex'in çalıştığı bilgisayarın orada Git'e giriş yapmış olması gerekir.",
+  "The server this skill lies on could not be reached. Is the computer efex runs on connected to the internet?": "Bu skill'in bulunduğu sunucuya ulaşılamadı. efex'in çalıştığı bilgisayar internete bağlı mı?",
 };

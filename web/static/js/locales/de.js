@@ -228,4 +228,6 @@ export const templates = {
   "Something broke": "Fehler aufgetreten",
   "Faults of the last 24 hours, as the record keeps them.": "Fehler der letzten 24 Stunden, wie sie im Protokoll stehen.",
   "Open the record": "Protokoll öffnen",
+  "This skill is not public, or its address is wrong. Whoever publishes it has to open it first, or the computer efex runs on has to be signed in to Git there.": "Dieser Skill ist nicht öffentlich, oder die Adresse stimmt nicht. Wer ihn anbietet, muss ihn erst freigeben, oder der Rechner, auf dem efex läuft, muss dort bei Git angemeldet sein.",
+  "The server this skill lies on could not be reached. Is the computer efex runs on connected to the internet?": "Der Server, auf dem dieser Skill liegt, ist nicht erreichbar. Ist der Rechner, auf dem efex läuft, mit dem Internet verbunden?",
 };

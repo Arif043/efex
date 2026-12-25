@@ -80,7 +80,7 @@ export class EfexStore extends Page {
     try {
       return await this.api.call(`store/${path}`, { name });
     } catch (error) {
-      this.problem = error.message.replace(/^Error: /, "");
+      this.problem = t(error.message.replace(/^Error: /, ""));  // the workspace says some of them in words the page knows
       return null;
     } finally {
       this.busy = "";

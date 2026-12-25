@@ -22,6 +22,12 @@ LEFT_OUT = shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache", ".DS_S
 MAX_BYTES = 1_000_000_000   # unpacked, all files of a ZIP together
 MAX_FILES = 50_000
 GIT_SECONDS = 300
+# Why Git got nothing, in words for whoever pressed a button; the pages know them in every language. The marks are how
+# Git and the big hosts say it: a private repository looks the same as one that does not exist.
+CLOSED = "This skill is not public, or its address is wrong. Whoever publishes it has to open it first, or the computer efex runs on has to be signed in to Git there."
+OFFLINE = "The server this skill lies on could not be reached. Is the computer efex runs on connected to the internet?"
+REASONS = ((OFFLINE, ("could not resolve host", "couldn't connect", "failed to connect", "connection timed out", "network is unreachable")),
+           (CLOSED, ("could not read username", "could not read password", "repository not found", "authentication failed", "permission denied", "error: 403", "error: 404", "does not exist")))
 
 
 def folder(root: Root) -> Path:
@@ -83,13 +89,15 @@ def _unzipped(archive: Path, into: Path) -> None:
 def _cloned(address: str, into: Path) -> None:
     try:
         done = subprocess.run(["git", "clone", "--depth", "1", "--quiet", "--", address, str(into / "repo")],
-                              capture_output=True, text=True, timeout=GIT_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                              capture_output=True, text=True, timeout=GIT_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"})
     except FileNotFoundError:
         raise RootError("Git is not on this computer, so a skill cannot be taken from a repository") from None
     except subprocess.TimeoutExpired:
         raise RootError(f"{address} did not answer within {GIT_SECONDS} seconds") from None
     if done.returncode != 0:
-        raise RootError(f"{address} could not be cloned: {done.stderr.strip() or 'no answer'}")
+        said = done.stderr.strip()
+        why = next((why for why, marks in REASONS if any(mark in said.lower() for mark in marks)), "")
+        raise RootError(why or f"{address} could not be cloned: {said or 'no answer'}")
 
 
 def _top(unpacked: Path) -> Path:

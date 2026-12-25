@@ -32,6 +32,8 @@ efex.py store              # what is offered, and what of it is here
 efex.py store-add shop     # take one in
 ```
 
+A skill that cannot be fetched says why in words: it is not public, or the server could not be reached.
+
 ## See also
 
 - [[Routes map addresses under api to commands]] — `store`, `store/look`, `store/add`
