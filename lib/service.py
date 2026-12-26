@@ -43,7 +43,10 @@ class Service:
 
 
 def _ran(command: list) -> tuple:
-    done = subprocess.run(command, capture_output=True, text=True)
+    try:
+        done = subprocess.run(command, capture_output=True, text=True)
+    except FileNotFoundError:  # e.g. a container or a Linux without systemd
+        return 127, f"{command[0]} is not on this computer. Keep the dashboard open with: efex start"
     return done.returncode, (done.stdout + done.stderr).strip()
 
 
@@ -143,6 +146,7 @@ class Systemd:
         self._run(["systemctl", "--user", "daemon-reload"])
         code, said = self._run(["systemctl", "--user", "enable", "--now", file.name])
         if code:
+            file.unlink(missing_ok=True)
             raise RootError(f"systemd did not take the service: {said}")
 
     def remove(self, service: Service) -> None:

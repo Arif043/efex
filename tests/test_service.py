@@ -72,6 +72,13 @@ class TestService(EfexBase):
         self.assertRaises(RootError, service.Launchd(Commands(code=5), self.home, 501).install, self.found)
         self.assertRaises(RootError, service.Systemd(Commands(code=1), self.home).install, self.found)
 
+    def test_a_computer_without_systemd_says_so_and_keeps_no_file(self):
+        kept = service.Systemd(lambda command: service._ran(["no-such-program", *command[1:]]), self.home)
+        self.assertFalse(kept.running(self.found))
+        with self.assertRaisesRegex(RootError, "not on this computer"):
+            kept.install(self.found)
+        self.assertFalse(kept.file(self.found).exists())
+
     def test_each_computer_has_its_keeper_and_others_are_told_to_use_web(self):
         self.assertIsInstance(service.keeper("darwin", Commands(), self.home), service.Launchd)
         self.assertIsInstance(service.keeper("linux", Commands(), self.home), service.Systemd)
