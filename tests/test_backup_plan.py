@@ -2,6 +2,7 @@
 import json
 import shutil
 from datetime import datetime
+from pathlib import Path
 from unittest import mock
 
 from test_backups import AT, BackupBase
@@ -11,7 +12,7 @@ import backup_plan  # noqa: E402
 from backup_plan import Keeper, Plan, plan_of  # noqa: E402
 from backups import FOLDER, Backups  # noqa: E402
 from desk import Desk, Inbox  # noqa: E402
-from root import RootError  # noqa: E402
+from root import Root, RootError  # noqa: E402
 
 
 class TestBackupPlan(BackupBase):
@@ -26,7 +27,7 @@ class TestBackupPlan(BackupBase):
     def elsewhere(self):
         disk = self.root.parent / "disk"
         disk.mkdir(exist_ok=True)
-        return disk, disk / f"efex-{self.root.name}"
+        return disk, backup_plan.place_of(self.held, Plan(to=str(disk)))
 
     def test_nothing_is_made_until_a_person_says_so_and_then_once_a_day(self):
         self.assertEqual(plan_of(self.held), Plan())
@@ -91,6 +92,39 @@ class TestBackupPlan(BackupBase):
         self.assertEqual(list(there.iterdir()), [])
         keeper.make()
         self.assertEqual(self.ids(there), self.ids())
+
+    def test_two_workspaces_of_one_name_have_places_of_their_own(self):
+        one, other = (backup_plan.place_of(Root(self.root.parent / side / "office"), Plan(to="/disk")) for side in "xy")
+        self.assertNotEqual(one, other)
+        self.assertTrue(one.name.startswith("efex-office-"))
+
+    def test_what_macos_puts_beside_the_files_on_an_exfat_disk_is_no_difference(self):
+        disk, there = self.elsewhere()
+        copied = shutil.copy2
+
+        def beside(source, target, **options):
+            Path(target).with_name(f"._{Path(target).name}").write_text("attributes")
+            return copied(source, target, **options)
+        backup_commands.make(self.held, now=AT)
+        there.mkdir()
+        with mock.patch.object(shutil.copytree, "__defaults__", (False, None, beside, False, False)):
+            self.assertEqual(backup_plan.carried(self.held, Plan(to=str(disk))), 1)
+
+    def test_data_that_is_gone_is_a_fault_and_never_costs_the_last_good_backup(self):
+        keeper = self.keeper(keep=2)
+        good = backup_commands.make(self.held, now=AT, auto=True)["id"]
+        self.data.unlink()
+        for _ in range(3):
+            keeper.make()
+        self.assertIn(good, self.ids())
+        self.assertEqual([item["title"] for item in Inbox(self.desk).open()], ["The backup is not complete"])
+
+    def test_the_plan_can_be_changed_while_the_disk_is_away(self):
+        disk, _ = self.elsewhere()
+        self.run_cli("backup-plan", "--every", "day", "--to", str(disk))
+        disk.rmdir()
+        self.assertEqual(self.run_cli("backup-plan", "--every", "off", "--to", str(disk))[0], 0)
+        self.assertEqual(plan_of(self.held), Plan("off", to=str(disk)))
 
     def test_an_app_that_fails_is_told_of(self):
         keeper = self.keeper()

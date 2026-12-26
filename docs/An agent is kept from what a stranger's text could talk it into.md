@@ -9,7 +9,7 @@ and no agent can be trusted to ignore every one. So some things do not depend on
 
 ## What an app's agent may not read
 
-The folders of the other apps, `efex.sqlite`, `accounts.sqlite`, `_backups/` and the folder with the key of the vault.
+The folders of the other apps, `efex.sqlite`, `accounts.sqlite`, `_backups/` with its second place, and the folder with the key of the vault.
 Which these are is asked at every start of the agent, so an app added later is closed too. Two apps that work in one
 folder, or one inside the other's, are not kept from each other.
 
@@ -24,11 +24,12 @@ it to look into an app's folder.
 
 ## What the workspace's agent asks for first
 
-It may run every command of efex without a question, except those that let code in (`add`, `update`, `store-add`), change
+It may run every command of efex without a question, except those that let code in (`add`, `update`, `store-add`, `skill-check`), change
 who may sign in (`users`), open or start a dashboard (`web`, `start`, `service`), touch the vault (`vault-set`,
 `vault-remove`), take something away or replace it (`remove`, `backup-restore`, `backup-remove`) or lift a limit
 (`backup-plan`, `usage --limit`). These wait about 90 seconds in the inbox for the yes of a person, with the command as
-it was typed. Without one nothing is done and the agent is told so. A person at a terminal or on a page is not asked.
+it was typed. Without one nothing is done and the agent is told so. A person at a terminal or on a page is not asked. An agent cannot
+answer what waits for a yes, neither its own question nor an approval; it may only put a notice away.
 
 ## What this does not do
 

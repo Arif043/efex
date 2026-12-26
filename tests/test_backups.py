@@ -69,7 +69,7 @@ class TestBackups(BackupBase):
         self.data.unlink()
         made = backup_commands.make(self.held, now=AT)
         self.assertEqual([(app["name"], app["state"], app["error"]) for app in made["apps"]], [("notes", "empty", "")])
-        (self.root / "notes" / "something").write_text("kept")
+        (self.root / "notes" / ".store").write_text("kept")  # an app may keep its data under such a name
         self.assertEqual(backup_commands.make(self.held, now=AT)["apps"][0]["state"], "failed")
 
     def test_every_app_writes_its_copy_into_one_place_and_an_app_without_a_backup_is_named(self):

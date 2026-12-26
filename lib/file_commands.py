@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import shared
+from closed import secret
 from context_files import ContextFiles
 from root import Root, RootError
 
@@ -35,6 +36,8 @@ def listed(root: Root, args) -> None:
 
 
 def added(root: Root, args) -> None:
+    if secret(root, Path(args.source)):
+        raise RootError(f"{args.source} is kept closed: every agent reads the files of the context")
     name = shelf_of(root).add(Path(args.source).expanduser(), args.folder, args.name or "")
     print(f"File added: {name}")
 

@@ -12,6 +12,7 @@ from chats import Chats
 from host import HostError
 from host.agents import AGENT, FRESH, TEXT, AgentChat, Event, Pool
 from host.agents.fakes import FakeAgent, FakeProcess
+from host.access import AGENT as KEYED
 from host.answers import Answers
 from host.api import handle
 from host.core import Request
@@ -206,7 +207,7 @@ class TestKeptApi(DeskBase):
         self.assertEqual((listed(), listed(find="broke"), listed(find="nothing of this")), ([("c1", "failed")], [("c1", "failed")], []))
 
     def test_an_agent_that_works_for_another_chat_is_not_kept(self):
-        list(self.ask("POST", "chat", "", {"agent": "auto", "message": "task", "chat": "ask-1", "for": "c1"}).events)
+        list(self.ask("POST", "chat", KEYED, {"agent": "auto", "message": "task", "chat": "ask-1", "for": "c1"}).events)
         self.assertEqual(self.desk.rows("select * from chats"), [])
 
 

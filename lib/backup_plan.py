@@ -5,12 +5,14 @@ elsewhere, e.g. on another disk. Kept in efex.json as the setting "backups": {ev
     at     "03:00"
     keep   how many of the backups made by themselves stay; one a person made is never removed by itself, and neither
            is the newest in which everything was saved
-    to     a folder that is there: every backup is copied into <to>/efex-<name of the workspace's folder>/. It is never made,
+    to     a folder that is there: every backup is copied into <to>/efex-<name of the workspace's folder>-<mark of its place>/. It is never made,
            because the place of a disk that is not plugged in would then be a folder of this computer
 
 What went wrong is put into the inbox, once until it is seen, and into the record."""
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import json
 import os
 import shutil
@@ -50,13 +52,14 @@ class Plan:
     def cron(self) -> tuple:
         return () if self.every == "off" else tuple(at_times([self.at], (SUNDAY,) if self.every == "week" else ()))
 
-    def checked(self, root: Root) -> Plan:
+    def checked(self, root: Root, before: Plan | None = None) -> Plan:
+        """before: what stood there. A folder that stays is not looked at again: its disk may be away just now."""
         if self.every not in EVERY:
             raise RootError(f"Backups are made: {', '.join(EVERY)}")
         at_times([self.at])
         if not 1 <= self.keep <= MOST:
             raise RootError(f"From 1 to {MOST} backups can be kept")
-        if self.to:
+        if self.to and not (before and self.to == before.to):
             place = Path(self.to)
             if not place.is_absolute() or not place.is_dir():
                 raise RootError(f"{self.to} is no folder of this computer. Name one that is there, from the top down; a disk has to be plugged in.")
@@ -71,25 +74,30 @@ def plan_of(root: Root) -> Plan:
 
 
 def place_of(root: Root, plan: Plan) -> Path | None:
-    """The folder of this workspace in the other place."""
-    return Path(plan.to) / f"{MARK}{root.folder.resolve().name}" if plan.to else None
+    """The folder of this workspace in the other place. It carries a mark of where the workspace lies: two that are
+    called alike would otherwise clear each other's copies away."""
+    at = root.folder.resolve()
+    return Path(plan.to) / f"{MARK}{at.name}-{hashlib.sha256(str(at).encode()).hexdigest()[:6]}" if plan.to else None
 
 
 def _sizes(folder: Path) -> dict:
-    return {str(file.relative_to(folder)): file.stat().st_size for file in folder.rglob("*") if file.is_file() and not file.is_symlink()}
+    """Without the "._" files: macOS writes one beside each file on a disk that cannot keep its attributes, e.g. exFAT."""
+    return {str(file.relative_to(folder)): file.stat().st_size for file in folder.rglob("*")
+            if not file.name.startswith("._") and file.is_file() and not file.is_symlink()}
 
 
 def _copied(source: Path, place: Path) -> None:
     """One backup into the other place: under a hidden name first, and in place when every file is there."""
     held = place / f".{source.name}"
-    shutil.rmtree(held, ignore_errors=True)  # of a copy that was cut short
+    backups.cleared(held)  # of a copy that was cut short
     try:
         shutil.copytree(source, held, symlinks=True)
         if _sizes(held) != _sizes(source):
             raise OSError("the copy is not the same as the backup")
         os.replace(held, place / source.name)
     except (OSError, shutil.Error) as error:
-        shutil.rmtree(held, ignore_errors=True)
+        with contextlib.suppress(OSError):  # the disk may be gone by now: what went wrong first is what is told
+            backups.cleared(held)
         raise OSError(str(error)[:backup_commands.MAX_ERROR]) from None
 
 
@@ -201,7 +209,7 @@ def backup_plan(root: Root, args) -> None:
     if plan.to:
         plan = Plan(**{**asdict(plan), "to": str(Path(plan.to).expanduser())})
     if plan != before:
-        plan.checked(root)
+        plan.checked(root, before)
         root.keep(SETTING, asdict(plan))
         if plan.cron != before.cron:
             Clock(Desk(root.folder)).forget(Plan.name)  # what the old times missed is not made up for

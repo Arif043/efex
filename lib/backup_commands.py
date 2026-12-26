@@ -23,7 +23,7 @@ from host.routes import fill
 from root import Mount, Root, RootError
 from vault_commands import kept
 
-GIVEN = (*FILES, shared.FOLDER)  # what efex and the host put into the folder of every app
+GIVEN = (*FILES, shared.FOLDER, ".DS_Store", ".claude", ".codex", ".agents")  # what the system, efex and the host put into the folder of every app
 NOTE = "NOTE: "  # what a line an app prints starts with, when the user has to know it
 MAX_ERROR = 400  # of what a command said when it failed, as much as a list shows
 
@@ -50,7 +50,12 @@ def _ran(cli: Cli, command: tuple, folder) -> tuple[str, list[str]]:
 
 def _unused(folder) -> bool:
     """Whether an app has kept nothing yet: its folder holds only what efex and the host write into every one."""
-    return folder.is_dir() and not any(entry.name not in GIVEN and not entry.name.startswith(".") for entry in folder.iterdir())
+    return folder.is_dir() and not any(entry.name not in GIVEN for entry in folder.iterdir())
+
+
+def _once_saved(root: Root, name: str) -> bool:
+    """Whether a backup holds the app: then an empty folder now means that its data is gone, not that it has none yet."""
+    return any(app["name"] == name and app["state"] == SAVED for made in store(root).all() for app in made["apps"])
 
 
 def _saved(root: Root, mount: Mount, held) -> dict:
@@ -68,7 +73,7 @@ def _saved(root: Root, mount: Mount, held) -> dict:
     error, notes = _ran(_cli(root, mount, app), app.backup_save, target) if root.workdir_of(mount).is_dir() else (f"Working directory {root.workdir_of(mount)} is missing", [])
     if not error and not any(target.iterdir()):
         error = "Its backup command wrote nothing into the folder"
-    if error and _unused(root.workdir_of(mount)):
+    if error and _unused(root.workdir_of(mount)) and not _once_saved(root, mount.name):
         shutil.rmtree(target)
         return {**entry, "state": EMPTY}
     return {**entry, "state": FAILED if error else SAVED, "error": error, "bytes": 0 if error else backups.size(target), "notes": notes}

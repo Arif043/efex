@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from backup_plan import place_of, plan_of
 from backups import FOLDER as BACKUPS
 from desk import FILE as DESK
 from key_rings import KeyFile, key_ring
@@ -24,7 +25,14 @@ def _keys() -> list[Path]:
 
 def _own(root: Root) -> list[Path]:
     folder = root.folder.resolve()
-    return [folder / BACKUPS, *(folder / f"{name}{end}" for name in (DESK, ACCOUNTS) for end in BESIDE)]
+    there = place_of(root, plan_of(root))  # the second place of the backups holds the same copies
+    return [*([there.resolve()] if there else []), folder / BACKUPS, *(folder / f"{name}{end}" for name in (DESK, ACCOUNTS) for end in BESIDE)]
+
+
+def secret(root: Root, file: Path) -> bool:
+    """Whether a file is one that no command may copy to where agents read, e.g. into the context."""
+    at = file.expanduser().resolve()
+    return any(at == shut or shut in at.parents for shut in (*_keys(), *_own(root)))
 
 
 def closed(root: Root):

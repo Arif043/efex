@@ -11,7 +11,7 @@ from host.relay import Relay
 
 
 def asked(body):
-    return Request("POST", "chat", {}, {}, io.BytesIO(), 0, lambda: body, False)
+    return Request("POST", "chat", {}, {}, io.BytesIO(), 0, lambda: body, False, "agent")  # who comes with the key of the host
 
 
 class Chat:

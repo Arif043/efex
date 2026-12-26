@@ -13,7 +13,7 @@ It is off until a person switches it on, here or on the page Backups (administra
   by the clock the automations use.
 - **What makes room.** Of the backups made by themselves the last `--keep` stay. One a person made is never removed
   by itself, and neither is the newest in which nothing failed, so a fault that lasts for weeks pushes out no good copy.
-- **The second place** gets every backup, also those a person made, into `<folder>/efex-<folder of the workspace>/<id>`.
+- **The second place** gets every backup, also those a person made, into `<folder>/efex-<folder of the workspace>-<mark>/<id>`; the mark comes from where the workspace lies, so two of one name stay apart.
   A copy is put in place only when every file of it is there in its full size. Removing a backup on the page leaves
   its copy in the second place.
 - **A folder that is not there is not made.** Without its disk `/Volumes/Safe` would be a folder of this computer.

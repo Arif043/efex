@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -30,6 +31,16 @@ def folder(root: Root) -> Path:
 def size(path: Path) -> int:
     """The bytes of every file below path."""
     return sum(file.stat().st_size for file in path.rglob("*") if file.is_file() and not file.is_symlink())
+
+
+def cleared(folder: Path) -> None:
+    """Removes a folder. On a disk like exFAT macOS takes the "._" file away with the file it belongs to, so one that is
+    gone already when its turn comes is no fault."""
+    def failed(_, path, error) -> None:
+        error = error if isinstance(error, BaseException) else error[1]
+        if not isinstance(error, FileNotFoundError):
+            raise error
+    shutil.rmtree(folder, **{"onexc" if sys.version_info >= (3, 12) else "onerror": failed})
 
 
 class Backups:
@@ -77,4 +88,4 @@ class Backups:
         return [self.one(name) for name in names]
 
     def remove(self, name: str) -> None:
-        shutil.rmtree(self.path(name))
+        cleared(self.path(name))

@@ -65,15 +65,16 @@ def _chat(host, mount, request: Request) -> Events:
     body = request.json()
     agent, message, chat, model = (str(body.get(name, "")) for name in ("agent", "message", "chat", "model"))
     chat, named = chat[:64], body.get("files") if isinstance(body.get("files"), list) else []
-    keeper = _keeper(host, mount) if chat and message.strip() and not body.get("for") else None
+    watched = str(body.get("for", "")) if request.user == AGENT else ""  # only an agent works for another chat; an account's chat is its own
+    keeper = _keeper(host, mount) if chat and message.strip() and not watched else None
     if keeper and host.answers.running(chat):
         raise HostError("The agent is still answering the previous message")
     if keeper:  # refused before the agent hears anything, if the chat is somebody else's
         keeper.begin(chat, request.user, agent, message, named)
     told = mount.attachments.mention(chat, named) + message if message.strip() else message
     if getattr(host, "spending", None):  # an agent that works for another chat counts for that one
-        host.spending.handed(mount.name, chat, str(body.get("for", "")))
-    events = _shown(host, mount, mount.chat.stream(agent, told, chat, model), chat, str(body.get("for", "")))
+        host.spending.handed(mount.name, chat, watched)
+    events = _shown(host, mount, mount.chat.stream(agent, told, chat, model), chat, watched)
     # the agent may have changed something: look for events once its answer is out
     if not keeper:
         return Events(events, lambda: host.wake(mount))

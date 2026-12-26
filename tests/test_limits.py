@@ -14,6 +14,7 @@ from unittest import mock
 
 from test_desk import HOME, DeskBase
 
+import file_commands  # noqa: E402
 import person  # noqa: E402
 from chats import SHARED, Chats  # noqa: E402
 from closed import closed  # noqa: E402
@@ -22,9 +23,10 @@ from host import HostError  # noqa: E402
 from host.access import AGENT  # noqa: E402
 from host.accounts import Accounts  # noqa: E402
 from host.agents import KINDS, Brief  # noqa: E402
+from host.answers import Answers  # noqa: E402
 from host.api import handle  # noqa: E402
 from host.core import Request  # noqa: E402
-from root import Mount, RootError  # noqa: E402
+from root import Mount, Root, RootError  # noqa: E402
 
 
 class TestWhatAnAgentMayRead(DeskBase):
@@ -47,6 +49,22 @@ class TestWhatAnAgentMayRead(DeskBase):
         with mock.patch.dict(os.environ, {"EFEX_KEYS": str(folder / "keys")}):
             self.assertEqual(closed(self.root)("efex"), [folder / "keys"])
             self.assertIn(folder / "keys", closed(self.root)("crm"))
+
+    def test_the_second_place_of_the_backups_is_closed_too(self):
+        self.mounts(crm="crm")
+        disk = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.root.keep("backups", {"every": "day", "to": str(disk)})
+        self.assertIn(disk, [path.parent for path in closed(self.root)("crm")])
+
+    def test_the_key_is_not_carried_into_the_context(self):
+        folder = self.mounts(crm="crm")
+        (folder / "keys").mkdir()
+        (folder / "keys" / "a.key").write_text("00")
+        (folder / "link").symlink_to(folder / "keys" / "a.key")
+        with mock.patch.dict(os.environ, {"EFEX_KEYS": str(folder / "keys")}):
+            for source in ("keys/a.key", "link", "efex.sqlite"):
+                with self.subTest(source), self.assertRaisesRegex(RootError, "kept closed"):
+                    file_commands.added(self.root, SimpleNamespace(source=str(folder / source), folder="", name=""))
 
     def test_an_app_added_later_is_closed_at_the_next_start_of_the_agent(self):
         folder = self.mounts(crm="crm")
@@ -100,6 +118,18 @@ class TestWhatNeedsAPerson(DeskBase):
         self.ask("usage", limit=None)
         self.ask("backup-plan", every=None, at=None, keep=None, to=None)
         self.assertEqual(self.inbox.open(), [])
+
+    def test_an_agent_does_not_give_itself_its_own_yes(self):
+        waits, notice = self.inbox.add("permission", "efex", "May it?", "x"), self.inbox.add("notice", "efex", "Done", "x")
+        for env in ({"HOST_CHAT": "c1"}, {"HOST_USER": AGENT}):  # by its shell, or by the host's key
+            with self.assertRaisesRegex(RootError, "Only a person"):
+                person.asked(self.root, SimpleNamespace(command="answer", number=waits), [], env)
+        person.asked(self.root, SimpleNamespace(command="answer", number=notice), [], {"HOST_CHAT": "c1"})
+        person.asked(self.root, SimpleNamespace(command="answer", number=waits), [], {"HOST_USER": "anna"})
+
+    def test_an_empty_folder_is_no_way_around_the_question(self):
+        with self.assertRaisesRegex(RootError, "no workspace"):
+            person.asked(Root(self.root.folder / "nowhere"), SimpleNamespace(command="skill-check"), [], {"HOST_CHAT": "c1"})
 
     def test_every_command_that_asks_exists(self):
         import efex
@@ -155,6 +185,9 @@ class TestWhoseAChatIs(DeskBase):
             with self.subTest(path), self.assertRaisesRegex(HostError, "another account"):
                 self.call(path, "ben", "c1", {"x-chat": "c1"})
         self.assertEqual(self.mount.chat.done, [])
+        body = {"chat": "c1", "message": "go on", "for": "x"}  # as if an agent worked for another chat
+        with self.assertRaisesRegex(HostError, "another account"):
+            handle(SimpleNamespace(keeper=chats, answers=Answers()), self.mount, Request("POST", "chat", {}, {}, None, 10, lambda: body, False, "ben"))
         self.call("chat/answer", "anna", "c1")
         self.call("chat/stop", "ben", "run-1")  # a run belongs to everybody
         self.call("chat/stop", "ben", "new")    # and a chat nobody began yet to whoever begins it
