@@ -45,6 +45,31 @@ class TestWays(BrowserCase):
         page.keyboard.press("Enter")
         page.get_by_text("Name or password is wrong.").wait_for()
 
+    def test_name_and_password_never_stand_in_the_address(self):
+        for part in ("login.js", "auth/first"):  # what is still on its way when the person presses Enter
+            with self.subTest(part):
+                self.signs_in_before_it_came(part)
+
+    def signs_in_before_it_came(self, part):
+        page = self.page(signed_in=False, path="about:blank")
+        asked, held = [], []
+        page.on("request", lambda request: asked.append(request.url))
+        page.route(f"**/{part}", lambda route: held.append(route))
+        page.goto("/login", wait_until="commit")
+        page.fill("input[name=name]", NAME)
+        page.fill("input[name=password]", PASSWORD)
+        while not held:
+            page.wait_for_timeout(20)
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(300)  # time in which a browser would send the form itself
+        self.assertEqual(page.url, self.bench.address() + "/login")
+        held[0].continue_()
+        if part == "login.js":
+            page.locator("form button:enabled").wait_for()
+            page.keyboard.press("Enter")
+        page.wait_for_url(lambda url: "/login" not in url)
+        self.assertEqual([url for url in asked if "password" in url], [])
+
     def test_a_skill_written_by_new_skill_is_an_app_that_works(self):
         made = self.bench.at / "reading"
         self.bench.efex("new-skill", "Reading list", "--to", str(made))
@@ -91,6 +116,22 @@ class TestWays(BrowserCase):
         box.press("Enter")
         page.get_by_role("button", name="Allow").first.click()
         page.get_by_text("Sent.", exact=True).first.wait_for()
+
+    def test_a_message_sent_before_the_agents_are_known_is_not_lost(self):
+        page = self.page(signed_in=True)
+        held, known = [], []
+        page.route("**/chat/info", lambda route: route.continue_() if known else held.append(route))
+        page.goto("/_agent")
+        box = page.get_by_role("textbox", name="Message")
+        box.fill("Hello")
+        while not held:
+            page.wait_for_timeout(20)
+        box.press("Enter")
+        page.wait_for_timeout(300)  # time in which it would be dropped
+        known.append(True)
+        for route in held:
+            route.continue_()
+        page.get_by_text("Heard: ok.").first.wait_for()
 
     @unittest.skipUnless(own_address(), "this computer is in no network")
     def test_by_the_address_of_the_network_the_chat_works_and_a_link_is_copied(self):

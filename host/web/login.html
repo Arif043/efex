@@ -35,7 +35,8 @@
 </style>
 </head>
 <body>
-<form id="sign-in" autocomplete="on">
+<!-- post and a button that is off: before login.js listens, nothing is sent, and never in the address. -->
+<form id="sign-in" method="post" autocomplete="on">
   <h1 data-text="title">Sign in</h1>
   <p id="hint" hidden></p>
   <div class="fields">
@@ -44,7 +45,7 @@
     <label id="again" hidden><span data-text="repeat">Repeat</span><input name="again" type="password" autocomplete="new-password"></label>
   </div>
   <p id="problem" role="alert"></p>
-  <button data-text="go">Sign in</button>
+  <button data-text="go" disabled>Sign in</button>
 </form>
 <script type="module" src="/login.js"></script>
 </body>
