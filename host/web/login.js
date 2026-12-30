@@ -67,22 +67,32 @@ function told(title, text) {
   Object.assign(hint, { textContent: t(text), hidden: false });
 }
 
-const waiting = await fetch("/auth/first").then((answer) => answer.json()).catch(() => ({}));
-if (waiting.open && key) {
+// Whether an account is there yet. The form listens before the answer comes, and waits for it: a form nobody listens
+// to is sent by the browser itself.
+const ready = fetch("/auth/first").then((answer) => answer.json()).catch(() => ({})).then(prepared);
+
+function prepared(waiting) {
+  if (!waiting.open) return;
+  if (!key) {
+    told("Nobody has an account yet", "Open the link that efex shows in the terminal. Only with it the first account can be made.");
+    for (const part of form.querySelectorAll(".fields, button")) part.hidden = true;
+    return;
+  }
   first = true;
   told("Create your account", "This is the first account, so it is an administrator. The password has at least 12 characters.");
   form.querySelector("button").textContent = t("Create account");
   document.getElementById("again").hidden = false;
   form.elements.again.required = true;
   Object.assign(form.elements.password, { autocomplete: "new-password", minLength: 12 });
-} else if (waiting.open) {
-  told("Nobody has an account yet", "Open the link that efex shows in the terminal. Only with it the first account can be made.");
-  for (const part of form.querySelectorAll(".fields, button")) part.hidden = true;
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = form.querySelector("button");
+  if (button.disabled) return;
+  button.disabled = true;
+  await ready;
+  button.disabled = false;
   if (first && form.elements.password.value !== form.elements.again.value) {
     problem.textContent = t("The two passwords differ.");
     return form.elements.again.select();
@@ -96,3 +106,4 @@ form.addEventListener("submit", async (event) => {
   button.disabled = false;
   form.elements.password.select();
 });
+form.querySelector("button").disabled = false;
