@@ -117,6 +117,22 @@ class TestWays(BrowserCase):
         page.get_by_role("button", name="Allow").first.click()
         page.get_by_text("Sent.", exact=True).first.wait_for()
 
+    def test_a_message_sent_before_the_agents_are_known_is_not_lost(self):
+        page = self.page(signed_in=True)
+        held, known = [], []
+        page.route("**/chat/info", lambda route: route.continue_() if known else held.append(route))
+        page.goto("/_agent")
+        box = page.get_by_role("textbox", name="Message")
+        box.fill("Hello")
+        while not held:
+            page.wait_for_timeout(20)
+        box.press("Enter")
+        page.wait_for_timeout(300)  # time in which it would be dropped
+        known.append(True)
+        for route in held:
+            route.continue_()
+        page.get_by_text("Heard: ok.").first.wait_for()
+
     @unittest.skipUnless(own_address(), "this computer is in no network")
     def test_by_the_address_of_the_network_the_chat_works_and_a_link_is_copied(self):
         page = self.page(PHONE, host=own_address(), path="/_agent")

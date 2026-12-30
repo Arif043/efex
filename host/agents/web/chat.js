@@ -177,7 +177,9 @@ export class AgentChat extends LitElement {
     return about && this.withContext ? `${about.prefix}${text}` : text;
   }
 
-  send() {
+  // What is sent before the server has said which agents there are goes out as soon as it has.
+  async send() {
+    await this.ready;
     return send(this);
   }
 
