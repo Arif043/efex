@@ -4,6 +4,11 @@ What changed in efex, the newest version first. The numbers follow [Semantic Ver
 until 1.0.0 a new middle number (0.2.0) may bring a change you have to react to, and it then stands first under
 **Breaking**; a new last number (0.1.1) only fixes.
 
+## Unreleased
+
+- **Name and password never stand in the address.** Whoever signed in before the page had finished loading found both in
+  the address bar. Now the page sends nothing until it is ready.
+
 ## 0.1.0
 
 The first release. What it holds:
