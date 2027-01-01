@@ -10,17 +10,15 @@ anyio==4.16.0
     #   starlette
 certifi==2026.11.20
     # via requests
-cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+cffi==2.1.1
     # via cryptography
 charset-normalizer==3.5.3
     # via requests
 click==8.5.1
     # via uvicorn
-colorama==0.4.6 ; sys_platform == 'win32'
-    # via tqdm
 cryptography==51.0.1
     # via -r requirements.in
-fastapi==0.168.5
+fastapi==0.170.3
     # via -r requirements.in
 h11==0.16.0
     # via uvicorn
@@ -28,21 +26,19 @@ idna==3.22
     # via
     #   anyio
     #   requests
-numpy==2.4.6 ; python_full_version < '3.12'
-    # via pywhispercpp
-numpy==2.5.5 ; python_full_version >= '3.12'
+numpy==2.5.5
     # via pywhispercpp
 opentelemetry-api==1.46.2
     # via fastapi
 platformdirs==4.16.0
     # via pywhispercpp
-pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+pycparser==3.12
     # via cffi
 pydantic==2.14.4
     # via fastapi
 pydantic-core==2.50.5
     # via pydantic
-pywhispercpp==1.5.1
+pywhispercpp==1.5.3
     # via -r requirements.in
 requests==2.34.2
     # via pywhispercpp
@@ -52,12 +48,10 @@ tqdm==4.70.2
     # via pywhispercpp
 typing-extensions==4.16.0
     # via
-    #   anyio
     #   fastapi
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
-    #   starlette
     #   typing-inspection
 typing-inspection==0.4.5
     # via
